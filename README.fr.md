@@ -132,9 +132,11 @@ En intégration continue, l'action GitHub contrôle chaque pull request et écri
 ```yaml
 - uses: actions/checkout@v4
   with: { fetch-depth: 0 }
-- uses: spreadzenox/semantic-codequal-mcp@v3.2.0
+- uses: spreadzenox/semantic-codequal-mcp@v3
   with: { depth: 1 }
 ```
+
+`v3` est une étiquette mobile : la dernière version 3.x de l'action, qui installe sci 3.2.0. Quand le dépôt contient un fichier que sci ne sait pas lire, le contrôle répond `UNKNOWN` ; le résumé nomme ces fichiers et ce qui a été trouvé malgré tout, et le verdict revient une fois ces fichiers listés sous `exclude` dans `.sci-gate.toml` sur la branche de base.
 
 ## Outils
 

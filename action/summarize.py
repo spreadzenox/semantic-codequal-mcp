@@ -1,4 +1,10 @@
-"""Markdown job summary of one `check_diff` answer."""
+"""Markdown job summary of one `check_diff` answer.
+
+    python3 action/summarize.py <check_diff answer> [<get_analysis_coverage answer>]
+
+The second file, when given, names the files sci could not read: an incomplete check
+then says which they are and how to get a verdict.
+"""
 
 import json
 import pathlib
@@ -22,7 +28,38 @@ def where(location):
     return f"`{path}:{first}`" if not last or last == first else f"`{path}:{first}-{last}`"
 
 
-def main(path):
+SHOWN = 30
+
+
+def unread_files(path):
+    """Paths the coverage answer lists as not read, or nothing when there is no such answer."""
+    try:
+        coverage = json.loads(pathlib.Path(path).read_text())
+    except (OSError, ValueError, TypeError):
+        return []
+    return [item.get("path", "?") for item in (coverage.get("data") or {}).get("unsupported_files") or []]
+
+
+def incomplete(unread):
+    """Why the check is incomplete and what to do about it."""
+    if not unread:
+        print(
+            "The check is incomplete: a file could not be read, or the search ran out of its time budget. "
+            "What it found is listed below; it does not say that the rest is clean.\n"
+        )
+        return
+    names = ", ".join(f"`{name}`" for name in unread[:SHOWN])
+    more = f" and {len(unread) - SHOWN} more" if len(unread) > SHOWN else ""
+    files = "1 file" if len(unread) == 1 else f"{len(unread)} files"
+    print(
+        f"sci could not read {files} of this repository: {names}{more}. A check answers for the whole "
+        "repository, so it stays `UNKNOWN` while a file in its scope cannot be read. To get a verdict, "
+        "add them to `exclude` in `.sci-gate.toml` and commit that on the base branch "
+        "(`sci init` writes the file). What the check found anyway is listed below.\n"
+    )
+
+
+def main(path, coverage=None):
     try:
         report = json.loads(pathlib.Path(path).read_text())
     except (OSError, ValueError):
@@ -35,7 +72,7 @@ def main(path):
     if report.get("recommendation"):
         print(f"{report['recommendation']}\n")
     if data.get("complete") is False:
-        print("The check stopped before reading every file: its verdict covers part of the change only.\n")
+        incomplete(unread_files(coverage))
     gates = data.get("gates") or []
     if gates:
         print("| Verdict | Rule | Where | What to do |\n|---|---|---|---|")
@@ -43,6 +80,17 @@ def main(path):
             place = ", ".join(where(x) for x in gate.get("locations") or []) or "—"
             advice = (gate.get("recommendation") or "").replace("|", "\\|")
             print(f"| {gate.get('verdict')} | `{gate.get('reason') or gate.get('rule_id')}` | {place} | {advice} |")
+        print()
+    unclassified = data.get("unclassified") or []
+    if unclassified:
+        print("### Found, not classified as new or old\n")
+        print("An incomplete check cannot tell whether these were already there. Open them.\n")
+        print("| Rule | Where | Similarity |\n|---|---|---|")
+        for finding in unclassified:
+            place = ", ".join(where(x) for x in finding.get("locations") or []) or "—"
+            similarity = finding.get("similarity_pct")
+            shown = "—" if similarity is None else f"{similarity:.0f} %"
+            print(f"| `{finding.get('rule_id') or finding.get('reason')}` | {place} | {shown} |")
         print()
     near = [
         (function, item)
@@ -75,4 +123,4 @@ def main(path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:3])

@@ -118,8 +118,17 @@ runs:
         done
         printf '{"repo":".","base":"%s","head":"HEAD","depth":%s,"timeout_ms":600000}\n' "$SCI_BASE" "$SCI_DEPTH_INPUT" \
           | sci --repo-root . check-diff --input - --json > "$report" || true
-        python3 "${GITHUB_ACTION_PATH}/action/summarize.py" "$report" >> "$GITHUB_STEP_SUMMARY"
         verdict="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("verdict", "UNKNOWN"))' "$report")"
+        coverage="${RUNNER_TEMP}/sci-coverage.json"
+        if [ "$verdict" = UNKNOWN ]; then
+          # Which files could not be read: the summary names them and says how to get a verdict.
+          snapshot="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("snapshot_id") or "")' "$report")"
+          if [ -n "$snapshot" ]; then
+            printf '{"repo":".","snapshot_id":"%s","timeout_ms":600000}\n' "$snapshot" \
+              | sci --repo-root . get-analysis-coverage --input - --json > "$coverage" || true
+          fi
+        fi
+        python3 "${GITHUB_ACTION_PATH}/action/summarize.py" "$report" "$coverage" >> "$GITHUB_STEP_SUMMARY"
         echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
         echo "report=$report" >> "$GITHUB_OUTPUT"
         case "$SCI_FAIL_ON:$verdict" in

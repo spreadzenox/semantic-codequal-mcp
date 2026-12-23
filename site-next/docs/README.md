@@ -132,9 +132,11 @@ In CI, the GitHub Action checks each pull request and writes a job summary:
 ```yaml
 - uses: actions/checkout@v4
   with: { fetch-depth: 0 }
-- uses: spreadzenox/semantic-codequal-mcp@v{n:version}
+- uses: spreadzenox/semantic-codequal-mcp@v3
   with: { depth: 1 }
 ```
+
+`v3` is a moving tag: the latest 3.x version of the action, which installs sci {n:version}. When the repository holds a file sci cannot read, the check answers `UNKNOWN`; the summary names those files and what was found anyway, and the verdict comes back once they are listed under `exclude` in `.sci-gate.toml` on the base branch.
 
 ## Tools
 

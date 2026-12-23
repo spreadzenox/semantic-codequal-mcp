@@ -7,7 +7,8 @@ name: release
 
 on:
   push:
-    tags: ["v*"]
+    # A full version only: the moving tag `v3`, which the action is used through, builds nothing.
+    tags: ["v*.*.*"]
 
 permissions:
   contents: write
