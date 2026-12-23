@@ -118,7 +118,7 @@ Before writing a new function, call sci's find_existing_implementation with your
 Before finishing, call sci's check_diff with base HEAD and head WORKTREE, and read its recommendation.
 ```
 
-Rehearsed offline on our server, from the start of the install script to the agent's first answer: {n:install.rich.total} on rich, {n:install.peewee.total} on peewee, {n:install.sqlglot.total} on sqlglot, plus the download ({n:install.download}). Details in [docs/RESULTS.md](docs/RESULTS.md).
+Followed for real on our server, downloads included, from the start of the install command to the agent's first answer: {n:install.online.rich.total} on rich, {n:install.online.peewee.total} on peewee, {n:install.online.sqlglot.total} on sqlglot. The server downloads at datacentre speed; elsewhere, add the time to fetch {n:install.download}. Details in [docs/RESULTS.md](docs/RESULTS.md).
 
 From source:
 

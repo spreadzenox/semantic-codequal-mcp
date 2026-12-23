@@ -391,7 +391,7 @@
   }
  },
  "latency_ab": {
-  "how": "bench/depth_eval/latency.py run four times in a row after the campaign, alternating the previous build and the released one (previous, released, previous, released), same server, same vectors, 2026-12-23 16:56 to 17:14 UTC. Done because the campaign's latency run (latency.json) was 5 to 10 % slower than the one of the previous build at every depth, depth 0 included, although the two builds run the same code on that path.",
+  "how": "bench/depth_eval/latency.py run four times in a row after the campaign, alternating the previous build and the one measured in this campaign, called 'released' below (previous, released, previous, released), same server, same vectors, 2026-12-23 16:56 to 17:14 UTC. Done because the campaign's latency run (latency.json) was 5 to 10 % slower than the one of the previous build at every depth, depth 0 included, although the two builds run the same code on that path. The executables attached to the GitHub release were built later, by the release workflow, from the same sources: see the entry 'release'.",
   "runs": [
    {
     "build": "previous",
@@ -482,5 +482,51 @@
     }
    }
   ]
+ },
+ "release": {
+  "how": "Tag v3.2.0 of the published repository, built by .github/workflows/release.yml (run 51438209111, 2026-12-23 21:06 to 21:35 UTC). Each job runs 'sci index' on the repository with the executable it then attaches; the lines below are what each one printed. The same command with the measured build on the same tree printed the same counts. The model archives were uploaded by hand from the training campaign; their digests are the ones compiled into sci (crates/sci-cli/src/models.rs).",
+  "measured_build_sci_sha256": "03d307ea88fc492852abacc5e4fef3eac089787f5b8281e0cc9541dfb7bac72a",
+  "released_x86_64_linux_sci_sha256": "79ca35d30db535d6a65d6322e1470d40931b501f9d1ab4dd208118d238fed8d3",
+  "sha256sums": {
+   "sci-aarch64-apple-darwin.tar.gz": "fa4b0eddcacb89e3e5eaeb52ea6a30ffb3f35e26f94d1cee311d3514e027ac89",
+   "sci-aarch64-unknown-linux-gnu.tar.gz": "7d970a81b73e412792b3f30c81fa4c2771c176654f5df7b76f7012ab1b0b7a84",
+   "sci-x86_64-apple-darwin.tar.gz": "2266849a229159e1144fdda47d702258b5d168b5d684c546f91e1e5b4903f4f2",
+   "sci-x86_64-unknown-linux-gnu.tar.gz": "5619210786e8362f0b179adef542254c95e1e59b25a1e9ef148d749d617245f4",
+   "sci-aarch64-apple-darwin.mcpb": "008f8ad036890a3a223123bb2bc9dc5886557c61e585fcd20459e2dc65cfb8a5",
+   "sci-aarch64-unknown-linux-gnu.mcpb": "a912ed8d52ab3ff8d1c97392dae81ca3f876c2596547705fd48f5c03a3f34533",
+   "sci-x86_64-apple-darwin.mcpb": "f15b490fc063e364c538a27511d505092b5c52442b4daf9ba68dfe6d6284a49b",
+   "sci-x86_64-unknown-linux-gnu.mcpb": "aeea3e0c35c8629dd88b5ef5bd80af98ac2b68c1801bd8d69fb000d24549a872"
+  },
+  "models_sha256": {
+   "sci-models-depth1.tar.gz": "f05431d4fa6944e436c27f24797e5e66c9847511058055588ab1677aeace15d9",
+   "sci-models-depth2.tar.gz": "be6df363c92f9736f1c2fc079943525d81293ed85820f9855a92fd7893fae291"
+  },
+  "index_of_the_repository": {
+   "x86_64-unknown-linux-gnu": {
+    "functions": 14399,
+    "files": 1005,
+    "seconds": 21.1
+   },
+   "aarch64-unknown-linux-gnu": {
+    "functions": 14399,
+    "files": 1005,
+    "seconds": 19.0
+   },
+   "aarch64-apple-darwin": {
+    "functions": 14399,
+    "files": 1005,
+    "seconds": 30.7
+   },
+   "x86_64-apple-darwin": {
+    "functions": 14399,
+    "files": 1005,
+    "seconds": 66.6
+   },
+   "measured build, on our server": {
+    "functions": 14399,
+    "files": 1005,
+    "seconds": 31.6
+   }
+  }
  }
 }

@@ -118,7 +118,7 @@ Before writing a new function, call sci's find_existing_implementation with your
 Before finishing, call sci's check_diff with base HEAD and head WORKTREE, and read its recommendation.
 ```
 
-Répété hors ligne sur notre serveur, du lancement du script d'installation à la première réponse reçue par l'agent : {n:install.rich.total} sur rich, {n:install.peewee.total} sur peewee, {n:install.sqlglot.total} sur sqlglot, plus le téléchargement ({n:install.download}). Détails dans [docs/RESULTS.md](docs/RESULTS.md) (en anglais).
+Suivi pour de vrai sur notre serveur, téléchargements compris, du lancement de la commande d'installation à la première réponse reçue par l'agent : {n:install.online.rich.total} sur rich, {n:install.online.peewee.total} sur peewee, {n:install.online.sqlglot.total} sur sqlglot. Le serveur télécharge à la vitesse d'un centre de données ; ailleurs, comptez en plus le temps de recevoir {n:install.download}. Détails dans [docs/RESULTS.md](docs/RESULTS.md) (en anglais).
 
 Depuis les sources :
 

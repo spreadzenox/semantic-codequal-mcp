@@ -239,6 +239,8 @@ def rehearse(args, repo, depth, steps):
             seconds, said = timed([*installer, "--depth", "1"], env=env)
         report["steps"]["install_depth1"] = round(seconds, 2)
         report["installer_said"] = [line.replace(str(work), "…") for line in said.strip().splitlines()]
+        # Which executable answered: the one the installer put in place.
+        report["installed_sci_sha256"] = hashlib.sha256((bin_dir / "sci").read_bytes()).hexdigest()
         project = work / "project"
         subprocess.run(["git", "clone", "-q", str(repo), str(project)], check=True, capture_output=True)
         report["python_lines"] = sum(

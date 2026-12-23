@@ -118,7 +118,7 @@ Before writing a new function, call sci's find_existing_implementation with your
 Before finishing, call sci's check_diff with base HEAD and head WORKTREE, and read its recommendation.
 ```
 
-Rehearsed offline on our server, from the start of the install script to the agent's first answer: 3.6 s on rich, 11.6 s on peewee, 16.8 s on sqlglot, plus the download (22 MB). Details in [docs/RESULTS.md](docs/RESULTS.md).
+Followed for real on our server, downloads included, from the start of the install command to the agent's first answer: 4.9 s on rich, 10.9 s on peewee, 20.1 s on sqlglot. The server downloads at datacentre speed; elsewhere, add the time to fetch 22 MB. Details in [docs/RESULTS.md](docs/RESULTS.md).
 
 From source:
 

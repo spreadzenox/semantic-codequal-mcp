@@ -11,7 +11,7 @@ Five sets of measurements, from the most controlled to the closest to real use:
 3. [Hand review](#3-probable-duplicates-read-by-hand): what "probable duplicate" is worth on whole repositories.
 4. [Live agents](#4-live-agents): an agent doing the same tasks with v3.1 and with v3.2.
 5. [Fifty small repositories](#5-fifty-small-repositories-read-finding-by-finding): the top findings on code the author had never seen, read one by one.
-6. [The installation, rehearsed](#6-the-installation-rehearsed): from the install command to an agent's first answer, on three repositories.
+6. [The installation, rehearsed, then run for real](#6-the-installation-rehearsed-then-run-for-real): from the install command to an agent's first answer, on three repositories, and the released executable against the measured one.
 
 Then [time and memory](#time-and-memory), [what went wrong](#what-went-wrong-on-the-way), [limits](#limits) and [how to reproduce](#reproduce).
 
@@ -215,9 +215,9 @@ What this says:
 
 The verdict and the reason written for each finding quote the code of the repositories read, and are not published. Counts: `docs/research/data/v3.2/outreach_reading.json`.
 
-## 6. The installation, rehearsed
+## 6. The installation, rehearsed, then run for real
 
-The release files are not online yet, so the installation was rehearsed instead of timed for real. `release/v3.2/rehearse_install.py` packs the measured binary as the release archive of this machine, then follows the three steps of the [Install page](https://codequal.jpesquet.tech/en/install/) as they are printed, in an empty home directory and a fresh clone: `install.sh` in its offline mode (the same digest checks, the files copied instead of downloaded), `sci init --client claude`, `sci models status`. It then starts the MCP server the way the `.mcp.json` it wrote says, and asks it for an existing implementation of a function of the repository.
+Before the release files were online, the installation was rehearsed. `release/v3.2/rehearse_install.py` packs the measured binary as the release archive of this machine, then follows the three steps of the [Install page](https://codequal.jpesquet.tech/en/install/) as they are printed, in an empty home directory and a fresh clone: `install.sh` in its offline mode (the same digest checks, the files copied instead of downloaded), `sci init --client claude`, `sci models status`. It then starts the MCP server the way the `.mcp.json` it wrote says, and asks it for an existing implementation of a function of the repository.
 
 | | rich | peewee | sqlglot |
 |---|---|---|---|
@@ -235,7 +235,22 @@ Two things the rehearsal shows that are not successes. Until `.sci-gate.toml` is
 
 Depth 2 was rehearsed on {n:install.d2.repo}: after installing the encoder, `sci index --depth 2` encoded every function in {n:install.d2.index}, printing its progress each minute. A new server was then asked, at depth 2, for a draft the index had never seen (the function searched before, under another name): the answer came {n:install.d2.first} after the server was started, compared by meaning, with the function first; that wait is the encoder loading. The next search took {n:install.d2.second}.
 
-Not covered: the download itself, macOS, a real agent (section 4 has real agents, with the server already configured), and the three other clients, whose configuration `sci init` writes and the tests check, but through which no server was started here. Report: `docs/research/data/v3.2/install_rehearsal.json`.
+Report: `docs/research/data/v3.2/install_rehearsal.json`.
+
+**With the real download.** Once version {n:version} was published, the same script ran step 1 exactly as the Install page prints it (`--online`: the script fetched from the site, the executable and the models from the release), from the same server, again in an empty home directory and a fresh clone:
+
+| | rich | peewee | sqlglot |
+|---|---|---|---|
+| `install.sh`, downloads included | {n:install.online.rich.install} | {n:install.online.peewee.install} | {n:install.online.sqlglot.install} |
+| `sci init`: configuration, rules file and index | {n:install.online.rich.connect} | {n:install.online.peewee.connect} | {n:install.online.sqlglot.connect} |
+| First answer: server start, handshake, tool list, search | {n:install.online.rich.first} | {n:install.online.peewee.first} | {n:install.online.sqlglot.first} |
+| **From the install command to the first answer** | **{n:install.online.rich.total}** | **{n:install.online.peewee.total}** | **{n:install.online.sqlglot.total}** |
+
+The server downloads at datacentre speed, so these figures say that the published files install and answer, not how long a home connection takes: for that, add the time to fetch {n:install.download}. The {n:install.online.calls} calls of the first days were played again; none answered `UNKNOWN`, and the slowest took {n:install.online.slowest_call}. At depth 2 on {n:install.d2.repo}, fetching and installing the encoder took {n:install.online.d2.install}, `sci index --depth 2` {n:install.online.d2.index}, and the first search of a new server, for a draft the index had never seen, came after {n:install.online.d2.first}, compared by meaning, with the function first. Report: `docs/research/data/v3.2/install_online.json`.
+
+**The released executable against the measured one.** Every figure of this page was measured on a build made on our server. The executables of the release are built by the workflow of the repository (`.github/workflows/release.yml`) from the same sources, on other machines; each indexes the repository once before it is attached, and the four of them (Linux and macOS, x86_64 and arm64) count the same functions in the same files as the measured build. The x86_64 Linux one, which the run above installed, was then given the blind search of section 2 again, with a depth-2 index it built from scratch: {n:released.blind.d0.top10} at depth 0, {n:released.blind.d1.top10} at depth 1 and {n:released.blind.d2.top10} at depth 2 in the first ten. Search by search, {n:released.blind.same} give the same rank, the same first result with the same score and the same number of results as the measured build; the comparison leaves out {n:released.blind.d2.not_by_meaning} depth-2 search that was answered without the encoder, which had not loaded in time (the case described in section 2; this answer still listed the original, sixth). Report: `docs/research/data/v3.2/blind_released.json`.
+
+Not covered: a slow connection, a real agent (section 4 has real agents, with the server already configured), and the three other clients, whose configuration `sci init` writes and the tests check, but through which no server was started here. On macOS nothing was run beyond the workflow's own check (the executable starts and indexes the repository), and the arm64 Linux executable was not measured either.
 
 ## Time and memory
 

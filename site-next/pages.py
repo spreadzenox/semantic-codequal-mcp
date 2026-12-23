@@ -449,6 +449,7 @@ RESULTS_FR = (
 <li><b>Les analyses de dépôt entier consomment de la mémoire.</b> Jusqu’à {n:memory.scan_d2} au niveau 2 sur {n:memory.lines} lignes. En session normale, le serveur reste sous {n:latency.d2.memory}.</li>
 <li><b>Les alertes de coût sont le côté faible.</b> Les règles reconnaissent une forme sans connaître la taille des données : sur de petits dépôts, aucune des {n:field.costly.read} alertes lues ne méritait d’être signalée à un mainteneur.</li>
 <li><b>Petits échantillons.</b> Trois dépôts, quelques dizaines de modifications : assez pour voir le sens de l’effet, pas pour un chiffre à la décimale.</li>
+<li><b>Mesuré sur Linux.</b> Les chiffres viennent d’un binaire construit sur notre serveur. Celui que vous téléchargez est construit par GitHub à partir des mêmes sources : sa version Linux x86_64, rejouée sur la recherche à l’aveugle, donne les mêmes réponses ({n:released.blind.same} recherches identiques). Les versions macOS démarrent et indexent un dépôt, rien de plus n’a été mesuré dessus.</li>
 </ul>
 </section>"""
 )
@@ -572,6 +573,7 @@ RESULTS_EN = (
 <li><b>Whole-repository scans use memory.</b> Up to {n:memory.scan_d2} at depth 2 on {n:memory.lines} lines. In a normal session the server stays under {n:latency.d2.memory}.</li>
 <li><b>Cost alerts are the weak side.</b> The rules match a shape without knowing the size of the data: on small repositories, none of the {n:field.costly.read} alerts read was worth reporting to a maintainer.</li>
 <li><b>Small samples.</b> Three repositories, a few dozen changes: enough to see which way the effect goes, not for a figure to the decimal.</li>
+<li><b>Measured on Linux.</b> The figures come from an executable built on our server. The one you download is built by GitHub from the same sources: its x86_64 Linux version, given the blind search again, returns the same answers ({n:released.blind.same} searches identical). The macOS versions start and index a repository; nothing more was measured on them.</li>
 </ul>
 </section>"""
 )
@@ -742,20 +744,19 @@ DEPTH_EN = (
 
 
 def install_table(lang: str) -> str:
-    """Seconds of the rehearsed installation, one row per repository."""
+    """Seconds of the installation run from the published files, one row per repository."""
     fr = lang == "fr"
     return table(
-        "Répétition hors ligne de l’installation, sur notre serveur"
-        if fr
-        else "Offline rehearsal of the installation, on our server",
+        "L’installation suivie pour de vrai, sur notre serveur" if fr else "The installation followed for real, on our server",
         ("Dépôt", "Lignes de Python", "Installation", "<code>sci init</code>, index compris", "Première réponse", "Total")
         if fr
         else ("Repository", "Lines of Python", "Install", "<code>sci init</code>, index included", "First answer", "Total"),
         [
             (
                 repo,
-                *(f"{{n:install.{repo}.{key}}}" for key in ("lines", "install", "connect", "first")),
-                f"**{{n:install.{repo}.total}}**",
+                f"{{n:install.{repo}.lines}}",
+                *(f"{{n:install.online.{repo}.{key}}}" for key in ("install", "connect", "first")),
+                f"**{{n:install.online.{repo}.total}}**",
             )
             for repo in ("rich", "peewee", "sqlglot")
         ],
@@ -802,11 +803,11 @@ sci init --client claude     # ou codex, cursor, opencode</pre>
 <section>
 <div class="kicker">Mesuré</div>
 <h2>Combien de temps cela prend</h2>
-<p>Nous avons répété ces trois étapes sur notre serveur, dans un dossier personnel vide, avec les fichiers de la version copiés au lieu d’être téléchargés. Du lancement du script d’installation à la première réponse reçue par l’agent :</p>
+<p>Nous avons suivi ces trois étapes sur notre serveur, dans un dossier personnel vide, avec la commande telle qu’elle est imprimée plus haut, téléchargements compris. Du lancement de la commande d’installation à la première réponse reçue par l’agent :</p>
 {install:table}
-<p>À cela s’ajoute le téléchargement, que cette répétition ne fait pas : {n:install.download} en tout. Les deux minutes du titre tiennent donc dès que la connexion dépasse {n:install.min_mbit} Mbit/s.</p>
-<p>La même répétition joue ensuite les premiers jours d’un agent, par le serveur MCP : une recherche avant d’écrire, une vérification après avoir écrit un doublon, les mêmes appels après un commit, puis une nouvelle session. L’index construit par <code>sci init</code> continue de servir : sci relit seulement les fichiers qui ont changé depuis. Sur les {n:install.calls} appels de ces trois dépôts, le plus lent a pris {n:install.slowest_call}, et le plus lent juste après un commit {n:install.slowest_after_commit}. Après un gros changement de branche, <code>sci index</code> remet l’index à jour ({n:install.sqlglot.refresh} sur sqlglot).</p>
-<p class="fine">Le script de cette répétition est dans le dépôt : <code>release/v3.2/rehearse_install.py</code>.</p>
+<p>Notre serveur télécharge à la vitesse d’un centre de données ; ailleurs, il faut compter le temps de recevoir {n:install.download}. Avant la publication, les mêmes étapes sans aucun téléchargement avaient pris {n:install.sqlglot.total} sur le plus gros des trois dépôts : les deux minutes du titre tiennent donc dès que la connexion dépasse {n:install.min_mbit} Mbit/s.</p>
+<p>Le même script joue ensuite les premiers jours d’un agent, par le serveur MCP : une recherche avant d’écrire, une vérification après avoir écrit un doublon, les mêmes appels après un commit, puis une nouvelle session. L’index construit par <code>sci init</code> continue de servir : sci relit seulement les fichiers qui ont changé depuis. Sur les {n:install.calls} appels de ces trois dépôts, le plus lent a pris {n:install.slowest_call}, et le plus lent juste après un commit {n:install.slowest_after_commit}. Après un gros changement de branche, <code>sci index</code> remet l’index à jour ({n:install.sqlglot.refresh} sur sqlglot).</p>
+<p class="fine">Ces derniers chiffres viennent de la répétition faite avant la publication, sur le binaire mesuré ; rejoués avec le binaire publié, les mêmes appels ont pris au plus {n:install.online.slowest_call}. Le script est dans le dépôt : <code>release/v3.2/rehearse_install.py</code>.</p>
 </section>
 
 <section>
@@ -856,11 +857,11 @@ sci init --client claude     # or codex, cursor, opencode</pre>
 <section>
 <div class="kicker">Measured</div>
 <h2>How long it takes</h2>
-<p>We rehearsed these three steps on our server, in an empty home directory, with the release files copied instead of downloaded. From the start of the install script to the first answer the agent receives:</p>
+<p>We followed these three steps on our server, in an empty home directory, with the command as it is printed above, downloads included. From the start of the install command to the first answer the agent receives:</p>
 {install:table}
-<p>The download comes on top, and this rehearsal does not do it: {n:install.download} in all. The two minutes of the title therefore hold on any connection faster than {n:install.min_mbit} Mbit/s.</p>
-<p>The same rehearsal then plays an agent’s first days, through the MCP server: a search before writing, a check after writing a duplicate, the same calls after a commit, then a new session. The index built by <code>sci init</code> keeps serving: sci reads again only the files that changed since. Of the {n:install.calls} calls on these three repositories, the slowest took {n:install.slowest_call}, and the slowest right after a commit {n:install.slowest_after_commit}. After a large branch switch, <code>sci index</code> brings the index up to date ({n:install.sqlglot.refresh} on sqlglot).</p>
-<p class="fine">The script of this rehearsal is in the repository: <code>release/v3.2/rehearse_install.py</code>.</p>
+<p>Our server downloads at datacentre speed; elsewhere, add the time to fetch {n:install.download}. Before the release, the same steps with no download at all had taken {n:install.sqlglot.total} on the largest of the three repositories: the two minutes of the title therefore hold on any connection faster than {n:install.min_mbit} Mbit/s.</p>
+<p>The same script then plays an agent’s first days, through the MCP server: a search before writing, a check after writing a duplicate, the same calls after a commit, then a new session. The index built by <code>sci init</code> keeps serving: sci reads again only the files that changed since. Of the {n:install.calls} calls on these three repositories, the slowest took {n:install.slowest_call}, and the slowest right after a commit {n:install.slowest_after_commit}. After a large branch switch, <code>sci index</code> brings the index up to date ({n:install.sqlglot.refresh} on sqlglot).</p>
+<p class="fine">These last figures come from the rehearsal made before the release, on the measured build; played again with the released executable, the same calls took {n:install.online.slowest_call} at most. The script is in the repository: <code>release/v3.2/rehearse_install.py</code>.</p>
 </section>
 
 <section>

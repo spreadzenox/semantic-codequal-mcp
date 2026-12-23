@@ -698,6 +698,64 @@ def install(f: Figures) -> None:
         )
 
 
+def install_online(f: Figures) -> None:
+    """The same steps once the release was published: the page's command, downloads included."""
+    name = "install_online.json"
+    runs = f.read(name, "repositories")
+    for repo, run in runs.items():
+        where = f"{name}: repositories.{repo}"
+        f.duration(f"install.online.{repo}.install", run["steps"]["install_depth1"], f"{where}.steps.install_depth1")
+        f.duration(f"install.online.{repo}.connect", run["steps"]["connect"], f"{where}.steps.connect")
+        f.duration(f"install.online.{repo}.first", run["steps"]["first_answer"], f"{where}.steps.first_answer")
+        f.duration(
+            f"install.online.{repo}.total", run["install_to_first_answer_seconds"], f"{where}.install_to_first_answer_seconds"
+        )
+    calls = [
+        (row["seconds"], repo, key) for repo, run in runs.items() for key, row in run["calls"].items() if "depth2" not in key
+    ]
+    f.number("install.online.calls", len(calls), 0, f"{name}: repositories.*.calls, depth 2 apart")
+    slowest = max(calls)
+    f.duration("install.online.slowest_call", slowest[0], f"{name}: repositories.{slowest[1]}.calls.{slowest[2]}.seconds")
+    passed = [repo for repo, run in runs.items() if run["passed"]]
+    f.of("install.online.passed", len(passed), len(runs), f"{name}: repositories.*.passed")
+    longest = max(run["install_to_first_answer_seconds"] for run in runs.values())
+    f.duration("install.online.longest", longest, f"{name}: the largest install_to_first_answer_seconds")
+    deep = [(repo, run) for repo, run in runs.items() if "index_depth2" in run["steps"]]
+    for repo, run in deep[:1]:
+        where = f"{name}: repositories.{repo}"
+        f.duration("install.online.d2.install", run["steps"]["install_depth2"], f"{where}.steps.install_depth2")
+        f.duration("install.online.d2.index", run["steps"]["index_depth2"], f"{where}.steps.index_depth2")
+        f.duration(
+            "install.online.d2.first", run["calls"]["first_search_at_depth2"]["seconds"], f"{where}.calls.first_search_at_depth2"
+        )
+
+
+def released(f: Figures) -> None:
+    """The executable of the release (built by the workflow) against the build every figure was measured on."""
+    name, measured = "blind_released.json", "blind_again.json"
+    same = total = 0
+    for depth in ("0", "1", "2"):
+        cell = f.read(name, "depths", depth)
+        for rank, found in zip((1, 5, 10), cell["top_1_5_10"], strict=True):
+            f.of(f"released.blind.d{depth}.top{rank}", found, cell["n"], f"{name}: depths.{depth}.top_1_5_10")
+        before = {row["task_id"]: row for row in f.read(measured, "depths", depth, "rows")}
+        for row in cell["rows"]:
+            other = before[row["task_id"]]
+            # At depth 2, a search answered before the encoder was ready is not the comparison meant here.
+            if depth == "2" and not (row["by_meaning"] and other["by_meaning"]):
+                continue
+            total += 1
+            same += all(row[key] == other[key] for key in ("rank", "first", "first_score", "candidates"))
+    f.of("released.blind.same", same, total, f"{name} against {measured}: rank, first result, its score and the number listed")
+    rows = f.read(name, "depths", "2", "rows")
+    f.number(
+        "released.blind.d2.not_by_meaning",
+        sum(1 for row in rows if not row["by_meaning"]),
+        0,
+        f"{name}: depths.2.rows not compared by meaning",
+    )
+
+
 def main() -> None:
     global DATA
     if "--data" in sys.argv:  # another directory of reports, to rehearse a build
@@ -718,6 +776,8 @@ def main() -> None:
         abstention,
         field,
         install,
+        install_online,
+        released,
     ):
         section(figures)
     (HERE / "numbers.json").write_text(json.dumps(figures.out, indent=1, sort_keys=True, ensure_ascii=False) + "\n")

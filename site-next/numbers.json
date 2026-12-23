@@ -1934,6 +1934,101 @@
   "fr": "2",
   "source": "install_rehearsal.json: download bits / (120 s - slowest total), rounded up"
  },
+ "install.online.calls": {
+  "en": "27",
+  "fr": "27",
+  "source": "install_online.json: repositories.*.calls, depth 2 apart"
+ },
+ "install.online.d2.first": {
+  "en": "5.2 s",
+  "fr": "5,2 s",
+  "source": "install_online.json: repositories.rich.calls.first_search_at_depth2"
+ },
+ "install.online.d2.index": {
+  "en": "3 min 33 s",
+  "fr": "3 min 33 s",
+  "source": "install_online.json: repositories.rich.steps.index_depth2"
+ },
+ "install.online.d2.install": {
+  "en": "20.9 s",
+  "fr": "20,9 s",
+  "source": "install_online.json: repositories.rich.steps.install_depth2"
+ },
+ "install.online.longest": {
+  "en": "20.1 s",
+  "fr": "20,1 s",
+  "source": "install_online.json: the largest install_to_first_answer_seconds"
+ },
+ "install.online.passed": {
+  "en": "3 of 3",
+  "fr": "3 sur 3",
+  "source": "install_online.json: repositories.*.passed"
+ },
+ "install.online.peewee.connect": {
+  "en": "8.3 s",
+  "fr": "8,3 s",
+  "source": "install_online.json: repositories.peewee.steps.connect"
+ },
+ "install.online.peewee.first": {
+  "en": "0.5 s",
+  "fr": "0,5 s",
+  "source": "install_online.json: repositories.peewee.steps.first_answer"
+ },
+ "install.online.peewee.install": {
+  "en": "2.0 s",
+  "fr": "2,0 s",
+  "source": "install_online.json: repositories.peewee.steps.install_depth1"
+ },
+ "install.online.peewee.total": {
+  "en": "10.9 s",
+  "fr": "10,9 s",
+  "source": "install_online.json: repositories.peewee.install_to_first_answer_seconds"
+ },
+ "install.online.rich.connect": {
+  "en": "2.7 s",
+  "fr": "2,7 s",
+  "source": "install_online.json: repositories.rich.steps.connect"
+ },
+ "install.online.rich.first": {
+  "en": "0.2 s",
+  "fr": "0,2 s",
+  "source": "install_online.json: repositories.rich.steps.first_answer"
+ },
+ "install.online.rich.install": {
+  "en": "1.9 s",
+  "fr": "1,9 s",
+  "source": "install_online.json: repositories.rich.steps.install_depth1"
+ },
+ "install.online.rich.total": {
+  "en": "4.9 s",
+  "fr": "4,9 s",
+  "source": "install_online.json: repositories.rich.install_to_first_answer_seconds"
+ },
+ "install.online.slowest_call": {
+  "en": "0.8 s",
+  "fr": "0,8 s",
+  "source": "install_online.json: repositories.peewee.calls.check_of_the_commit.seconds"
+ },
+ "install.online.sqlglot.connect": {
+  "en": "18.1 s",
+  "fr": "18,1 s",
+  "source": "install_online.json: repositories.sqlglot.steps.connect"
+ },
+ "install.online.sqlglot.first": {
+  "en": "0.5 s",
+  "fr": "0,5 s",
+  "source": "install_online.json: repositories.sqlglot.steps.first_answer"
+ },
+ "install.online.sqlglot.install": {
+  "en": "1.6 s",
+  "fr": "1,6 s",
+  "source": "install_online.json: repositories.sqlglot.steps.install_depth1"
+ },
+ "install.online.sqlglot.total": {
+  "en": "20.1 s",
+  "fr": "20,1 s",
+  "source": "install_online.json: repositories.sqlglot.install_to_first_answer_seconds"
+ },
  "install.peewee.connect": {
   "en": "10.2 s",
   "fr": "10,2 s",
@@ -2308,6 +2403,61 @@
   "en": "9 min 14 s",
   "fr": "9 min 14 s",
   "source": "memory.json: depths.2.find_duplicates[0].seconds"
+ },
+ "released.blind.d0.top1": {
+  "en": "9 of 50",
+  "fr": "9 sur 50",
+  "source": "blind_released.json: depths.0.top_1_5_10"
+ },
+ "released.blind.d0.top10": {
+  "en": "12 of 50",
+  "fr": "12 sur 50",
+  "source": "blind_released.json: depths.0.top_1_5_10"
+ },
+ "released.blind.d0.top5": {
+  "en": "11 of 50",
+  "fr": "11 sur 50",
+  "source": "blind_released.json: depths.0.top_1_5_10"
+ },
+ "released.blind.d1.top1": {
+  "en": "9 of 50",
+  "fr": "9 sur 50",
+  "source": "blind_released.json: depths.1.top_1_5_10"
+ },
+ "released.blind.d1.top10": {
+  "en": "12 of 50",
+  "fr": "12 sur 50",
+  "source": "blind_released.json: depths.1.top_1_5_10"
+ },
+ "released.blind.d1.top5": {
+  "en": "11 of 50",
+  "fr": "11 sur 50",
+  "source": "blind_released.json: depths.1.top_1_5_10"
+ },
+ "released.blind.d2.not_by_meaning": {
+  "en": "1",
+  "fr": "1",
+  "source": "blind_released.json: depths.2.rows not compared by meaning"
+ },
+ "released.blind.d2.top1": {
+  "en": "46 of 50",
+  "fr": "46 sur 50",
+  "source": "blind_released.json: depths.2.top_1_5_10"
+ },
+ "released.blind.d2.top10": {
+  "en": "50 of 50",
+  "fr": "50 sur 50",
+  "source": "blind_released.json: depths.2.top_1_5_10"
+ },
+ "released.blind.d2.top5": {
+  "en": "48 of 50",
+  "fr": "48 sur 50",
+  "source": "blind_released.json: depths.2.top_1_5_10"
+ },
+ "released.blind.same": {
+  "en": "149 of 149",
+  "fr": "149 sur 149",
+  "source": "blind_released.json against blind_again.json: rank, first result, its score and the number listed"
  },
  "review.d1.other.dup": {
   "en": "1 of 15",
