@@ -64,6 +64,71 @@
   "fr": "12",
   "source": "agent_abstention.json: depths.*.trials"
  },
+ "action.elsewhere": {
+  "en": "1 of 40",
+  "fr": "1 sur 40",
+  "source": "measurements.json: action_trial.unreadable_files_elsewhere"
+ },
+ "action.elsewhere.files": {
+  "en": "2 of 124",
+  "fr": "2 sur 124",
+  "source": "measurements.json: action_trial.unreadable_files_elsewhere: files of that repository"
+ },
+ "action.files": {
+  "en": "1,010",
+  "fr": "1 010",
+  "source": "measurements.json: action_trial.repository.files"
+ },
+ "action.functions": {
+  "en": "14,439",
+  "fr": "14 439",
+  "source": "measurements.json: action_trial.repository.functions"
+ },
+ "action.linux.index": {
+  "en": "45.9 s",
+  "fr": "45,9 s",
+  "source": "measurements.json: action_trial.runs[-1].ubuntu-22.04.sci_index_seconds"
+ },
+ "action.linux.index_slowest": {
+  "en": "57.9 s",
+  "fr": "57,9 s",
+  "source": "measurements.json: action_trial.runs.*.ubuntu-22.04.sci_index_seconds, the largest"
+ },
+ "action.linux.step": {
+  "en": "1 min 01 s",
+  "fr": "1 min 01 s",
+  "source": "measurements.json: action_trial.runs[-1].ubuntu-22.04.step_seconds"
+ },
+ "action.linux.step_timed_out": {
+  "en": "2 min 06 s",
+  "fr": "2 min 06 s",
+  "source": "measurements.json: action_trial.runs: the one that timed out"
+ },
+ "action.macos.index": {
+  "en": "14.0 s",
+  "fr": "14,0 s",
+  "source": "measurements.json: action_trial.runs[-1].macos-15.sci_index_seconds"
+ },
+ "action.macos.step": {
+  "en": "18.0 s",
+  "fr": "18,0 s",
+  "source": "measurements.json: action_trial.runs[-1].macos-15.step_seconds"
+ },
+ "action.retry.calls": {
+  "en": "8",
+  "fr": "8",
+  "source": "measurements.json: action_trial.retry_after_timeout.calls"
+ },
+ "action.runs": {
+  "en": "6",
+  "fr": "6",
+  "source": "measurements.json: action_trial.runs"
+ },
+ "action.unreadable": {
+  "en": "13",
+  "fr": "13",
+  "source": "measurements.json: action_trial.repository.unreadable_files"
+ },
  "agents.all.depth1.by_run": {
   "en": "9, 5, 5, 6, 5, 6",
   "fr": "9, 5, 5, 6, 5, 6",

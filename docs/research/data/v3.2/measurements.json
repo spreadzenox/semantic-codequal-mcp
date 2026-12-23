@@ -528,5 +528,118 @@
     "seconds": 31.6
    }
   }
+ },
+ "action_trial": {
+  "how": "The published action run on throwaway pull requests of the development repository (a private copy of this one, Rust and Python), on the GitHub-hosted runners ubuntu-22.04 and macos-15, depth 1, 2026-12-23 21:58 to 22:21 UTC. The change adds one file holding a copy of `shorten` of bench/depth_eval/publish.py. 'excluded' is a base branch whose .sci-gate.toml lists the files sci cannot read under `exclude`; 'as it is' has no such file. Verdict and reason are those of the check_diff answer the action wrote; step_seconds is the duration of the action's step as GitHub reports it; sci_index_seconds is what `sci index` printed. The runs are in the order they were made.",
+  "repository": {
+   "functions": 14439,
+   "files": 1010,
+   "unreadable_files": 13,
+   "unreadable": "10 Rust files the Rust frontend does not lower, 3 Python fixtures written to be invalid"
+  },
+  "runs": [
+   {
+    "action": "v3.2.0",
+    "base": "as it is",
+    "ubuntu-22.04": {
+     "verdict": "UNKNOWN",
+     "reason": "INCOMPLETE_COVERAGE",
+     "step_seconds": 123
+    },
+    "macos-15": {
+     "verdict": "UNKNOWN",
+     "reason": "INCOMPLETE_COVERAGE",
+     "step_seconds": 18
+    }
+   },
+   {
+    "action": "f919a58: summary names the unreadable files",
+    "base": "as it is",
+    "ubuntu-22.04": {
+     "verdict": "UNKNOWN",
+     "reason": "INCOMPLETE_COVERAGE",
+     "step_seconds": 48
+    },
+    "macos-15": {
+     "verdict": "UNKNOWN",
+     "reason": "INCOMPLETE_COVERAGE",
+     "step_seconds": 18
+    }
+   },
+   {
+    "action": "f919a58: summary names the unreadable files",
+    "base": "excluded",
+    "ubuntu-22.04": {
+     "verdict": "UNKNOWN",
+     "reason": "TIMEOUT",
+     "step_seconds": 126
+    },
+    "macos-15": {
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "step_seconds": 16
+    }
+   },
+   {
+    "action": "ac45bf9: sci index first",
+    "base": "as it is",
+    "ubuntu-22.04": {
+     "verdict": "UNKNOWN",
+     "reason": "INCOMPLETE_COVERAGE",
+     "step_seconds": 63,
+     "sci_index_seconds": 56.8
+    },
+    "macos-15": {
+     "verdict": "UNKNOWN",
+     "reason": "INCOMPLETE_COVERAGE",
+     "step_seconds": 19,
+     "sci_index_seconds": 14.7
+    }
+   },
+   {
+    "action": "ac45bf9: sci index first",
+    "base": "excluded",
+    "ubuntu-22.04": {
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "step_seconds": 63,
+     "sci_index_seconds": 57.9
+    },
+    "macos-15": {
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "step_seconds": 18,
+     "sci_index_seconds": 13.8
+    }
+   },
+   {
+    "action": "v3 (ac45bf9), as the README documents it",
+    "base": "excluded",
+    "ubuntu-22.04": {
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "step_seconds": 61,
+     "sci_index_seconds": 45.9
+    },
+    "macos-15": {
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "step_seconds": 18,
+     "sci_index_seconds": 14.0
+    }
+   }
+  ],
+  "retry_after_timeout": {
+   "how": "On our server, with the released x86_64 Linux executable, a fresh clone of the published repository and `index_repository` given 6 seconds: eight calls in a row, each answering TIMEOUT with the same 2 files analysed. Then, with `index_timeout_ms = 5000` in .sci-gate.toml on the base: `sci index` (63.1 s, the server busy), `index_repository` of the base and of the head (1.9 s and 2.2 s, PASS), `check_diff` (2.4 s, WARN, complete).",
+   "calls": 8,
+   "calls_that_progressed": 0
+  },
+  "unreadable_files_elsewhere": {
+   "how": "From the raw scans of other repositories, which are not published (50 small repositories and 8 trending ones): the 40 whose get_analysis_coverage answered in full, 36 small and 4 trending. The repository with unreadable files is one of the small ones.",
+   "repositories": 40,
+   "with_unreadable_files": 1,
+   "its_unreadable_files": 2,
+   "its_files": 124
+  }
  }
 }

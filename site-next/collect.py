@@ -756,6 +756,40 @@ def released(f: Figures) -> None:
     )
 
 
+def action(f: Figures) -> None:
+    """The GitHub Action tried on pull requests, on hosted runners."""
+    name = "measurements.json"
+    trial = f.read(name, "action_trial")
+    where = f"{name}: action_trial"
+    f.number("action.functions", trial["repository"]["functions"], 0, f"{where}.repository.functions")
+    f.number("action.files", trial["repository"]["files"], 0, f"{where}.repository.files")
+    f.number("action.unreadable", trial["repository"]["unreadable_files"], 0, f"{where}.repository.unreadable_files")
+    f.number("action.runs", len(trial["runs"]), 0, f"{where}.runs")
+    last = trial["runs"][-1]
+    for runner, key in (("ubuntu-22.04", "linux"), ("macos-15", "macos")):
+        f.duration(f"action.{key}.step", last[runner]["step_seconds"], f"{where}.runs[-1].{runner}.step_seconds")
+        f.duration(f"action.{key}.index", last[runner]["sci_index_seconds"], f"{where}.runs[-1].{runner}.sci_index_seconds")
+    slow = [run["ubuntu-22.04"]["sci_index_seconds"] for run in trial["runs"] if "sci_index_seconds" in run["ubuntu-22.04"]]
+    f.duration("action.linux.index_slowest", max(slow), f"{where}.runs.*.ubuntu-22.04.sci_index_seconds, the largest")
+    timed_out = next(run for run in trial["runs"] if run["ubuntu-22.04"]["reason"] == "TIMEOUT")
+    f.duration("action.linux.step_timed_out", timed_out["ubuntu-22.04"]["step_seconds"], f"{where}.runs: the one that timed out")
+    retry = trial["retry_after_timeout"]
+    f.number("action.retry.calls", retry["calls"], 0, f"{where}.retry_after_timeout.calls")
+    elsewhere = trial["unreadable_files_elsewhere"]
+    f.of(
+        "action.elsewhere",
+        elsewhere["with_unreadable_files"],
+        elsewhere["repositories"],
+        f"{where}.unreadable_files_elsewhere",
+    )
+    f.of(
+        "action.elsewhere.files",
+        elsewhere["its_unreadable_files"],
+        elsewhere["its_files"],
+        f"{where}.unreadable_files_elsewhere: files of that repository",
+    )
+
+
 def main() -> None:
     global DATA
     if "--data" in sys.argv:  # another directory of reports, to rehearse a build
@@ -778,6 +812,7 @@ def main() -> None:
         install,
         install_online,
         released,
+        action,
     ):
         section(figures)
     (HERE / "numbers.json").write_text(json.dumps(figures.out, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
