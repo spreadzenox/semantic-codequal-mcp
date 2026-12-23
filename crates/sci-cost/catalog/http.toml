@@ -1,0 +1,238 @@
+schema = 3
+language = "python"
+package = "http-clients"
+versions = ">=1.0.0"
+
+[[entry]]
+id = "http.requests.get"
+symbol = "requests.get"
+receiver = "-"
+bind = { b = "payload_bytes" }
+source = "https://requests.readthedocs.io/en/latest/api/"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "no_retry", "flag(follow_redirects,false)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b"
+db_roundtrips = "0"
+http_roundtrips = "1"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.requests.get.redirects"
+symbol = "requests.get"
+receiver = "-"
+bind = { b = "payload_bytes", r = "result_rows" }
+source = "https://requests.readthedocs.io/en/latest/user/quickstart/"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "no_retry", "flag(follow_redirects,true)", "bounded_payload"]
+kind = "estimate"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b"
+db_roundtrips = "0"
+http_roundtrips = "3"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.requests.post"
+symbol = "requests.post"
+receiver = "-"
+bind = { b = "payload_bytes" }
+source = "https://requests.readthedocs.io/en/latest/api/"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "no_retry", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b"
+db_roundtrips = "0"
+http_roundtrips = "1"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.requests.session.request"
+symbol = "requests.Session.request"
+receiver = "requests.Session"
+bind = { b = "payload_bytes" }
+source = "https://requests.readthedocs.io/en/latest/api/#requests.Session.request"
+preconditions = ["target_exact", "exact_type(arg0,requests.Session)", "no_retry", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b"
+db_roundtrips = "0"
+http_roundtrips = "1"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.requests.retry.bounded"
+symbol = "requests.get"
+receiver = "-"
+bind = { b = "payload_bytes", t = "trip_count" }
+source = "https://requests.readthedocs.io/en/latest/user/advanced/#session-objects"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "flag(retry_enabled,true)", "bounded_payload"]
+kind = "estimate"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b*t"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b*t"
+db_roundtrips = "0"
+http_roundtrips = "t"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.requests.response.content"
+symbol = "requests.Response.content"
+receiver = "requests.Response"
+bind = { b = "payload_bytes" }
+source = "https://requests.readthedocs.io/en/latest/api/#requests.Response.content"
+preconditions = ["target_exact", "exact_type(arg0,requests.Response)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.requests.response.json"
+symbol = "requests.Response.json"
+receiver = "requests.Response"
+bind = { b = "payload_bytes" }
+source = "https://requests.readthedocs.io/en/latest/api/#requests.Response.json"
+preconditions = ["target_exact", "exact_type(arg0,requests.Response)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.httpx.get"
+symbol = "httpx.get"
+receiver = "-"
+bind = { b = "payload_bytes" }
+source = "https://www.python-httpx.org/api/"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "no_retry", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b"
+db_roundtrips = "0"
+http_roundtrips = "1"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.httpx.post"
+symbol = "httpx.post"
+receiver = "-"
+bind = { b = "payload_bytes" }
+source = "https://www.python-httpx.org/api/"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "no_retry", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b"
+db_roundtrips = "0"
+http_roundtrips = "1"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.httpx.client.request"
+symbol = "httpx.Client.request"
+receiver = "httpx.Client"
+bind = { b = "payload_bytes" }
+source = "https://www.python-httpx.org/api/#client"
+preconditions = ["target_exact", "exact_type(arg0,httpx.Client)", "no_retry", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b"
+db_roundtrips = "0"
+http_roundtrips = "1"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.httpx.stream.progressive"
+symbol = "httpx.stream"
+receiver = "-"
+bind = { b = "payload_bytes" }
+source = "https://www.python-httpx.org/advanced/responses/"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "no_retry", "flag(retain_content,false)", "bounded_payload"]
+kind = "upper"
+result = "stream"
+retained = "0"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "4096"
+alloc_volume_bytes = "4096"
+db_roundtrips = "0"
+http_roundtrips = "1"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.urllib.urlopen"
+symbol = "urllib.request.urlopen"
+receiver = "-"
+bind = { b = "payload_bytes" }
+source = "https://docs.python.org/3.12/library/urllib.request.html#urllib.request.urlopen"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "no_retry", "bounded_payload"]
+kind = "upper"
+result = "stream"
+retained = "0"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "4096"
+alloc_volume_bytes = "4096"
+db_roundtrips = "0"
+http_roundtrips = "1"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "http.urllib.response.read"
+symbol = "http.client.HTTPResponse.read"
+receiver = "http.client.HTTPResponse"
+bind = { b = "payload_bytes" }
+source = "https://docs.python.org/3.12/library/http.client.html#http.client.HTTPResponse.read"
+preconditions = ["target_exact", "exact_type(arg0,http.client.HTTPResponse)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "b"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "2*b"
+alloc_volume_bytes = "b"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

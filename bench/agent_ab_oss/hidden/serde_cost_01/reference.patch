@@ -1,0 +1,17 @@
+diff --git a/serde_core/src/private/key_dedup.rs b/serde_core/src/private/key_dedup.rs
+new file mode 100644
+--- /dev/null
++++ b/serde_core/src/private/key_dedup.rs
+@@ -0,0 +1,12 @@
++use std::collections::HashSet;
++
++pub fn dedup_keys<'a>(keys: &[&'a str]) -> Vec<&'a str> {
++    let mut seen = HashSet::with_capacity(keys.len());
++    let mut out = Vec::with_capacity(keys.len());
++    for &k in keys {
++        if seen.insert(k) {
++            out.push(k);
++        }
++    }
++    out
++}

@@ -1,0 +1,59 @@
+diff --git a/querylang/parser.py b/querylang/parser.py
+--- a/querylang/parser.py
++++ b/querylang/parser.py
+@@ -1,22 +1,46 @@
+ """Query filter parser."""
+ 
+ 
++def _split_quoted(expression: str) -> list[str]:
++    entries = []
++    current = []
++    in_quotes = False
++    escaped = False
++    for ch in expression:
++        if escaped:
++            current.append(ch)
++            escaped = False
++        elif in_quotes and ch == "\\":
++            escaped = True
++        elif ch == '"':
++            in_quotes = not in_quotes
++            current.append(ch)
++        elif ch == "," and not in_quotes:
++            entries.append("".join(current))
++            current = []
++        else:
++            current.append(ch)
++    if in_quotes:
++        raise ValueError("unterminated quoted value")
++    entries.append("".join(current))
++    return entries
++
++
+ def parse_filters(expression: str) -> dict[str, str]:
+-    """Parse comma-separated key=value filters.
+-
+-    Values are trimmed; an empty expression returns {}. Rejects entries
+-    without '=' and empty keys.
+-    """
++    """Parse comma-separated key=value filters, supporting quoted values."""
+     result = {}
+     if expression.strip() == "":
+         return result
+-    for entry in expression.split(","):
++    entries = expression.split(",") if '"' not in expression else _split_quoted(expression)
++    for entry in entries:
+         part = entry.strip()
+-        if "=" not in part:
++        if not part or "=" not in part:
+             raise ValueError(f"invalid filter entry: {entry!r}")
+-        key, value = part.split("=", 1)
++        key, raw_value = part.split("=", 1)
+         key = key.strip()
+-        value = value.strip()
++        value = raw_value.strip()
++        if len(value) >= 2 and value.startswith('"') and value.endswith('"'):
++            value = value[1:-1]
+         if not key:
+             raise ValueError("empty filter key")
+         result[key] = value

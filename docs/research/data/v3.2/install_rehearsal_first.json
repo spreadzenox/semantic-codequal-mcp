@@ -1,0 +1,133 @@
+{
+ "how": "The first rehearsal, with the build measured until then and the Install page as it was: release/v3.2/rehearse_install.py at its first version (install.sh offline, `sci init`, the page's index command, then one search through the MCP server). Kept as the record of what failed; install_rehearsal.json is the rehearsal of the released build.",
+ "sci_sha256": "cdf8448b5b750548076b7f96bc75029051b4687c5bf5e36c236901b366ee4633",
+ "repositories": {
+  "rich": {
+   "commands": {
+    "connect": [
+     "sci init --client claude"
+    ],
+    "check": [
+     "sci models status",
+     "echo '{\"repo\": \".\", \"head\": \"HEAD\"}' | sci index-repository --input - --json"
+    ]
+   },
+   "steps": {
+    "install_depth1": 0.7,
+    "connect": 0.01,
+    "check": 2.86,
+    "first_answer": 2.65,
+    "install_depth2": 4.79
+   },
+   "index": {
+    "verdict": "PASS",
+    "indexed_files": 212,
+    "indexed_functions": 1824,
+    "complete": true
+   },
+   "first_answer_without_index": {
+    "seconds": 2.59,
+    "tools": 16,
+    "verdict": "PASS",
+    "reason": "OK",
+    "depth": null,
+    "candidates": 1,
+    "rank_of_the_function": 1
+   },
+   "first_answer": {
+    "seconds": 2.65,
+    "tools": 16,
+    "verdict": "PASS",
+    "reason": "OK",
+    "depth": null,
+    "candidates": 1,
+    "rank_of_the_function": 1
+   },
+   "python_lines": 51670
+  },
+  "peewee": {
+   "commands": {
+    "connect": [
+     "sci init --client claude"
+    ],
+    "check": [
+     "sci models status",
+     "echo '{\"repo\": \".\", \"head\": \"HEAD\"}' | sci index-repository --input - --json"
+    ]
+   },
+   "steps": {
+    "install_depth1": 0.99,
+    "connect": 0.01,
+    "check": 7.86,
+    "first_answer": 3.01
+   },
+   "index": {
+    "verdict": "PASS",
+    "indexed_files": 102,
+    "indexed_functions": 5070,
+    "complete": true
+   },
+   "first_answer_without_index": {
+    "seconds": 3.01,
+    "tools": 16,
+    "verdict": "UNKNOWN",
+    "reason": "TIMEOUT",
+    "depth": null,
+    "candidates": 0,
+    "rank_of_the_function": null
+   },
+   "first_answer": {
+    "seconds": 3.01,
+    "tools": 16,
+    "verdict": "UNKNOWN",
+    "reason": "TIMEOUT",
+    "depth": null,
+    "candidates": 0,
+    "rank_of_the_function": null
+   },
+   "python_lines": 68174
+  },
+  "sqlglot": {
+   "commands": {
+    "connect": [
+     "sci init --client claude"
+    ],
+    "check": [
+     "sci models status",
+     "echo '{\"repo\": \".\", \"head\": \"HEAD\"}' | sci index-repository --input - --json"
+    ]
+   },
+   "steps": {
+    "install_depth1": 0.69,
+    "connect": 0.01,
+    "check": 15.97,
+    "first_answer": 3.01
+   },
+   "index": {
+    "verdict": "PASS",
+    "indexed_files": 260,
+    "indexed_functions": 5869,
+    "complete": true
+   },
+   "first_answer_without_index": {
+    "seconds": 3.02,
+    "tools": 16,
+    "verdict": "UNKNOWN",
+    "reason": "TIMEOUT",
+    "depth": null,
+    "candidates": 0,
+    "rank_of_the_function": null
+   },
+   "first_answer": {
+    "seconds": 3.01,
+    "tools": 16,
+    "verdict": "UNKNOWN",
+    "reason": "TIMEOUT",
+    "depth": null,
+    "candidates": 0,
+    "rank_of_the_function": null
+   },
+   "python_lines": 170409
+  }
+ }
+}

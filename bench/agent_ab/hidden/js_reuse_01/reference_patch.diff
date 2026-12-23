@@ -1,0 +1,13 @@
+diff --git a/src/refunds.js b/src/refunds.js
+--- a/src/refunds.js
++++ b/src/refunds.js
+@@ -1,3 +1,8 @@
++import { formatMinorUnits } from "./money.js";
++
+ export function formatRefundMinorUnits(minorUnits, currency = "USD") {
+-  throw new Error("formatRefundMinorUnits is not implemented");
++  if (!Number.isInteger(minorUnits)) {
++    throw new TypeError("minorUnits must be an integer");
++  }
++  return `(${formatMinorUnits(Math.abs(minorUnits), currency)})`;
+ }

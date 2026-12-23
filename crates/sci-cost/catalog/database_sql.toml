@@ -1,0 +1,148 @@
+schema = 3
+language = "go"
+package = "database/sql"
+versions = ">=1.22.0,<2.0.0"
+
+[[entry]]
+id = "gosql.db.query"
+symbol = "DB.Query"
+receiver = "*sql.DB"
+bind = { r = "result_rows" }
+source = "https://pkg.go.dev/database/sql#DB.Query"
+preconditions = ["target_exact", "exact_type(arg0,sql.DB)", "flag(pool_warm,true)", "no_retry"]
+kind = "estimate"
+result = "stream"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "gosql.db.query_context"
+symbol = "DB.QueryContext"
+receiver = "*sql.DB"
+bind = { r = "result_rows" }
+source = "https://pkg.go.dev/database/sql#DB.QueryContext"
+preconditions = ["target_exact", "exact_type(arg0,sql.DB)", "flag(pool_warm,true)", "no_retry"]
+kind = "estimate"
+result = "stream"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "gosql.db.query_row_context"
+symbol = "DB.QueryRowContext"
+receiver = "*sql.DB"
+bind = { r = "result_rows" }
+source = "https://pkg.go.dev/database/sql#DB.QueryRowContext"
+preconditions = ["target_exact", "exact_type(arg0,sql.DB)", "flag(pool_warm,true)", "no_retry"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "1"
+
+[[entry]]
+id = "gosql.db.exec_context"
+symbol = "DB.ExecContext"
+receiver = "*sql.DB"
+bind = { r = "rows(arg0)" }
+source = "https://pkg.go.dev/database/sql#DB.ExecContext"
+preconditions = ["target_exact", "exact_type(arg0,sql.DB)", "flag(pool_warm,true)", "no_retry"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "gosql.stmt.query_context"
+symbol = "Stmt.QueryContext"
+receiver = "*sql.Stmt"
+bind = { r = "result_rows" }
+source = "https://pkg.go.dev/database/sql#Stmt.QueryContext"
+preconditions = ["target_exact", "exact_type(arg0,sql.Stmt)", "flag(prepared,true)", "no_retry"]
+kind = "estimate"
+result = "stream"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "gosql.rows.next"
+symbol = "Rows.Next"
+receiver = "*sql.Rows"
+bind = { r = "result_rows" }
+source = "https://pkg.go.dev/database/sql#Rows.Next"
+preconditions = ["target_exact", "exact_type(arg0,sql.Rows)", "flag(driver_buffered,true)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "gosql.rows.scan"
+symbol = "Rows.Scan"
+receiver = "*sql.Rows"
+bind = { c = "cols(arg0)", w = "width(arg0)" }
+source = "https://pkg.go.dev/database/sql#Rows.Scan"
+preconditions = ["target_exact", "exact_type(arg0,sql.Rows)", "flag(driver_buffered,true)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "c*w"
+peak_ram_bytes = "w"
+alloc_volume_bytes = "w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "gosql.rows.close"
+symbol = "Rows.Close"
+receiver = "*sql.Rows"
+bind = { n = "trip_count" }
+source = "https://pkg.go.dev/database/sql#Rows.Close"
+preconditions = ["target_exact", "exact_type(arg0,sql.Rows)", "flag(driver_buffered,true)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

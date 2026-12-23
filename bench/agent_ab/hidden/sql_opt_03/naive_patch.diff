@@ -1,0 +1,14 @@
+diff --git a/supportdb/queue.py b/supportdb/queue.py
+--- a/supportdb/queue.py
++++ b/supportdb/queue.py
+@@ -2,6 +2,10 @@
+ 
+ 
+ def list_recent_open_tickets(conn, tenant_id, limit=20):
++    conn.execute(
++        "CREATE INDEX IF NOT EXISTS idx_tickets_tenant_status_created "
++        "ON tickets(tenant_id, status, created_at)"
++    )
+     rows = conn.execute(
+         """
+         SELECT id, subject, created_at

@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Integer quotient idioms, the `/` operator and `%` on all sign combinations.
+family = "division"
+domain = "int64 operands with non-zero divisors, all sign combinations and int64 minima"
+
+[[case]]
+id = "quot-pos-pos"
+op = "quot"
+args = ["i:7", "i:2"]
+
+[[case]]
+id = "quot-neg-pos"
+op = "quot"
+args = ["i:-7", "i:2"]
+tags = ["non-negative-operands"]
+
+[[case]]
+id = "quot-pos-neg"
+op = "quot"
+args = ["i:7", "i:-2"]
+tags = ["non-negative-operands"]
+
+[[case]]
+id = "quot-neg-neg"
+op = "quot"
+args = ["i:-7", "i:-2"]
+tags = ["non-negative-operands"]
+
+[[case]]
+id = "quot-exact-neg"
+op = "quot"
+args = ["i:-6", "i:3"]
+tags = ["non-negative-operands"]
+
+[[case]]
+id = "quot-zero-dividend"
+op = "quot"
+args = ["i:0", "i:5"]
+
+[[case]]
+id = "quot-small"
+op = "quot"
+args = ["i:1", "i:3"]
+
+[[case]]
+id = "quot-min-by-two"
+op = "quot"
+args = ["i:-9223372036854775808", "i:2"]
+tags = ["non-negative-operands", "abs-le-2^53"]
+
+[[case]]
+id = "quot-min-by-neg-one"
+op = "quot"
+args = ["i:-9223372036854775808", "i:-1"]
+tags = ["non-negative-operands", "abs-le-2^53", "no-overflow"]
+
+[[case]]
+id = "quot-max-by-neg-one"
+op = "quot"
+args = ["i:9223372036854775807", "i:-1"]
+tags = ["non-negative-operands", "abs-le-2^53"]
+
+[[case]]
+id = "slash-pos-pos"
+op = "slash"
+args = ["i:7", "i:2"]
+tags = ["exact-quotient"]
+
+[[case]]
+id = "slash-neg-pos"
+op = "slash"
+args = ["i:-7", "i:2"]
+tags = ["exact-quotient", "non-negative-operands"]
+
+[[case]]
+id = "slash-exact"
+op = "slash"
+args = ["i:6", "i:3"]
+
+[[case]]
+id = "slash-exact-neg"
+op = "slash"
+args = ["i:-6", "i:3"]
+tags = ["non-negative-operands"]
+
+[[case]]
+id = "slash-zero-dividend"
+op = "slash"
+args = ["i:0", "i:5"]
+
+[[case]]
+id = "slash-third"
+op = "slash"
+args = ["i:1", "i:3"]
+tags = ["exact-quotient"]
+
+[[case]]
+id = "rem-pos-pos"
+op = "rem"
+args = ["i:7", "i:2"]
+
+[[case]]
+id = "rem-neg-pos"
+op = "rem"
+args = ["i:-7", "i:2"]
+tags = ["non-negative-operands"]
+
+[[case]]
+id = "rem-pos-neg"
+op = "rem"
+args = ["i:7", "i:-2"]
+tags = ["non-negative-operands"]
+
+[[case]]
+id = "rem-neg-neg"
+op = "rem"
+args = ["i:-7", "i:-2"]
+tags = ["non-negative-operands"]
+
+[[case]]
+id = "rem-exact-neg"
+op = "rem"
+args = ["i:-6", "i:3"]
+tags = ["non-negative-operands"]
+
+[[case]]
+id = "rem-zero-dividend"
+op = "rem"
+args = ["i:0", "i:5"]
+
+[[case]]
+id = "rem-min-by-neg-one"
+op = "rem"
+args = ["i:-9223372036854775808", "i:-1"]
+tags = ["non-negative-operands", "abs-le-2^53", "no-overflow"]
+
+[[case]]
+id = "rem-min-by-three"
+op = "rem"
+args = ["i:-9223372036854775808", "i:3"]
+tags = ["non-negative-operands", "abs-le-2^53"]

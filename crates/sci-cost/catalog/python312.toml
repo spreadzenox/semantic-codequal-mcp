@@ -1,0 +1,526 @@
+schema = 3
+language = "python"
+package = "cpython"
+versions = ">=3.12.0,<3.13.0"
+
+[[entry]]
+id = "py312.list.len.cached"
+symbol = "builtins.len"
+receiver = "builtins.list"
+bind = { n = "len(arg0)" }
+source = "https://github.com/python/cpython/blob/v3.12.0/Objects/listobject.c"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "le(n,256)", "cached_small_int"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.list.append.amortized"
+symbol = "list.append"
+receiver = "builtins.list"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#mutable-sequence-types"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "flag(amortized,true)", "flag(capacity_known,false)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "8*(n+1)"
+alloc_volume_bytes = "8"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.list.append.realloc"
+symbol = "list.append"
+receiver = "builtins.list"
+bind = { n = "len(arg0)" }
+source = "https://github.com/python/cpython/blob/v3.12.0/Objects/listobject.c"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "flag(amortized,false)", "flag(realloc_required,true)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.list.pop0"
+symbol = "list.pop"
+receiver = "builtins.list"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#mutable-sequence-types"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "gt(n,0)", "flag(index_zero,true)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "8*n"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.list.insert"
+symbol = "list.insert"
+receiver = "builtins.list"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#mutable-sequence-types"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "le(n,1000000)", "flag(index_valid,true)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "8*(n+1)"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.list.index"
+symbol = "list.index"
+receiver = "builtins.list"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#mutable-sequence-types"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "le(n,1000000)", "flag(value_present,false)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.list.contains"
+symbol = "list.__contains__"
+receiver = "builtins.list"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/reference/expressions.html#membership-test-operations"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "le(n,1000000)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.list.sort.pure"
+symbol = "list.sort"
+receiver = "builtins.list"
+bind = { n = "len(arg0)" }
+source = "https://github.com/python/cpython/blob/v3.12.0/Objects/listobject.c"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "pure_callback", "flag(overloaded_comparator,false)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n*log2(max(2,n))"
+peak_ram_bytes = "8*n"
+alloc_volume_bytes = "4*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.list.sort.overloaded"
+symbol = "list.sort"
+receiver = "builtins.list"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/howto/sorting.html"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "flag(overloaded_comparator,true)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n*n"
+peak_ram_bytes = "8*n"
+alloc_volume_bytes = "4*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.list.slice.copy"
+symbol = "list.__getitem__"
+receiver = "builtins.list"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#common-sequence-operations"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "le(n,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.str.concat"
+symbol = "str.__add__"
+receiver = "builtins.str"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#text-sequence-type-str"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "exact_type(arg1,builtins.str)", "le(n,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "n+m"
+[entry.cost]
+cpu_ops = "n+m"
+peak_ram_bytes = "2*(n+m)"
+alloc_volume_bytes = "n+m"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.str.join"
+symbol = "str.join"
+receiver = "builtins.str"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#str.join"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "exact_type(arg1,builtins.list)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "n+m"
+[entry.cost]
+cpu_ops = "n+m"
+peak_ram_bytes = "2*(n+m)"
+alloc_volume_bytes = "n+m"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.str.split"
+symbol = "str.split"
+receiver = "builtins.str"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#str.split"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "le(n,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.str.find"
+symbol = "str.find"
+receiver = "builtins.str"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#str.find"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "exact_type(arg1,builtins.str)", "le(n,1000000)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.str.encode"
+symbol = "str.encode"
+receiver = "builtins.str"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#str.encode"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "n*w"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "2*n*w"
+alloc_volume_bytes = "n*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.set.lookup"
+symbol = "set.__contains__"
+receiver = "builtins.set"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#set-types-set-frozenset"
+preconditions = ["target_exact", "exact_type(arg0,builtins.set)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.set.lookup.collision"
+symbol = "set.__contains__"
+receiver = "builtins.set"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#set-types-set-frozenset"
+preconditions = ["target_exact", "exact_type(arg0,builtins.set)", "flag(hash_collision,true)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.set.add"
+symbol = "set.add"
+receiver = "builtins.set"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#set.add"
+preconditions = ["target_exact", "exact_type(arg0,builtins.set)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "16*(n+1)"
+alloc_volume_bytes = "8"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.set.union"
+symbol = "set.union"
+receiver = "builtins.set"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#set.union"
+preconditions = ["target_exact", "exact_type(arg0,builtins.set)", "exact_type(arg1,builtins.set)", "le(n,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "16*(n+m)"
+[entry.cost]
+cpu_ops = "n+m"
+peak_ram_bytes = "32*(n+m)"
+alloc_volume_bytes = "16*(n+m)"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.set.copy"
+symbol = "set.copy"
+receiver = "builtins.set"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#set.copy"
+preconditions = ["target_exact", "exact_type(arg0,builtins.set)", "le(n,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "16*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "32*n"
+alloc_volume_bytes = "16*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.dict.lookup"
+symbol = "dict.__getitem__"
+receiver = "builtins.dict"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#mapping-types-dict"
+preconditions = ["target_exact", "exact_type(arg0,builtins.dict)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.dict.insert"
+symbol = "dict.__setitem__"
+receiver = "builtins.dict"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#dict.__setitem__"
+preconditions = ["target_exact", "exact_type(arg0,builtins.dict)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "32*(n+1)"
+alloc_volume_bytes = "16"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.dict.copy"
+symbol = "dict.copy"
+receiver = "builtins.dict"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/stdtypes.html#dict.copy"
+preconditions = ["target_exact", "exact_type(arg0,builtins.dict)", "le(n,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "32*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "64*n"
+alloc_volume_bytes = "32*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.sorted.pure"
+symbol = "builtins.sorted"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/functions.html#sorted"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "pure_callback", "flag(overloaded_comparator,false)"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n*log2(max(2,n))"
+peak_ram_bytes = "24*n"
+alloc_volume_bytes = "16*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.sum"
+symbol = "builtins.sum"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/functions.html#sum"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "flag(exact_integers,true)", "le(n,1000000)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.any"
+symbol = "builtins.any"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/functions.html#any"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "flag(short_circuit,true)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.all"
+symbol = "builtins.all"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://docs.python.org/3.12/library/functions.html#all"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "flag(short_circuit,true)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.itertools.product.small"
+symbol = "itertools.product"
+receiver = "-"
+bind = { n = "len(arg0)", k = "kw(repeat)", r = "result_rows" }
+source = "https://docs.python.org/3.12/library/itertools.html#itertools.product"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "le(k,4)", "bounded_payload"]
+kind = "upper"
+result = "stream"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "8*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "py312.itertools.product.large"
+symbol = "itertools.product"
+receiver = "-"
+bind = { n = "len(arg0)", k = "kw(repeat)", r = "result_rows" }
+source = "https://github.com/python/cpython/blob/v3.12.0/Modules/itertoolsmodule.c"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "gt(k,4)"]
+kind = "estimate"
+result = "stream"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "8*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

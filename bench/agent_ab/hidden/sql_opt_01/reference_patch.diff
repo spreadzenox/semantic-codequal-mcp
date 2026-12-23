@@ -1,0 +1,29 @@
+diff --git a/shopdb/reports.py b/shopdb/reports.py
+--- a/shopdb/reports.py
++++ b/shopdb/reports.py
+@@ -3,15 +3,14 @@
+ 
+ def list_order_summaries(conn):
+     rows = conn.execute(
+-        "SELECT id, customer_id, total_cents FROM orders ORDER BY id"
++        """
++        SELECT o.id, c.name AS customer_name, o.total_cents
++        FROM orders AS o
++        JOIN customers AS c ON c.id = o.customer_id
++        ORDER BY o.id
++        """
+     ).fetchall()
+-    summaries = []
+-    for order_id, customer_id, total_cents in rows:
+-        customer = conn.execute(
+-            "SELECT name FROM customers WHERE id = ?", (customer_id,)
+-        ).fetchone()
+-        name = customer[0] if customer is not None else "unknown"
+-        summaries.append(
+-            {"order_id": order_id, "customer_name": name, "total_cents": total_cents}
+-        )
+-    return summaries
++    return [
++        {"order_id": row[0], "customer_name": row[1], "total_cents": row[2]}
++        for row in rows
++    ]

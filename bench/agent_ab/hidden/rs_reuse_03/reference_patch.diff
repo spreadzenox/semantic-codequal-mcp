@@ -1,0 +1,11 @@
+diff --git a/src/tags.rs b/src/tags.rs
+--- a/src/tags.rs
++++ b/src/tags.rs
+@@ -1,3 +1,6 @@
++use crate::slug::slugify;
++
+ pub fn tag_slug(label: &str) -> Result<String, String> {
+-    Err("tag slug not implemented".to_string())
++    let slug = slugify(label)?;
++    Ok(format!("tag-{}", slug))
+ }

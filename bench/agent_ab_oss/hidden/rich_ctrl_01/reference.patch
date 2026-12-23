@@ -1,0 +1,15 @@
+diff --git a/rich/padding_util.py b/rich/padding_util.py
+new file mode 100644
+--- /dev/null
++++ b/rich/padding_util.py
+@@ -0,0 +1,10 @@
++from __future__ import annotations
++
++
++def clamp_padding(value: int, maximum: int = 16) -> int:
++    upper = max(0, maximum)
++    if value < 0:
++        return 0
++    if value > upper:
++        return upper
++    return value

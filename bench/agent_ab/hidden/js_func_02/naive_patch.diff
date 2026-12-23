@@ -1,0 +1,31 @@
+diff --git a/src/discounts.js b/src/discounts.js
+--- a/src/discounts.js
++++ b/src/discounts.js
+@@ -1,12 +1,24 @@
+-export function applyDiscounts(cart) {
+-  const subtotal = cart.reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
++export function applyDiscounts(cart, options = {}) {
++  const { maxDiscountCents = null } = options;
++  if (maxDiscountCents !== null && (!Number.isInteger(maxDiscountCents) || maxDiscountCents < 0)) {
++    throw new RangeError("maxDiscountCents must be a non-negative integer");
++  }
++  let subtotal = 0;
++  for (let index = 0; index < cart.length; index += 1) {
++    subtotal = cart
++      .slice(0, index + 1)
++      .reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
++  }
+   let rate = 0;
+   if (subtotal >= 20000) {
+     rate = 10;
+   } else if (subtotal >= 10000) {
+     rate = 5;
+   }
+-  const discountCents = Math.floor((subtotal * rate) / 100);
++  let discountCents = Math.floor((subtotal * rate) / 100);
++  if (maxDiscountCents !== null) {
++    discountCents = Math.min(discountCents, maxDiscountCents);
++  }
+   return {
+     subtotalCents: subtotal,
+     discountCents,

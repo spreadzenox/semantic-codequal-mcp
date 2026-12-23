@@ -1,0 +1,22 @@
+diff --git a/src/intersect.js b/src/intersect.js
+--- a/src/intersect.js
++++ b/src/intersect.js
+@@ -1,8 +1,15 @@
+ export function commonCodes(left, right) {
+-  const result = [];
++  const rightSet = new Set(right);
++  const seen = new Set();
++  const order = new Map();
++  left.forEach((code, index) => {
++    if (!order.has(code)) order.set(code, index);
++  });
++  let result = [];
+   for (const code of left) {
+-    if (right.includes(code) && !result.includes(code)) {
+-      result.push(code);
++    if (rightSet.has(code) && !seen.has(code)) {
++      seen.add(code);
++      result = [...result, code].sort((a, b) => order.get(a) - order.get(b));
+     }
+   }
+   return result;

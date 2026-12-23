@@ -1,0 +1,44 @@
+diff --git a/tags.go b/tags.go
+--- a/tags.go
++++ b/tags.go
+@@ -1,7 +1,38 @@
+ package textutil
+ 
+-import "errors"
++import (
++	"errors"
++	"strings"
++	"unicode"
++)
++
++func slugLabel(label string) (string, error) {
++	trimmed := strings.ToLower(strings.TrimSpace(label))
++	if trimmed == "" {
++		return "", errors.New("input is empty")
++	}
++	var out strings.Builder
++	dash := false
++	for _, r := range trimmed {
++		if unicode.IsLetter(r) || unicode.IsDigit(r) {
++			out.WriteRune(r)
++			dash = false
++		} else if !dash && out.Len() > 0 {
++			out.WriteByte('-')
++			dash = true
++		}
++	}
++	slug := strings.Trim(out.String(), "-")
++	if slug == "" {
++		return "", errors.New("input has no usable characters")
++	}
++	return slug, nil
++}
+ 
+ func TagSlug(label string) (string, error) {
+-	return "", errors.New("tag slug not implemented")
++	slug, err := slugLabel(label)
++	if err != nil {
++		return "", err
++	}
++	return "tag-" + slug, nil
+ }

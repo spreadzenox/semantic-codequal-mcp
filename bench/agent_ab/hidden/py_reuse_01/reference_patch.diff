@@ -1,0 +1,14 @@
+diff --git a/catalog/variants.py b/catalog/variants.py
+--- a/catalog/variants.py
++++ b/catalog/variants.py
+@@ -1,5 +1,9 @@
+ """Variant-code entry point for the catalog importer."""
++
++from .identifiers import canonicalize_sku
+ 
+ 
+ def variant_code(base_sku: str, size: str) -> str:
+-    raise NotImplementedError("variant_code is not implemented yet")
++    base = canonicalize_sku(base_sku)
++    suffix = canonicalize_sku(size)
++    return f"{base}-{suffix}"

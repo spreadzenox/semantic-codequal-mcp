@@ -1,0 +1,1 @@
+Text slug core.

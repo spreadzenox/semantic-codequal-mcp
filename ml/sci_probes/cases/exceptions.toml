@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Abrupt completion: type, effect order, cleanup via finally/defer/Drop.
+family = "exceptions"
+domain = "single-threaded abrupt completions with ordered effect traces"
+
+[[case]]
+id = "finally-on-error"
+op = "finally_on_error"
+args = []
+
+[[case]]
+id = "cleanup-lifo"
+op = "cleanup_lifo"
+args = []
+
+[[case]]
+id = "finally-override"
+op = "finally_override"
+args = []
+
+[[case]]
+id = "index-in-bounds"
+op = "index_oob"
+args = ["i:1"]
+
+[[case]]
+id = "index-past-end"
+op = "index_oob"
+args = ["i:10"]
+
+[[case]]
+id = "index-negative"
+op = "index_oob"
+args = ["i:-1"]
+tags = ["non-negative-index"]
+
+[[case]]
+id = "parse-error"
+op = "parse_error"
+args = ["s:x"]
+
+[[case]]
+id = "parse-ok"
+op = "parse_error"
+args = ["s:12"]
+
+[[case]]
+id = "arg-order"
+op = "arg_order"
+args = []
+
+[[case]]
+id = "error-in-cleanup"
+op = "error_in_cleanup"
+args = []
+
+[[case]]
+id = "catch-resume"
+op = "catch_resume"
+args = []

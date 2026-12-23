@@ -1,0 +1,30 @@
+diff --git a/analyticsdb/margins.py b/analyticsdb/margins.py
+--- a/analyticsdb/margins.py
++++ b/analyticsdb/margins.py
+@@ -2,14 +2,16 @@
+ 
+ 
+ def customer_totals(conn):
+-    customers = conn.execute(
+-        "SELECT id, name FROM customers ORDER BY id"
++    rows = conn.execute(
++        """
++        SELECT c.id, c.name, COALESCE(SUM(o.total_cents), 0) AS total_cents
++        FROM customers AS c
++        LEFT JOIN orders AS o ON o.customer_id = c.id
++        GROUP BY c.id, c.name
++        ORDER BY c.id
++        """
+     ).fetchall()
+-    result = []
+-    for customer_id, name in customers:
+-        row = conn.execute(
+-            "SELECT COALESCE(SUM(total_cents), 0) FROM orders WHERE customer_id = ?",
+-            (customer_id,),
+-        ).fetchone()
+-        result.append({"customer_id": customer_id, "name": name, "total_cents": row[0]})
+-    return result
++    return [
++        {"customer_id": row[0], "name": row[1], "total_cents": row[2]}
++        for row in rows
++    ]

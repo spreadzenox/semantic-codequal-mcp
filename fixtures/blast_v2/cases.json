@@ -1,0 +1,288 @@
+[
+  {
+    "name": "T1",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        435
+      ]
+    ]
+  },
+  {
+    "name": "T2",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        435
+      ]
+    ]
+  },
+  {
+    "name": "T3-1-2",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    trace_0 = y + 0\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        455
+      ]
+    ]
+  },
+  {
+    "name": "T3-1-4",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    trace_0 = y + 0\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        455
+      ]
+    ]
+  },
+  {
+    "name": "T3-1-6",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    trace_0 = y + 0\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        455
+      ]
+    ]
+  },
+  {
+    "name": "T3-2-2",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    trace_0 = y + 0\n    trace_1 = y + 1\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        475
+      ]
+    ]
+  },
+  {
+    "name": "T3-2-4",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    trace_0 = y + 0\n    trace_1 = y + 1\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        475
+      ]
+    ]
+  },
+  {
+    "name": "T3-2-6",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    trace_0 = y + 0\n    trace_1 = y + 1\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        475
+      ]
+    ]
+  },
+  {
+    "name": "T3-4-2",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    trace_0 = y + 0\n    trace_1 = y + 1\n    trace_2 = y + 2\n    trace_3 = y + 3\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        515
+      ]
+    ]
+  },
+  {
+    "name": "T3-4-4",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    trace_0 = y + 0\n    trace_1 = y + 1\n    trace_2 = y + 2\n    trace_3 = y + 3\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        515
+      ]
+    ]
+  },
+  {
+    "name": "T3-4-6",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    trace_0 = y + 0\n    trace_1 = y + 1\n    trace_2 = y + 2\n    trace_3 = y + 3\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        515
+      ]
+    ]
+  },
+  {
+    "name": "T3-5-2",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    trace_0 = y + 0\n    trace_1 = y + 1\n    trace_2 = y + 2\n    trace_3 = y + 3\n    trace_4 = y + 4\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        535
+      ]
+    ]
+  },
+  {
+    "name": "T3-5-4",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    trace_0 = y + 0\n    trace_1 = y + 1\n    trace_2 = y + 2\n    trace_3 = y + 3\n    trace_4 = y + 4\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        535
+      ]
+    ]
+  },
+  {
+    "name": "T3-5-6",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    trace_0 = y + 0\n    trace_1 = y + 1\n    trace_2 = y + 2\n    trace_3 = y + 3\n    trace_4 = y + 4\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        535
+      ]
+    ]
+  },
+  {
+    "name": "T3-8-2",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    trace_0 = y + 0\n    trace_1 = y + 1\n    trace_2 = y + 2\n    trace_3 = y + 3\n    trace_4 = y + 4\n    trace_5 = y + 5\n    trace_6 = y + 6\n    trace_7 = y + 7\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        595
+      ]
+    ]
+  },
+  {
+    "name": "T3-8-4",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    trace_0 = y + 0\n    trace_1 = y + 1\n    trace_2 = y + 2\n    trace_3 = y + 3\n    trace_4 = y + 4\n    trace_5 = y + 5\n    trace_6 = y + 6\n    trace_7 = y + 7\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        595
+      ]
+    ]
+  },
+  {
+    "name": "T3-8-6",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 17 + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    trace_0 = y + 0\n    trace_1 = y + 1\n    trace_2 = y + 2\n    trace_3 = y + 3\n    trace_4 = y + 4\n    trace_5 = y + 5\n    trace_6 = y + 6\n    trace_7 = y + 7\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        595
+      ]
+    ]
+  },
+  {
+    "name": "T4-int",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = ((y << 4) + y) + 3\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = (o << 3) + m\n    return x, y\n",
+    "gold": [
+      [
+        34,
+        198
+      ],
+      [
+        271,
+        446
+      ]
+    ]
+  },
+  {
+    "name": "inline",
+    "source": "def mix(z):\n    return z * 17 + 3\n\ndef calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = mix(y)\n    j = (i - 8) * (i + 9)\n    k = (j ^ 37) + i\n    l = (k * 21 - j) % 97\n    m = l * k + 12\n    n = (m - l) * j\n    o = (n + 6) ^ l\n    p = o * 8 + m\n    return x, y\n",
+    "gold": [
+      [
+        69,
+        233
+      ],
+      [
+        306,
+        466
+      ]
+    ]
+  },
+  {
+    "name": "OO",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    self.attr0 = x\n    self.attr1 = x\n    self.attr2 = x\n    self.attr3 = x\n    self.attr4 = x\n    self.attr5 = x\n    self.attr6 = x\n    self.attr7 = x\n    self.attr8 = x\n    self.attr9 = x\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    self.attr0 = y\n    self.attr1 = y\n    self.attr2 = y\n    self.attr3 = y\n    self.attr4 = y\n    self.attr5 = y\n    self.attr6 = y\n    self.attr7 = y\n    self.attr8 = y\n    self.attr9 = y\n    return x, y\n",
+    "gold": null
+  },
+  {
+    "name": "external",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    x = read_0(x)\n    x = read_1(x)\n    x = read_2(x)\n    x = read_3(x)\n    x = read_4(x)\n    x = read_5(x)\n    x = read_6(x)\n    x = read_7(x)\n    x = read_8(x)\n    x = read_9(x)\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    y = delete_0(y)\n    y = delete_1(y)\n    y = delete_2(y)\n    y = delete_3(y)\n    y = delete_4(y)\n    y = delete_5(y)\n    y = delete_6(y)\n    y = delete_7(y)\n    y = delete_8(y)\n    y = delete_9(y)\n    return x, y\n",
+    "gold": null
+  },
+  {
+    "name": "constants",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y * 00 + 0\n    j = (i - 0) * (i + 0)\n    k = (j ^ 00) + i\n    l = (k * 00 - j) % 00\n    m = l * k + 00\n    n = (m - l) * j\n    o = (n + 0) ^ l\n    p = o * 0 + m\n    return x, y\n",
+    "gold": null
+  },
+  {
+    "name": "opposite",
+    "source": "def calcul_\u00e9t\u00e9(x, y, self):\n    a = x * 17 + 3\n    b = (a - 8) * (a + 9)\n    c = (b ^ 37) + a\n    d = (c * 21 - b) % 97\n    e = d * c + 12\n    f = (e - d) * b\n    g = (f + 6) ^ d\n    h = g * 8 + e\n    if x is None:\n        raise ValueError('\u00e9t\u00e9')\n    audit(x, y)\n    i = y // 17 - 3\n    j = (i - 8) // (i - 9)\n    k = (j ^ 37) - i\n    l = (k // 21 - j) % 97\n    m = l // k - 12\n    n = (m - l) // j\n    o = (n - 6) ^ l\n    p = o // 8 - m\n    return x, y\n",
+    "gold": null
+  }
+]

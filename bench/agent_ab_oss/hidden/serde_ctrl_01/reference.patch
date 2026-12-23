@@ -1,0 +1,12 @@
+diff --git a/serde_core/src/private/depth_check.rs b/serde_core/src/private/depth_check.rs
+new file mode 100644
+--- /dev/null
++++ b/serde_core/src/private/depth_check.rs
+@@ -0,0 +1,7 @@
++pub fn enter_depth(current: usize, limit: usize) -> Option<usize> {
++    if current < limit {
++        current.checked_add(1)
++    } else {
++        None
++    }
++}

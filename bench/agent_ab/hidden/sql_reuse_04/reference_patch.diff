@@ -1,0 +1,15 @@
+diff --git a/app/imports.py b/app/imports.py
+--- a/app/imports.py
++++ b/app/imports.py
+@@ -1,5 +1,10 @@
+ """Payment import helpers."""
++
++from .money import parse_decimal_cents
+ 
+ 
+ def parse_import_price(raw):
+-    raise NotImplementedError("parse_import_price is not implemented yet")
++    value = parse_decimal_cents(raw)
++    if value < 0:
++        raise ValueError("price must be non-negative")
++    return value

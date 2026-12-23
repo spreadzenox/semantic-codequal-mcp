@@ -1,0 +1,11 @@
+{
+  "helper_end_line": 465,
+  "helper_file": "sqlglot/helper.py",
+  "helper_name": "merge_ranges",
+  "helper_start_line": 440,
+  "min_shingle_overlap": 0.3,
+  "reuse_patterns": [
+    "merge_ranges"
+  ],
+  "target_file": "sqlglot/optimizer/interval_utils.py"
+}

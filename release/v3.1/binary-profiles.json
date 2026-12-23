@@ -1,0 +1,120 @@
+{
+  "schema": "sci-binary-profiles/1",
+  "version": "3.1.0",
+  "commit_base": "c2dd66a",
+  "target_triple": "x86_64-unknown-linux-gnu",
+  "size_limit_bytes": 50000000,
+  "host_glibc": "ldd (Debian GLIBC 2.41-12+deb13u6) 2.41",
+  "benchmark_fixture": "fixtures/m1_5/benchmark.py (default samples)",
+  "recommended_profile": "release",
+  "profiles": {
+    "release": {
+      "cargo_profile": "release",
+      "flags": "opt-level=3 (default), lto=fat, codegen-units=1, strip=symbols",
+      "bytes": 26116736,
+      "under_30mb": true,
+      "under_50mb": true,
+      "sha256": "4a3e17a74d4dde8cbc53914fe790cb7a43c301773850fac60e6c72064c95f64d",
+      "dynamic_libs": [
+        "linux-vdso.so.1",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "/lib64/ld-linux-x86-64.so.2"
+      ],
+      "version_output": "sci 3.1.0",
+      "benchmark": {
+        "functions": 1040,
+        "diff_files": 3,
+        "changed_lines": 3,
+        "initial_index": {
+          "n": 10,
+          "p50_ms": 726.44,
+          "p95_ms": 772.06,
+          "p99_ms": 772.06,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "cold_read": {
+          "n": 10,
+          "p50_ms": 190.69,
+          "p95_ms": 230.05,
+          "p99_ms": 230.05,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "warm_read": {
+          "n": 300,
+          "p50_ms": 15.39,
+          "p95_ms": 20.95,
+          "p99_ms": 23.82,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "warm_diff": {
+          "n": 300,
+          "p50_ms": 97.51,
+          "p95_ms": 108.93,
+          "p99_ms": 118.12,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "peak_child_rss_kib": 37232
+      }
+    },
+    "release-small": {
+      "cargo_profile": "release-small",
+      "flags": "inherits=release, opt-level=z, lto=fat, codegen-units=1, strip=symbols, --no-default-features",
+      "bytes": 18128896,
+      "under_20mb": true,
+      "under_50mb": true,
+      "sha256": "a717bf7ffb974df95777ae77ef5325857da58902d0b19e45ce7f60b7d4906cdd",
+      "dynamic_libs": [
+        "linux-vdso.so.1",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "/lib64/ld-linux-x86-64.so.2"
+      ],
+      "version_output": "sci 3.1.0",
+      "benchmark": {
+        "functions": 1040,
+        "diff_files": 3,
+        "changed_lines": 3,
+        "initial_index": {
+          "n": 10,
+          "p50_ms": 1061.39,
+          "p95_ms": 1470.51,
+          "p99_ms": 1470.51,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "cold_read": {
+          "n": 10,
+          "p50_ms": 259.58,
+          "p95_ms": 645.14,
+          "p99_ms": 645.14,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "warm_read": {
+          "n": 300,
+          "p50_ms": 15.12,
+          "p95_ms": 18.8,
+          "p99_ms": 22.55,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "warm_diff": {
+          "n": 300,
+          "p50_ms": 116.07,
+          "p95_ms": 133.6,
+          "p99_ms": 141.02,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "peak_child_rss_kib": 34148
+      }
+    }
+  }
+}

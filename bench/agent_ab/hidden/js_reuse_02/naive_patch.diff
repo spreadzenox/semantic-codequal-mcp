@@ -1,0 +1,29 @@
+diff --git a/src/tags.js b/src/tags.js
+--- a/src/tags.js
++++ b/src/tags.js
+@@ -1,3 +1,24 @@
++const SEPARATORS = /[^a-z0-9]+/g;
++
++function _normalizeLabel(input) {
++  if (typeof input !== "string") {
++    throw new TypeError("input must be a string");
++  }
++  const trimmed = input.trim().toLowerCase();
++  if (trimmed.length === 0) {
++    throw new RangeError("input is empty");
++  }
++  const collapsed = trimmed
++    .normalize("NFKD")
++    .replace(/[\u0300-\u036f]/g, "")
++    .replace(SEPARATORS, "-")
++    .replace(/^-+|-+$/g, "");
++  if (collapsed.length === 0) {
++    throw new RangeError("input has no usable characters");
++  }
++  return collapsed;
++}
++
+ export function tagSlug(label) {
+-  throw new Error("tagSlug is not implemented");
++  return `tag-${_normalizeLabel(label)}`;
+ }

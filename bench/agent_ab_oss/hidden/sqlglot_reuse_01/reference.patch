@@ -1,0 +1,13 @@
+diff --git a/sqlglot/optimizer/interval_utils.py b/sqlglot/optimizer/interval_utils.py
+new file mode 100644
+--- /dev/null
++++ b/sqlglot/optimizer/interval_utils.py
+@@ -0,0 +1,8 @@
++from __future__ import annotations
++
++from sqlglot.helper import merge_ranges
++
++
++def coalesce_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:
++    """Return sorted, non-overlapping integer intervals."""
++    return merge_ranges(intervals)

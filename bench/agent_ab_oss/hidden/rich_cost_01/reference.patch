@@ -1,0 +1,10 @@
+diff --git a/rich/markup_join.py b/rich/markup_join.py
+new file mode 100644
+--- /dev/null
++++ b/rich/markup_join.py
+@@ -0,0 +1,5 @@
++from __future__ import annotations
++
++
++def render_plain_lines(chunks: list[str], sep: str = "\n") -> str:
++    return sep.join(chunk for chunk in chunks if chunk)

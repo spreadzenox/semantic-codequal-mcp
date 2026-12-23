@@ -1,0 +1,14 @@
+diff --git a/src/summary.js b/src/summary.js
+--- a/src/summary.js
++++ b/src/summary.js
+@@ -1,6 +1,9 @@
+-export function summarizeTransactions(transactions) {
++export function summarizeTransactions(transactions, options = {}) {
++  const { currency = null, includeDeclined = true } = options;
+   const summary = {};
+   for (const txn of transactions) {
++    if (currency !== null && txn.currency !== currency) continue;
++    if (!includeDeclined && txn.status === "declined") continue;
+     const bucket = summary[txn.currency] || { count: 0, totalCents: 0 };
+     bucket.count += 1;
+     bucket.totalCents += txn.amountCents;

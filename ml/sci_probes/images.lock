@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Pinned probe runtimes. Containers are addressed by repository@digest only;
+# tags are informational. Digests are the registry manifest-list digests
+# reported by `docker image inspect --format '{{.RepoDigests}}'` (linux/amd64).
+schema = 1
+
+# Isolation applied to every probe container. `/tmp` is the bounded writable
+# scratch area; the only bind mount is the read-only harness input directory.
+docker_run = [
+  "--rm", "--network", "none", "--read-only", "--cap-drop", "ALL",
+  "--security-opt", "no-new-privileges", "--pids-limit", "128",
+  "--memory", "2g", "--cpus", "2", "--tmpfs", "/tmp:rw,size=256m",
+  "--user", "65534:65534",
+]
+# Docker mounts --tmpfs noexec by default, so compiled harnesses need one extra
+# bounded tmpfs that permits exec (still nosuid,nodev). Nothing else differs.
+compiled_extra = ["--tmpfs", "/work:rw,exec,nosuid,nodev,size=512m"]
+env = ["LANG=C.UTF-8", "LC_ALL=C.UTF-8", "TZ=UTC", "HOME=/tmp"]
+
+[images.python]
+ref = "docker.io/library/python:3.13-alpine"
+digest = "sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d"
+version = "cpython-3.13.18"
+arch = "amd64"
+compressed_size_mb = 17
+
+[images.node]
+ref = "docker.io/library/node:22-bookworm"
+digest = "sha256:0e5f906573693feaa1e21057ebdcfdb5bd5021f050b2dc7c9deceb629c7da2a8"
+version = "node-22.23.3"
+arch = "amd64"
+compressed_size_mb = 427
+
+[images.go]
+ref = "docker.io/library/golang:1.24-alpine"
+digest = "sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191"
+version = "go1.24.13"
+arch = "amd64"
+compressed_size_mb = 84
+
+[images.rust]
+ref = "docker.io/library/rust:1.86-alpine"
+digest = "sha256:661d708cc863ce32007cf46807a72062a80d2944a6fae9e0d83742d2e04d5375"
+version = "rustc 1.86.0 (05f9846f8 2025-03-31)"
+arch = "amd64"
+compressed_size_mb = 318
+
+[profiles.python]
+language = "python"
+image = "python"
+model = "py"
+files = ["python/harness.py"]
+compiled = false
+env = ["PYTHONHASHSEED=0", "PYTHONDONTWRITEBYTECODE=1"]
+command = "python -I -B /in/harness.py /in/cases.tsv"
+flags = ["word-bits=64", "locale=C.UTF-8", "hashseed=0", "cmd=python -I -B"]
+timeout_s = 300
+
+[profiles.javascript]
+language = "javascript"
+image = "node"
+model = "js"
+files = ["javascript/harness.js"]
+compiled = false
+env = []
+command = "node /in/harness.js /in/cases.tsv"
+flags = ["word-bits=64", "locale=C.UTF-8", "module=commonjs", "cmd=node"]
+timeout_s = 300
+
+[profiles.typescript]
+language = "typescript"
+image = "node"
+model = "js"
+files = ["typescript/harness.ts"]
+compiled = false
+env = []
+command = "node --experimental-strip-types --no-warnings /in/harness.ts /in/cases.tsv"
+flags = ["word-bits=64", "locale=C.UTF-8", "module=esm", "ts=node-strip-types", "cmd=node --experimental-strip-types"]
+timeout_s = 300
+
+[profiles.go]
+language = "go"
+image = "go"
+model = "go"
+files = ["go/main.go", "go/go.mod"]
+compiled = true
+env = ["GOCACHE=/work/cache", "GOPATH=/work/gopath", "CGO_ENABLED=0", "GOFLAGS=-trimpath", "GOTOOLCHAIN=local", "GOMAXPROCS=2"]
+command = "mkdir /work/src && cp /in/main.go /in/go.mod /work/src/ && cd /work/src && go build -o /work/probe . && /work/probe /in/cases.tsv"
+flags = ["word-bits=64", "locale=C.UTF-8", "go.mod=go1.24", "cgo=off", "build=-trimpath", "opt=default"]
+timeout_s = 900
+
+[profiles.rust-debug]
+language = "rust"
+image = "rust"
+model = "rust-debug"
+files = ["rust/main.rs"]
+compiled = true
+env = []
+command = "export SCI_RUSTC_VERSION=\"$(rustc --version)\" && rustc --edition 2021 -C opt-level=0 -C debug-assertions=on -C overflow-checks=on -C panic=unwind -o /work/probe /in/main.rs && /work/probe /in/cases.tsv"
+flags = ["word-bits=64", "locale=C.UTF-8", "edition=2021", "opt-level=0", "debug-assertions=on", "overflow-checks=on", "panic=unwind"]
+timeout_s = 900
+
+[profiles.rust-release]
+language = "rust"
+image = "rust"
+model = "rust-release"
+files = ["rust/main.rs"]
+compiled = true
+env = []
+command = "export SCI_RUSTC_VERSION=\"$(rustc --version)\" && rustc --edition 2021 -C opt-level=3 -C debug-assertions=off -C overflow-checks=off -C panic=unwind -o /work/probe /in/main.rs && /work/probe /in/cases.tsv"
+flags = ["word-bits=64", "locale=C.UTF-8", "edition=2021", "opt-level=3", "debug-assertions=off", "overflow-checks=off", "panic=unwind"]
+timeout_s = 900

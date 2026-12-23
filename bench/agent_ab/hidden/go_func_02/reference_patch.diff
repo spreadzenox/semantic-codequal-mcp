@@ -1,0 +1,25 @@
+diff --git a/pricing.go b/pricing.go
+--- a/pricing.go
++++ b/pricing.go
+@@ -1,4 +1,6 @@
+ package pricingengine
++
++import "errors"
+ 
+ type Line struct {
+ 	SKU       string
+@@ -29,5 +31,13 @@
+ }
+ 
+ func ApplyDiscountsCapped(cart []Line, maxDiscountCents int) (Totals, error) {
+-	return Totals{}, nil
++	if maxDiscountCents < 0 {
++		return Totals{}, errors.New("maxDiscountCents must be non-negative")
++	}
++	totals := ApplyDiscounts(cart)
++	if totals.DiscountCents > maxDiscountCents {
++		totals.DiscountCents = maxDiscountCents
++		totals.TotalCents = totals.SubtotalCents - totals.DiscountCents
++	}
++	return totals, nil
+ }

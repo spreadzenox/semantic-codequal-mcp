@@ -1,0 +1,12 @@
+diff --git a/app/stock_report.py b/app/stock_report.py
+--- a/app/stock_report.py
++++ b/app/stock_report.py
+@@ -1,5 +1,7 @@
+ """Stock movement report helpers."""
++
++from .filters import build_date_range_clause
+ 
+ 
+ def inventory_date_filter(start, end):
+-    raise NotImplementedError("inventory_date_filter is not implemented yet")
++    return build_date_range_clause("created_at", start, end)

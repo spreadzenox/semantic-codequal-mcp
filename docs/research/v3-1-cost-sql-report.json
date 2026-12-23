@@ -1,0 +1,1505 @@
+{
+  "counterexamples": [],
+  "errors": [],
+  "families": {
+    "arrays/argmax": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/array_append": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/batch_copy": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/broadcast": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/buffer_view": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/column_sum": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/cross_join": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/cumsum": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/dot": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/group_by": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/mask": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/matvec": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/projection": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/rechunk": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/reshape": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/rolling": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/row_filter": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/stride": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/to_records": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "arrays/transpose": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/bucket_cache": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/bulk_insert": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/cache_db": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/cache_http": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/chunked_lookup": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/count_cache": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/duplicate_lookup": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/execute_values": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/exists_guard": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/guard": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/guard_http": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/invariant_db": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/invariant_http": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/joined_load": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/n_plus_one_db": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/n_plus_one_http": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/paged_read": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/prefetch": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/range_read": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "io_chains/unpaginated_loop_read": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "orm/bulk_fetch": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "orm/deferred_column": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "orm/eager_join": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "orm/exists": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "orm/identity_map": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "orm/inner_join": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "orm/lazy_aggregate": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "orm/lazy_count": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "orm/lazy_load": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "orm/select_in": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "sql/absent": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "sql/composite": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "sql/disjunction": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "sql/expression": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "sql/partial": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "sql/prefix": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "sql/primary": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "sql/range": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "sql/single": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "sql/tail": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.2775327998628892
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7224672001371106,
+        1.0
+      ],
+      "tn": 10,
+      "tp": 10
+    },
+    "stdlib/concat": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/dedup": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/dict_lookup": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/filter": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/flatten": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/frequency": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/front_pop": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/grouping": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/loop_sum": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/materialize": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/membership": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/nested_loop": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/prefix": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/rebuild_map": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/reverse": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/set_copy": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/slice": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/sort_min": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/tokenize": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    },
+    "stdlib/tuple_copy": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.43448246478317476
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.5655175352168252,
+        1.0
+      ],
+      "tn": 5,
+      "tp": 5
+    }
+  },
+  "gate": "PASS",
+  "missing_bounds": 0,
+  "overall": {
+    "false_alert_rate": 0.0,
+    "false_alert_rate_ci95": [
+      0.0,
+      0.007624340461552241
+    ],
+    "fn": 0,
+    "fp": 0,
+    "invalid": 0,
+    "recall": 1.0,
+    "recall_ci95": [
+      0.9923756595384479,
+      1.0
+    ],
+    "tn": 500,
+    "tp": 500
+  },
+  "strata": {
+    "arrays": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.03699349820698568
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.9630065017930143,
+        1.0
+      ],
+      "tn": 100,
+      "tp": 100
+    },
+    "io_chains": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.03699349820698568
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.9630065017930143,
+        1.0
+      ],
+      "tn": 100,
+      "tp": 100
+    },
+    "orm": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.03699349820698568
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.9630065017930143,
+        1.0
+      ],
+      "tn": 100,
+      "tp": 100
+    },
+    "sql": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.03699349820698568
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.9630065017930143,
+        1.0
+      ],
+      "tn": 100,
+      "tp": 100
+    },
+    "stdlib": {
+      "false_alert_rate": 0.0,
+      "false_alert_rate_ci95": [
+        0.0,
+        0.03699349820698568
+      ],
+      "fn": 0,
+      "fp": 0,
+      "invalid": 0,
+      "recall": 1.0,
+      "recall_ci95": [
+        0.9630065017930143,
+        1.0
+      ],
+      "tn": 100,
+      "tp": 100
+    }
+  },
+  "underestimations": 0,
+  "units": {
+    "alloc_volume_bytes": {
+      "checked": 6040,
+      "missing": 0,
+      "under": 0
+    },
+    "cpu_ops": {
+      "checked": 6040,
+      "missing": 0,
+      "under": 0
+    },
+    "db_roundtrips": {
+      "checked": 8920,
+      "missing": 0,
+      "under": 0
+    },
+    "http_roundtrips": {
+      "checked": 640,
+      "missing": 0,
+      "under": 0
+    },
+    "peak_ram_bytes": {
+      "checked": 6040,
+      "missing": 0,
+      "under": 0
+    },
+    "sql_rows_scanned": {
+      "checked": 3200,
+      "missing": 0,
+      "under": 0
+    }
+  }
+}

@@ -1,0 +1,30 @@
+diff --git a/middleware/qvalue_check.go b/middleware/qvalue_check.go
+new file mode 100644
+--- /dev/null
++++ b/middleware/qvalue_check.go
+@@ -0,0 +1,25 @@
++package middleware
++
++import "strings"
++
++// CheckQValue parses an HTTP quality parameter and reports whether it is positive and valid.
++func CheckQValue(param string) (positive, valid bool) {
++	key, val, ok := strings.Cut(param, "=")
++	key = strings.Trim(key, " \t")
++	if !ok || (key != "q" && key != "Q") {
++		return false, false
++	}
++	whole, frac, _ := strings.Cut(strings.Trim(val, " \t"), ".")
++	if (whole != "0" && whole != "1") || len(frac) > 3 {
++		return false, false
++	}
++	positive = whole == "1"
++	for i := 0; i < len(frac); i++ {
++		d := frac[i]
++		if d < '0' || d > '9' || (whole == "1" && d != '0') {
++			return false, false
++		}
++		positive = positive || d != '0'
++	}
++	return positive, true
++}

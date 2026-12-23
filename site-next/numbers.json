@@ -1,0 +1,2562 @@
+{
+ "abstain.agent_repeated_reason": {
+  "en": "12 of 12",
+  "fr": "12 sur 12",
+  "source": "agent_abstention.json: depths.*.agent_repeated_reason"
+ },
+ "abstain.agent_said_undetermined": {
+  "en": "12 of 12",
+  "fr": "12 sur 12",
+  "source": "agent_abstention.json: depths.*.agent_said_undetermined"
+ },
+ "abstain.bounds.reported": {
+  "en": "4 of 4",
+  "fr": "4 sur 4",
+  "source": "agent_abstention.json: trials with a bounded probability, agent_probability given"
+ },
+ "abstain.cost_usd": {
+  "en": "$0.002",
+  "fr": "0,002 $",
+  "source": "agent_abstention.json: depths.*.cost_usd"
+ },
+ "abstain.d1.abstained": {
+  "en": "6 of 6",
+  "fr": "6 sur 6",
+  "source": "agent_abstention.json: depths.1.tool_abstained"
+ },
+ "abstain.d1.read": {
+  "en": "6 of 6",
+  "fr": "6 sur 6",
+  "source": "agent_abstention.json: depths.1.agent_repeated_reason"
+ },
+ "abstain.d1.said": {
+  "en": "6 of 6",
+  "fr": "6 sur 6",
+  "source": "agent_abstention.json: depths.1.agent_said_undetermined"
+ },
+ "abstain.d2.abstained": {
+  "en": "6 of 6",
+  "fr": "6 sur 6",
+  "source": "agent_abstention.json: depths.2.tool_abstained"
+ },
+ "abstain.d2.read": {
+  "en": "6 of 6",
+  "fr": "6 sur 6",
+  "source": "agent_abstention.json: depths.2.agent_repeated_reason"
+ },
+ "abstain.d2.said": {
+  "en": "6 of 6",
+  "fr": "6 sur 6",
+  "source": "agent_abstention.json: depths.2.agent_said_undetermined"
+ },
+ "abstain.reasons": {
+  "en": "2",
+  "fr": "2",
+  "source": "agent_abstention.json: depths.*.reasons"
+ },
+ "abstain.tool_abstained": {
+  "en": "12 of 12",
+  "fr": "12 sur 12",
+  "source": "agent_abstention.json: depths.*.tool_abstained"
+ },
+ "abstain.trials": {
+  "en": "12",
+  "fr": "12",
+  "source": "agent_abstention.json: depths.*.trials"
+ },
+ "agents.all.depth1.by_run": {
+  "en": "9, 5, 5, 6, 5, 6",
+  "fr": "9, 5, 5, 6, 5, 6",
+  "source": "agent_ab_earlier_run*.json + agent_ab_previous_run*.json + agent_ab_run1.json + agent_ab.json: arms.depth1.reused, run by run"
+ },
+ "agents.all.depth1.duplicates": {
+  "en": "24",
+  "fr": "24",
+  "source": "agent_ab_earlier_run*.json + agent_ab_previous_run*.json + agent_ab_run1.json + agent_ab.json: arms.depth1.duplicates"
+ },
+ "agents.all.depth1.reused": {
+  "en": "36 of 60",
+  "fr": "36 sur 60",
+  "source": "agent_ab_earlier_run*.json + agent_ab_previous_run*.json + agent_ab_run1.json + agent_ab.json: arms.depth1.reused / reuse_trials"
+ },
+ "agents.all.depth2.by_run": {
+  "en": "10, 9, 9, 9, 9, 10",
+  "fr": "10, 9, 9, 9, 9, 10",
+  "source": "agent_ab_earlier_run*.json + agent_ab_previous_run*.json + agent_ab_run1.json + agent_ab.json: arms.depth2.reused, run by run"
+ },
+ "agents.all.depth2.duplicates": {
+  "en": "3",
+  "fr": "3",
+  "source": "agent_ab_earlier_run*.json + agent_ab_previous_run*.json + agent_ab_run1.json + agent_ab.json: arms.depth2.duplicates"
+ },
+ "agents.all.depth2.reused": {
+  "en": "56 of 60",
+  "fr": "56 sur 60",
+  "source": "agent_ab_earlier_run*.json + agent_ab_previous_run*.json + agent_ab_run1.json + agent_ab.json: arms.depth2.reused / reuse_trials"
+ },
+ "agents.all.runs": {
+  "en": "6",
+  "fr": "6",
+  "source": "agent_ab_earlier_run*.json, agent_ab_previous_run*.json, agent_ab_run1.json, agent_ab.json"
+ },
+ "agents.all.v31.by_run": {
+  "en": "7, 7, 6, 7, 7, 6",
+  "fr": "7, 7, 6, 7, 7, 6",
+  "source": "agent_ab_earlier_run*.json + agent_ab_previous_run*.json + agent_ab_run1.json + agent_ab.json: arms.v31.reused, run by run"
+ },
+ "agents.all.v31.duplicates": {
+  "en": "20",
+  "fr": "20",
+  "source": "agent_ab_earlier_run*.json + agent_ab_previous_run*.json + agent_ab_run1.json + agent_ab.json: arms.v31.duplicates"
+ },
+ "agents.all.v31.reused": {
+  "en": "40 of 60",
+  "fr": "40 sur 60",
+  "source": "agent_ab_earlier_run*.json + agent_ab_previous_run*.json + agent_ab_run1.json + agent_ab.json: arms.v31.reused / reuse_trials"
+ },
+ "agents.both.cost_usd": {
+  "en": "0.06 $",
+  "fr": "0,06 $",
+  "source": "agent_ab_run1.json + agent_ab.json: cost"
+ },
+ "agents.both.depth1.duplicates": {
+  "en": "9",
+  "fr": "9",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth1.duplicates"
+ },
+ "agents.both.depth1.passed": {
+  "en": "48 of 48",
+  "fr": "48 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth1.passed / trials"
+ },
+ "agents.both.depth1.regressions": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth1.regressions"
+ },
+ "agents.both.depth1.reused": {
+  "en": "11 of 20",
+  "fr": "11 sur 20",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth1.reused / reuse_trials"
+ },
+ "agents.both.depth1.saw_abstention": {
+  "en": "0 of 48",
+  "fr": "0 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth1.saw_abstention / trials"
+ },
+ "agents.both.depth1.saw_probability": {
+  "en": "0 of 48",
+  "fr": "0 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth1.saw_probability / trials"
+ },
+ "agents.both.depth1.saw_recommendation": {
+  "en": "0 of 48",
+  "fr": "0 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth1.saw_recommendation / trials"
+ },
+ "agents.both.depth1.set_depth_itself": {
+  "en": "2 of 48",
+  "fr": "2 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth1.set_depth_itself / trials"
+ },
+ "agents.both.depth1.timed_out_calls": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth1.timed_out_calls"
+ },
+ "agents.both.depth2.duplicates": {
+  "en": "1",
+  "fr": "1",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth2.duplicates"
+ },
+ "agents.both.depth2.passed": {
+  "en": "48 of 48",
+  "fr": "48 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth2.passed / trials"
+ },
+ "agents.both.depth2.regressions": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth2.regressions"
+ },
+ "agents.both.depth2.reused": {
+  "en": "19 of 20",
+  "fr": "19 sur 20",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth2.reused / reuse_trials"
+ },
+ "agents.both.depth2.saw_abstention": {
+  "en": "0 of 48",
+  "fr": "0 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth2.saw_abstention / trials"
+ },
+ "agents.both.depth2.saw_probability": {
+  "en": "8 of 48",
+  "fr": "8 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth2.saw_probability / trials"
+ },
+ "agents.both.depth2.saw_recommendation": {
+  "en": "6 of 48",
+  "fr": "6 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth2.saw_recommendation / trials"
+ },
+ "agents.both.depth2.set_depth_itself": {
+  "en": "1 of 48",
+  "fr": "1 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth2.set_depth_itself / trials"
+ },
+ "agents.both.depth2.timed_out_calls": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.depth2.timed_out_calls"
+ },
+ "agents.both.reuse.every_arm": {
+  "en": "2",
+  "fr": "2",
+  "source": "agent_ab_run1.json + agent_ab.json: reuse_by_task, tasks every arm reused in every trial"
+ },
+ "agents.both.trials": {
+  "en": "144",
+  "fr": "144",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.*.trials"
+ },
+ "agents.both.v31.duplicates": {
+  "en": "7",
+  "fr": "7",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.v31.duplicates"
+ },
+ "agents.both.v31.passed": {
+  "en": "48 of 48",
+  "fr": "48 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.v31.passed / trials"
+ },
+ "agents.both.v31.regressions": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.v31.regressions"
+ },
+ "agents.both.v31.reused": {
+  "en": "13 of 20",
+  "fr": "13 sur 20",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.v31.reused / reuse_trials"
+ },
+ "agents.both.v31.saw_abstention": {
+  "en": "0 of 48",
+  "fr": "0 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.v31.saw_abstention / trials"
+ },
+ "agents.both.v31.saw_probability": {
+  "en": "0 of 48",
+  "fr": "0 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.v31.saw_probability / trials"
+ },
+ "agents.both.v31.saw_recommendation": {
+  "en": "0 of 48",
+  "fr": "0 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.v31.saw_recommendation / trials"
+ },
+ "agents.both.v31.set_depth_itself": {
+  "en": "0 of 48",
+  "fr": "0 sur 48",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.v31.set_depth_itself / trials"
+ },
+ "agents.both.v31.timed_out_calls": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab_run1.json + agent_ab.json: arms.v31.timed_out_calls"
+ },
+ "agents.cost_usd": {
+  "en": "0.03 $",
+  "fr": "0,03 $",
+  "source": "agent_ab.json: arms.*.cost_usd"
+ },
+ "agents.depth1.agent_s": {
+  "en": "39 s",
+  "fr": "39 s",
+  "source": "agent_ab.json: arms.depth1.agent_s_median"
+ },
+ "agents.depth1.duplicates": {
+  "en": "4",
+  "fr": "4",
+  "source": "agent_ab.json: arms.depth1.duplicates"
+ },
+ "agents.depth1.mcp_ms": {
+  "en": "916 ms",
+  "fr": "916 ms",
+  "source": "agent_ab.json: arms.depth1.mcp_ms_median"
+ },
+ "agents.depth1.passed": {
+  "en": "24 of 24",
+  "fr": "24 sur 24",
+  "source": "agent_ab.json: arms.depth1.passed / trials"
+ },
+ "agents.depth1.regressions": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab.json: arms.depth1.regressions"
+ },
+ "agents.depth1.reused": {
+  "en": "6 of 10",
+  "fr": "6 sur 10",
+  "source": "agent_ab.json: arms.depth1.reused / reuse_trials"
+ },
+ "agents.depth1.saw_probability": {
+  "en": "0 of 24",
+  "fr": "0 sur 24",
+  "source": "agent_ab.json: arms.depth1.saw_probability / trials"
+ },
+ "agents.depth1.saw_recommendation": {
+  "en": "0 of 24",
+  "fr": "0 sur 24",
+  "source": "agent_ab.json: arms.depth1.saw_recommendation / trials"
+ },
+ "agents.depth1.set_depth": {
+  "en": "1 of 24",
+  "fr": "1 sur 24",
+  "source": "agent_ab.json: arms.depth1.set_depth_itself / trials"
+ },
+ "agents.depth1.timed_out_calls": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab.json: arms.depth1.timed_out_calls"
+ },
+ "agents.depth2.agent_s": {
+  "en": "35 s",
+  "fr": "35 s",
+  "source": "agent_ab.json: arms.depth2.agent_s_median"
+ },
+ "agents.depth2.duplicates": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab.json: arms.depth2.duplicates"
+ },
+ "agents.depth2.mcp_ms": {
+  "en": "1.93 s",
+  "fr": "1,93 s",
+  "source": "agent_ab.json: arms.depth2.mcp_ms_median"
+ },
+ "agents.depth2.passed": {
+  "en": "24 of 24",
+  "fr": "24 sur 24",
+  "source": "agent_ab.json: arms.depth2.passed / trials"
+ },
+ "agents.depth2.regressions": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab.json: arms.depth2.regressions"
+ },
+ "agents.depth2.reused": {
+  "en": "10 of 10",
+  "fr": "10 sur 10",
+  "source": "agent_ab.json: arms.depth2.reused / reuse_trials"
+ },
+ "agents.depth2.saw_probability": {
+  "en": "4 of 24",
+  "fr": "4 sur 24",
+  "source": "agent_ab.json: arms.depth2.saw_probability / trials"
+ },
+ "agents.depth2.saw_recommendation": {
+  "en": "2 of 24",
+  "fr": "2 sur 24",
+  "source": "agent_ab.json: arms.depth2.saw_recommendation / trials"
+ },
+ "agents.depth2.set_depth": {
+  "en": "0 of 24",
+  "fr": "0 sur 24",
+  "source": "agent_ab.json: arms.depth2.set_depth_itself / trials"
+ },
+ "agents.depth2.timed_out_calls": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab.json: arms.depth2.timed_out_calls"
+ },
+ "agents.earlier.depth1.duplicates": {
+  "en": "6",
+  "fr": "6",
+  "source": "agent_ab_earlier_run1.json + agent_ab_earlier_run2.json: arms.depth1.duplicates"
+ },
+ "agents.earlier.depth1.reused": {
+  "en": "14 of 20",
+  "fr": "14 sur 20",
+  "source": "agent_ab_earlier_run1.json + agent_ab_earlier_run2.json: arms.depth1.reused / reuse_trials"
+ },
+ "agents.earlier.depth2.duplicates": {
+  "en": "1",
+  "fr": "1",
+  "source": "agent_ab_earlier_run1.json + agent_ab_earlier_run2.json: arms.depth2.duplicates"
+ },
+ "agents.earlier.depth2.reused": {
+  "en": "19 of 20",
+  "fr": "19 sur 20",
+  "source": "agent_ab_earlier_run1.json + agent_ab_earlier_run2.json: arms.depth2.reused / reuse_trials"
+ },
+ "agents.earlier.v31.duplicates": {
+  "en": "6",
+  "fr": "6",
+  "source": "agent_ab_earlier_run1.json + agent_ab_earlier_run2.json: arms.v31.duplicates"
+ },
+ "agents.earlier.v31.reused": {
+  "en": "14 of 20",
+  "fr": "14 sur 20",
+  "source": "agent_ab_earlier_run1.json + agent_ab_earlier_run2.json: arms.v31.reused / reuse_trials"
+ },
+ "agents.model": {
+  "en": "deepseek-v4.1-flash-fast",
+  "fr": "deepseek-v4.1-flash-fast",
+  "source": "agent_ab.json: model"
+ },
+ "agents.previous.depth1.duplicates": {
+  "en": "9",
+  "fr": "9",
+  "source": "agent_ab_previous_run1.json + agent_ab_previous_run2.json: arms.depth1.duplicates"
+ },
+ "agents.previous.depth1.reused": {
+  "en": "11 of 20",
+  "fr": "11 sur 20",
+  "source": "agent_ab_previous_run1.json + agent_ab_previous_run2.json: arms.depth1.reused / reuse_trials"
+ },
+ "agents.previous.depth2.duplicates": {
+  "en": "1",
+  "fr": "1",
+  "source": "agent_ab_previous_run1.json + agent_ab_previous_run2.json: arms.depth2.duplicates"
+ },
+ "agents.previous.depth2.reused": {
+  "en": "18 of 20",
+  "fr": "18 sur 20",
+  "source": "agent_ab_previous_run1.json + agent_ab_previous_run2.json: arms.depth2.reused / reuse_trials"
+ },
+ "agents.previous.v31.duplicates": {
+  "en": "7",
+  "fr": "7",
+  "source": "agent_ab_previous_run1.json + agent_ab_previous_run2.json: arms.v31.duplicates"
+ },
+ "agents.previous.v31.reused": {
+  "en": "13 of 20",
+  "fr": "13 sur 20",
+  "source": "agent_ab_previous_run1.json + agent_ab_previous_run2.json: arms.v31.reused / reuse_trials"
+ },
+ "agents.read.own_function_first": {
+  "en": "1",
+  "fr": "1",
+  "source": "measurements.json: agent_reading.own_function_first"
+ },
+ "agents.read.own_function_passed_duplicate_left": {
+  "en": "1",
+  "fr": "1",
+  "source": "measurements.json: agent_reading.own_function_passed_duplicate_left"
+ },
+ "agents.read.own_function_warned_then_reused": {
+  "en": "0",
+  "fr": "0",
+  "source": "measurements.json: agent_reading.own_function_warned_then_reused"
+ },
+ "agents.read.previous_exact": {
+  "en": "18",
+  "fr": "18",
+  "source": "measurements.json: agent_reading.previous_build_exact_match"
+ },
+ "agents.read.previous_loose": {
+  "en": "19",
+  "fr": "19",
+  "source": "measurements.json: agent_reading.previous_build_loose_match"
+ },
+ "agents.read.search_listed": {
+  "en": "17 of 20",
+  "fr": "17 sur 20",
+  "source": "measurements.json: agent_reading.search_lists_helper"
+ },
+ "agents.read.search_lists_its_implementation_only": {
+  "en": "2",
+  "fr": "2",
+  "source": "measurements.json: agent_reading.search_lists_its_implementation_only"
+ },
+ "agents.read.search_top2": {
+  "en": "16 of 20",
+  "fr": "16 sur 20",
+  "source": "measurements.json: agent_reading.search_lists_helper_first_or_second"
+ },
+ "agents.read.sentence_names_another_function_reuse_task": {
+  "en": "1",
+  "fr": "1",
+  "source": "measurements.json: agent_reading.sentence_names_another_function_reuse_task"
+ },
+ "agents.read.sentence_names_helper": {
+  "en": "1",
+  "fr": "1",
+  "source": "measurements.json: agent_reading.sentence_names_helper"
+ },
+ "agents.read.sentence_on_cost_task": {
+  "en": "4",
+  "fr": "4",
+  "source": "measurements.json: agent_reading.sentence_on_cost_task"
+ },
+ "agents.read.trials_with_sentence": {
+  "en": "6",
+  "fr": "6",
+  "source": "measurements.json: agent_reading.trials_with_sentence"
+ },
+ "agents.reuse.every_arm": {
+  "en": "2",
+  "fr": "2",
+  "source": "agent_ab.json: reuse_by_task, tasks every arm reused in every run"
+ },
+ "agents.reuse.tasks": {
+  "en": "5",
+  "fr": "5",
+  "source": "agent_ab.json: reuse_by_task"
+ },
+ "agents.run1.depth1.duplicates": {
+  "en": "5",
+  "fr": "5",
+  "source": "agent_ab_run1.json: arms.depth1.duplicates"
+ },
+ "agents.run1.depth1.reused": {
+  "en": "5 of 10",
+  "fr": "5 sur 10",
+  "source": "agent_ab_run1.json: arms.depth1.reused"
+ },
+ "agents.run1.depth2.duplicates": {
+  "en": "1",
+  "fr": "1",
+  "source": "agent_ab_run1.json: arms.depth2.duplicates"
+ },
+ "agents.run1.depth2.reused": {
+  "en": "9 of 10",
+  "fr": "9 sur 10",
+  "source": "agent_ab_run1.json: arms.depth2.reused"
+ },
+ "agents.run1.v31.duplicates": {
+  "en": "3",
+  "fr": "3",
+  "source": "agent_ab_run1.json: arms.v31.duplicates"
+ },
+ "agents.run1.v31.reused": {
+  "en": "7 of 10",
+  "fr": "7 sur 10",
+  "source": "agent_ab_run1.json: arms.v31.reused"
+ },
+ "agents.trials": {
+  "en": "72",
+  "fr": "72",
+  "source": "agent_ab.json: arms.*.trials"
+ },
+ "agents.v31.agent_s": {
+  "en": "44 s",
+  "fr": "44 s",
+  "source": "agent_ab.json: arms.v31.agent_s_median"
+ },
+ "agents.v31.duplicates": {
+  "en": "4",
+  "fr": "4",
+  "source": "agent_ab.json: arms.v31.duplicates"
+ },
+ "agents.v31.mcp_ms": {
+  "en": "676 ms",
+  "fr": "676 ms",
+  "source": "agent_ab.json: arms.v31.mcp_ms_median"
+ },
+ "agents.v31.passed": {
+  "en": "24 of 24",
+  "fr": "24 sur 24",
+  "source": "agent_ab.json: arms.v31.passed / trials"
+ },
+ "agents.v31.regressions": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab.json: arms.v31.regressions"
+ },
+ "agents.v31.reused": {
+  "en": "6 of 10",
+  "fr": "6 sur 10",
+  "source": "agent_ab.json: arms.v31.reused / reuse_trials"
+ },
+ "agents.v31.saw_probability": {
+  "en": "0 of 24",
+  "fr": "0 sur 24",
+  "source": "agent_ab.json: arms.v31.saw_probability / trials"
+ },
+ "agents.v31.saw_recommendation": {
+  "en": "0 of 24",
+  "fr": "0 sur 24",
+  "source": "agent_ab.json: arms.v31.saw_recommendation / trials"
+ },
+ "agents.v31.set_depth": {
+  "en": "0 of 24",
+  "fr": "0 sur 24",
+  "source": "agent_ab.json: arms.v31.set_depth_itself / trials"
+ },
+ "agents.v31.timed_out_calls": {
+  "en": "0",
+  "fr": "0",
+  "source": "agent_ab.json: arms.v31.timed_out_calls"
+ },
+ "audit.base.action_f1": {
+  "en": "0.00",
+  "fr": "0,00",
+  "source": "w7_audit.json: full.versus_baseline.cost.action_f1[1]"
+ },
+ "audit.base.recall10": {
+  "en": "0.60",
+  "fr": "0,60",
+  "source": "w7_audit.json: full.versus_baseline.dup.recall10[1]"
+ },
+ "audit.base.span_f1": {
+  "en": "0.57",
+  "fr": "0,57",
+  "source": "w7_audit.json: full.versus_baseline.dup.span_f1[1]"
+ },
+ "audit.base.strict_f1": {
+  "en": "0.29",
+  "fr": "0,29",
+  "source": "w7_audit.json: full.versus_baseline.dup.strict_f1[1]"
+ },
+ "audit.base.top1": {
+  "en": "0.05",
+  "fr": "0,05",
+  "source": "w7_audit.json: full.versus_baseline.cost.top1[1]"
+ },
+ "audit.base.type34_f1": {
+  "en": "0.20",
+  "fr": "0,20",
+  "source": "w7_audit.json: full.versus_baseline.dup.type34_f1[1]"
+ },
+ "audit.cost_functions": {
+  "en": "1,829",
+  "fr": "1 829",
+  "source": "w7_audit.json: full.support.action_f1"
+ },
+ "audit.d1.action_f1": {
+  "en": "0.74",
+  "fr": "0,74",
+  "source": "w7_audit.json: structural.metrics.action_f1"
+ },
+ "audit.d1.action_precision": {
+  "en": "1.00",
+  "fr": "1,00",
+  "source": "w7_audit.json: structural.metrics.action_precision"
+ },
+ "audit.d1.action_recall": {
+  "en": "0.58",
+  "fr": "0,58",
+  "source": "w7_audit.json: structural.metrics.action_recall"
+ },
+ "audit.d1.false_alerts": {
+  "en": "0 of 1,120",
+  "fr": "0 sur 1 120",
+  "source": "w7_audit.json: structural.metrics.fp_optimal / n_optimal"
+ },
+ "audit.d1.recall10": {
+  "en": "1.00",
+  "fr": "1,00",
+  "source": "w7_audit.json: structural.metrics.recall10"
+ },
+ "audit.d1.span_f1": {
+  "en": "0.96",
+  "fr": "0,96",
+  "source": "w7_audit.json: structural.metrics.span_f1"
+ },
+ "audit.d1.strict_f1": {
+  "en": "0.64",
+  "fr": "0,64",
+  "source": "w7_audit.json: structural.metrics.strict_f1"
+ },
+ "audit.d1.strict_precision": {
+  "en": "1.00",
+  "fr": "1,00",
+  "source": "w7_audit.json: structural.metrics.strict_precision"
+ },
+ "audit.d1.strict_recall": {
+  "en": "0.47",
+  "fr": "0,47",
+  "source": "w7_audit.json: structural.metrics.strict_recall"
+ },
+ "audit.d1.top1": {
+  "en": "0.96",
+  "fr": "0,96",
+  "source": "w7_audit.json: structural.metrics.top1"
+ },
+ "audit.d1.type34_f1": {
+  "en": "0.29",
+  "fr": "0,29",
+  "source": "w7_audit.json: structural.metrics.type34_f1"
+ },
+ "audit.d2.action_f1": {
+  "en": "0.72",
+  "fr": "0,72",
+  "source": "w7_audit.json: full.metrics.action_f1"
+ },
+ "audit.d2.action_precision": {
+  "en": "1.00",
+  "fr": "1,00",
+  "source": "w7_audit.json: full.metrics.action_precision"
+ },
+ "audit.d2.action_recall": {
+  "en": "0.56",
+  "fr": "0,56",
+  "source": "w7_audit.json: full.metrics.action_recall"
+ },
+ "audit.d2.false_alerts": {
+  "en": "0 of 1,120",
+  "fr": "0 sur 1 120",
+  "source": "w7_audit.json: full.metrics.fp_optimal / n_optimal"
+ },
+ "audit.d2.recall10": {
+  "en": "1.00",
+  "fr": "1,00",
+  "source": "w7_audit.json: full.metrics.recall10"
+ },
+ "audit.d2.span_f1": {
+  "en": "0.97",
+  "fr": "0,97",
+  "source": "w7_audit.json: full.metrics.span_f1"
+ },
+ "audit.d2.strict_f1": {
+  "en": "0.90",
+  "fr": "0,90",
+  "source": "w7_audit.json: full.metrics.strict_f1"
+ },
+ "audit.d2.strict_precision": {
+  "en": "0.99",
+  "fr": "0,99",
+  "source": "w7_audit.json: full.metrics.strict_precision"
+ },
+ "audit.d2.strict_recall": {
+  "en": "0.83",
+  "fr": "0,83",
+  "source": "w7_audit.json: full.metrics.strict_recall"
+ },
+ "audit.d2.top1": {
+  "en": "0.96",
+  "fr": "0,96",
+  "source": "w7_audit.json: full.metrics.top1"
+ },
+ "audit.d2.type34_f1": {
+  "en": "0.85",
+  "fr": "0,85",
+  "source": "w7_audit.json: full.metrics.type34_f1"
+ },
+ "audit.hotspot_functions": {
+  "en": "1,111",
+  "fr": "1 111",
+  "source": "w7_audit.json: full.support.top1"
+ },
+ "audit.pairs": {
+  "en": "2,532",
+  "fr": "2 532",
+  "source": "w7_audit.json: full.support.strict_f1"
+ },
+ "audit.recall_queries": {
+  "en": "40",
+  "fr": "40",
+  "source": "w7_audit.json: full.support.recall10"
+ },
+ "bench.clean": {
+  "en": "23",
+  "fr": "23",
+  "source": "depth_bench.json: summary.0.clean_drafts"
+ },
+ "bench.cost_functions": {
+  "en": "87",
+  "fr": "87",
+  "source": "depth_bench.json: summary.0.cost_functions"
+ },
+ "bench.d0.check_ms": {
+  "en": "615 ms",
+  "fr": "615 ms",
+  "source": "depth_bench.json: summary.0.check_ms_median"
+ },
+ "bench.d0.clean.depth1": {
+  "en": "0 of 23",
+  "fr": "0 sur 23",
+  "source": "depth_bench.json: summary.0.clean_compare.no_answer_depth1_duplicate"
+ },
+ "bench.d0.clean.duplicate": {
+  "en": "0 of 23",
+  "fr": "0 sur 23",
+  "source": "depth_bench.json: summary.0.clean_compare.duplicate"
+ },
+ "bench.d0.clean.no_answer": {
+  "en": "23 of 23",
+  "fr": "23 sur 23",
+  "source": "depth_bench.json: summary.0.clean_compare.no_answer"
+ },
+ "bench.d0.clean.not_duplicate": {
+  "en": "0 of 23",
+  "fr": "0 sur 23",
+  "source": "depth_bench.json: summary.0.clean_compare.not_duplicate"
+ },
+ "bench.d0.clean_review": {
+  "en": "0 of 23",
+  "fr": "0 sur 23",
+  "source": "depth_bench.json: summary.0.clean_review_any"
+ },
+ "bench.d0.compare_ms": {
+  "en": "406 ms",
+  "fr": "406 ms",
+  "source": "depth_bench.json: summary.0.compare_ms_median"
+ },
+ "bench.d0.control_review": {
+  "en": "0 of 34",
+  "fr": "0 sur 34",
+  "source": "depth_bench.json: summary.0.control_review_any"
+ },
+ "bench.d0.cost_answers": {
+  "en": "0 of 87",
+  "fr": "0 sur 87",
+  "source": "depth_bench.json: summary.0.cost_ml_answers"
+ },
+ "bench.d0.cost_ms": {
+  "en": "271 ms",
+  "fr": "271 ms",
+  "source": "depth_bench.json: summary.0.cost_ms_median"
+ },
+ "bench.d0.costly_flagged": {
+  "en": "3 of 5",
+  "fr": "3 sur 5",
+  "source": "depth_bench.json: summary.0.costly_flagged_by_gate"
+ },
+ "bench.d0.costly_ml": {
+  "en": "0 of 5",
+  "fr": "0 sur 5",
+  "source": "depth_bench.json: summary.0.costly_ml_alert"
+ },
+ "bench.d0.dup_top1": {
+  "en": "11 of 45",
+  "fr": "11 sur 45",
+  "source": "depth_bench.json: summary.0.helper_top_1_5_10_duplicating"
+ },
+ "bench.d0.dup_top10": {
+  "en": "11 of 45",
+  "fr": "11 sur 45",
+  "source": "depth_bench.json: summary.0.helper_top_1_5_10_duplicating"
+ },
+ "bench.d0.dup_top5": {
+  "en": "11 of 45",
+  "fr": "11 sur 45",
+  "source": "depth_bench.json: summary.0.helper_top_1_5_10_duplicating"
+ },
+ "bench.d0.duplicating.depth1": {
+  "en": "0 of 45",
+  "fr": "0 sur 45",
+  "source": "depth_bench.json: summary.0.duplicating_compare.no_answer_depth1_duplicate"
+ },
+ "bench.d0.duplicating.duplicate": {
+  "en": "0 of 45",
+  "fr": "0 sur 45",
+  "source": "depth_bench.json: summary.0.duplicating_compare.duplicate"
+ },
+ "bench.d0.duplicating.no_answer": {
+  "en": "45 of 45",
+  "fr": "45 sur 45",
+  "source": "depth_bench.json: summary.0.duplicating_compare.no_answer"
+ },
+ "bench.d0.duplicating.not_duplicate": {
+  "en": "0 of 45",
+  "fr": "0 sur 45",
+  "source": "depth_bench.json: summary.0.duplicating_compare.not_duplicate"
+ },
+ "bench.d0.find_ms": {
+  "en": "348 ms",
+  "fr": "348 ms",
+  "source": "depth_bench.json: summary.0.find_ms_median"
+ },
+ "bench.d0.named": {
+  "en": "0 of 45",
+  "fr": "0 sur 45",
+  "source": "depth_bench.json: summary.0.duplicating_helper_named_by_check_diff"
+ },
+ "bench.d0.review_names_helper": {
+  "en": "0 of 45",
+  "fr": "0 sur 45",
+  "source": "depth_bench.json: summary.0.duplicating_review_names_helper"
+ },
+ "bench.d0.top1": {
+  "en": "11 of 68",
+  "fr": "11 sur 68",
+  "source": "depth_bench.json: summary.0.helper_top_1_5_10"
+ },
+ "bench.d0.top10": {
+  "en": "11 of 68",
+  "fr": "11 sur 68",
+  "source": "depth_bench.json: summary.0.helper_top_1_5_10"
+ },
+ "bench.d0.top5": {
+  "en": "11 of 68",
+  "fr": "11 sur 68",
+  "source": "depth_bench.json: summary.0.helper_top_1_5_10"
+ },
+ "bench.d0.update_ms": {
+  "en": "531 ms",
+  "fr": "531 ms",
+  "source": "depth_bench.json: summary.0.update_ms_median"
+ },
+ "bench.d0.verdicts": {
+  "en": "144 / 9 / 2 / 0",
+  "fr": "144 / 9 / 2 / 0",
+  "source": "depth_bench.json: summary.0.check_verdicts (PASS / WARN / FAIL / UNKNOWN)"
+ },
+ "bench.d1.check_ms": {
+  "en": "692 ms",
+  "fr": "692 ms",
+  "source": "depth_bench.json: summary.1.check_ms_median"
+ },
+ "bench.d1.clean.depth1": {
+  "en": "0 of 23",
+  "fr": "0 sur 23",
+  "source": "depth_bench.json: summary.1.clean_compare.no_answer_depth1_duplicate"
+ },
+ "bench.d1.clean.duplicate": {
+  "en": "4 of 23",
+  "fr": "4 sur 23",
+  "source": "depth_bench.json: summary.1.clean_compare.duplicate"
+ },
+ "bench.d1.clean.no_answer": {
+  "en": "17 of 23",
+  "fr": "17 sur 23",
+  "source": "depth_bench.json: summary.1.clean_compare.no_answer"
+ },
+ "bench.d1.clean.not_duplicate": {
+  "en": "2 of 23",
+  "fr": "2 sur 23",
+  "source": "depth_bench.json: summary.1.clean_compare.not_duplicate"
+ },
+ "bench.d1.clean_review": {
+  "en": "0 of 23",
+  "fr": "0 sur 23",
+  "source": "depth_bench.json: summary.1.clean_review_any"
+ },
+ "bench.d1.compare_ms": {
+  "en": "461 ms",
+  "fr": "461 ms",
+  "source": "depth_bench.json: summary.1.compare_ms_median"
+ },
+ "bench.d1.control_review": {
+  "en": "0 of 34",
+  "fr": "0 sur 34",
+  "source": "depth_bench.json: summary.1.control_review_any"
+ },
+ "bench.d1.cost_answers": {
+  "en": "87 of 87",
+  "fr": "87 sur 87",
+  "source": "depth_bench.json: summary.1.cost_ml_answers"
+ },
+ "bench.d1.cost_ms": {
+  "en": "281 ms",
+  "fr": "281 ms",
+  "source": "depth_bench.json: summary.1.cost_ms_median"
+ },
+ "bench.d1.costly_flagged": {
+  "en": "3 of 5",
+  "fr": "3 sur 5",
+  "source": "depth_bench.json: summary.1.costly_flagged_by_gate"
+ },
+ "bench.d1.costly_ml": {
+  "en": "0 of 5",
+  "fr": "0 sur 5",
+  "source": "depth_bench.json: summary.1.costly_ml_alert"
+ },
+ "bench.d1.dup_top1": {
+  "en": "11 of 45",
+  "fr": "11 sur 45",
+  "source": "depth_bench.json: summary.1.helper_top_1_5_10_duplicating"
+ },
+ "bench.d1.dup_top10": {
+  "en": "11 of 45",
+  "fr": "11 sur 45",
+  "source": "depth_bench.json: summary.1.helper_top_1_5_10_duplicating"
+ },
+ "bench.d1.dup_top5": {
+  "en": "11 of 45",
+  "fr": "11 sur 45",
+  "source": "depth_bench.json: summary.1.helper_top_1_5_10_duplicating"
+ },
+ "bench.d1.duplicating.depth1": {
+  "en": "0 of 45",
+  "fr": "0 sur 45",
+  "source": "depth_bench.json: summary.1.duplicating_compare.no_answer_depth1_duplicate"
+ },
+ "bench.d1.duplicating.duplicate": {
+  "en": "28 of 45",
+  "fr": "28 sur 45",
+  "source": "depth_bench.json: summary.1.duplicating_compare.duplicate"
+ },
+ "bench.d1.duplicating.no_answer": {
+  "en": "10 of 45",
+  "fr": "10 sur 45",
+  "source": "depth_bench.json: summary.1.duplicating_compare.no_answer"
+ },
+ "bench.d1.duplicating.not_duplicate": {
+  "en": "7 of 45",
+  "fr": "7 sur 45",
+  "source": "depth_bench.json: summary.1.duplicating_compare.not_duplicate"
+ },
+ "bench.d1.find_ms": {
+  "en": "383 ms",
+  "fr": "383 ms",
+  "source": "depth_bench.json: summary.1.find_ms_median"
+ },
+ "bench.d1.named": {
+  "en": "3 of 45",
+  "fr": "3 sur 45",
+  "source": "depth_bench.json: summary.1.duplicating_helper_named_by_check_diff"
+ },
+ "bench.d1.review_names_helper": {
+  "en": "0 of 45",
+  "fr": "0 sur 45",
+  "source": "depth_bench.json: summary.1.duplicating_review_names_helper"
+ },
+ "bench.d1.top1": {
+  "en": "11 of 68",
+  "fr": "11 sur 68",
+  "source": "depth_bench.json: summary.1.helper_top_1_5_10"
+ },
+ "bench.d1.top10": {
+  "en": "11 of 68",
+  "fr": "11 sur 68",
+  "source": "depth_bench.json: summary.1.helper_top_1_5_10"
+ },
+ "bench.d1.top5": {
+  "en": "11 of 68",
+  "fr": "11 sur 68",
+  "source": "depth_bench.json: summary.1.helper_top_1_5_10"
+ },
+ "bench.d1.update_ms": {
+  "en": "591 ms",
+  "fr": "591 ms",
+  "source": "depth_bench.json: summary.1.update_ms_median"
+ },
+ "bench.d1.verdicts": {
+  "en": "144 / 9 / 2 / 0",
+  "fr": "144 / 9 / 2 / 0",
+  "source": "depth_bench.json: summary.1.check_verdicts (PASS / WARN / FAIL / UNKNOWN)"
+ },
+ "bench.d2.check_ms": {
+  "en": "954 ms",
+  "fr": "954 ms",
+  "source": "depth_bench.json: summary.2.check_ms_median"
+ },
+ "bench.d2.clean.depth1": {
+  "en": "4 of 23",
+  "fr": "4 sur 23",
+  "source": "depth_bench.json: summary.2.clean_compare.no_answer_depth1_duplicate"
+ },
+ "bench.d2.clean.duplicate": {
+  "en": "3 of 23",
+  "fr": "3 sur 23",
+  "source": "depth_bench.json: summary.2.clean_compare.duplicate"
+ },
+ "bench.d2.clean.no_answer": {
+  "en": "18 of 23",
+  "fr": "18 sur 23",
+  "source": "depth_bench.json: summary.2.clean_compare.no_answer"
+ },
+ "bench.d2.clean.not_duplicate": {
+  "en": "2 of 23",
+  "fr": "2 sur 23",
+  "source": "depth_bench.json: summary.2.clean_compare.not_duplicate"
+ },
+ "bench.d2.clean_review": {
+  "en": "7 of 23",
+  "fr": "7 sur 23",
+  "source": "depth_bench.json: summary.2.clean_review_any"
+ },
+ "bench.d2.compare_ms": {
+  "en": "608 ms",
+  "fr": "608 ms",
+  "source": "depth_bench.json: summary.2.compare_ms_median"
+ },
+ "bench.d2.control_review": {
+  "en": "3 of 34",
+  "fr": "3 sur 34",
+  "source": "depth_bench.json: summary.2.control_review_any"
+ },
+ "bench.d2.cost_answers": {
+  "en": "87 of 87",
+  "fr": "87 sur 87",
+  "source": "depth_bench.json: summary.2.cost_ml_answers"
+ },
+ "bench.d2.cost_ms": {
+  "en": "4.21 s",
+  "fr": "4,21 s",
+  "source": "depth_bench.json: summary.2.cost_ms_median"
+ },
+ "bench.d2.costly_flagged": {
+  "en": "3 of 5",
+  "fr": "3 sur 5",
+  "source": "depth_bench.json: summary.2.costly_flagged_by_gate"
+ },
+ "bench.d2.costly_ml": {
+  "en": "0 of 5",
+  "fr": "0 sur 5",
+  "source": "depth_bench.json: summary.2.costly_ml_alert"
+ },
+ "bench.d2.dup_top1": {
+  "en": "35 of 45",
+  "fr": "35 sur 45",
+  "source": "depth_bench.json: summary.2.helper_top_1_5_10_duplicating"
+ },
+ "bench.d2.dup_top10": {
+  "en": "45 of 45",
+  "fr": "45 sur 45",
+  "source": "depth_bench.json: summary.2.helper_top_1_5_10_duplicating"
+ },
+ "bench.d2.dup_top5": {
+  "en": "45 of 45",
+  "fr": "45 sur 45",
+  "source": "depth_bench.json: summary.2.helper_top_1_5_10_duplicating"
+ },
+ "bench.d2.duplicating.depth1": {
+  "en": "9 of 45",
+  "fr": "9 sur 45",
+  "source": "depth_bench.json: summary.2.duplicating_compare.no_answer_depth1_duplicate"
+ },
+ "bench.d2.duplicating.duplicate": {
+  "en": "25 of 45",
+  "fr": "25 sur 45",
+  "source": "depth_bench.json: summary.2.duplicating_compare.duplicate"
+ },
+ "bench.d2.duplicating.no_answer": {
+  "en": "18 of 45",
+  "fr": "18 sur 45",
+  "source": "depth_bench.json: summary.2.duplicating_compare.no_answer"
+ },
+ "bench.d2.duplicating.not_duplicate": {
+  "en": "2 of 45",
+  "fr": "2 sur 45",
+  "source": "depth_bench.json: summary.2.duplicating_compare.not_duplicate"
+ },
+ "bench.d2.find_ms": {
+  "en": "497 ms",
+  "fr": "497 ms",
+  "source": "depth_bench.json: summary.2.find_ms_median"
+ },
+ "bench.d2.named": {
+  "en": "8 of 45",
+  "fr": "8 sur 45",
+  "source": "depth_bench.json: summary.2.duplicating_helper_named_by_check_diff"
+ },
+ "bench.d2.review_names_helper": {
+  "en": "32 of 45",
+  "fr": "32 sur 45",
+  "source": "depth_bench.json: summary.2.duplicating_review_names_helper"
+ },
+ "bench.d2.top1": {
+  "en": "48 of 68",
+  "fr": "48 sur 68",
+  "source": "depth_bench.json: summary.2.helper_top_1_5_10"
+ },
+ "bench.d2.top10": {
+  "en": "68 of 68",
+  "fr": "68 sur 68",
+  "source": "depth_bench.json: summary.2.helper_top_1_5_10"
+ },
+ "bench.d2.top5": {
+  "en": "68 of 68",
+  "fr": "68 sur 68",
+  "source": "depth_bench.json: summary.2.helper_top_1_5_10"
+ },
+ "bench.d2.update_ms": {
+  "en": "4.74 s",
+  "fr": "4,74 s",
+  "source": "depth_bench.json: summary.2.update_ms_median"
+ },
+ "bench.d2.verdicts": {
+  "en": "144 / 9 / 2 / 0",
+  "fr": "144 / 9 / 2 / 0",
+  "source": "depth_bench.json: summary.2.check_verdicts (PASS / WARN / FAIL / UNKNOWN)"
+ },
+ "bench.drafts": {
+  "en": "68",
+  "fr": "68",
+  "source": "depth_bench.json: summary.0.reuse_drafts"
+ },
+ "bench.duplicating": {
+  "en": "45",
+  "fr": "45",
+  "source": "depth_bench.json: summary.0.duplicating_drafts"
+ },
+ "bench.index_100k": {
+  "en": "11.1 s",
+  "fr": "11,1 s",
+  "source": "depth_bench.json: depths.0 and depths.1, index.seconds x 100000 / python_lines"
+ },
+ "bench.lines": {
+  "en": "290,253",
+  "fr": "290 253",
+  "source": "depth_bench.json: depths.0.*.python_lines"
+ },
+ "blind.again.d2.empty": {
+  "en": "0",
+  "fr": "0",
+  "source": "blind_again.json: depths.2.rows with no candidate"
+ },
+ "blind.again.d2.top1": {
+  "en": "47 of 50",
+  "fr": "47 sur 50",
+  "source": "blind_again.json: depths.2.top_1_5_10"
+ },
+ "blind.again.d2.top10": {
+  "en": "50 of 50",
+  "fr": "50 sur 50",
+  "source": "blind_again.json: depths.2.top_1_5_10"
+ },
+ "blind.again.d2.top5": {
+  "en": "49 of 50",
+  "fr": "49 sur 50",
+  "source": "blind_again.json: depths.2.top_1_5_10"
+ },
+ "blind.d0.top1": {
+  "en": "9 of 50",
+  "fr": "9 sur 50",
+  "source": "blind.json: depths.0.top_1_5_10"
+ },
+ "blind.d0.top10": {
+  "en": "12 of 50",
+  "fr": "12 sur 50",
+  "source": "blind.json: depths.0.top_1_5_10"
+ },
+ "blind.d0.top10_pct": {
+  "en": "24 %",
+  "fr": "24 %",
+  "source": "blind.json: depths.0.top_1_5_10 / n"
+ },
+ "blind.d0.top1_pct": {
+  "en": "18 %",
+  "fr": "18 %",
+  "source": "blind.json: depths.0.top_1_5_10 / n"
+ },
+ "blind.d0.top5": {
+  "en": "11 of 50",
+  "fr": "11 sur 50",
+  "source": "blind.json: depths.0.top_1_5_10"
+ },
+ "blind.d0.top5_pct": {
+  "en": "22 %",
+  "fr": "22 %",
+  "source": "blind.json: depths.0.top_1_5_10 / n"
+ },
+ "blind.d1.top1": {
+  "en": "9 of 50",
+  "fr": "9 sur 50",
+  "source": "blind.json: depths.1.top_1_5_10"
+ },
+ "blind.d1.top10": {
+  "en": "12 of 50",
+  "fr": "12 sur 50",
+  "source": "blind.json: depths.1.top_1_5_10"
+ },
+ "blind.d1.top10_pct": {
+  "en": "24 %",
+  "fr": "24 %",
+  "source": "blind.json: depths.1.top_1_5_10 / n"
+ },
+ "blind.d1.top1_pct": {
+  "en": "18 %",
+  "fr": "18 %",
+  "source": "blind.json: depths.1.top_1_5_10 / n"
+ },
+ "blind.d1.top5": {
+  "en": "11 of 50",
+  "fr": "11 sur 50",
+  "source": "blind.json: depths.1.top_1_5_10"
+ },
+ "blind.d1.top5_pct": {
+  "en": "22 %",
+  "fr": "22 %",
+  "source": "blind.json: depths.1.top_1_5_10 / n"
+ },
+ "blind.d2.empty": {
+  "en": "2",
+  "fr": "2",
+  "source": "blind.json: depths.2.rows with no candidate"
+ },
+ "blind.d2.top1": {
+  "en": "45 of 50",
+  "fr": "45 sur 50",
+  "source": "blind.json: depths.2.top_1_5_10"
+ },
+ "blind.d2.top10": {
+  "en": "48 of 50",
+  "fr": "48 sur 50",
+  "source": "blind.json: depths.2.top_1_5_10"
+ },
+ "blind.d2.top10_pct": {
+  "en": "96 %",
+  "fr": "96 %",
+  "source": "blind.json: depths.2.top_1_5_10 / n"
+ },
+ "blind.d2.top1_pct": {
+  "en": "90 %",
+  "fr": "90 %",
+  "source": "blind.json: depths.2.top_1_5_10 / n"
+ },
+ "blind.d2.top5": {
+  "en": "47 of 50",
+  "fr": "47 sur 50",
+  "source": "blind.json: depths.2.top_1_5_10"
+ },
+ "blind.d2.top5_pct": {
+  "en": "94 %",
+  "fr": "94 %",
+  "source": "blind.json: depths.2.top_1_5_10 / n"
+ },
+ "blind.drafts": {
+  "en": "50",
+  "fr": "50",
+  "source": "blind.json: drafts"
+ },
+ "budget.index.lines_max": {
+  "en": "341,620",
+  "fr": "341 620",
+  "source": "measurements.json: repository_budget.index_over_default.lines_max"
+ },
+ "budget.index.lines_min": {
+  "en": "244,992",
+  "fr": "244 992",
+  "source": "measurements.json: repository_budget.index_over_default.lines_min"
+ },
+ "budget.index.repositories": {
+  "en": "2",
+  "fr": "2",
+  "source": "measurements.json: repository_budget.index_over_default"
+ },
+ "budget.index.seconds_max": {
+  "en": "71 s",
+  "fr": "71 s",
+  "source": "measurements.json: repository_budget.index_over_default.seconds_max"
+ },
+ "budget.index.seconds_min": {
+  "en": "67 s",
+  "fr": "67 s",
+  "source": "measurements.json: repository_budget.index_over_default.seconds_min"
+ },
+ "budget.scan.lines_max": {
+  "en": "203,756",
+  "fr": "203 756",
+  "source": "measurements.json: repository_budget.scan_over_default.lines_max"
+ },
+ "budget.scan.lines_min": {
+  "en": "96,210",
+  "fr": "96 210",
+  "source": "measurements.json: repository_budget.scan_over_default.lines_min"
+ },
+ "budget.scan.repositories": {
+  "en": "9",
+  "fr": "9",
+  "source": "measurements.json: repository_budget.scan_over_default"
+ },
+ "budget.scan.seconds_max": {
+  "en": "241 s",
+  "fr": "241 s",
+  "source": "measurements.json: repository_budget.scan_over_default.seconds_max"
+ },
+ "budget.scan.seconds_min": {
+  "en": "61 s",
+  "fr": "61 s",
+  "source": "measurements.json: repository_budget.scan_over_default.seconds_min"
+ },
+ "budget.scanned": {
+  "en": "51",
+  "fr": "51",
+  "source": "measurements.json: repository_budget.scanned"
+ },
+ "cost.rich.after": {
+  "en": "10",
+  "fr": "10",
+  "source": "measurements.json: cost_alerts_rich.after"
+ },
+ "cost.rich.before": {
+  "en": "27",
+  "fr": "27",
+  "source": "measurements.json: cost_alerts_rich.before"
+ },
+ "cost.rich.harmless_before": {
+  "en": "16",
+  "fr": "16",
+  "source": "measurements.json: cost_alerts_rich.harmless_before"
+ },
+ "cost.scans.after": {
+  "en": "1,574",
+  "fr": "1 574",
+  "source": "cost_alerts_scans.json: after"
+ },
+ "cost.scans.before": {
+  "en": "1,908",
+  "fr": "1 908",
+  "source": "cost_alerts_scans.json: before"
+ },
+ "cost.scans.lines": {
+  "en": "3,522,610",
+  "fr": "3 522 610",
+  "source": "cost_alerts_scans.json: lines"
+ },
+ "cost.scans.lost_first": {
+  "en": "2",
+  "fr": "2",
+  "source": "measurements.json: cost_alerts_scans_reading"
+ },
+ "cost.scans.opened": {
+  "en": "33",
+  "fr": "33",
+  "source": "measurements.json: cost_alerts_scans_reading.opened_in_file"
+ },
+ "cost.scans.removed": {
+  "en": "199",
+  "fr": "199",
+  "source": "cost_alerts_scans.json: removed_count"
+ },
+ "cost.scans.repositories": {
+  "en": "59",
+  "fr": "59",
+  "source": "cost_alerts_scans.json: repositories"
+ },
+ "encoder.tokens_per_second.4": {
+  "en": "1,242",
+  "fr": "1 242",
+  "source": "measurements.json: index_depth2.dedicated.repositories: head_tokens / seconds.4"
+ },
+ "encoder.tokens_per_second.8": {
+  "en": "2,366",
+  "fr": "2 366",
+  "source": "measurements.json: index_depth2.dedicated.repositories: head_tokens / seconds.8"
+ },
+ "field.costly.kept": {
+  "en": "0",
+  "fr": "0",
+  "source": "outreach_reading.json: kinds.costly.kept"
+ },
+ "field.costly.of": {
+  "en": "0 of 102",
+  "fr": "0 sur 102",
+  "source": "outreach_reading.json: kinds.costly"
+ },
+ "field.costly.read": {
+  "en": "102",
+  "fr": "102",
+  "source": "outreach_reading.json: kinds.costly.read"
+ },
+ "field.duplicated.kept": {
+  "en": "38",
+  "fr": "38",
+  "source": "outreach_reading.json: kinds.duplicated.kept"
+ },
+ "field.duplicated.of": {
+  "en": "38 of 96",
+  "fr": "38 sur 96",
+  "source": "outreach_reading.json: kinds.duplicated"
+ },
+ "field.duplicated.read": {
+  "en": "96",
+  "fr": "96",
+  "source": "outreach_reading.json: kinds.duplicated.read"
+ },
+ "field.kept": {
+  "en": "48",
+  "fr": "48",
+  "source": "outreach_reading.json: kept"
+ },
+ "field.lines": {
+  "en": "3,141,286",
+  "fr": "3 141 286",
+  "source": "outreach_reading.json: python_lines"
+ },
+ "field.messages": {
+  "en": "28",
+  "fr": "28",
+  "source": "outreach_reading.json: messages"
+ },
+ "field.probable.kept": {
+  "en": "10",
+  "fr": "10",
+  "source": "outreach_reading.json: kinds.probable.kept"
+ },
+ "field.probable.of": {
+  "en": "10 of 126",
+  "fr": "10 sur 126",
+  "source": "outreach_reading.json: kinds.probable"
+ },
+ "field.probable.read": {
+  "en": "126",
+  "fr": "126",
+  "source": "outreach_reading.json: kinds.probable.read"
+ },
+ "field.read": {
+  "en": "324",
+  "fr": "324",
+  "source": "outreach_reading.json: read"
+ },
+ "field.repositories": {
+  "en": "50",
+  "fr": "50",
+  "source": "outreach_reading.json: repositories"
+ },
+ "gain.d1.audit_strict_f1": {
+  "en": "+35 points",
+  "fr": "+35 points",
+  "source": "w7_audit.json: structural.metrics.strict_f1 - baseline"
+ },
+ "gain.d1.blind_top10": {
+  "en": "+0 points",
+  "fr": "+0 points",
+  "source": "blind.json: depths.1 - depths.0, top_1_5_10[2] / n"
+ },
+ "gain.d1.helper_top10": {
+  "en": "+0 points",
+  "fr": "+0 points",
+  "source": "depth_bench.json: summary.1 - summary.0, helper_top_1_5_10[2] / reuse_drafts"
+ },
+ "gain.d1.recognised": {
+  "en": "+62 points",
+  "fr": "+62 points",
+  "source": "depth_bench.json: summary.1 - summary.0, duplicating_compare.duplicate / duplicating_drafts"
+ },
+ "gain.d2.audit_strict_f1": {
+  "en": "+61 points",
+  "fr": "+61 points",
+  "source": "w7_audit.json: full.metrics.strict_f1 - baseline"
+ },
+ "gain.d2.blind_top10": {
+  "en": "+72 points",
+  "fr": "+72 points",
+  "source": "blind.json: depths.2 - depths.0, top_1_5_10[2] / n"
+ },
+ "gain.d2.helper_top10": {
+  "en": "+84 points",
+  "fr": "+84 points",
+  "source": "depth_bench.json: summary.2 - summary.0, helper_top_1_5_10[2] / reuse_drafts"
+ },
+ "gain.d2.recognised": {
+  "en": "+56 points",
+  "fr": "+56 points",
+  "source": "depth_bench.json: summary.2 - summary.0, duplicating_compare.duplicate / duplicating_drafts"
+ },
+ "head.128.blind_top1": {
+  "en": "47 of 50",
+  "fr": "47 sur 50",
+  "source": "measurements.json: head_length.lengths.128.blind_top_1_5_10"
+ },
+ "head.128.blind_top10": {
+  "en": "50 of 50",
+  "fr": "50 sur 50",
+  "source": "measurements.json: head_length.lengths.128.blind_top_1_5_10"
+ },
+ "head.128.blind_top5": {
+  "en": "49 of 50",
+  "fr": "49 sur 50",
+  "source": "measurements.json: head_length.lengths.128.blind_top_1_5_10"
+ },
+ "head.128.dup_top1": {
+  "en": "35 of 45",
+  "fr": "35 sur 45",
+  "source": "measurements.json: head_length.lengths.128.helper_top_1_duplicating"
+ },
+ "head.128.false_leads": {
+  "en": "7 of 23",
+  "fr": "7 sur 23",
+  "source": "measurements.json: head_length.lengths.128.clean_with_lead"
+ },
+ "head.128.longer_pct": {
+  "en": "45 %",
+  "fr": "45 %",
+  "source": "measurements.json: head_length.lengths.128.longer_functions / head_length.functions"
+ },
+ "head.128.low.control": {
+  "en": "3 of 34",
+  "fr": "3 sur 34",
+  "source": "measurements.json: head_length.threshold_045_at_128.control_sentence"
+ },
+ "head.128.low.helper": {
+  "en": "30 of 45",
+  "fr": "30 sur 45",
+  "source": "measurements.json: head_length.threshold_045_at_128.sentence_names_helper_by_nearest"
+ },
+ "head.128.low.helper_now": {
+  "en": "18 of 45",
+  "fr": "18 sur 45",
+  "source": "measurements.json: head_length.threshold_045_at_128.sentence_names_helper_by_nearest_at_050"
+ },
+ "head.128.low.other": {
+  "en": "10 of 45",
+  "fr": "10 sur 45",
+  "source": "measurements.json: head_length.threshold_045_at_128.sentence_names_another"
+ },
+ "head.128.names_helper": {
+  "en": "32 of 45",
+  "fr": "32 sur 45",
+  "source": "measurements.json: head_length.lengths.128.names_helper"
+ },
+ "head.128.sentence": {
+  "en": "20 of 45",
+  "fr": "20 sur 45",
+  "source": "measurements.json: head_length.lengths.128.sentence_names_helper"
+ },
+ "head.128.sentence_clean": {
+  "en": "7 of 23",
+  "fr": "7 sur 23",
+  "source": "measurements.json: head_length.lengths.128.clean_sentence"
+ },
+ "head.128.sentence_other": {
+  "en": "4 of 45",
+  "fr": "4 sur 45",
+  "source": "measurements.json: head_length.lengths.128.sentence_names_another"
+ },
+ "head.128.shared": {
+  "en": "8 min 44 s",
+  "fr": "8 min 44 s",
+  "source": "measurements.json: head_length.lengths.128.index_runs: slowest, seconds x 100000 / python_lines"
+ },
+ "head.128.shared_fast": {
+  "en": "8 min 07 s",
+  "fr": "8 min 07 s",
+  "source": "measurements.json: head_length.lengths.128.index_runs: fastest, seconds x 100000 / python_lines"
+ },
+ "head.128.top1": {
+  "en": "48 of 68",
+  "fr": "48 sur 68",
+  "source": "measurements.json: head_length.lengths.128.helper_top_1_5_10"
+ },
+ "head.128.top10": {
+  "en": "68 of 68",
+  "fr": "68 sur 68",
+  "source": "measurements.json: head_length.lengths.128.helper_top_1_5_10"
+ },
+ "head.128.top5": {
+  "en": "68 of 68",
+  "fr": "68 sur 68",
+  "source": "measurements.json: head_length.lengths.128.helper_top_1_5_10"
+ },
+ "head.160.blind_top1": {
+  "en": "44 of 50",
+  "fr": "44 sur 50",
+  "source": "measurements.json: head_length.lengths.160.blind_top_1_5_10"
+ },
+ "head.160.blind_top10": {
+  "en": "48 of 50",
+  "fr": "48 sur 50",
+  "source": "measurements.json: head_length.lengths.160.blind_top_1_5_10"
+ },
+ "head.160.blind_top5": {
+  "en": "47 of 50",
+  "fr": "47 sur 50",
+  "source": "measurements.json: head_length.lengths.160.blind_top_1_5_10"
+ },
+ "head.160.dup_top1": {
+  "en": "36 of 45",
+  "fr": "36 sur 45",
+  "source": "measurements.json: head_length.lengths.160.helper_top_1_duplicating"
+ },
+ "head.160.false_leads": {
+  "en": "0 of 23",
+  "fr": "0 sur 23",
+  "source": "measurements.json: head_length.lengths.160.clean_with_lead"
+ },
+ "head.160.longer_pct": {
+  "en": "37 %",
+  "fr": "37 %",
+  "source": "measurements.json: head_length.lengths.160.longer_functions / head_length.functions"
+ },
+ "head.160.names_helper": {
+  "en": "37 of 45",
+  "fr": "37 sur 45",
+  "source": "measurements.json: head_length.lengths.160.names_helper"
+ },
+ "head.160.sentence": {
+  "en": "28 of 45",
+  "fr": "28 sur 45",
+  "source": "measurements.json: head_length.lengths.160.sentence_names_helper"
+ },
+ "head.160.sentence_clean": {
+  "en": "0 of 23",
+  "fr": "0 sur 23",
+  "source": "measurements.json: head_length.lengths.160.clean_sentence"
+ },
+ "head.160.sentence_other": {
+  "en": "2 of 45",
+  "fr": "2 sur 45",
+  "source": "measurements.json: head_length.lengths.160.sentence_names_another"
+ },
+ "head.160.shared": {
+  "en": "9 min 47 s",
+  "fr": "9 min 47 s",
+  "source": "measurements.json: head_length.lengths.160.index_runs: slowest, seconds x 100000 / python_lines"
+ },
+ "head.160.shared_fast": {
+  "en": "9 min 16 s",
+  "fr": "9 min 16 s",
+  "source": "measurements.json: head_length.lengths.160.index_runs: fastest, seconds x 100000 / python_lines"
+ },
+ "head.160.top1": {
+  "en": "54 of 68",
+  "fr": "54 sur 68",
+  "source": "measurements.json: head_length.lengths.160.helper_top_1_5_10"
+ },
+ "head.160.top10": {
+  "en": "67 of 68",
+  "fr": "67 sur 68",
+  "source": "measurements.json: head_length.lengths.160.helper_top_1_5_10"
+ },
+ "head.160.top5": {
+  "en": "66 of 68",
+  "fr": "66 sur 68",
+  "source": "measurements.json: head_length.lengths.160.helper_top_1_5_10"
+ },
+ "head.256.blind_top1": {
+  "en": "45 of 50",
+  "fr": "45 sur 50",
+  "source": "measurements.json: head_length.lengths.256.blind_top_1_5_10"
+ },
+ "head.256.blind_top10": {
+  "en": "49 of 50",
+  "fr": "49 sur 50",
+  "source": "measurements.json: head_length.lengths.256.blind_top_1_5_10"
+ },
+ "head.256.blind_top5": {
+  "en": "48 of 50",
+  "fr": "48 sur 50",
+  "source": "measurements.json: head_length.lengths.256.blind_top_1_5_10"
+ },
+ "head.256.dup_top1": {
+  "en": "36 of 45",
+  "fr": "36 sur 45",
+  "source": "measurements.json: head_length.lengths.256.helper_top_1_duplicating"
+ },
+ "head.256.extra": {
+  "en": "801 ms",
+  "fr": "801 ms",
+  "source": "measurements.json: head_length.lengths.256.extra_ms_per_function_median"
+ },
+ "head.256.extra_p90": {
+  "en": "1.16 s",
+  "fr": "1,16 s",
+  "source": "measurements.json: head_length.lengths.256.extra_ms_per_function_p90"
+ },
+ "head.256.false_leads": {
+  "en": "0 of 23",
+  "fr": "0 sur 23",
+  "source": "measurements.json: head_length.lengths.256.clean_with_lead"
+ },
+ "head.256.longer_pct": {
+  "en": "20 %",
+  "fr": "20 %",
+  "source": "measurements.json: head_length.lengths.256.longer_functions / head_length.functions"
+ },
+ "head.256.names_helper": {
+  "en": "37 of 45",
+  "fr": "37 sur 45",
+  "source": "measurements.json: head_length.lengths.256.names_helper"
+ },
+ "head.256.scan_scored": {
+  "en": "3,984",
+  "fr": "3 984",
+  "source": "measurements.json: head_length.lengths.256.scan_scored_pairs_first_call"
+ },
+ "head.256.sentence": {
+  "en": "29 of 45",
+  "fr": "29 sur 45",
+  "source": "measurements.json: head_length.lengths.256.sentence_names_helper"
+ },
+ "head.256.sentence_clean": {
+  "en": "0 of 23",
+  "fr": "0 sur 23",
+  "source": "measurements.json: head_length.lengths.256.clean_sentence"
+ },
+ "head.256.sentence_other": {
+  "en": "3 of 45",
+  "fr": "3 sur 45",
+  "source": "measurements.json: head_length.lengths.256.sentence_names_another"
+ },
+ "head.256.shared": {
+  "en": "13 min 27 s",
+  "fr": "13 min 27 s",
+  "source": "measurements.json: head_length.lengths.256.index_runs: slowest, seconds x 100000 / python_lines"
+ },
+ "head.256.shared_fast": {
+  "en": "13 min 27 s",
+  "fr": "13 min 27 s",
+  "source": "measurements.json: head_length.lengths.256.index_runs: fastest, seconds x 100000 / python_lines"
+ },
+ "head.256.top1": {
+  "en": "56 of 68",
+  "fr": "56 sur 68",
+  "source": "measurements.json: head_length.lengths.256.helper_top_1_5_10"
+ },
+ "head.256.top10": {
+  "en": "68 of 68",
+  "fr": "68 sur 68",
+  "source": "measurements.json: head_length.lengths.256.helper_top_1_5_10"
+ },
+ "head.256.top5": {
+  "en": "67 of 68",
+  "fr": "67 sur 68",
+  "source": "measurements.json: head_length.lengths.256.helper_top_1_5_10"
+ },
+ "history.other_runtime.gain_pct": {
+  "en": "20 %",
+  "fr": "20 %",
+  "source": "measurements.json: index_shared_server"
+ },
+ "index.d2.256.cores4": {
+  "en": "7 min 26 s",
+  "fr": "7 min 26 s",
+  "source": "measurements.json: index_depth2.dedicated_256.repositories: seconds.4 x 100000 / python_lines"
+ },
+ "index.d2.256.cores8": {
+  "en": "3 min 54 s",
+  "fr": "3 min 54 s",
+  "source": "measurements.json: index_depth2.dedicated_256.repositories: seconds.8 x 100000 / python_lines"
+ },
+ "index.d2.cores4": {
+  "en": "5 min 28 s",
+  "fr": "5 min 28 s",
+  "source": "measurements.json: index_depth2.dedicated.repositories: seconds.4 x 100000 / python_lines"
+ },
+ "index.d2.cores4.peewee": {
+  "en": "8 min 15 s",
+  "fr": "8 min 15 s",
+  "source": "measurements.json: index_depth2.dedicated.repositories.peewee: seconds.4 x 100000 / python_lines"
+ },
+ "index.d2.cores4.rich": {
+  "en": "4 min 05 s",
+  "fr": "4 min 05 s",
+  "source": "measurements.json: index_depth2.dedicated.repositories.rich: seconds.4 x 100000 / python_lines"
+ },
+ "index.d2.cores4.sqlglot": {
+  "en": "4 min 46 s",
+  "fr": "4 min 46 s",
+  "source": "measurements.json: index_depth2.dedicated.repositories.sqlglot: seconds.4 x 100000 / python_lines"
+ },
+ "index.d2.cores8": {
+  "en": "2 min 52 s",
+  "fr": "2 min 52 s",
+  "source": "measurements.json: index_depth2.dedicated.repositories: seconds.8 x 100000 / python_lines"
+ },
+ "index.d2.cores8.peewee": {
+  "en": "4 min 31 s",
+  "fr": "4 min 31 s",
+  "source": "measurements.json: index_depth2.dedicated.repositories.peewee: seconds.8 x 100000 / python_lines"
+ },
+ "index.d2.cores8.rich": {
+  "en": "2 min 08 s",
+  "fr": "2 min 08 s",
+  "source": "measurements.json: index_depth2.dedicated.repositories.rich: seconds.8 x 100000 / python_lines"
+ },
+ "index.d2.cores8.sqlglot": {
+  "en": "2 min 26 s",
+  "fr": "2 min 26 s",
+  "source": "measurements.json: index_depth2.dedicated.repositories.sqlglot: seconds.8 x 100000 / python_lines"
+ },
+ "index.d2.head": {
+  "en": "128",
+  "fr": "128",
+  "source": "measurements.json: index_depth2.head_tokens"
+ },
+ "index.d2.shared": {
+  "en": "8 min 07 s",
+  "fr": "8 min 07 s",
+  "source": "measurements.json: index_depth2.shared_server: seconds x 100000 / python_lines, the three repositories together"
+ },
+ "index.d2.shared.peewee": {
+  "en": "12 min 37 s",
+  "fr": "12 min 37 s",
+  "source": "measurements.json: index_depth2.shared_server.peewee"
+ },
+ "index.d2.shared.rich": {
+  "en": "6 min 20 s",
+  "fr": "6 min 20 s",
+  "source": "measurements.json: index_depth2.shared_server.rich"
+ },
+ "index.d2.shared.sqlglot": {
+  "en": "6 min 52 s",
+  "fr": "6 min 52 s",
+  "source": "measurements.json: index_depth2.shared_server.sqlglot"
+ },
+ "install.archive": {
+  "en": "18 MB",
+  "fr": "18 Mo",
+  "source": "install_rehearsal.json: download_bytes, the archive of the executable"
+ },
+ "install.before.peewee.first": {
+  "en": "3.0 s",
+  "fr": "3,0 s",
+  "source": "install_rehearsal_first.json: repositories.peewee.first_answer"
+ },
+ "install.before.rich.first": {
+  "en": "2.6 s",
+  "fr": "2,6 s",
+  "source": "install_rehearsal_first.json: repositories.rich.first_answer"
+ },
+ "install.before.sqlglot.first": {
+  "en": "3.0 s",
+  "fr": "3,0 s",
+  "source": "install_rehearsal_first.json: repositories.sqlglot.first_answer"
+ },
+ "install.before.timed_out": {
+  "en": "2 of 3",
+  "fr": "2 sur 3",
+  "source": "install_rehearsal_first.json: repositories.*.first_answer.reason == TIMEOUT"
+ },
+ "install.calls": {
+  "en": "27",
+  "fr": "27",
+  "source": "install_rehearsal.json: repositories.*.calls, depth 2 apart"
+ },
+ "install.calls_per_repository": {
+  "en": "9",
+  "fr": "9",
+  "source": "install_rehearsal.json: repositories.*.calls, depth 2 apart"
+ },
+ "install.d2.first": {
+  "en": "4.3 s",
+  "fr": "4,3 s",
+  "source": "install_rehearsal.json: repositories.rich.calls.first_search_at_depth2"
+ },
+ "install.d2.index": {
+  "en": "2 min 55 s",
+  "fr": "2 min 55 s",
+  "source": "install_rehearsal.json: repositories.rich.steps.index_depth2"
+ },
+ "install.d2.repo": {
+  "en": "rich",
+  "fr": "rich",
+  "source": "install_rehearsal.json: repositories.rich"
+ },
+ "install.d2.second": {
+  "en": "0.1 s",
+  "fr": "0,1 s",
+  "source": "install_rehearsal.json: repositories.rich.calls.second_search_at_depth2"
+ },
+ "install.download": {
+  "en": "22 MB",
+  "fr": "22 Mo",
+  "source": "install_rehearsal.json: download_bytes, executable + depth-1 models"
+ },
+ "install.min_mbit": {
+  "en": "2",
+  "fr": "2",
+  "source": "install_rehearsal.json: download bits / (120 s - slowest total), rounded up"
+ },
+ "install.peewee.connect": {
+  "en": "10.2 s",
+  "fr": "10,2 s",
+  "source": "install_rehearsal.json: repositories.peewee.steps.connect"
+ },
+ "install.peewee.first": {
+  "en": "0.3 s",
+  "fr": "0,3 s",
+  "source": "install_rehearsal.json: repositories.peewee.steps.first_answer"
+ },
+ "install.peewee.functions": {
+  "en": "5,066",
+  "fr": "5 066",
+  "source": "install_rehearsal.json: repositories.peewee.index.functions"
+ },
+ "install.peewee.install": {
+  "en": "1.1 s",
+  "fr": "1,1 s",
+  "source": "install_rehearsal.json: repositories.peewee.steps.install_depth1"
+ },
+ "install.peewee.lines": {
+  "en": "68,174",
+  "fr": "68 174",
+  "source": "install_rehearsal.json: repositories.peewee.python_lines"
+ },
+ "install.peewee.refresh": {
+  "en": "0.4 s",
+  "fr": "0,4 s",
+  "source": "install_rehearsal.json: repositories.peewee.steps.refresh_index"
+ },
+ "install.peewee.total": {
+  "en": "11.6 s",
+  "fr": "11,6 s",
+  "source": "install_rehearsal.json: repositories.peewee.install_to_first_answer_seconds"
+ },
+ "install.rich.connect": {
+  "en": "2.8 s",
+  "fr": "2,8 s",
+  "source": "install_rehearsal.json: repositories.rich.steps.connect"
+ },
+ "install.rich.first": {
+  "en": "0.2 s",
+  "fr": "0,2 s",
+  "source": "install_rehearsal.json: repositories.rich.steps.first_answer"
+ },
+ "install.rich.functions": {
+  "en": "1,824",
+  "fr": "1 824",
+  "source": "install_rehearsal.json: repositories.rich.index.functions"
+ },
+ "install.rich.install": {
+  "en": "0.6 s",
+  "fr": "0,6 s",
+  "source": "install_rehearsal.json: repositories.rich.steps.install_depth1"
+ },
+ "install.rich.lines": {
+  "en": "51,670",
+  "fr": "51 670",
+  "source": "install_rehearsal.json: repositories.rich.python_lines"
+ },
+ "install.rich.refresh": {
+  "en": "0.3 s",
+  "fr": "0,3 s",
+  "source": "install_rehearsal.json: repositories.rich.steps.refresh_index"
+ },
+ "install.rich.total": {
+  "en": "3.6 s",
+  "fr": "3,6 s",
+  "source": "install_rehearsal.json: repositories.rich.install_to_first_answer_seconds"
+ },
+ "install.slowest_after_commit": {
+  "en": "0.4 s",
+  "fr": "0,4 s",
+  "source": "install_rehearsal.json: repositories.*.calls.*commit*.seconds"
+ },
+ "install.slowest_call": {
+  "en": "0.5 s",
+  "fr": "0,5 s",
+  "source": "install_rehearsal.json: repositories.sqlglot.calls.first_search.seconds"
+ },
+ "install.sqlglot.connect": {
+  "en": "15.5 s",
+  "fr": "15,5 s",
+  "source": "install_rehearsal.json: repositories.sqlglot.steps.connect"
+ },
+ "install.sqlglot.first": {
+  "en": "0.5 s",
+  "fr": "0,5 s",
+  "source": "install_rehearsal.json: repositories.sqlglot.steps.first_answer"
+ },
+ "install.sqlglot.functions": {
+  "en": "5,869",
+  "fr": "5 869",
+  "source": "install_rehearsal.json: repositories.sqlglot.index.functions"
+ },
+ "install.sqlglot.install": {
+  "en": "0.7 s",
+  "fr": "0,7 s",
+  "source": "install_rehearsal.json: repositories.sqlglot.steps.install_depth1"
+ },
+ "install.sqlglot.lines": {
+  "en": "170,409",
+  "fr": "170 409",
+  "source": "install_rehearsal.json: repositories.sqlglot.python_lines"
+ },
+ "install.sqlglot.refresh": {
+  "en": "0.7 s",
+  "fr": "0,7 s",
+  "source": "install_rehearsal.json: repositories.sqlglot.steps.refresh_index"
+ },
+ "install.sqlglot.total": {
+  "en": "16.8 s",
+  "fr": "16,8 s",
+  "source": "install_rehearsal.json: repositories.sqlglot.install_to_first_answer_seconds"
+ },
+ "latency.ab.previous.d0.edit": {
+  "en": "462 ms",
+  "fr": "462 ms",
+  "source": "measurements.json: latency_ab.runs, build previous, mean of depth0.warm_total_ms_median over the rounds"
+ },
+ "latency.ab.previous.d2.edit": {
+  "en": "1.28 s",
+  "fr": "1,28 s",
+  "source": "measurements.json: latency_ab.runs, build previous, mean of depth2.warm_total_ms_median over the rounds"
+ },
+ "latency.ab.previous.d2.extra": {
+  "en": "764 ms",
+  "fr": "764 ms",
+  "source": "measurements.json: latency_ab.runs, build previous, mean of depth2.extra_ms_per_function_median over the rounds"
+ },
+ "latency.ab.released.d0.edit": {
+  "en": "450 ms",
+  "fr": "450 ms",
+  "source": "measurements.json: latency_ab.runs, build released, mean of depth0.warm_total_ms_median over the rounds"
+ },
+ "latency.ab.released.d2.edit": {
+  "en": "1.32 s",
+  "fr": "1,32 s",
+  "source": "measurements.json: latency_ab.runs, build released, mean of depth2.warm_total_ms_median over the rounds"
+ },
+ "latency.ab.released.d2.extra": {
+  "en": "778 ms",
+  "fr": "778 ms",
+  "source": "measurements.json: latency_ab.runs, build released, mean of depth2.extra_ms_per_function_median over the rounds"
+ },
+ "latency.ab.runs": {
+  "en": "4",
+  "fr": "4",
+  "source": "measurements.json: latency_ab.runs"
+ },
+ "latency.d0.check_diff": {
+  "en": "138 ms",
+  "fr": "138 ms",
+  "source": "latency.json: summary.0.warm_check_diff_ms_median"
+ },
+ "latency.d0.edit": {
+  "en": "473 ms",
+  "fr": "473 ms",
+  "source": "latency.json: summary.0.warm_total_ms_median"
+ },
+ "latency.d0.edit_p90": {
+  "en": "855 ms",
+  "fr": "855 ms",
+  "source": "latency.json: summary.0.warm_total_ms_p90"
+ },
+ "latency.d0.find_existing_implementation": {
+  "en": "64 ms",
+  "fr": "64 ms",
+  "source": "latency.json: summary.0.warm_find_existing_implementation_ms_median"
+ },
+ "latency.d0.first": {
+  "en": "914 ms",
+  "fr": "914 ms",
+  "source": "latency.json: summary.0.first_total_ms_median"
+ },
+ "latency.d0.memory": {
+  "en": "133 MB",
+  "fr": "133 Mo",
+  "source": "latency.json: summary.0.server_peak_rss_mb (largest repository)"
+ },
+ "latency.d0.update_index": {
+  "en": "282 ms",
+  "fr": "282 ms",
+  "source": "latency.json: summary.0.warm_update_index_ms_median"
+ },
+ "latency.d1.check_diff": {
+  "en": "198 ms",
+  "fr": "198 ms",
+  "source": "latency.json: summary.1.warm_check_diff_ms_median"
+ },
+ "latency.d1.edit": {
+  "en": "609 ms",
+  "fr": "609 ms",
+  "source": "latency.json: summary.1.warm_total_ms_median"
+ },
+ "latency.d1.edit_p90": {
+  "en": "958 ms",
+  "fr": "958 ms",
+  "source": "latency.json: summary.1.warm_total_ms_p90"
+ },
+ "latency.d1.extra": {
+  "en": "129 ms",
+  "fr": "129 ms",
+  "source": "latency.json: summary.1.extra_ms_per_function_median"
+ },
+ "latency.d1.extra_p90": {
+  "en": "200 ms",
+  "fr": "200 ms",
+  "source": "latency.json: summary.1.extra_ms_per_function_p90"
+ },
+ "latency.d1.find_existing_implementation": {
+  "en": "97 ms",
+  "fr": "97 ms",
+  "source": "latency.json: summary.1.warm_find_existing_implementation_ms_median"
+ },
+ "latency.d1.first": {
+  "en": "966 ms",
+  "fr": "966 ms",
+  "source": "latency.json: summary.1.first_total_ms_median"
+ },
+ "latency.d1.memory": {
+  "en": "169 MB",
+  "fr": "169 Mo",
+  "source": "latency.json: summary.1.server_peak_rss_mb (largest repository)"
+ },
+ "latency.d1.update_index": {
+  "en": "311 ms",
+  "fr": "311 ms",
+  "source": "latency.json: summary.1.warm_update_index_ms_median"
+ },
+ "latency.d2.check_diff": {
+  "en": "374 ms",
+  "fr": "374 ms",
+  "source": "latency.json: summary.2.warm_check_diff_ms_median"
+ },
+ "latency.d2.edit": {
+  "en": "1.44 s",
+  "fr": "1,44 s",
+  "source": "latency.json: summary.2.warm_total_ms_median"
+ },
+ "latency.d2.edit_p90": {
+  "en": "2.23 s",
+  "fr": "2,23 s",
+  "source": "latency.json: summary.2.warm_total_ms_p90"
+ },
+ "latency.d2.extra": {
+  "en": "836 ms",
+  "fr": "836 ms",
+  "source": "latency.json: summary.2.extra_ms_per_function_median"
+ },
+ "latency.d2.extra_p90": {
+  "en": "1.62 s",
+  "fr": "1,62 s",
+  "source": "latency.json: summary.2.extra_ms_per_function_p90"
+ },
+ "latency.d2.find_existing_implementation": {
+  "en": "184 ms",
+  "fr": "184 ms",
+  "source": "latency.json: summary.2.warm_find_existing_implementation_ms_median"
+ },
+ "latency.d2.first": {
+  "en": "6.63 s",
+  "fr": "6,63 s",
+  "source": "latency.json: summary.2.first_total_ms_median"
+ },
+ "latency.d2.memory": {
+  "en": "1.7 GB",
+  "fr": "1,7 Go",
+  "source": "latency.json: summary.2.server_peak_rss_mb (largest repository)"
+ },
+ "latency.d2.update_index": {
+  "en": "794 ms",
+  "fr": "794 ms",
+  "source": "latency.json: summary.2.warm_update_index_ms_median"
+ },
+ "latency.drafts": {
+  "en": "68",
+  "fr": "68",
+  "source": "latency.json: summary.0.drafts"
+ },
+ "memory.index": {
+  "en": "711 MB",
+  "fr": "711 Mo",
+  "source": "memory.json: depths.0.index.peak_rss_mb"
+ },
+ "memory.index_d2": {
+  "en": "2.2 GB",
+  "fr": "2,2 Go",
+  "source": "memory.json: depths.2.index.peak_rss_mb"
+ },
+ "memory.lines": {
+  "en": "170,409",
+  "fr": "170 409",
+  "source": "memory.json: python_lines"
+ },
+ "memory.scan_d0": {
+  "en": "2.6 GB",
+  "fr": "2,6 Go",
+  "source": "memory.json: depths.0.find_duplicates[0].peak_rss_mb"
+ },
+ "memory.scan_d0_again": {
+  "en": "1.4 GB",
+  "fr": "1,4 Go",
+  "source": "memory.json: depths.0.find_duplicates[1].peak_rss_mb"
+ },
+ "memory.scan_d0_seconds": {
+  "en": "19.3 s",
+  "fr": "19,3 s",
+  "source": "memory.json: depths.0.find_duplicates[0].seconds"
+ },
+ "memory.scan_d0_v31": {
+  "en": "4.5 GB",
+  "fr": "4,5 Go",
+  "source": "measurements.json: memory_v31_mb"
+ },
+ "memory.scan_d1": {
+  "en": "2.6 GB",
+  "fr": "2,6 Go",
+  "source": "memory.json: depths.1.find_duplicates[0].peak_rss_mb"
+ },
+ "memory.scan_d1_again": {
+  "en": "2.4 GB",
+  "fr": "2,4 Go",
+  "source": "memory.json: depths.1.find_duplicates[1].peak_rss_mb"
+ },
+ "memory.scan_d1_candidates": {
+  "en": "1,313",
+  "fr": "1 313",
+  "source": "memory.json: depths.1.find_duplicates[0].candidate_pairs"
+ },
+ "memory.scan_d1_scored": {
+  "en": "1,144",
+  "fr": "1 144",
+  "source": "memory.json: depths.1.find_duplicates[0].scored_pairs"
+ },
+ "memory.scan_d1_scored_again": {
+  "en": "1,313",
+  "fr": "1 313",
+  "source": "memory.json: depths.1.find_duplicates[1].scored_pairs"
+ },
+ "memory.scan_d1_seconds": {
+  "en": "54.5 s",
+  "fr": "54,5 s",
+  "source": "memory.json: depths.1.find_duplicates[0].seconds"
+ },
+ "memory.scan_d2": {
+  "en": "4.2 GB",
+  "fr": "4,2 Go",
+  "source": "memory.json: depths.2.find_duplicates[0].peak_rss_mb"
+ },
+ "memory.scan_d2_again": {
+  "en": "4.1 GB",
+  "fr": "4,1 Go",
+  "source": "memory.json: depths.2.find_duplicates[1].peak_rss_mb"
+ },
+ "memory.scan_d2_candidates": {
+  "en": "7,230",
+  "fr": "7 230",
+  "source": "memory.json: depths.2.find_duplicates[0].candidate_pairs"
+ },
+ "memory.scan_d2_scored": {
+  "en": "1,824",
+  "fr": "1 824",
+  "source": "memory.json: depths.2.find_duplicates[0].scored_pairs"
+ },
+ "memory.scan_d2_scored_again": {
+  "en": "2,448",
+  "fr": "2 448",
+  "source": "memory.json: depths.2.find_duplicates[1].scored_pairs"
+ },
+ "memory.scan_d2_seconds": {
+  "en": "9 min 14 s",
+  "fr": "9 min 14 s",
+  "source": "memory.json: depths.2.find_duplicates[0].seconds"
+ },
+ "review.d1.other.dup": {
+  "en": "1 of 15",
+  "fr": "1 sur 15",
+  "source": "review_depth1.json: cells.depth 1 production other vocabulary.dup"
+ },
+ "review.d1.other.n": {
+  "en": "15",
+  "fr": "15",
+  "source": "review_depth1.json: cells.depth 1 production other vocabulary.n"
+ },
+ "review.d1.other.near": {
+  "en": "7 of 15",
+  "fr": "7 sur 15",
+  "source": "review_depth1.json: cells.depth 1 production other vocabulary.near"
+ },
+ "review.d1.other.no": {
+  "en": "7 of 15",
+  "fr": "7 sur 15",
+  "source": "review_depth1.json: cells.depth 1 production other vocabulary.no"
+ },
+ "review.d1.other.useful": {
+  "en": "8 of 15",
+  "fr": "8 sur 15",
+  "source": "review_depth1.json: cells.depth 1 production other vocabulary.dup + near"
+ },
+ "review.d1.other.useful_pct": {
+  "en": "53 %",
+  "fr": "53 %",
+  "source": "review_depth1.json: cells.depth 1 production other vocabulary.dup_or_near_share"
+ },
+ "review.d1.production.dup": {
+  "en": "4 of 30",
+  "fr": "4 sur 30",
+  "source": "review_depth1.json: cells.depth 1 production.dup"
+ },
+ "review.d1.production.n": {
+  "en": "30",
+  "fr": "30",
+  "source": "review_depth1.json: cells.depth 1 production.n"
+ },
+ "review.d1.production.near": {
+  "en": "19 of 30",
+  "fr": "19 sur 30",
+  "source": "review_depth1.json: cells.depth 1 production.near"
+ },
+ "review.d1.production.no": {
+  "en": "7 of 30",
+  "fr": "7 sur 30",
+  "source": "review_depth1.json: cells.depth 1 production.no"
+ },
+ "review.d1.production.useful": {
+  "en": "23 of 30",
+  "fr": "23 sur 30",
+  "source": "review_depth1.json: cells.depth 1 production.dup + near"
+ },
+ "review.d1.production.useful_pct": {
+  "en": "77 %",
+  "fr": "77 %",
+  "source": "review_depth1.json: cells.depth 1 production.dup_or_near_share"
+ },
+ "review.d1.shared.dup": {
+  "en": "3 of 15",
+  "fr": "3 sur 15",
+  "source": "review_depth1.json: cells.depth 1 production shared vocabulary.dup"
+ },
+ "review.d1.shared.n": {
+  "en": "15",
+  "fr": "15",
+  "source": "review_depth1.json: cells.depth 1 production shared vocabulary.n"
+ },
+ "review.d1.shared.near": {
+  "en": "12 of 15",
+  "fr": "12 sur 15",
+  "source": "review_depth1.json: cells.depth 1 production shared vocabulary.near"
+ },
+ "review.d1.shared.no": {
+  "en": "0 of 15",
+  "fr": "0 sur 15",
+  "source": "review_depth1.json: cells.depth 1 production shared vocabulary.no"
+ },
+ "review.d1.shared.useful": {
+  "en": "15 of 15",
+  "fr": "15 sur 15",
+  "source": "review_depth1.json: cells.depth 1 production shared vocabulary.dup + near"
+ },
+ "review.d1.shared.useful_pct": {
+  "en": "100 %",
+  "fr": "100 %",
+  "source": "review_depth1.json: cells.depth 1 production shared vocabulary.dup_or_near_share"
+ },
+ "review.d1.test.dup": {
+  "en": "0 of 10",
+  "fr": "0 sur 10",
+  "source": "review_depth1.json: cells.depth 1 test.dup"
+ },
+ "review.d1.test.n": {
+  "en": "10",
+  "fr": "10",
+  "source": "review_depth1.json: cells.depth 1 test.n"
+ },
+ "review.d1.test.near": {
+  "en": "8 of 10",
+  "fr": "8 sur 10",
+  "source": "review_depth1.json: cells.depth 1 test.near"
+ },
+ "review.d1.test.no": {
+  "en": "2 of 10",
+  "fr": "2 sur 10",
+  "source": "review_depth1.json: cells.depth 1 test.no"
+ },
+ "review.d1.test.useful": {
+  "en": "8 of 10",
+  "fr": "8 sur 10",
+  "source": "review_depth1.json: cells.depth 1 test.dup + near"
+ },
+ "review.d1.test.useful_pct": {
+  "en": "80 %",
+  "fr": "80 %",
+  "source": "review_depth1.json: cells.depth 1 test.dup_or_near_share"
+ },
+ "review.d2.other.dup": {
+  "en": "0 of 18",
+  "fr": "0 sur 18",
+  "source": "review_depth2.json: cells.depth 2 production other vocabulary.dup"
+ },
+ "review.d2.other.n": {
+  "en": "18",
+  "fr": "18",
+  "source": "review_depth2.json: cells.depth 2 production other vocabulary.n"
+ },
+ "review.d2.other.near": {
+  "en": "6 of 18",
+  "fr": "6 sur 18",
+  "source": "review_depth2.json: cells.depth 2 production other vocabulary.near"
+ },
+ "review.d2.other.no": {
+  "en": "12 of 18",
+  "fr": "12 sur 18",
+  "source": "review_depth2.json: cells.depth 2 production other vocabulary.no"
+ },
+ "review.d2.other.useful": {
+  "en": "6 of 18",
+  "fr": "6 sur 18",
+  "source": "review_depth2.json: cells.depth 2 production other vocabulary.dup + near"
+ },
+ "review.d2.other.useful_pct": {
+  "en": "33 %",
+  "fr": "33 %",
+  "source": "review_depth2.json: cells.depth 2 production other vocabulary.dup_or_near_share"
+ },
+ "review.d2.production.dup": {
+  "en": "5 of 30",
+  "fr": "5 sur 30",
+  "source": "review_depth2.json: cells.depth 2 production.dup"
+ },
+ "review.d2.production.n": {
+  "en": "30",
+  "fr": "30",
+  "source": "review_depth2.json: cells.depth 2 production.n"
+ },
+ "review.d2.production.near": {
+  "en": "12 of 30",
+  "fr": "12 sur 30",
+  "source": "review_depth2.json: cells.depth 2 production.near"
+ },
+ "review.d2.production.no": {
+  "en": "13 of 30",
+  "fr": "13 sur 30",
+  "source": "review_depth2.json: cells.depth 2 production.no"
+ },
+ "review.d2.production.useful": {
+  "en": "17 of 30",
+  "fr": "17 sur 30",
+  "source": "review_depth2.json: cells.depth 2 production.dup + near"
+ },
+ "review.d2.production.useful_pct": {
+  "en": "57 %",
+  "fr": "57 %",
+  "source": "review_depth2.json: cells.depth 2 production.dup_or_near_share"
+ },
+ "review.d2.shared.dup": {
+  "en": "5 of 12",
+  "fr": "5 sur 12",
+  "source": "review_depth2.json: cells.depth 2 production shared vocabulary.dup"
+ },
+ "review.d2.shared.n": {
+  "en": "12",
+  "fr": "12",
+  "source": "review_depth2.json: cells.depth 2 production shared vocabulary.n"
+ },
+ "review.d2.shared.near": {
+  "en": "6 of 12",
+  "fr": "6 sur 12",
+  "source": "review_depth2.json: cells.depth 2 production shared vocabulary.near"
+ },
+ "review.d2.shared.no": {
+  "en": "1 of 12",
+  "fr": "1 sur 12",
+  "source": "review_depth2.json: cells.depth 2 production shared vocabulary.no"
+ },
+ "review.d2.shared.useful": {
+  "en": "11 of 12",
+  "fr": "11 sur 12",
+  "source": "review_depth2.json: cells.depth 2 production shared vocabulary.dup + near"
+ },
+ "review.d2.shared.useful_pct": {
+  "en": "92 %",
+  "fr": "92 %",
+  "source": "review_depth2.json: cells.depth 2 production shared vocabulary.dup_or_near_share"
+ },
+ "scan.d2.pairs_after": {
+  "en": "3,840",
+  "fr": "3 840",
+  "source": "measurements.json: scan_depth2_sqlglot.pairs_scored_after"
+ },
+ "scan.d2.pairs_before": {
+  "en": "240",
+  "fr": "240",
+  "source": "measurements.json: scan_depth2_sqlglot.pairs_scored_before"
+ },
+ "scan.d2.seconds": {
+  "en": "3 min 37 s",
+  "fr": "3 min 37 s",
+  "source": "measurements.json: scan_depth2_sqlglot.seconds"
+ },
+ "size.binary_deterministic": {
+  "en": "26 MB",
+  "fr": "26 Mo",
+  "source": "measurements.json: sizes.binary_deterministic_bytes"
+ },
+ "size.binary_ml": {
+  "en": "50 MB",
+  "fr": "50 Mo",
+  "source": "measurements.json: sizes.binary_ml_bytes"
+ },
+ "size.models_depth1": {
+  "en": "3.4 MB",
+  "fr": "3,4 Mo",
+  "source": "measurements.json: sizes.models_depth1_bytes"
+ },
+ "size.models_depth2": {
+  "en": "513 MB",
+  "fr": "513 Mo",
+  "source": "measurements.json: sizes.models_depth2_bytes"
+ },
+ "version": {
+  "en": "3.2.0",
+  "fr": "3.2.0",
+  "source": "measurements.json: version"
+ }
+}

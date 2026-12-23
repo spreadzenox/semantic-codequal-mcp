@@ -1,0 +1,184 @@
+schema = 3
+language = "python"
+package = "polars"
+versions = ">=1.0.0,<2.0.0"
+
+[[entry]]
+id = "pl.scan_parquet"
+symbol = "polars.scan_parquet"
+receiver = "-"
+bind = { b = "payload_bytes" }
+source = "https://docs.pola.rs/api/python/stable/reference/api/polars.scan_parquet.html"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "bounded_payload"]
+kind = "upper"
+result = "plan"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pl.scan_csv"
+symbol = "polars.scan_csv"
+receiver = "-"
+bind = { b = "payload_bytes" }
+source = "https://docs.pola.rs/api/python/stable/reference/api/polars.scan_csv.html"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "bounded_payload"]
+kind = "upper"
+result = "plan"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pl.lazy"
+symbol = "polars.LazyFrame.lazy"
+receiver = "polars.DataFrame"
+bind = { r = "rows(arg0)" }
+source = "https://docs.pola.rs/api/python/stable/reference/api/polars.DataFrame.lazy.html"
+preconditions = ["target_exact", "exact_type(arg0,polars.DataFrame)"]
+kind = "upper"
+result = "plan"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pl.collect"
+symbol = "polars.LazyFrame.collect"
+receiver = "polars.LazyFrame"
+bind = { r = "result_rows", w = "width(arg0)" }
+source = "https://docs.pola.rs/api/python/stable/reference/api/polars.LazyFrame.collect.html"
+preconditions = ["target_exact", "exact_type(arg0,polars.LazyFrame)", "flag(streaming,false)"]
+kind = "estimate"
+result = "materialized"
+retained = "r*w"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "2*r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pl.filter.lazy_plan"
+symbol = "polars.LazyFrame.filter"
+receiver = "polars.LazyFrame"
+bind = { r = "rows(arg0)" }
+source = "https://docs.pola.rs/api/python/stable/reference/api/polars.LazyFrame.filter.html"
+preconditions = ["target_exact", "exact_type(arg0,polars.LazyFrame)"]
+kind = "upper"
+result = "plan"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pl.filter.eager"
+symbol = "polars.DataFrame.filter"
+receiver = "polars.DataFrame"
+bind = { r = "rows(arg0)", w = "width(arg0)" }
+source = "https://docs.pola.rs/api/python/stable/reference/api/polars.DataFrame.filter.html"
+preconditions = ["target_exact", "exact_type(arg0,polars.DataFrame)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "r*w"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "2*r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pl.select.eager"
+symbol = "polars.DataFrame.select"
+receiver = "polars.DataFrame"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://docs.pola.rs/api/python/stable/reference/api/polars.DataFrame.select.html"
+preconditions = ["target_exact", "exact_type(arg0,polars.DataFrame)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "2*r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pl.join.eager"
+symbol = "polars.DataFrame.join"
+receiver = "polars.DataFrame"
+bind = { l = "rows(arg0)", rr = "rows(arg1)", o = "result_rows", w = "width(arg0)" }
+source = "https://docs.pola.rs/api/python/stable/reference/api/polars.DataFrame.join.html"
+preconditions = ["target_exact", "exact_type(arg0,polars.DataFrame)", "exact_type(arg1,polars.DataFrame)", "flag(hash_join,true)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "o*w"
+[entry.cost]
+cpu_ops = "l+rr+o"
+peak_ram_bytes = "o*w+l*w+rr*w"
+alloc_volume_bytes = "o*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pl.group_by.eager"
+symbol = "polars.DataFrame.group_by"
+receiver = "polars.DataFrame"
+bind = { r = "rows(arg0)", o = "result_rows", w = "width(arg0)" }
+source = "https://docs.pola.rs/api/python/stable/reference/api/polars.DataFrame.group_by.html"
+preconditions = ["target_exact", "exact_type(arg0,polars.DataFrame)", "flag(hash_group,true)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "o*w"
+[entry.cost]
+cpu_ops = "r+o"
+peak_ram_bytes = "r*w+o*w"
+alloc_volume_bytes = "o*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pl.sort.eager"
+symbol = "polars.DataFrame.sort"
+receiver = "polars.DataFrame"
+bind = { r = "rows(arg0)", w = "width(arg0)" }
+source = "https://docs.pola.rs/api/python/stable/reference/api/polars.DataFrame.sort.html"
+preconditions = ["target_exact", "exact_type(arg0,polars.DataFrame)", "pure_callback"]
+kind = "upper"
+result = "materialized"
+retained = "r*w"
+[entry.cost]
+cpu_ops = "r*log2(max(2,r))"
+peak_ram_bytes = "2*r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

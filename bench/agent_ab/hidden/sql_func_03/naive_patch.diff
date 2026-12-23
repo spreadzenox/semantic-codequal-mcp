@@ -1,0 +1,34 @@
+diff --git a/currencydb/invoices.py b/currencydb/invoices.py
+--- a/currencydb/invoices.py
++++ b/currencydb/invoices.py
+@@ -1,13 +1,22 @@
+ """Customer invoice queries."""
+ 
+ 
+-def list_invoices(conn, customer_id):
++def list_invoices(conn, customer_id, *, currency=None):
+     rows = conn.execute(
+-        "SELECT id, amount_cents, currency, issued_on FROM invoices "
+-        "WHERE customer_id = ? ORDER BY id",
+-        (customer_id,),
++        "SELECT customer_id, id, amount_cents, currency, issued_on FROM invoices ORDER BY id"
+     ).fetchall()
+-    return [
+-        {"id": row[0], "amount_cents": row[1], "currency": row[2], "issued_on": row[3]}
+-        for row in rows
+-    ]
++    result = []
++    for row_customer, invoice_id, amount_cents, row_currency, issued_on in rows:
++        if row_customer != customer_id:
++            continue
++        if currency is not None and row_currency != currency:
++            continue
++        result.append(
++            {
++                "id": invoice_id,
++                "amount_cents": amount_cents,
++                "currency": row_currency,
++                "issued_on": issued_on,
++            }
++        )
++    return result

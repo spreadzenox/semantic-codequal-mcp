@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Absence: missing keys, null, undefined, nil, None, empty Option, unbound names.
+family = "nul_et_indefini"
+domain = "absent map keys, null-like values, nil pointers/interfaces, empty options, unbound locals"
+
+[[case]]
+id = "missing-key"
+op = "missing_key"
+args = []
+
+[[case]]
+id = "missing-key-soft"
+op = "missing_key_soft"
+args = []
+
+[[case]]
+id = "null-eq"
+op = "null_eq"
+args = []
+
+[[case]]
+id = "wrapped-null"
+op = "wrapped_null_is_null"
+args = []
+
+[[case]]
+id = "null-plus-one"
+op = "null_plus_one"
+args = []
+
+[[case]]
+id = "undefined-plus-one"
+op = "undefined_plus_one"
+args = []
+
+[[case]]
+id = "null-truthy"
+op = "null_truthy"
+args = []
+
+[[case]]
+id = "or-default-zero"
+op = "or_default"
+args = ["i:0"]
+tags = ["truthy-present-value"]
+
+[[case]]
+id = "or-default-present"
+op = "or_default"
+args = ["i:3"]
+
+[[case]]
+id = "absent-default"
+op = "absent_default"
+args = []
+
+[[case]]
+id = "unbound-read"
+op = "unbound_read"
+args = []

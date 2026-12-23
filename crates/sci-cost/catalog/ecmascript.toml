@@ -1,0 +1,508 @@
+schema = 3
+language = "javascript"
+package = "ecmascript"
+versions = ">=15.0.0,<16.0.0"
+
+[[entry]]
+id = "es.array.push"
+symbol = "Array.prototype.push"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "flag(amortized,true)", "flag(sparse,false)"]
+kind = "estimate"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "8*(n+1)"
+alloc_volume_bytes = "8"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.pop"
+symbol = "Array.prototype.pop"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "le(n,1000000)", "flag(sparse,false)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "8*n"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.shift"
+symbol = "Array.prototype.shift"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "le(n,1000000)", "flag(sparse,false)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "8*n"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.unshift"
+symbol = "Array.prototype.unshift"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/unshift"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "le(n,1000000)", "flag(sparse,false)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "8*(n+1)"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.slice"
+symbol = "Array.prototype.slice"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "le(n,1000000)", "flag(sparse,false)"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.splice"
+symbol = "Array.prototype.splice"
+receiver = "Array"
+bind = { n = "len(arg0)", r = "result_rows" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "le(n,1000000)", "flag(sparse,false)"]
+kind = "upper"
+result = "materialized"
+retained = "8*r"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*r"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.concat"
+symbol = "Array.prototype.concat"
+receiver = "Array"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/concat"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "exact_type(arg1,Array)", "flag(sparse,false)"]
+kind = "upper"
+result = "materialized"
+retained = "8*(n+m)"
+[entry.cost]
+cpu_ops = "n+m"
+peak_ram_bytes = "16*(n+m)"
+alloc_volume_bytes = "8*(n+m)"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.map.pure"
+symbol = "Array.prototype.map"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "pure_callback", "flag(sparse,false)"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.filter.pure"
+symbol = "Array.prototype.filter"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "pure_callback", "flag(sparse,false)"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.reduce.pure"
+symbol = "Array.prototype.reduce"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "pure_callback", "flag(sparse,false)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.includes"
+symbol = "Array.prototype.includes"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/includes"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "le(n,1000000)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.indexof"
+symbol = "Array.prototype.indexOf"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "le(n,1000000)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.sort.default"
+symbol = "Array.prototype.sort"
+receiver = "Array"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "flag(sparse,false)", "flag(custom_comparator,false)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n*log2(max(2,n))"
+peak_ram_bytes = "8*n"
+alloc_volume_bytes = "4*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.array.join"
+symbol = "Array.prototype.join"
+receiver = "Array"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join"
+preconditions = ["target_exact", "exact_type(arg0,Array)", "exact_type(arg1,String)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "n+m"
+[entry.cost]
+cpu_ops = "n+m"
+peak_ram_bytes = "2*(n+m)"
+alloc_volume_bytes = "n+m"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.map.get"
+symbol = "Map.prototype.get"
+receiver = "Map"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/get"
+preconditions = ["target_exact", "exact_type(arg0,Map)", "flag(hash_collision,false)"]
+kind = "estimate"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.map.set"
+symbol = "Map.prototype.set"
+receiver = "Map"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/set"
+preconditions = ["target_exact", "exact_type(arg0,Map)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "32*(n+1)"
+alloc_volume_bytes = "16"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.map.has"
+symbol = "Map.prototype.has"
+receiver = "Map"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/has"
+preconditions = ["target_exact", "exact_type(arg0,Map)", "flag(hash_collision,false)"]
+kind = "estimate"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.map.delete"
+symbol = "Map.prototype.delete"
+receiver = "Map"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/delete"
+preconditions = ["target_exact", "exact_type(arg0,Map)", "flag(hash_collision,false)"]
+kind = "estimate"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.set.add"
+symbol = "Set.prototype.add"
+receiver = "Set"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/add"
+preconditions = ["target_exact", "exact_type(arg0,Set)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "32*(n+1)"
+alloc_volume_bytes = "16"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.set.has"
+symbol = "Set.prototype.has"
+receiver = "Set"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has"
+preconditions = ["target_exact", "exact_type(arg0,Set)", "flag(hash_collision,false)"]
+kind = "estimate"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.set.delete"
+symbol = "Set.prototype.delete"
+receiver = "Set"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/delete"
+preconditions = ["target_exact", "exact_type(arg0,Set)", "flag(hash_collision,false)"]
+kind = "estimate"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.string.split"
+symbol = "String.prototype.split"
+receiver = "String"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split"
+preconditions = ["target_exact", "exact_type(arg0,String)", "le(n,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.string.slice"
+symbol = "String.prototype.slice"
+receiver = "String"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/slice"
+preconditions = ["target_exact", "exact_type(arg0,String)", "le(n,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "2*n"
+alloc_volume_bytes = "n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.string.replace"
+symbol = "String.prototype.replace"
+receiver = "String"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/replace"
+preconditions = ["target_exact", "exact_type(arg0,String)", "exact_type(arg1,String)", "pure_callback"]
+kind = "upper"
+result = "materialized"
+retained = "n+m"
+[entry.cost]
+cpu_ops = "n+m"
+peak_ram_bytes = "2*(n+m)"
+alloc_volume_bytes = "n+m"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.json.parse"
+symbol = "JSON.parse"
+receiver = "JSON"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse"
+preconditions = ["target_exact", "exact_type(arg0,String)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.json.stringify"
+symbol = "JSON.stringify"
+receiver = "JSON"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify"
+preconditions = ["target_exact", "exact_type(arg0,Object)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "n*w"
+[entry.cost]
+cpu_ops = "n*w"
+peak_ram_bytes = "2*n*w"
+alloc_volume_bytes = "n*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.object.keys"
+symbol = "Object.keys"
+receiver = "Object"
+bind = { n = "len(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys"
+preconditions = ["target_exact", "exact_type(arg0,Object)"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "es.object.entries"
+symbol = "Object.entries"
+receiver = "Object"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries"
+preconditions = ["target_exact", "exact_type(arg0,Object)"]
+kind = "upper"
+result = "materialized"
+retained = "16*n*w"
+[entry.cost]
+cpu_ops = "n*w"
+peak_ram_bytes = "32*n*w"
+alloc_volume_bytes = "16*n*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

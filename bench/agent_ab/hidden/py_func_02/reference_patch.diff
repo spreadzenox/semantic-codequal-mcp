@@ -1,0 +1,28 @@
+diff --git a/shopcart/pricing.py b/shopcart/pricing.py
+--- a/shopcart/pricing.py
++++ b/shopcart/pricing.py
+@@ -1,11 +1,10 @@
+ """Shopping cart pricing helpers."""
+ 
+ 
+-def apply_discounts(cart):
+-    """Apply percentage discount tiers to cart line dicts.
+-
+-    Each line has sku, unit_cents and quantity.
+-    """
++def apply_discounts(cart, *, max_discount_cents=None):
++    """Apply percentage discount tiers to cart line dicts."""
++    if max_discount_cents is not None and max_discount_cents < 0:
++        raise ValueError("max_discount_cents must be non-negative")
+     subtotal = sum(line["unit_cents"] * line["quantity"] for line in cart)
+     if subtotal >= 20000:
+         rate = 10
+@@ -14,6 +13,8 @@
+     else:
+         rate = 0
+     discount = (subtotal * rate) // 100
++    if max_discount_cents is not None:
++        discount = min(discount, max_discount_cents)
+     return {
+         "subtotal_cents": subtotal,
+         "discount_cents": discount,

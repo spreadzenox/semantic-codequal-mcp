@@ -1,0 +1,79 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sci-ir",
+    "crates/sci-frontend-py",
+    "crates/sci-probes",
+    "crates/sci-frontend-ts",
+    "crates/sci-frontend-go",
+    "crates/sci-frontend-rs",
+    "crates/sci-norm",
+    "crates/sci-blast",
+    "crates/sci-cost",
+    "crates/sci-sql",
+    "crates/sci-store",
+    "crates/sci-ml",
+    "crates/sci-verify",
+    "crates/sci-core",
+    "crates/sci-mcp",
+    "crates/sci-cli",
+]
+
+[workspace.package]
+version = "3.2.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.100.1"
+
+[workspace.dependencies]
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.140"
+blake3 = "1.8"
+tree-sitter = "0.25.10"
+tree-sitter-python = "0.25.0"
+tree-sitter-typescript = "=0.23.2"
+tree-sitter-javascript = "=0.25.0"
+tree-sitter-go = "=0.25.0"
+tree-sitter-rust = "=0.24.0"
+sqlparser = "=0.58.0"
+num-rational = "=0.4.2"
+rusqlite = { version = "0.37", features = ["bundled"] }
+tempfile = "3"
+sci-ir = { path = "crates/sci-ir" }
+sci-frontend-py = { path = "crates/sci-frontend-py" }
+sci-probes = { path = "crates/sci-probes" }
+sci-frontend-ts = { path = "crates/sci-frontend-ts" }
+sci-frontend-go = { path = "crates/sci-frontend-go" }
+sci-frontend-rs = { path = "crates/sci-frontend-rs" }
+sci-norm = { path = "crates/sci-norm" }
+sci-blast = { path = "crates/sci-blast" }
+sci-cost = { path = "crates/sci-cost" }
+sci-sql = { path = "crates/sci-sql" }
+sci-store = { path = "crates/sci-store" }
+sci-core = { path = "crates/sci-core" }
+sci-mcp = { path = "crates/sci-mcp", default-features = false }
+sci-ml = { path = "crates/sci-ml" }
+tract-onnx = { version = "0.23.11", default-features = false }
+# Pinned to the line of the Python `tokenizers` wheel that tokenized the training texts.
+tokenizers = { version = "=0.22.2", default-features = false, features = ["fancy-regex"] }
+rmcp = { version = "=3.15.0", default-features = false, features = ["server", "transport-io"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
+axum = "0.8"
+toml = "=0.8.23"
+globset = "0.4"
+similar = "2.7"
+sha2 = "0.10"
+rustix = { version = "1", features = ["fs", "process"] }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "symbols"
+lto = "fat"
+codegen-units = 1
+
+# Size-optimised variant for the Q4 size-vs-p95 comparison.
+[profile.release-small]
+inherits = "release"
+opt-level = "z"

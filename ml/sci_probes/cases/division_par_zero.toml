@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Integer and floating-point division by zero, probed separately.
+family = "division_par_zero"
+domain = "int64 operands with a zero divisor; IEEE-754 binary64 operands with signed-zero divisors"
+
+[[case]]
+id = "quot-pos-zero"
+op = "quot"
+args = ["i:7", "i:0"]
+tags = ["nonzero-divisor"]
+
+[[case]]
+id = "quot-neg-zero"
+op = "quot"
+args = ["i:-7", "i:0"]
+tags = ["nonzero-divisor", "non-negative-operands"]
+
+[[case]]
+id = "quot-zero-zero"
+op = "quot"
+args = ["i:0", "i:0"]
+tags = ["nonzero-divisor"]
+
+[[case]]
+id = "rem-pos-zero"
+op = "rem"
+args = ["i:7", "i:0"]
+tags = ["nonzero-divisor"]
+
+[[case]]
+id = "rem-zero-zero"
+op = "rem"
+args = ["i:0", "i:0"]
+tags = ["nonzero-divisor"]
+
+[[case]]
+id = "slash-pos-zero"
+op = "slash"
+args = ["i:7", "i:0"]
+tags = ["nonzero-divisor"]
+
+[[case]]
+id = "slash-zero-zero"
+op = "slash"
+args = ["i:0", "i:0"]
+tags = ["nonzero-divisor"]
+
+[[case]]
+id = "quot-control"
+op = "quot"
+args = ["i:8", "i:4"]
+
+[[case]]
+id = "fdiv-control"
+op = "fdiv"
+args = ["d:1.0", "d:4.0"]
+
+[[case]]
+id = "fdiv-pos-zero"
+op = "fdiv"
+args = ["d:1.0", "d:0.0"]
+tags = ["nonzero-divisor"]
+
+[[case]]
+id = "fdiv-neg-zero"
+op = "fdiv"
+args = ["d:-1.0", "d:0.0"]
+tags = ["nonzero-divisor"]
+
+[[case]]
+id = "fdiv-pos-negzero"
+op = "fdiv"
+args = ["d:1.0", "d:-0.0"]
+tags = ["nonzero-divisor", "no-signed-zero"]
+
+[[case]]
+id = "fdiv-zero-zero"
+op = "fdiv"
+args = ["d:0.0", "d:0.0"]
+tags = ["nonzero-divisor", "no-nan"]
+
+[[case]]
+id = "fdiv-inf-zero"
+op = "fdiv"
+args = ["d:inf", "d:0.0"]
+tags = ["nonzero-divisor", "finite"]

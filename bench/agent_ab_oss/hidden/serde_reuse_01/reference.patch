@@ -1,0 +1,8 @@
+diff --git a/serde_core/src/private/alloc_hint.rs b/serde_core/src/private/alloc_hint.rs
+new file mode 100644
+--- /dev/null
++++ b/serde_core/src/private/alloc_hint.rs
+@@ -0,0 +1,3 @@
++pub fn safe_vec_capacity<T>(hint: Option<usize>) -> usize {
++    serde_core::__private228::size_hint::cautious::<T>(hint)
++}

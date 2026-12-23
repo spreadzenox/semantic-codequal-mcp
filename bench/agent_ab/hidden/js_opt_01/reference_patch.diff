@@ -1,0 +1,14 @@
+diff --git a/src/dedupe.js b/src/dedupe.js
+--- a/src/dedupe.js
++++ b/src/dedupe.js
+@@ -1,7 +1,9 @@
+ export function uniquePreserveOrder(items) {
++  const seen = new Set();
+   const result = [];
+   for (const item of items) {
+-    if (!result.includes(item)) {
++    if (!seen.has(item)) {
++      seen.add(item);
+       result.push(item);
+     }
+   }

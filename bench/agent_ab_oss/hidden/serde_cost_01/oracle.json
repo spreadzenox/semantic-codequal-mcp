@@ -1,0 +1,7 @@
+{
+  "cost_kind": "scaling_quadratic",
+  "max_ratio": 80.0,
+  "probe_file": "probe.rs",
+  "runtime": "rustc",
+  "target_file": "serde_core/src/private/key_dedup.rs"
+}

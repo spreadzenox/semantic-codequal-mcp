@@ -1,0 +1,594 @@
+{
+  "abi": 2,
+  "bundle_sha256": {
+    "calibration.json": "cda0a199fcd7e0fec55237a5999a85b22735123bef8307b450ee685b50019680",
+    "cost.onnx": "9a8504c243b3139c4b10981106ed5bc1da6576a6f99c167e98a4a7859be2d247",
+    "features.json": "c634dbf7268b939974b1388a346041bcc26e3ef908be78f5a07f26f359d94c1b",
+    "manifest.json": "85fc567d10d7f1a8dde8e590c7e1f399a96f6be4be0d75eeb4f30ab6478a500a",
+    "pair.onnx": "b7f786a431e2fd0c32cddc773d4069ba709fac6f9a0bcd8827b015ac750757d0",
+    "project.onnx": "0e0cfc31bc67c4c03a6f8d3808e46982832f1df1f73c7c51dd7ac8bc9009ed9c",
+    "reference_vectors.json": "f49a19f0dc7552f2a290cc9cb144f8d379e476dcd5205ef142009d12af0dabe1",
+    "site.onnx": "8d233184a09101e80cfd4e3594d7fc6f8b77682c9f19b638d0ca99775e8aa4c0",
+    "span.onnx": "54190bd4c2e56769619f00dfc8447ad3caa763f7542d6f974a7341f0a7b216bf"
+  },
+  "extract_stdout_sha256": "ae272067435ce705cd37dce65f9eca3d46400d107af28fe153c6f7eb1b951835",
+  "features_sha256": "ae272067435ce705cd37dce65f9eca3d46400d107af28fe153c6f7eb1b951835",
+  "graph_cases": {
+    "cost": 200,
+    "pair": 200,
+    "project": 200,
+    "site": 200,
+    "span": 200
+  },
+  "inputs": [
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/01_simple_sum.py",
+      "sha256": "589f2bb01c38a6c2c74923db425ba95c958d9969e6b7f29b3384067d7a2c750a"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/02_nested_rect.py",
+      "sha256": "84c392e9d4c19326160f5914834e32591e46b62e336d0556b0c462a80416ef2c"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/03_dependent_triangle.py",
+      "sha256": "d0995935e2bfa31b174bb3b1506980ccc3f1b9aab948ed4a8434b66e3bf1cd55"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/04_triple_dependent.py",
+      "sha256": "090f97ed204fb628590a8592f20b72c9e954d14c2ff576f3e53d45c8ccf9bf04"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/05_while_unknown.py",
+      "sha256": "75862160d018716d72a41f2e353ec091fa3a6c36c0d3cae1467930aade2f2224"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/06_range_constant.py",
+      "sha256": "b8b18d7eedb98588d4d2a4f024830eee26c2fb3148c6a64db0cc29bc87d41a84"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/07_for_iterable.py",
+      "sha256": "b07da2034fa751b67d3d7b0bc738bcb8636aff036a8cfff4bad694f17d53ee04"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/08_helper_called_in_loop.py",
+      "sha256": "c64094059db38838b7dfaef000b86a43f5abb0787c7323a62c1f66941cc475ca"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/09_transitive_three_levels.py",
+      "sha256": "4fcf74b09fcaa1150ac22d695faa6ca43b4284fc11066a020ca4f64dbda170b6"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/10_recursive_linear.py",
+      "sha256": "0ad34cbd8d14743c1d3c326258a51b577ebea198545d5aa23df618cee19805c4"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/11_mutual_recursion.py",
+      "sha256": "c561f885dea2576a31acaa571ca3825b412a2d6122f393916054ede99e2f2680"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/12_temp_alloc_in_loop.py",
+      "sha256": "740caba46559bd763720198a1d49f7e65fd407adac6246448081747acf50efdf"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/13_retained_accumulation.py",
+      "sha256": "30e79cf6b5fe51b7f47462a2ad1296ef80eec7322f776c4537add6a6527af02d"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/14_comprehension_materialize.py",
+      "sha256": "95294c7ab4095792c80b5ab5f8d44d542eab07f6af0e5996f946e3f9f0c8f592"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/15_membership_list.py",
+      "sha256": "51976a420bf3ef2d4e15878a48fa04ebe71e3a83675224316b25d5a2292f5e66"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/16_membership_tuple.py",
+      "sha256": "2ebb217b5d69cefaaa8b36e71e4f537d850654dc0ea8fd76e3490389249d822d"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/17_membership_set_optimal.py",
+      "sha256": "8219f528cb937ff85b8172396d41a1c2eff8460fb1d9bd5a6dd6056430d9dc03"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/18_membership_dict_optimal.py",
+      "sha256": "c24c5db34f512d2cdbe510e1989263435aeb1f4f683dcdd0480d681908c08589"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/19_regex_compile_in_loop.py",
+      "sha256": "d37804fcd0bd060ea4a016625db3d1f7dc7fd112a56b8e72ae3ace68ce1b80b5"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/20_regex_compile_outside_optimal.py",
+      "sha256": "b8afd6b87966d688f5322c0ca5ac8c66a795eb5064d43cb64d29e141b81f9ed5"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/21_string_concat_in_loop.py",
+      "sha256": "2d7822dfef3d8d0b2428fa2e753c8ab6a88c09e2a28c8826471e8619d22ab91e"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/22_string_join_optimal.py",
+      "sha256": "69a59152d6a4a6855c1814400cdfd6061d21390e70ca1d625c2cf2e1f1d9d587"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/23_json_roundtrip.py",
+      "sha256": "4e3c7d92c1d98626501d83d2e081abadcb9aa07167a533a3337303681033a2f4"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/24_list_copy_in_loop.py",
+      "sha256": "fb73b28de678c0bc48fc930e3670a489348ca285ab9127a646f5a0aa80d1a771"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/25_slice_copy_in_loop.py",
+      "sha256": "fd8d300827304944760eddae3fe3bcb724f51a77129a92e5ac57a5b7d1098643"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/26_sorted_optimal.py",
+      "sha256": "3100691ba3b2861899b33037cb8c51bceb24780c632fa83e0dbd5cfde3e3be9c"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/27_numpy_matmul_optimal.py",
+      "sha256": "4132f23de298d3c91e3e6086ae7d222a21e768f6ee0b37e03a923574468b813b"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/28_numpy_at_optimal.py",
+      "sha256": "272bf66b5299f6785ab3c7fc740bcf2dc99e2196d53e1923447f1edbee05f699"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/29_numpy_sum_optimal.py",
+      "sha256": "580a808e6d35304306474b2cea5d5d712b0a33b791c4dfa344042b8af805d5f0"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/30_pandas_iterrows_loop.py",
+      "sha256": "2007f083be8d2f2395cb58c9a73fd068bc5bac771520971454ca6c254b5f5ac3"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/31_pandas_apply_loop.py",
+      "sha256": "e615966b7a3a183160474ce31d414576afefe1ed47fe2bade99133b77f08999f"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/32_pandas_concat_loop.py",
+      "sha256": "84c44ee1cdb5f4ac7f81e29219189420b9b09dc9f1a5904014bc3955b2ee00c6"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/33_pandas_copy_loop.py",
+      "sha256": "30d668c4a61b877f784fe0cc3ccf7789645503c89423a8d8f7355ee8e39ae76b"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/34_polars_collect_loop.py",
+      "sha256": "db6dc72e61cadf11647506f678f2828a6a2fcc8a6e4d23b7e5bd71641333d5ce"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/35_polars_lazy_collect_optimal.py",
+      "sha256": "0463c67fbe8840c3d934de5d557a8d2102fc4d9ee993ddc7fa3daf37f9f1c5bc"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/36_opaque_eval.py",
+      "sha256": "38fb94b72cca012baddd21e8662250f9d762847bdd2c7627f6632a85e649def6"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/37_dynamic_call.py",
+      "sha256": "3eaab68704f1520506c9a51b920323f7d1adb54bc0c886b522ee56c0becbe571"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/38_opaque_method_call.py",
+      "sha256": "8fc3417aa2634a9c2509faf2dae5e1defd6fa7add103df5ed26acadd10fdd04a"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/39_mixed_known_and_opaque.py",
+      "sha256": "c5e82222adf13dc44990126f6797cffa8536a941c06f6a369d87fd2677783139"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/40_regex_varying_pattern.py",
+      "sha256": "d7aa6476f6a17245e5b576c54bf065aefd69138191bad719dd72234aa8317bf5"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/41_set_local_build.py",
+      "sha256": "7469fbe409850e3645d7dd0fedef353450ae93d6107d9b6e9f8ae8e34019201e"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/42_transitive_membership.py",
+      "sha256": "7e47b0373c80fef2b67fe70bd5b1b4b0d17f52b760709eebff4c9b782b01e7af"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/43_string_concat_plus_assign.py",
+      "sha256": "9a30455d61b063153307543cb731ed6e1c927dfd9a1fc2c5f985b7070991f894"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/44_string_concat_fstring.py",
+      "sha256": "bcd321947ef3395a119a10cd0fa24aa7c9dca0ed4b3985973a1b2dfdfdf0afb2"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/45_string_concat_initial_literal.py",
+      "sha256": "5b9c4bbfcb863eab4b5cb8bfb18777334fad5883af6720ba31323c915d836712"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/46_string_concat_bytes.py",
+      "sha256": "30c61a7fb4389cdf713c47a17a25afa9167457b64b77d43e67abf2b1ff5ddde5"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/47_string_concat_str_call.py",
+      "sha256": "02574c23a853bbd03b130d5d26fcf695375804bdbf74cf31e88ad04005919723"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/48_numeric_accumulator_optimal.py",
+      "sha256": "f2e9dad85147b568f9799f2d2c0de4a4b722b08a450a99c28708319d7323ce3f"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/49_string_concat_outside_loop_optimal.py",
+      "sha256": "d693a1440e580f726bb62e4a2fc63856496aae7037b7fe82e7b65aeeac5d3255"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_4/50_string_builder_temp_optimal.py",
+      "sha256": "276f01e48449119d073b89d092ad0a084823febfb7b93d8582d21877fea22a53"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_5/acceptance.py",
+      "sha256": "b28c01a6271efa64da1c36782c2838ab12eeec90bb321aa18228c37a762c7d2f"
+    },
+    {
+      "pairs": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "path": "fixtures/m1_5/benchmark.py",
+      "sha256": "00545e1fe48b247999a688fa33c37de4dd95a7310e3af9ef9eb5d2338d7b62b6"
+    }
+  ],
+  "sensitivity_checks": 512
+}

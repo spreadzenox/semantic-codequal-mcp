@@ -1,0 +1,7 @@
+export function ceilish(x: number): number {
+  let acc = Math.floor(x / 3) + Math.floor(7 / 3);
+  if ((x % 3) + (7 % 3) >= 3) {
+    acc += 1;
+  }
+  return acc;
+}

@@ -1,0 +1,36 @@
+[project]
+name = "sci-ml-jobs"
+version = "0.1.0"
+description = "Harnais local securise pour jobs GPU Modal, registre budget SQLite et manifestes d'artefacts"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT OR Apache-2.0"
+dependencies = [
+    "modal>=1.7.0",
+    "pyarrow>=26.0.1",
+    "zstandard>=0.26.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["sci_ml_jobs", "sci_data", "sci_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

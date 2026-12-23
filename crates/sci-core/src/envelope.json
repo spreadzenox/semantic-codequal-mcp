@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tool", "snapshot_id", "verdict", "proof_level", "reason", "locations", "assumptions", "similar_candidates", "counterexamples", "execution_time_ms", "cache_state", "recommendation", "analyzer_versions", "data"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "tool": {"enum": ["compare_chunks", "scan_repo", "index_repository", "update_index", "check_diff", "find_duplicates", "find_factorizable_duplicates", "find_existing_implementation", "compare_functions", "prove_equivalence", "inspect_semantic_ir", "get_duplication_metrics", "estimate_resource_cost", "compare_resource_cost", "get_gate_report", "get_analysis_coverage"]},
+    "snapshot_id": {"type": ["string", "null"]},
+    "verdict": {"enum": ["PASS", "FAIL", "WARN", "UNKNOWN"]},
+    "proof_level": {"enum": ["P0_UNKNOWN", "P1_HEURISTIC", "P2_TESTED", "P3_CONDITIONAL", "P4_DEMONSTRATED"]},
+    "reason": {"type": "object", "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}}},
+    "locations": {"type": "array", "items": {"$ref": "#/$defs/location"}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "similar_candidates": {
+      "type": "array",
+      "items": {"type": "object", "required": ["id", "location", "score"], "properties": {"id": {"type": "string"}, "location": {"$ref": "#/$defs/location"}, "score": {"$ref": "#/$defs/score"}}}
+    },
+    "counterexamples": {
+      "type": "array",
+      "items": {"type": "object", "required": ["inputs", "left", "right", "artifact_id"], "properties": {"inputs": {}, "left": {}, "right": {}, "artifact_id": {"type": "string"}}}
+    },
+    "execution_time_ms": {"type": "number", "minimum": 0},
+    "cache_state": {"enum": ["HIT", "MISS", "PARTIAL", "BYPASSED"]},
+    "recommendation": {"type": ["string", "null"]},
+    "analyzer_versions": {"type": "object", "additionalProperties": {"type": "string"}},
+    "data": {"type": "object"},
+    "similarity_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "is_duplicate": {"type": ["boolean", "null"]},
+    "factorizability_score": {"anyOf": [{"$ref": "#/$defs/score"}, {"type": "null"}]},
+    "refactoring_hotspots": {"type": "array", "items": {"$ref": "#/$defs/hotspot"}},
+    "optimization_hotspots": {"type": "array", "items": {"$ref": "#/$defs/hotspot"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"tool": {"const": "compare_chunks"}}}, "then": {"required": ["similarity_pct", "is_duplicate", "factorizability_score"]}},
+    {"if": {"properties": {"tool": {"const": "scan_repo"}}}, "then": {"required": ["refactoring_hotspots", "optimization_hotspots"]}}
+  ],
+  "$defs": {
+    "location": {"type": "object", "required": ["snapshot_id", "path", "start_byte", "end_byte"], "properties": {"snapshot_id": {"type": "string"}, "path": {"type": "string"}, "start_byte": {"type": "integer", "minimum": 0}, "end_byte": {"type": "integer", "minimum": 0}}},
+    "score": {"type": "number", "minimum": 0, "maximum": 1},
+    "hotspot": {"type": "object", "required": ["finding_id", "classification", "score", "location"], "properties": {"finding_id": {"type": "string"}, "classification": {"enum": ["historical", "regression", "unclassified"]}, "score": {"$ref": "#/$defs/score"}, "location": {"$ref": "#/$defs/location"}}}
+  }
+}

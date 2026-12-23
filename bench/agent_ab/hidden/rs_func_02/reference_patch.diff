@@ -1,0 +1,23 @@
+diff --git a/src/pricing.rs b/src/pricing.rs
+--- a/src/pricing.rs
++++ b/src/pricing.rs
+@@ -30,6 +30,17 @@
+ }
+ 
+ pub fn apply_discounts_capped(cart: &[Line], max_discount_cents: Option<i64>) -> Result<Totals, String> {
+-    let _ = (cart, max_discount_cents);
+-    Err("apply_discounts_capped not implemented".to_string())
++    if let Some(cap) = max_discount_cents {
++        if cap < 0 {
++            return Err("max_discount_cents must be non-negative".to_string());
++        }
++    }
++    let mut totals = apply_discounts(cart);
++    if let Some(cap) = max_discount_cents {
++        if totals.discount_cents > cap {
++            totals.discount_cents = cap;
++            totals.total_cents = totals.subtotal_cents - totals.discount_cents;
++        }
++    }
++    Ok(totals)
+ }

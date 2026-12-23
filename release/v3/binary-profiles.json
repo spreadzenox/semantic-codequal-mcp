@@ -1,0 +1,194 @@
+{
+  "schema": "sci-binary-profiles/1",
+  "version": "3.0.0",
+  "commit_base": "02b375d",
+  "target_triple": "x86_64-unknown-linux-gnu",
+  "size_limit_bytes": 50000000,
+  "host_glibc": "ldd (Debian GLIBC 2.41-12+deb13u6) 2.41",
+  "benchmark_fixture": "fixtures/m1_5/benchmark.py --samples 40 --cold-samples 3",
+  "recommended_profile": "release",
+  "profiles": {
+    "release": {
+      "cargo_profile": "release",
+      "flags": "opt-level=3 (default), lto=fat, codegen-units=1, strip=symbols",
+      "bytes": 25668832,
+      "under_50mb": true,
+      "sha256": "822b967b6de0b3ef43c5f3acbb7d795e2bb0dde5391c7c0eca7c67c229d79745",
+      "dynamic_libs": [
+        "linux-vdso.so.1",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "/lib64/ld-linux-x86-64.so.2"
+      ],
+      "elf_size_tool": {
+        "text": 25348380,
+        "data": 316992,
+        "bss": 2912
+      },
+      "key_sections_bytes": {
+        ".text": 16030806,
+        ".rodata": 7165456,
+        ".eh_frame": 1036372,
+        ".gcc_except_table": 551660,
+        ".rela.dyn": 433176,
+        ".data.rel.ro": 295464
+      },
+      "benchmark": {
+        "functions": 1040,
+        "diff_files": 3,
+        "changed_lines": 3,
+        "initial_index": {
+          "n": 3,
+          "p50_ms": 720.95,
+          "p95_ms": 765.27,
+          "p99_ms": 765.27,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "cold_read": {
+          "n": 3,
+          "p50_ms": 184.14,
+          "p95_ms": 192.08,
+          "p99_ms": 192.08,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "warm_read": {
+          "n": 40,
+          "p50_ms": 15.48,
+          "p95_ms": 19.85,
+          "p99_ms": 22.1,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "warm_diff": {
+          "n": 40,
+          "p50_ms": 105.02,
+          "p95_ms": 121.18,
+          "p99_ms": 124.75,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "peak_child_rss_kib": 36848
+      }
+    },
+    "release-small": {
+      "cargo_profile": "release-small",
+      "flags": "inherits=release, opt-level=z, lto=fat, codegen-units=1, strip=symbols",
+      "bytes": 18603936,
+      "under_50mb": true,
+      "sha256": "04677dd15580f81c41810130192d62259c6ea70f93ddf04f0f4dc3b4fd2ac6af",
+      "dynamic_libs": [
+        "linux-vdso.so.1",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "/lib64/ld-linux-x86-64.so.2"
+      ],
+      "elf_size_tool": {
+        "text": 18259532,
+        "data": 341008,
+        "bss": 3120
+      },
+      "key_sections_bytes": {
+        ".text": 8721222,
+        ".rodata": 7099088,
+        ".eh_frame": 1364072,
+        ".gcc_except_table": 440128,
+        ".rela.dyn": 458640,
+        ".data.rel.ro": 318576
+      },
+      "benchmark": {
+        "functions": 1040,
+        "diff_files": 3,
+        "changed_lines": 3,
+        "initial_index": {
+          "n": 3,
+          "p50_ms": 964.7,
+          "p95_ms": 973.19,
+          "p99_ms": 973.19,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "cold_read": {
+          "n": 3,
+          "p50_ms": 253.31,
+          "p95_ms": 258.17,
+          "p99_ms": 258.17,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "warm_read": {
+          "n": 40,
+          "p50_ms": 15.97,
+          "p95_ms": 23.95,
+          "p99_ms": 29.27,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "warm_diff": {
+          "n": 40,
+          "p50_ms": 126.71,
+          "p95_ms": 147.33,
+          "p99_ms": 166.47,
+          "timeouts": 0,
+          "unknown": 0
+        },
+        "peak_child_rss_kib": 34272
+      }
+    }
+  },
+  "clean_env_verification": {
+    "profile": "release",
+    "path_contents": [
+      "git",
+      "sh"
+    ],
+    "excluded_runtimes": [
+      "python3",
+      "node",
+      "go",
+      "rustc",
+      "cargo",
+      "z3",
+      "docker"
+    ],
+    "checks": {
+      "version": {
+        "exit_code": 0,
+        "output": "sci 3.0.0"
+      },
+      "doctor_json": {
+        "exit_code": 0,
+        "deterministic_ready": true,
+        "self_test_ok": true,
+        "self_test_elapsed_ms": 17,
+        "z3_available": false,
+        "ml_compiled": false
+      },
+      "check_staged_clean": {
+        "exit_code": 0,
+        "verdict": "PASS",
+        "reason_code": "NO_STAGED_CHANGES",
+        "elapsed_ms": 32.25
+      },
+      "check_staged_duplicate": {
+        "exit_code": 1,
+        "verdict": "FAIL",
+        "proof_level": "P4_DEMONSTRATED",
+        "reason_code": "VERIFIED_HELPER",
+        "elapsed_ms": 124.0
+      },
+      "init_claude_dry_run": {
+        "exit_code": 0
+      }
+    },
+    "docker_node22_bookworm": {
+      "exit_code": 0,
+      "output": "sci 3.0.0",
+      "note": "Printed non-fatal weak symbol warning: GLIBC_2.39 not found in Bookworm glibc 2.36 (host build linked on Debian GLIBC 2.41)."
+    }
+  },
+  "cross_platform_note": "Only x86_64-unknown-linux-gnu was built and verified on this Linux x86_64 VPS. Builds for aarch64-unknown-linux-gnu, aarch64-apple-darwin, and x86_64-pc-windows-msvc require dedicated cross-toolchains or native CI runners not present here."
+}

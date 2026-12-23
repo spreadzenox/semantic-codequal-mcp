@@ -1,0 +1,28 @@
+{
+  "cases": 1000,
+  "cells": 15600,
+  "crashes": 0,
+  "timeouts": 0,
+  "images": [
+    "python@sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d",
+    "postgres@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24"
+  ],
+  "sha256": {
+    "manifest.jsonl": "19fdd51e6dd5c64bc52b1aad99ffc03afeb17e85e833394eeab84bf5958721e1",
+    "oracle_results.jsonl": "06cbe4f666e8795e05f33529acdae7cd4b7b4ca563e949b9fba0ebe5c69887f7",
+    "plans/sqlite.jsonl": "9068e0ea7313357ba1acec2c376a70eee4894e4572ae1c2945f7ce679c9a60d2",
+    "plans/postgresql.jsonl": "bc5e515d3e79bf1d9f6e6b3f3bb4b281fe8241be594bad21a9a20e0510c6bc69"
+  },
+  "docker_seconds_by_stratum": {
+    "io_chains": 889.7440108135343,
+    "sql": 31.491835334338248,
+    "orm": 64.9382507931441,
+    "stdlib": 38.9542866172269,
+    "arrays": 119.82462047226727
+  },
+  "python": "3.13.18",
+  "sqlite": "3.54.1",
+  "postgres": "17",
+  "batch_timeout_seconds": 1800,
+  "postgres_timeout_seconds": 180
+}

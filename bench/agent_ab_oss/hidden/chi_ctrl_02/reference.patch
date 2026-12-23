@@ -1,0 +1,15 @@
+diff --git a/middleware/accept_lang.go b/middleware/accept_lang.go
+new file mode 100644
+--- /dev/null
++++ b/middleware/accept_lang.go
+@@ -0,0 +1,10 @@
++package middleware
++
++import "strings"
++
++// PrimaryAcceptLanguage returns the lowercased primary language tag or "".
++func PrimaryAcceptLanguage(header string) string {
++	first, _, _ := strings.Cut(header, ",")
++	tag, _, _ := strings.Cut(first, ";")
++	return strings.ToLower(strings.TrimSpace(tag))
++}

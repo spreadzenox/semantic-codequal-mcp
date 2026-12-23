@@ -1,0 +1,202 @@
+schema = 3
+language = "python"
+package = "sqlalchemy"
+versions = ">=2.0.0,<3.0.0"
+
+[[entry]]
+id = "sa.select.construct"
+symbol = "sqlalchemy.select"
+receiver = "-"
+bind = { r = "result_rows" }
+source = "https://docs.sqlalchemy.org/en/20/tutorial/data_select.html"
+preconditions = ["target_exact"]
+kind = "upper"
+result = "plan"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "sa.where.construct"
+symbol = "sqlalchemy.Select.where"
+receiver = "sqlalchemy.Select"
+bind = { r = "result_rows" }
+source = "https://docs.sqlalchemy.org/en/20/core/selectable.html"
+preconditions = ["target_exact", "exact_type(arg0,sqlalchemy.Select)"]
+kind = "upper"
+result = "plan"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "sa.session.execute"
+symbol = "sqlalchemy.orm.Session.execute"
+receiver = "sqlalchemy.orm.Session"
+bind = { r = "result_rows", w = "width(arg0)" }
+source = "https://docs.sqlalchemy.org/en/20/orm/session_api.html"
+preconditions = ["target_exact", "exact_type(arg0,sqlalchemy.orm.Session)", "flag(pool_warm,true)"]
+kind = "estimate"
+result = "stream"
+retained = "w"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "65536"
+alloc_volume_bytes = "w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "sa.session.scalars"
+symbol = "sqlalchemy.orm.Session.scalars"
+receiver = "sqlalchemy.orm.Session"
+bind = { r = "result_rows" }
+source = "https://docs.sqlalchemy.org/en/20/orm/session_api.html"
+preconditions = ["target_exact", "exact_type(arg0,sqlalchemy.orm.Session)", "flag(pool_warm,true)"]
+kind = "estimate"
+result = "stream"
+retained = "0"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "sa.result.fetchall"
+symbol = "sqlalchemy.engine.Result.fetchall"
+receiver = "sqlalchemy.engine.Result"
+bind = { r = "result_rows", w = "width(arg0)" }
+source = "https://docs.sqlalchemy.org/en/20/core/connections.html"
+preconditions = ["target_exact", "exact_type(arg0,sqlalchemy.engine.Result)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "r*w"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "2*r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "sa.session.get"
+symbol = "sqlalchemy.orm.Session.get"
+receiver = "sqlalchemy.orm.Session"
+bind = { r = "result_rows" }
+source = "https://docs.sqlalchemy.org/en/20/orm/session_api.html"
+preconditions = ["target_exact", "exact_type(arg0,sqlalchemy.orm.Session)", "flag(pool_warm,true)", "flag(identity_map_hit,false)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "1"
+
+[[entry]]
+id = "sa.relationship.lazy_load"
+symbol = "sqlalchemy.orm.relationship.load"
+receiver = "sqlalchemy.orm.Session"
+bind = { r = "result_rows" }
+source = "https://docs.sqlalchemy.org/en/20/orm/queryguide/relationships.html"
+preconditions = ["target_exact", "exact_type(arg0,sqlalchemy.orm.Session)", "flag(lazy_loaded,false)", "flag(batched,false)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "r+1"
+http_roundtrips = "0"
+sql_rows_scanned = "r+1"
+
+[[entry]]
+id = "sa.add_all"
+symbol = "sqlalchemy.orm.Session.add_all"
+receiver = "sqlalchemy.orm.Session"
+bind = { n = "len(arg0)" }
+source = "https://docs.sqlalchemy.org/en/20/orm/session_api.html"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "flag(autoflush,false)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "sa.bulk_insert_mappings"
+symbol = "sqlalchemy.orm.Session.bulk_insert_mappings"
+receiver = "sqlalchemy.orm.Session"
+bind = { r = "rows(arg0)", w = "width(arg0)" }
+source = "https://docs.sqlalchemy.org/en/20/orm/queryguide/dml.html"
+preconditions = ["target_exact", "exact_type(arg0,sqlalchemy.orm.Session)", "bounded_payload"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "r*w"
+peak_ram_bytes = "r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "sa.pool.checkout.warm"
+symbol = "sqlalchemy.engine.Engine.connect"
+receiver = "sqlalchemy.engine.Engine"
+bind = { n = "trip_count" }
+source = "https://docs.sqlalchemy.org/en/20/core/pooling.html"
+preconditions = ["target_exact", "exact_type(arg0,sqlalchemy.engine.Engine)", "flag(pool_warm,true)", "flag(validate_on_checkout,false)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "sa.pool.checkout.cold"
+symbol = "sqlalchemy.engine.Engine.connect"
+receiver = "sqlalchemy.engine.Engine"
+bind = { n = "trip_count" }
+source = "https://docs.sqlalchemy.org/en/20/core/pooling.html"
+preconditions = ["target_exact", "exact_type(arg0,sqlalchemy.engine.Engine)", "flag(pool_warm,false)", "flag(validate_on_checkout,true)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

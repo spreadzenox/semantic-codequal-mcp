@@ -1,0 +1,12 @@
+diff --git a/app/audit.py b/app/audit.py
+--- a/app/audit.py
++++ b/app/audit.py
+@@ -1,5 +1,7 @@
+ """Audit query helpers."""
++
++from .pagination import normalize_page_bounds
+ 
+ 
+ def audit_page_bounds(page, page_size):
+-    raise NotImplementedError("audit_page_bounds is not implemented yet")
++    return normalize_page_bounds(page, page_size, max_page_size=200)

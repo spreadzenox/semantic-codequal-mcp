@@ -1,0 +1,28 @@
+diff --git a/src/group.rs b/src/group.rs
+--- a/src/group.rs
++++ b/src/group.rs
+@@ -7,22 +7,9 @@
+ }
+ 
+ pub fn count_by_category<F: Fn(&Row) -> u32>(rows: &[Row], category: F) -> HashMap<u32, usize> {
+-    let mut categories: Vec<u32> = Vec::new();
++    let mut counts: HashMap<u32, usize> = HashMap::new();
+     for row in rows {
+-        let value = category(row);
+-        if !categories.contains(&value) {
+-            categories.push(value);
+-        }
+-    }
+-    let mut counts: HashMap<u32, usize> = HashMap::new();
+-    for cat in categories {
+-        let mut total = 0usize;
+-        for row in rows {
+-            if category(row) == cat {
+-                total += 1;
+-            }
+-        }
+-        counts.insert(cat, total);
++        *counts.entry(category(row)).or_insert(0) += 1;
+     }
+     counts
+ }

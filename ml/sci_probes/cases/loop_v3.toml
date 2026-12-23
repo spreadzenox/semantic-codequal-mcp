@@ -1,0 +1,829 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# CPython loop-v3 idioms, builtins, callables, rewrites and pure operations.
+# Every case is a pair: the loop/idiom form and the functional specification
+# run on a fresh effect trace. Tags name the obligation a case deliberately
+# violates (out-of-domain witnesses); untagged cases must agree exactly.
+family = "loop_v3"
+domain = "native-builtin-values"
+profiles = ["python"]
+
+[[case]]
+law = "python/loop-v3/iter/native"
+id = "iter-native-basic"
+op = "lv3_iter_native"
+args = ["L:1,2,3", "b:false"]
+
+[[case]]
+law = "python/loop-v3/iter/native"
+id = "iter-native-empty"
+op = "lv3_iter_native"
+args = ["L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/iter/native"
+id = "iter-native-negative"
+op = "lv3_iter_native"
+args = ["L:5,-1,5", "b:false"]
+
+[[case]]
+law = "python/loop-v3/iter/native"
+id = "iter-native-mutated"
+op = "lv3_iter_native"
+args = ["L:1,2", "b:true"]
+tags = ["iterable-unmutated"]
+
+[[case]]
+law = "python/loop-v3/seq/map"
+id = "map-basic"
+op = "lv3_seq_map"
+args = ["L:1,2,3", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/map"
+id = "map-empty"
+op = "lv3_seq_map"
+args = ["L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/map"
+id = "map-bigint"
+op = "lv3_seq_map"
+args = ["L:-4,1180591620717411303424", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/map"
+id = "map-aliased-accumulator"
+op = "lv3_seq_map"
+args = ["L:1,2", "b:true"]
+tags = ["fresh-accumulator", "accumulator-unaliased"]
+
+[[case]]
+law = "python/loop-v3/seq/filter"
+id = "filter-basic"
+op = "lv3_seq_filter"
+args = ["L:1,2,3,4", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/filter"
+id = "filter-empty"
+op = "lv3_seq_filter"
+args = ["L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/filter"
+id = "filter-none-pass"
+op = "lv3_seq_filter"
+args = ["L:1,3,5", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/filter"
+id = "filter-transform-first"
+op = "lv3_seq_filter"
+args = ["L:1,2,3", "b:true"]
+tags = ["test-before-transform"]
+
+[[case]]
+law = "python/loop-v3/seq/fold-add"
+id = "fold-basic"
+op = "lv3_seq_fold_add"
+args = ["L:1,2,3"]
+
+[[case]]
+law = "python/loop-v3/seq/fold-add"
+id = "fold-empty"
+op = "lv3_seq_fold_add"
+args = ["L:"]
+
+[[case]]
+law = "python/loop-v3/seq/fold-add"
+id = "fold-bigint"
+op = "lv3_seq_fold_add"
+args = ["L:1180591620717411303424,-3,9223372036854775807"]
+
+[[case]]
+law = "python/loop-v3/seq/fold-add"
+id = "fold-floats"
+op = "lv3_seq_fold_add"
+args = ["D:0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1"]
+tags = ["exact-int-domain"]
+
+[[case]]
+law = "python/loop-v3/seq/any"
+id = "any-short-circuit"
+op = "lv3_seq_any"
+args = ["L:1,2,3,4", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/any"
+id = "any-empty"
+op = "lv3_seq_any"
+args = ["L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/any"
+id = "any-none"
+op = "lv3_seq_any"
+args = ["L:0,1", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/any"
+id = "any-truthy-values"
+op = "lv3_seq_any"
+args = ["L:0,5,0", "b:true"]
+
+[[case]]
+law = "python/loop-v3/seq/all"
+id = "all-short-circuit"
+op = "lv3_seq_all"
+args = ["L:1,2,0,3", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/all"
+id = "all-empty"
+op = "lv3_seq_all"
+args = ["L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/all"
+id = "all-every"
+op = "lv3_seq_all"
+args = ["L:1,2", "b:false"]
+
+[[case]]
+law = "python/loop-v3/seq/all"
+id = "all-truthy-values"
+op = "lv3_seq_all"
+args = ["L:1,0,2", "b:true"]
+
+[[case]]
+law = "python/loop-v3/builtin/all"
+id = "builtin-all-basic"
+op = "lv3_builtin"
+args = ["o:all", "L:1,2,3", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/all"
+id = "builtin-all-empty"
+op = "lv3_builtin"
+args = ["o:all", "L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/all"
+id = "builtin-all-consumed-twice"
+op = "lv3_builtin"
+args = ["o:all", "L:1,2,3", "b:true"]
+tags = ["single-consumption"]
+
+[[case]]
+law = "python/loop-v3/builtin/any"
+id = "builtin-any-basic"
+op = "lv3_builtin"
+args = ["o:any", "L:1,2,3", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/any"
+id = "builtin-any-empty"
+op = "lv3_builtin"
+args = ["o:any", "L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/any"
+id = "builtin-any-consumed-twice"
+op = "lv3_builtin"
+args = ["o:any", "L:1,2,3", "b:true"]
+tags = ["single-consumption"]
+
+[[case]]
+law = "python/loop-v3/builtin/filter"
+id = "builtin-filter-basic"
+op = "lv3_builtin"
+args = ["o:filter", "L:1,2,3", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/filter"
+id = "builtin-filter-empty"
+op = "lv3_builtin"
+args = ["o:filter", "L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/filter"
+id = "builtin-filter-consumed-twice"
+op = "lv3_builtin"
+args = ["o:filter", "L:1,2,3", "b:true"]
+tags = ["single-consumption"]
+
+[[case]]
+law = "python/loop-v3/builtin/list"
+id = "builtin-list-basic"
+op = "lv3_builtin"
+args = ["o:list", "L:1,2,3", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/list"
+id = "builtin-list-empty"
+op = "lv3_builtin"
+args = ["o:list", "L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/list"
+id = "builtin-list-consumed-twice"
+op = "lv3_builtin"
+args = ["o:list", "L:1,2,3", "b:true"]
+tags = ["single-consumption"]
+
+[[case]]
+law = "python/loop-v3/builtin/map"
+id = "builtin-map-basic"
+op = "lv3_builtin"
+args = ["o:map", "L:1,2,3", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/map"
+id = "builtin-map-empty"
+op = "lv3_builtin"
+args = ["o:map", "L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/map"
+id = "builtin-map-consumed-twice"
+op = "lv3_builtin"
+args = ["o:map", "L:1,2,3", "b:true"]
+tags = ["single-consumption"]
+
+[[case]]
+law = "python/loop-v3/builtin/sum"
+id = "builtin-sum-basic"
+op = "lv3_builtin"
+args = ["o:sum", "L:1,2,3", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/sum"
+id = "builtin-sum-empty"
+op = "lv3_builtin"
+args = ["o:sum", "L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/builtin/sum"
+id = "builtin-sum-consumed-twice"
+op = "lv3_builtin"
+args = ["o:sum", "L:1,2,3", "b:true"]
+tags = ["single-consumption"]
+
+[[case]]
+law = "python/loop-v3/callable/lambda"
+id = "lambda-closed"
+op = "lv3_callable_lambda"
+args = ["i:5", "b:false"]
+
+[[case]]
+law = "python/loop-v3/callable/lambda"
+id = "lambda-closed-negative"
+op = "lv3_callable_lambda"
+args = ["i:-1", "b:false"]
+
+[[case]]
+law = "python/loop-v3/callable/lambda"
+id = "lambda-free-variable"
+op = "lv3_callable_lambda"
+args = ["i:5", "b:true"]
+tags = ["closed-callable"]
+
+[[case]]
+law = "python/loop-v3/callable/generator-expression"
+id = "genexpr-once"
+op = "lv3_callable_generator"
+args = ["L:1,2,3", "b:false"]
+
+[[case]]
+law = "python/loop-v3/callable/generator-expression"
+id = "genexpr-empty"
+op = "lv3_callable_generator"
+args = ["L:", "b:false"]
+
+[[case]]
+law = "python/loop-v3/callable/generator-expression"
+id = "genexpr-consumed-twice"
+op = "lv3_callable_generator"
+args = ["L:1,2,3", "b:true"]
+tags = ["single-consumption"]
+
+[[case]]
+law = "python/loop-v3/rewrite/map-identity"
+id = "map-identity-ints"
+op = "lv3_rewrite_map_identity"
+args = ["L:1,2,3"]
+
+[[case]]
+law = "python/loop-v3/rewrite/map-identity"
+id = "map-identity-empty"
+op = "lv3_rewrite_map_identity"
+args = ["L:"]
+
+[[case]]
+law = "python/loop-v3/rewrite/map-identity"
+id = "map-identity-strings"
+op = "lv3_rewrite_map_identity"
+args = ["S:a|\u00e9"]
+
+[[case]]
+law = "python/loop-v3/rewrite/truth-double-negation"
+id = "truth-0"
+op = "lv3_rewrite_truth"
+args = ["i:0"]
+
+[[case]]
+law = "python/loop-v3/rewrite/truth-double-negation"
+id = "truth-1"
+op = "lv3_rewrite_truth"
+args = ["i:3"]
+
+[[case]]
+law = "python/loop-v3/rewrite/truth-double-negation"
+id = "truth-2"
+op = "lv3_rewrite_truth"
+args = ["s:"]
+
+[[case]]
+law = "python/loop-v3/rewrite/truth-double-negation"
+id = "truth-3"
+op = "lv3_rewrite_truth"
+args = ["s:a"]
+
+[[case]]
+law = "python/loop-v3/rewrite/truth-double-negation"
+id = "truth-4"
+op = "lv3_rewrite_truth"
+args = ["d:nan"]
+
+[[case]]
+law = "python/loop-v3/rewrite/truth-double-negation"
+id = "truth-5"
+op = "lv3_rewrite_truth"
+args = ["d:-0.0"]
+
+[[case]]
+law = "python/loop-v3/rewrite/truth-double-negation"
+id = "truth-6"
+op = "lv3_rewrite_truth"
+args = ["L:"]
+
+[[case]]
+law = "python/loop-v3/rewrite/truth-double-negation"
+id = "truth-7"
+op = "lv3_rewrite_truth"
+args = ["L:0"]
+
+[[case]]
+law = "python/loop-v3/op/py.operator.+"
+id = "op-op+-0"
+op = "lv3_op"
+args = ["o:py.operator.+", "i:3", "i:4"]
+expect = "i:7"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.+"
+id = "op-op+-1"
+op = "lv3_op"
+args = ["o:py.operator.+", "i:1180591620717411303424", "i:1"]
+expect = "i:1180591620717411303425"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.+"
+id = "op-op+-2"
+op = "lv3_op"
+args = ["o:py.operator.+", "s:ab", "s:c"]
+expect = "s:abc"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.+"
+id = "op-op+-3"
+op = "lv3_op"
+args = ["o:py.operator.+", "L:1", "L:2"]
+expect = "L:1,2"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.-"
+id = "op-op--0"
+op = "lv3_op"
+args = ["o:py.operator.-", "i:3", "i:10"]
+expect = "i:-7"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.-"
+id = "op-op--1"
+op = "lv3_op"
+args = ["o:py.operator.-", "i:-9223372036854775808", "i:1"]
+expect = "i:-9223372036854775809"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.*"
+id = "op-op*-0"
+op = "lv3_op"
+args = ["o:py.operator.*", "i:6", "i:7"]
+expect = "i:42"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.*"
+id = "op-op*-1"
+op = "lv3_op"
+args = ["o:py.operator.*", "i:4294967296", "i:4294967296"]
+expect = "i:18446744073709551616"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.*"
+id = "op-op*-2"
+op = "lv3_op"
+args = ["o:py.operator.*", "s:ab", "i:3"]
+expect = "s:ababab"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.%"
+id = "op-op%-0"
+op = "lv3_op"
+args = ["o:py.operator.%", "i:-7", "i:2"]
+expect = "i:1"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.%"
+id = "op-op%-1"
+op = "lv3_op"
+args = ["o:py.operator.%", "i:7", "i:-2"]
+expect = "i:-1"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.%"
+id = "op-op%-2"
+op = "lv3_op"
+args = ["o:py.operator.%", "i:7", "i:0"]
+expect = "exc:ZeroDivisionError"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.//"
+id = "op-op//-0"
+op = "lv3_op"
+args = ["o:py.operator.//", "i:-7", "i:2"]
+expect = "i:-4"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.//"
+id = "op-op//-1"
+op = "lv3_op"
+args = ["o:py.operator.//", "i:7", "i:2"]
+expect = "i:3"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.//"
+id = "op-op//-2"
+op = "lv3_op"
+args = ["o:py.operator.//", "i:1", "i:0"]
+expect = "exc:ZeroDivisionError"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.&"
+id = "op-op&-0"
+op = "lv3_op"
+args = ["o:py.operator.&", "i:12", "i:10"]
+expect = "i:8"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.&"
+id = "op-op&-1"
+op = "lv3_op"
+args = ["o:py.operator.&", "i:-1", "i:255"]
+expect = "i:255"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.|"
+id = "op-op|-0"
+op = "lv3_op"
+args = ["o:py.operator.|", "i:12", "i:10"]
+expect = "i:14"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.|"
+id = "op-op|-1"
+op = "lv3_op"
+args = ["o:py.operator.|", "i:-8", "i:3"]
+expect = "i:-5"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.^"
+id = "op-op^-0"
+op = "lv3_op"
+args = ["o:py.operator.^", "i:12", "i:10"]
+expect = "i:6"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.^"
+id = "op-op^-1"
+op = "lv3_op"
+args = ["o:py.operator.^", "i:-1", "i:5"]
+expect = "i:-6"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.~"
+id = "op-op~-0"
+op = "lv3_op"
+args = ["o:py.operator.~", "i:5"]
+expect = "i:-6"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.~"
+id = "op-op~-1"
+op = "lv3_op"
+args = ["o:py.operator.~", "i:-1"]
+expect = "i:0"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.<<"
+id = "op-op<<-0"
+op = "lv3_op"
+args = ["o:py.operator.<<", "i:1", "i:100"]
+expect = "i:1267650600228229401496703205376"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.<<"
+id = "op-op<<-1"
+op = "lv3_op"
+args = ["o:py.operator.<<", "i:1", "i:-1"]
+expect = "exc:ValueError"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.>>"
+id = "op-op>>-0"
+op = "lv3_op"
+args = ["o:py.operator.>>", "i:-9", "i:1"]
+expect = "i:-5"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.>>"
+id = "op-op>>-1"
+op = "lv3_op"
+args = ["o:py.operator.>>", "i:-1", "i:200"]
+expect = "i:-1"
+
+[[case]]
+law = "python/loop-v3/op/py.not_operator"
+id = "op-not_operator-0"
+op = "lv3_op"
+args = ["o:py.not_operator", "i:0"]
+expect = "b:true"
+
+[[case]]
+law = "python/loop-v3/op/py.not_operator"
+id = "op-not_operator-1"
+op = "lv3_op"
+args = ["o:py.not_operator", "s:a"]
+expect = "b:false"
+
+[[case]]
+law = "python/loop-v3/op/py.not_operator"
+id = "op-not_operator-2"
+op = "lv3_op"
+args = ["o:py.not_operator", "L:"]
+expect = "b:true"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.<"
+id = "op-op<-0"
+op = "lv3_op"
+args = ["o:py.operator.<", "i:1", "i:2"]
+expect = "b:true"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.<"
+id = "op-op<-1"
+op = "lv3_op"
+args = ["o:py.operator.<", "d:nan", "d:1.0"]
+expect = "b:false"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.<"
+id = "op-op<-2"
+op = "lv3_op"
+args = ["o:py.operator.<", "s:Z", "s:a"]
+expect = "b:true"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.<="
+id = "op-op<=-0"
+op = "lv3_op"
+args = ["o:py.operator.<=", "i:2", "i:2"]
+expect = "b:true"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.<="
+id = "op-op<=-1"
+op = "lv3_op"
+args = ["o:py.operator.<=", "d:nan", "d:nan"]
+expect = "b:false"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.>"
+id = "op-op>-0"
+op = "lv3_op"
+args = ["o:py.operator.>", "s:b", "s:a"]
+expect = "b:true"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.>"
+id = "op-op>-1"
+op = "lv3_op"
+args = ["o:py.operator.>", "i:1", "i:2"]
+expect = "b:false"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.>="
+id = "op-op>=-0"
+op = "lv3_op"
+args = ["o:py.operator.>=", "i:1", "i:2"]
+expect = "b:false"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.>="
+id = "op-op>=-1"
+op = "lv3_op"
+args = ["o:py.operator.>=", "i:9007199254740993", "d:9007199254740992.0"]
+expect = "b:true"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.=="
+id = "op-op==-0"
+op = "lv3_op"
+args = ["o:py.operator.==", "i:1", "d:1.0"]
+expect = "b:true"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.=="
+id = "op-op==-1"
+op = "lv3_op"
+args = ["o:py.operator.==", "d:nan", "d:nan"]
+expect = "b:false"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.=="
+id = "op-op==-2"
+op = "lv3_op"
+args = ["o:py.operator.==", "i:9007199254740993", "d:9007199254740992.0"]
+expect = "b:false"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.!="
+id = "op-op!=-0"
+op = "lv3_op"
+args = ["o:py.operator.!=", "d:nan", "d:nan"]
+expect = "b:true"
+
+[[case]]
+law = "python/loop-v3/op/py.operator.!="
+id = "op-op!=-1"
+op = "lv3_op"
+args = ["o:py.operator.!=", "s:a", "s:a"]
+expect = "b:false"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.abs"
+id = "op-builtin-abs-0"
+op = "lv3_op"
+args = ["o:py.call/builtins.abs", "i:-5"]
+expect = "i:5"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.abs"
+id = "op-builtin-abs-1"
+op = "lv3_op"
+args = ["o:py.call/builtins.abs", "d:-0.0"]
+expect = "d:0.0"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.abs"
+id = "op-builtin-abs-2"
+op = "lv3_op"
+args = ["o:py.call/builtins.abs", "i:-9223372036854775808"]
+expect = "i:9223372036854775808"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.bool"
+id = "op-builtin-bool-0"
+op = "lv3_op"
+args = ["o:py.call/builtins.bool", "i:0"]
+expect = "b:false"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.bool"
+id = "op-builtin-bool-1"
+op = "lv3_op"
+args = ["o:py.call/builtins.bool", "s:"]
+expect = "b:false"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.bool"
+id = "op-builtin-bool-2"
+op = "lv3_op"
+args = ["o:py.call/builtins.bool", "d:nan"]
+expect = "b:true"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.chr"
+id = "op-builtin-chr-0"
+op = "lv3_op"
+args = ["o:py.call/builtins.chr", "i:65"]
+expect = "s:A"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.chr"
+id = "op-builtin-chr-1"
+op = "lv3_op"
+args = ["o:py.call/builtins.chr", "i:233"]
+expect = "s:\u00e9"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.chr"
+id = "op-builtin-chr-2"
+op = "lv3_op"
+args = ["o:py.call/builtins.chr", "i:-1"]
+expect = "exc:ValueError"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.int"
+id = "op-builtin-int-0"
+op = "lv3_op"
+args = ["o:py.call/builtins.int", "s:12"]
+expect = "i:12"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.int"
+id = "op-builtin-int-1"
+op = "lv3_op"
+args = ["o:py.call/builtins.int", "s:x"]
+expect = "exc:ValueError"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.int"
+id = "op-builtin-int-2"
+op = "lv3_op"
+args = ["o:py.call/builtins.int", "d:-3.9"]
+expect = "i:-3"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.int"
+id = "op-builtin-int-3"
+op = "lv3_op"
+args = ["o:py.call/builtins.int", "d:nan"]
+expect = "exc:ValueError"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.len"
+id = "op-builtin-len-0"
+op = "lv3_op"
+args = ["o:py.call/builtins.len", "s:\u00e9"]
+expect = "i:1"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.len"
+id = "op-builtin-len-1"
+op = "lv3_op"
+args = ["o:py.call/builtins.len", "L:1,2,3"]
+expect = "i:3"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.len"
+id = "op-builtin-len-2"
+op = "lv3_op"
+args = ["o:py.call/builtins.len", "s:\U0001f600"]
+expect = "i:1"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.ord"
+id = "op-builtin-ord-0"
+op = "lv3_op"
+args = ["o:py.call/builtins.ord", "s:A"]
+expect = "i:65"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.ord"
+id = "op-builtin-ord-1"
+op = "lv3_op"
+args = ["o:py.call/builtins.ord", "s:\U0001f600"]
+expect = "i:128512"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.str"
+id = "op-builtin-str-0"
+op = "lv3_op"
+args = ["o:py.call/builtins.str", "i:12"]
+expect = "s:12"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.str"
+id = "op-builtin-str-1"
+op = "lv3_op"
+args = ["o:py.call/builtins.str", "d:1.0"]
+expect = "s:1.0"
+
+[[case]]
+law = "python/loop-v3/op/py.call/builtins.str"
+id = "op-builtin-str-2"
+op = "lv3_op"
+args = ["o:py.call/builtins.str", "d:1e16"]
+expect = "s:1e+16"

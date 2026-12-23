@@ -1,0 +1,140 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Strings: UTF-8 bytes vs UTF-16 code units vs code points vs normalization.
+family = "chaines"
+domain = "valid Unicode strings: ASCII, Latin-1, combining marks, CJK and astral code points"
+
+[[case]]
+id = "len-ascii"
+op = "len"
+args = ["s:abc"]
+
+[[case]]
+id = "len-empty"
+op = "len"
+args = ["s:"]
+
+[[case]]
+id = "len-precomposed"
+op = "len"
+args = ["s:\u00e9"]
+tags = ["ascii-only"]
+
+[[case]]
+id = "len-decomposed"
+op = "len"
+args = ["s:e\u0301"]
+tags = ["ascii-only"]
+
+[[case]]
+id = "len-cjk"
+op = "len"
+args = ["s:\u65e5\u672c"]
+tags = ["ascii-only"]
+
+[[case]]
+id = "len-astral"
+op = "len"
+args = ["s:\U0001F600"]
+tags = ["ascii-only", "bmp-only"]
+
+[[case]]
+id = "cp-count-ascii"
+op = "cp_count"
+args = ["s:abc"]
+
+[[case]]
+id = "cp-count-decomposed"
+op = "cp_count"
+args = ["s:e\u0301"]
+
+[[case]]
+id = "cp-count-astral"
+op = "cp_count"
+args = ["s:a\U0001F600b"]
+
+[[case]]
+id = "first-unit-ascii"
+op = "first_unit"
+args = ["s:A"]
+
+[[case]]
+id = "first-unit-latin"
+op = "first_unit"
+args = ["s:\u00e9"]
+tags = ["ascii-only"]
+
+[[case]]
+id = "first-unit-astral"
+op = "first_unit"
+args = ["s:\U0001F600"]
+tags = ["ascii-only", "bmp-only"]
+
+[[case]]
+id = "upper-ascii"
+op = "upper"
+args = ["s:abc"]
+
+[[case]]
+id = "upper-latin"
+op = "upper"
+args = ["s:\u00e9"]
+
+[[case]]
+id = "upper-sharp-s"
+op = "upper"
+args = ["s:stra\u00dfe"]
+tags = ["ascii-only"]
+
+[[case]]
+id = "upper-ligature"
+op = "upper"
+args = ["s:\ufb01"]
+tags = ["ascii-only"]
+
+[[case]]
+id = "eq-nfc-nfd"
+op = "str_eq"
+args = ["s:\u00e9", "s:e\u0301"]
+
+[[case]]
+id = "eq-same"
+op = "str_eq"
+args = ["s:abc", "s:abc"]
+
+[[case]]
+id = "lt-case"
+op = "str_lt"
+args = ["s:Z", "s:a"]
+
+[[case]]
+id = "lt-prefix"
+op = "str_lt"
+args = ["s:a", "s:ab"]
+
+[[case]]
+id = "lt-latin"
+op = "str_lt"
+args = ["s:\u00e9", "s:z"]
+
+[[case]]
+id = "lt-astral-vs-halfwidth"
+op = "str_lt"
+args = ["s:\uff61", "s:\U0001F600"]
+tags = ["bmp-only"]
+
+[[case]]
+id = "slice-ascii"
+op = "slice_prefix"
+args = ["s:abc", "i:2"]
+
+[[case]]
+id = "slice-inside-char"
+op = "slice_prefix"
+args = ["s:\u00e9t\u00e9", "i:1"]
+tags = ["ascii-only"]
+
+[[case]]
+id = "str-plus-int"
+op = "str_plus_int"
+args = ["s:1", "i:1"]
+tags = ["same-static-type"]

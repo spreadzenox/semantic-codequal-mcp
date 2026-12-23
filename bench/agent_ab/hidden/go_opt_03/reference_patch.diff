@@ -1,0 +1,42 @@
+diff --git a/intersect.go b/intersect.go
+--- a/intersect.go
++++ b/intersect.go
+@@ -7,27 +7,17 @@
+ 
+ // CommonCodes returns unique codes from left present in right, preserving left order.
+ func CommonCodes(left []Code, right []Code, key func(Code) int) []Code {
+-	result := make([]Code, 0)
+-	for i := range left {
+-		present := false
+-		for j := range right {
+-			if key(left[i]) == key(right[j]) {
+-				present = true
+-				break
+-			}
+-		}
+-		if !present {
+-			continue
+-		}
+-		duplicate := false
+-		for k := range result {
+-			if key(result[k]) == key(left[i]) {
+-				duplicate = true
+-				break
+-			}
+-		}
+-		if !duplicate {
+-			result = append(result, left[i])
++	rightSet := make(map[int]bool, len(right))
++	for _, code := range right {
++		rightSet[key(code)] = true
++	}
++	seen := make(map[int]bool, len(left))
++	result := make([]Code, 0, len(left))
++	for _, code := range left {
++		id := key(code)
++		if rightSet[id] && !seen[id] {
++			seen[id] = true
++			result = append(result, code)
+ 		}
+ 	}
+ 	return result

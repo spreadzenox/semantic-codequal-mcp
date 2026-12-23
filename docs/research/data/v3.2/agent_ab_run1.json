@@ -1,0 +1,138 @@
+{
+ "arms": {
+  "depth1": {
+   "agent_s_median": 55.8,
+   "cost_trials": 8,
+   "cost_usd": 0.0082,
+   "duplicates": 5,
+   "find_called": 24,
+   "mcp_ms_median": 867.3,
+   "passed": 24,
+   "regressions": 0,
+   "reuse_trials": 10,
+   "reused": 5,
+   "saw_abstention": 0,
+   "saw_probability": 0,
+   "saw_recommendation": 0,
+   "set_depth_itself": 1,
+   "timed_out": 0,
+   "timed_out_calls": 0,
+   "trials": 24
+  },
+  "depth2": {
+   "agent_s_median": 52.7,
+   "cost_trials": 8,
+   "cost_usd": 0.0099,
+   "duplicates": 1,
+   "find_called": 24,
+   "mcp_ms_median": 1935.6,
+   "passed": 24,
+   "regressions": 0,
+   "reuse_trials": 10,
+   "reused": 9,
+   "saw_abstention": 0,
+   "saw_probability": 4,
+   "saw_recommendation": 4,
+   "set_depth_itself": 1,
+   "timed_out": 0,
+   "timed_out_calls": 0,
+   "trials": 24
+  },
+  "v31": {
+   "agent_s_median": 67.2,
+   "cost_trials": 8,
+   "cost_usd": 0.014,
+   "duplicates": 3,
+   "find_called": 24,
+   "mcp_ms_median": 735.0,
+   "passed": 24,
+   "regressions": 0,
+   "reuse_trials": 10,
+   "reused": 7,
+   "saw_abstention": 0,
+   "saw_probability": 0,
+   "saw_recommendation": 0,
+   "set_depth_itself": 0,
+   "timed_out": 0,
+   "timed_out_calls": 0,
+   "trials": 24
+  }
+ },
+ "model": "deepseek-v4.1-flash-fast",
+ "reuse_by_task": {
+  "peewee_reuse_01": {
+   "depth1": {
+    "reused": 1,
+    "trials": 2
+   },
+   "depth2": {
+    "reused": 1,
+    "trials": 2
+   },
+   "v31": {
+    "reused": 2,
+    "trials": 2
+   }
+  },
+  "rich_reuse_01": {
+   "depth1": {
+    "reused": 2,
+    "trials": 2
+   },
+   "depth2": {
+    "reused": 2,
+    "trials": 2
+   },
+   "v31": {
+    "reused": 2,
+    "trials": 2
+   }
+  },
+  "rich_reuse_02": {
+   "depth1": {
+    "reused": 0,
+    "trials": 2
+   },
+   "depth2": {
+    "reused": 2,
+    "trials": 2
+   },
+   "v31": {
+    "reused": 1,
+    "trials": 2
+   }
+  },
+  "sqlglot_reuse_01": {
+   "depth1": {
+    "reused": 2,
+    "trials": 2
+   },
+   "depth2": {
+    "reused": 2,
+    "trials": 2
+   },
+   "v31": {
+    "reused": 2,
+    "trials": 2
+   }
+  },
+  "sqlglot_reuse_02": {
+   "depth1": {
+    "reused": 0,
+    "trials": 2
+   },
+   "depth2": {
+    "reused": 2,
+    "trials": 2
+   },
+   "v31": {
+    "reused": 0,
+    "trials": 2
+   }
+  }
+ },
+ "seeds": [
+  101,
+  202
+ ]
+}

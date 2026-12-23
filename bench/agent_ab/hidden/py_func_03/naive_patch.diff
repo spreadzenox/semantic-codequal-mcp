@@ -1,0 +1,66 @@
+diff --git a/querylang/parser.py b/querylang/parser.py
+--- a/querylang/parser.py
++++ b/querylang/parser.py
+@@ -1,23 +1,52 @@
+ """Query filter parser."""
+ 
+ 
++def _take_entry(text: str):
++    chars = []
++    in_quotes = False
++    escaped = False
++    index = 0
++    while index < len(text):
++        ch = text[index]
++        if escaped:
++            chars.append(ch)
++            escaped = False
++        elif in_quotes and ch == "\\":
++            escaped = True
++        elif ch == '"':
++            in_quotes = not in_quotes
++            chars.append(ch)
++        elif ch == "," and not in_quotes:
++            return "".join(chars), text[index + 1:]
++        else:
++            chars.append(ch)
++        index += 1
++    if in_quotes:
++        raise ValueError("unterminated quoted value")
++    return "".join(chars), ""
++
++
+ def parse_filters(expression: str) -> dict[str, str]:
+-    """Parse comma-separated key=value filters.
+-
+-    Values are trimmed; an empty expression returns {}. Rejects entries
+-    without '=' and empty keys.
+-    """
++    """Parse comma-separated key=value filters, supporting quoted values."""
+     result = {}
++    remaining = expression
+     if expression.strip() == "":
+         return result
+-    for entry in expression.split(","):
+-        part = entry.strip()
++    while True:
++        piece, remaining = _take_entry(remaining)
++        part = piece.strip()
++        if part == "":
++            raise ValueError("empty filter entry")
+         if "=" not in part:
+-            raise ValueError(f"invalid filter entry: {entry!r}")
+-        key, value = part.split("=", 1)
++            raise ValueError(f"invalid filter entry: {piece!r}")
++        key, raw_value = part.split("=", 1)
+         key = key.strip()
+-        value = value.strip()
++        value = raw_value.strip()
++        if len(value) >= 2 and value.startswith('"') and value.endswith('"'):
++            value = value[1:-1]
+         if not key:
+             raise ValueError("empty filter key")
+         result[key] = value
++        if remaining == "":
++            break
+     return result

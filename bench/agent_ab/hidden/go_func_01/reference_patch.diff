@@ -1,0 +1,33 @@
+diff --git a/summary.go b/summary.go
+--- a/summary.go
++++ b/summary.go
+@@ -1,4 +1,6 @@
+ package ledgersummary
++
++import "errors"
+ 
+ type Transaction struct {
+ 	ID          int
+@@ -25,5 +27,21 @@
+ }
+ 
+ func SummarizeFiltered(txns []Transaction, currency string, includeDeclined bool) (map[string]Summary, error) {
+-	return nil, nil
++	if currency == "" {
++		return nil, errors.New("currency is required")
++	}
++	result := make(map[string]Summary)
++	for _, txn := range txns {
++		if txn.Currency != currency {
++			continue
++		}
++		if !includeDeclined && txn.Status == "declined" {
++			continue
++		}
++		current := result[txn.Currency]
++		current.Count++
++		current.TotalCents += txn.AmountCents
++		result[txn.Currency] = current
++	}
++	return result, nil
+ }

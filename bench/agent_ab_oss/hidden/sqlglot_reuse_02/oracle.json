@@ -1,0 +1,11 @@
+{
+  "helper_end_line": 261,
+  "helper_file": "sqlglot/helper.py",
+  "helper_name": "find_new_name",
+  "helper_start_line": 240,
+  "min_shingle_overlap": 0.3,
+  "reuse_patterns": [
+    "find_new_name"
+  ],
+  "target_file": "sqlglot/optimizer/alias_pool.py"
+}

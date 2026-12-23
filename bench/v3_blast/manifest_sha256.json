@@ -1,0 +1,59 @@
+{
+  "build_seed": 47686598878,
+  "counts": {
+    "components": 240,
+    "dev_components": 40,
+    "families": {
+      "hard_negative": 240,
+      "type1": 240,
+      "type2": 240,
+      "type3": 240,
+      "type4": 240
+    },
+    "negative": 240,
+    "noise_motifs": {
+      "palindrome": 240,
+      "repetitive": 240
+    },
+    "positive": 960,
+    "records": 1200,
+    "splits": {
+      "dev": {
+        "components": 40,
+        "negative": 40,
+        "positive": 160,
+        "records": 200
+      },
+      "test": {
+        "components": 200,
+        "negative": 200,
+        "positive": 800,
+        "records": 1000
+      }
+    },
+    "test_components": 200,
+    "traps": {
+      "external_api": 139,
+      "operator": 101
+    }
+  },
+  "files": {
+    "manifest.jsonl.gz": {
+      "bytes": 234081,
+      "records": 1200,
+      "sha256": "98acc4758c036b03371652d4bf93bfc91a38fa9b43c1808fd857f5213f8295c5"
+    }
+  },
+  "license": "PSF-2.0",
+  "manifest_sha256": "98acc4758c036b03371652d4bf93bfc91a38fa9b43c1808fd857f5213f8295c5",
+  "schema": "sci-v3-blast-corpus-v1",
+  "split_seed": 1545280087,
+  "stdlib_root": "/usr/lib/python3.13",
+  "training_audit": {
+    "dup_v2_present": false,
+    "excluded": [],
+    "note": "Python 3.13 stdlib is PSF-2.0 and clean; no training repos imported.",
+    "path": "/tmp/sci-wt-e2/data/dup_v2",
+    "training_repo_names": []
+  }
+}

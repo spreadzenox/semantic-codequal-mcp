@@ -1,0 +1,28 @@
+diff --git a/billing/exports.py b/billing/exports.py
+--- a/billing/exports.py
++++ b/billing/exports.py
+@@ -1,5 +1,23 @@
+ """Monthly export helpers."""
++
++from datetime import date
++
++
++def _clamp_for_export(start: str, end: str) -> tuple[str, str]:
++    start_day = date.fromisoformat(start)
++    end_day = date.fromisoformat(end)
++    floor = date.fromisoformat("2020-01-01")
++    ceiling = date.fromisoformat("2030-12-31")
++    if start_day > end_day:
++        raise ValueError("start must not be after end")
++    if end_day < floor or start_day > ceiling:
++        raise ValueError("range is outside the available window")
++    clamped_start = max(start_day, floor)
++    clamped_end = min(end_day, ceiling)
++    if clamped_start > clamped_end:
++        raise ValueError("range is empty after clamping")
++    return clamped_start.isoformat(), clamped_end.isoformat()
+ 
+ 
+ def export_window(start: str, end: str) -> tuple[str, str]:
+-    raise NotImplementedError("export_window is not implemented yet")
++    return _clamp_for_export(start, end)

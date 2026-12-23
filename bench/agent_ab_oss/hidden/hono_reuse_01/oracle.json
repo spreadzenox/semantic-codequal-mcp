@@ -1,0 +1,11 @@
+{
+  "helper_end_line": 60,
+  "helper_file": "src/utils/filepath.ts",
+  "helper_name": "getFilePathWithoutDefaultDocument",
+  "helper_start_line": 32,
+  "min_shingle_overlap": 0.25,
+  "reuse_patterns": [
+    "getFilePathWithoutDefaultDocument"
+  ],
+  "target_file": "src/middleware/asset-path.ts"
+}

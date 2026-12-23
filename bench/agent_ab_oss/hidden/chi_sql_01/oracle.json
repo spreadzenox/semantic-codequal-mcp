@@ -1,0 +1,7 @@
+{
+  "cost_kind": "sql_n_plus_one",
+  "max_queries_200": 5,
+  "probe_file": "probe_test.go",
+  "runtime": "go_docker",
+  "target_pkg": "middleware"
+}

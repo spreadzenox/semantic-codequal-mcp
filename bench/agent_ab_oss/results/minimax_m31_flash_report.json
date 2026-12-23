@@ -1,0 +1,408 @@
+{
+  "all_established": false,
+  "arm_summary": {
+    "A": {
+      "cost_per_trial_usd": 0.000523,
+      "cost_total_usd": 0.025107,
+      "median_elapsed_s": 18.53,
+      "pass_rate": 1.0,
+      "reuse_rate": 0.0,
+      "reuse_trials": 16,
+      "reused": 0,
+      "timeouts": 1,
+      "tokens_in_out_total": 498770
+    },
+    "B": {
+      "any_check_diff_blocked": 1,
+      "any_check_diff_flagged": 2,
+      "check_diff_called": 48,
+      "check_diff_latency_calls": 51,
+      "check_diff_latency_median_ms": 114.78,
+      "check_diff_latency_p95_ms": 450.0,
+      "cost_per_trial_usd": 0.000776,
+      "cost_total_usd": 0.037255,
+      "find_called": 48,
+      "find_latency_calls": 50,
+      "find_latency_median_ms": 262.61,
+      "find_latency_p95_ms": 773.19,
+      "median_elapsed_s": 32.91,
+      "pass_rate": 1.0,
+      "protocol_ok": 48,
+      "reuse_rate": 0.4375,
+      "reuse_trials": 16,
+      "reused": 7,
+      "self_repair_any_rate_of_flagged": 0.5,
+      "self_repair_rate_of_blocked": 1.0,
+      "self_repaired": 1,
+      "self_repaired_any_finding": 1,
+      "timeouts": 0,
+      "tokens_in_out_total": 975526
+    }
+  },
+  "model": "minimax-m3.1-flash",
+  "primary_all_pairs": {
+    "overall": {
+      "duplicate_reduction": {
+        "ci95": [
+          0.166667,
+          0.714286
+        ],
+        "direction": "ge",
+        "label": "Duplicate reduction (1 - B/A)",
+        "numerators": {
+          "dup_a": 16,
+          "dup_b": 9
+        },
+        "point": 0.4375,
+        "status": "NOT_ESTABLISHED",
+        "threshold": 0.6,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "false_block_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clopper_pearson_95_upper": 0.092513,
+        "direction": "le",
+        "label": "False block rate",
+        "numerators": {
+          "clean_checks": 38,
+          "false_blocks": 0
+        },
+        "point": 0.0,
+        "status": "ESTABLISHED",
+        "threshold": 0.01,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "median_mcp_overhead_ms_B": {
+        "ci95": [
+          403.758,
+          626.018
+        ],
+        "direction": "lt",
+        "label": "Median cumulative MCP overhead B (ms)",
+        "p95_ms": 1189.081,
+        "point": 471.954,
+        "status": "FAILED",
+        "threshold": 300.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "pass_rate_delta_pp": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "direction": "ge",
+        "label": "Pass-rate delta (B - A, pp)",
+        "numerators": {
+          "pairs": 48,
+          "pass_delta_sum": 0
+        },
+        "point": 0.0,
+        "status": "ESTABLISHED",
+        "threshold": 0.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "regression_reduction": {
+        "ci95": [
+          0.5,
+          1.0
+        ],
+        "direction": "ge",
+        "label": "SQL/cost regression reduction (1 - B/A)",
+        "numerators": {
+          "reg_a": 3,
+          "reg_b": 1
+        },
+        "point": 0.666667,
+        "status": "NOT_ESTABLISHED",
+        "threshold": 0.8,
+        "undefined_resamples": 2042,
+        "valid_resamples": 17958
+      }
+    },
+    "per_domain": {
+      "go": {
+        "clean_checks": 7,
+        "dup_a": 2,
+        "dup_b": 1,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.5,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 184.15800000000002,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": 1.0
+        },
+        "pairs": 8,
+        "pass_delta_sum": 0,
+        "reg_a": 1,
+        "reg_b": 0,
+        "tasks": 4
+      },
+      "python": {
+        "clean_checks": 13,
+        "dup_a": 8,
+        "dup_b": 3,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.625,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 785.0595000000001,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": null
+        },
+        "pairs": 16,
+        "pass_delta_sum": 0,
+        "reg_a": 0,
+        "reg_b": 0,
+        "tasks": 8
+      },
+      "python_sql": {
+        "clean_checks": 7,
+        "dup_a": 2,
+        "dup_b": 1,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.5,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 504.0065,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": null
+        },
+        "pairs": 8,
+        "pass_delta_sum": 0,
+        "reg_a": 0,
+        "reg_b": 0,
+        "tasks": 4
+      },
+      "rust": {
+        "clean_checks": 5,
+        "dup_a": 2,
+        "dup_b": 2,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.0,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 259.80600000000004,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": 0.5
+        },
+        "pairs": 8,
+        "pass_delta_sum": 0,
+        "reg_a": 2,
+        "reg_b": 1,
+        "tasks": 4
+      },
+      "typescript": {
+        "clean_checks": 6,
+        "dup_a": 2,
+        "dup_b": 2,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.0,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 795.816,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": null
+        },
+        "pairs": 8,
+        "pass_delta_sum": 0,
+        "reg_a": 0,
+        "reg_b": 0,
+        "tasks": 4
+      }
+    }
+  },
+  "resamples": 20000,
+  "schema": "agent-ab-oss-report/1",
+  "seed": 20261220,
+  "sensitivity_functional_pairs": {
+    "overall": {
+      "duplicate_reduction": {
+        "ci95": [
+          0.166667,
+          0.722222
+        ],
+        "direction": "ge",
+        "label": "Duplicate reduction (1 - B/A)",
+        "numerators": {
+          "dup_a": 16,
+          "dup_b": 9
+        },
+        "point": 0.4375,
+        "status": "NOT_ESTABLISHED",
+        "threshold": 0.6,
+        "undefined_resamples": 1,
+        "valid_resamples": 19999
+      },
+      "false_block_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clopper_pearson_95_upper": 0.092513,
+        "direction": "le",
+        "label": "False block rate",
+        "numerators": {
+          "clean_checks": 38,
+          "false_blocks": 0
+        },
+        "point": 0.0,
+        "status": "ESTABLISHED",
+        "threshold": 0.01,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "median_mcp_overhead_ms_B": {
+        "ci95": [
+          384.239,
+          626.018
+        ],
+        "direction": "lt",
+        "label": "Median cumulative MCP overhead B (ms)",
+        "p95_ms": 1189.081,
+        "point": 471.954,
+        "status": "FAILED",
+        "threshold": 300.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "pass_rate_delta_pp": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "direction": "ge",
+        "label": "Pass-rate delta (B - A, pp)",
+        "numerators": {
+          "pairs": 48,
+          "pass_delta_sum": 0
+        },
+        "point": 0.0,
+        "status": "ESTABLISHED",
+        "threshold": 0.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "regression_reduction": {
+        "ci95": [
+          0.5,
+          1.0
+        ],
+        "direction": "ge",
+        "label": "SQL/cost regression reduction (1 - B/A)",
+        "numerators": {
+          "reg_a": 3,
+          "reg_b": 1
+        },
+        "point": 0.666667,
+        "status": "NOT_ESTABLISHED",
+        "threshold": 0.8,
+        "undefined_resamples": 2054,
+        "valid_resamples": 17946
+      }
+    },
+    "per_domain": {
+      "go": {
+        "clean_checks": 7,
+        "dup_a": 2,
+        "dup_b": 1,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.5,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 184.15800000000002,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": 1.0
+        },
+        "pairs": 8,
+        "pass_delta_sum": 0,
+        "reg_a": 1,
+        "reg_b": 0,
+        "tasks": 4
+      },
+      "python": {
+        "clean_checks": 13,
+        "dup_a": 8,
+        "dup_b": 3,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.625,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 785.0595000000001,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": null
+        },
+        "pairs": 16,
+        "pass_delta_sum": 0,
+        "reg_a": 0,
+        "reg_b": 0,
+        "tasks": 8
+      },
+      "python_sql": {
+        "clean_checks": 7,
+        "dup_a": 2,
+        "dup_b": 1,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.5,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 504.0065,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": null
+        },
+        "pairs": 8,
+        "pass_delta_sum": 0,
+        "reg_a": 0,
+        "reg_b": 0,
+        "tasks": 4
+      },
+      "rust": {
+        "clean_checks": 5,
+        "dup_a": 2,
+        "dup_b": 2,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.0,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 259.80600000000004,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": 0.5
+        },
+        "pairs": 8,
+        "pass_delta_sum": 0,
+        "reg_a": 2,
+        "reg_b": 1,
+        "tasks": 4
+      },
+      "typescript": {
+        "clean_checks": 6,
+        "dup_a": 2,
+        "dup_b": 2,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.0,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 795.816,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": null
+        },
+        "pairs": 8,
+        "pass_delta_sum": 0,
+        "reg_a": 0,
+        "reg_b": 0,
+        "tasks": 4
+      }
+    }
+  },
+  "tasks": 24,
+  "trials_A": 48,
+  "trials_B": 48,
+  "trials_total": 96
+}

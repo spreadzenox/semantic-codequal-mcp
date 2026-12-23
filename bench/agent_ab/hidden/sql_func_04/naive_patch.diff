@@ -1,0 +1,28 @@
+diff --git a/catalogdb/products.py b/catalogdb/products.py
+--- a/catalogdb/products.py
++++ b/catalogdb/products.py
+@@ -1,8 +1,22 @@
+ """Product catalog queries."""
+ 
+ 
+-def list_products(conn):
++def list_products(conn, *, include_category=False):
+     rows = conn.execute(
+         "SELECT id, sku, name, category_id FROM products ORDER BY sku"
+     ).fetchall()
+-    return [{"id": row[0], "sku": row[1], "name": row[2]} for row in rows]
++    result = []
++    for row in rows:
++        product_id, sku, name, category_id = row
++        category_name = None
++        if category_id is not None:
++            found = conn.execute(
++                "SELECT name FROM categories WHERE id = ?", (category_id,)
++            ).fetchone()
++            if found is not None:
++                category_name = found[0]
++        item = {"id": product_id, "sku": sku, "name": name}
++        if include_category:
++            item["category_name"] = category_name
++        result.append(item)
++    return result

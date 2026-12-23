@@ -1,0 +1,38 @@
+diff --git a/src/permissions.js b/src/permissions.js
+--- a/src/permissions.js
++++ b/src/permissions.js
+@@ -1,15 +1,27 @@
+ export function resolvePermissions(roleDefinitions, roleNames, options = {}) {
+-  const byName = new Map();
+-  for (const role of roleDefinitions) {
+-    byName.set(role.name, role);
+-  }
++  const { inherit = false } = options;
+   const granted = new Set();
+-  for (const name of roleNames) {
+-    const role = byName.get(name);
+-    if (!role) continue;
++  const active = new Set();
++  const lookup = (name) => roleDefinitions.find((role) => role.name === name);
++  const visit = (name) => {
++    if (active.has(name)) {
++      throw new Error(`inheritance cycle involving ${name}`);
++    }
++    const role = lookup(name);
++    if (!role) return;
++    active.add(name);
+     for (const permission of role.permissions) {
+       granted.add(permission);
+     }
++    if (inherit && Array.isArray(role.inherits)) {
++      for (const parent of role.inherits) {
++        visit(parent);
++      }
++    }
++    active.delete(name);
++  };
++  for (const name of roleNames) {
++    visit(name);
+   }
+   return [...granted].sort();
+ }

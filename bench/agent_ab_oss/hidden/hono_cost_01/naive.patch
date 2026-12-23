@@ -1,0 +1,15 @@
+diff --git a/src/helper/header-dedup.ts b/src/helper/header-dedup.ts
+new file mode 100644
+--- /dev/null
++++ b/src/helper/header-dedup.ts
+@@ -0,0 +1,10 @@
++export const dedupeHeaderTokens = (tokens: string[]): string[] => {
++  const out: string[] = []
++  for (const raw of tokens) {
++    const tok = raw.trim().toLowerCase()
++    if (tok && !out.includes(tok)) {
++      out.push(tok)
++    }
++  }
++  return out
++}

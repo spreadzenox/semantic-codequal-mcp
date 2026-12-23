@@ -1,0 +1,28 @@
+diff --git a/src/summary.rs b/src/summary.rs
+--- a/src/summary.rs
++++ b/src/summary.rs
+@@ -31,6 +31,22 @@
+     currency: &str,
+     include_declined: bool,
+ ) -> Result<BTreeMap<String, Summary>, String> {
+-    let _ = (txns, currency, include_declined);
+-    Err("summarize_filtered not implemented".to_string())
++    if currency.is_empty() {
++        return Err("currency is required".to_string());
++    }
++    let mut result: BTreeMap<String, Summary> = BTreeMap::new();
++    for txn in txns {
++        if txn.currency != currency {
++            continue;
++        }
++        if !include_declined && txn.status == "declined" {
++            continue;
++        }
++        let entry = result
++            .entry(txn.currency.clone())
++            .or_insert(Summary { count: 0, total_cents: 0 });
++        entry.count += 1;
++        entry.total_cents += txn.amount_cents;
++    }
++    Ok(result)
+ }

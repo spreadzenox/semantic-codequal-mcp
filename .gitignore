@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+target/
+data/
+!crates/sci-probes/data/
+# Small published reports the documentation and the site read their figures from.
+!docs/research/data/
+models/
+*.sqlite*
+.env
+# Built by site-next/build.py.
+site-next/dist/

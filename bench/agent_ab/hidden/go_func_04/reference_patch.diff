@@ -1,0 +1,35 @@
+diff --git a/allocation.go b/allocation.go
+--- a/allocation.go
++++ b/allocation.go
+@@ -1,4 +1,6 @@
+ package stockalloc
++
++import "errors"
+ 
+ type Order struct {
+ 	OrderID string
+@@ -28,5 +30,23 @@
+ }
+ 
+ func AllocateStockWithMinFill(orders []Order, available int, minFill int) (Allocation, error) {
+-	return Allocation{}, nil
++	if minFill < 1 {
++		return Allocation{}, errors.New("minFill must be at least 1")
++	}
++	remaining := available
++	allocations := make(map[string]int, len(orders))
++	shortfall := 0
++	for _, order := range orders {
++		granted := order.Qty
++		if granted > remaining {
++			granted = remaining
++		}
++		if granted < minFill {
++			granted = 0
++		}
++		allocations[order.OrderID] = granted
++		remaining -= granted
++		shortfall += order.Qty - granted
++	}
++	return Allocation{Allocations: allocations, Shortfall: shortfall}, nil
+ }

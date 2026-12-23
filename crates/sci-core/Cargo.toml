@@ -1,0 +1,52 @@
+[package]
+name = "sci-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+sci-ir.workspace = true
+sci-frontend-py.workspace = true
+sci-probes.workspace = true
+sci-frontend-ts.workspace = true
+sci-frontend-go.workspace = true
+sci-frontend-rs.workspace = true
+sci-norm.workspace = true
+sci-blast.workspace = true
+sci-cost.workspace = true
+sci-sql.workspace = true
+sci-ml = { workspace = true, optional = true }
+sci-store.workspace = true
+sci-verify = { path = "../sci-verify" }
+serde.workspace = true
+serde_json.workspace = true
+globset.workspace = true
+similar.workspace = true
+sha2.workspace = true
+toml.workspace = true
+rustix.workspace = true
+tempfile.workspace = true
+rusqlite.workspace = true
+
+[features]
+default = []
+# Optional learned-model enrichment (sci-ml + tract-onnx). Deterministic
+# analysis never depends on it.
+ml = ["dep:sci-ml"]
+
+[[example]]
+name = "extract_features"
+required-features = ["ml"]
+
+[[test]]
+name = "g3_integration"
+required-features = ["ml"]
+
+[[test]]
+name = "depth"
+required-features = ["ml"]
+
+[[test]]
+name = "ml_integration"
+required-features = ["ml"]

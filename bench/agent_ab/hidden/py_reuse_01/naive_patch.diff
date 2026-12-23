@@ -1,0 +1,34 @@
+diff --git a/catalog/variants.py b/catalog/variants.py
+--- a/catalog/variants.py
++++ b/catalog/variants.py
+@@ -1,5 +1,29 @@
+ """Variant-code entry point for the catalog importer."""
+ 
+ 
++def _clean_part(value: str) -> str:
++    if not isinstance(value, str):
++        raise ValueError("sku must be text")
++    cleaned = value.strip().lower()
++    if not cleaned:
++        raise ValueError("sku is empty")
++    out = []
++    previous_dash = False
++    for ch in cleaned:
++        if ch.isalnum():
++            out.append(ch)
++            previous_dash = False
++        elif ch in "-_/ .":
++            if not previous_dash:
++                out.append("-")
++                previous_dash = True
++    normalized = "".join(out).strip("-")
++    if not normalized:
++        raise ValueError("sku has no usable characters")
++    return normalized.upper()
++
++
+ def variant_code(base_sku: str, size: str) -> str:
+-    raise NotImplementedError("variant_code is not implemented yet")
++    base = _clean_part(base_sku)
++    suffix = _clean_part(size)
++    return f"{base}-{suffix}"

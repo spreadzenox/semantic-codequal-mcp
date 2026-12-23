@@ -1,0 +1,15 @@
+diff --git a/sqlglot/optimizer/alias_pool.py b/sqlglot/optimizer/alias_pool.py
+new file mode 100644
+--- /dev/null
++++ b/sqlglot/optimizer/alias_pool.py
+@@ -0,0 +1,10 @@
++from __future__ import annotations
++
++from collections.abc import Collection
++
++from sqlglot.helper import find_new_name
++
++
++def allocate_alias(existing: Collection[str], desired: str) -> str:
++    """Return `desired` or the first free `desired_N` suffix starting at 2."""
++    return find_new_name(existing, desired)

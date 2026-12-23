@@ -1,0 +1,28 @@
+diff --git a/playhouse/report_fmt.py b/playhouse/report_fmt.py
+new file mode 100644
+--- /dev/null
++++ b/playhouse/report_fmt.py
+@@ -0,0 +1,23 @@
++from __future__ import annotations
++
++
++def format_elapsed(seconds: int, separator: str = ", ") -> str:
++    units = (
++        (86400 * 365, "year"),
++        (86400 * 30, "month"),
++        (86400 * 7, "week"),
++        (86400, "day"),
++        (3600, "hour"),
++        (60, "minute"),
++        (1, "second"),
++    )
++    parts = []
++    remaining = seconds
++    for span, label in units:
++        count, remaining = divmod(remaining, span)
++        if count:
++            suffix = "" if count == 1 else "s"
++            parts.append(f"{count} {label}{suffix}")
++    if not parts:
++        return "0 seconds"
++    return separator.join(parts)

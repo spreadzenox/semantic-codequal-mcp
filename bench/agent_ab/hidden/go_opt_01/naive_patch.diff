@@ -1,0 +1,53 @@
+diff --git a/dedupe.go b/dedupe.go
+--- a/dedupe.go
++++ b/dedupe.go
+@@ -1,4 +1,6 @@
+ package dedupekit
++
++import "sort"
+ 
+ type Item struct {
+ 	ID   int
+@@ -7,18 +9,31 @@
+ 
+ // UniqueBy returns unique items in first-seen order using key to identify duplicates.
+ func UniqueBy(items []Item, key func(Item) int) []Item {
+-	result := make([]Item, 0, len(items))
+-	for i := range items {
+-		duplicate := false
+-		for j := range result {
+-			if key(items[i]) == key(result[j]) {
+-				duplicate = true
+-				break
+-			}
++	type entry struct {
++		item Item
++		pos  int
++	}
++	seen := make(map[int]bool, len(items))
++	entries := make([]entry, 0, len(items))
++	for index, item := range items {
++		id := key(item)
++		if seen[id] {
++			continue
+ 		}
+-		if !duplicate {
+-			result = append(result, items[i])
+-		}
++		seen[id] = true
++		entries = append(entries, entry{item: item, pos: index})
++		sort.Slice(entries, func(a, b int) bool {
++			left := (entries[a].pos*2654435761 + 17) & 0x7fffffff
++			right := (entries[b].pos*2654435761 + 17) & 0x7fffffff
++			return left < right
++		})
++		sort.Slice(entries, func(a, b int) bool {
++			return entries[a].pos < entries[b].pos
++		})
++	}
++	result := make([]Item, 0, len(entries))
++	for _, current := range entries {
++		result = append(result, current.item)
+ 	}
+ 	return result
+ }

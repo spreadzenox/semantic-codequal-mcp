@@ -1,0 +1,30 @@
+diff --git a/app/stock_report.py b/app/stock_report.py
+--- a/app/stock_report.py
++++ b/app/stock_report.py
+@@ -1,5 +1,25 @@
+ """Stock movement report helpers."""
++
++_ALLOWED_COLUMNS = {"created_at", "updated_at", "issued_on"}
++
++
++def _range_filter(column, start, end):
++    if column not in _ALLOWED_COLUMNS:
++        raise ValueError("unsupported column")
++    if not isinstance(start, str) or not isinstance(end, str):
++        raise ValueError("dates must be strings")
++    if len(start) != 10 or len(end) != 10:
++        raise ValueError("dates must be ISO days")
++    if start > end:
++        raise ValueError("start must not be after end")
++    clauses = []
++    params = []
++    clauses.append(f"{column} >= ?")
++    params.append(start)
++    clauses.append(f"{column} <= ?")
++    params.append(end)
++    return " AND ".join(clauses), params
+ 
+ 
+ def inventory_date_filter(start, end):
+-    raise NotImplementedError("inventory_date_filter is not implemented yet")
++    return _range_filter("created_at", start, end)

@@ -1,0 +1,11 @@
+{
+  "helper_end_line": 297,
+  "helper_file": "rich/cells.py",
+  "helper_name": "split_text",
+  "helper_start_line": 279,
+  "min_shingle_overlap": 0.25,
+  "reuse_patterns": [
+    "split_text"
+  ],
+  "target_file": "rich/layout_clip.py"
+}

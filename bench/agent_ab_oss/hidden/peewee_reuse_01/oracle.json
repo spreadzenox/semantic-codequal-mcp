@@ -1,0 +1,11 @@
+{
+  "helper_end_line": 153,
+  "helper_file": "playhouse/sqlite_udf.py",
+  "helper_name": "human_delta",
+  "helper_start_line": 134,
+  "min_shingle_overlap": 0.3,
+  "reuse_patterns": [
+    "human_delta"
+  ],
+  "target_file": "playhouse/report_fmt.py"
+}

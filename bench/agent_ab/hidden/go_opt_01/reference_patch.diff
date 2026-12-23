@@ -1,0 +1,27 @@
+diff --git a/dedupe.go b/dedupe.go
+--- a/dedupe.go
++++ b/dedupe.go
+@@ -7,17 +7,13 @@
+ 
+ // UniqueBy returns unique items in first-seen order using key to identify duplicates.
+ func UniqueBy(items []Item, key func(Item) int) []Item {
++	seen := make(map[int]bool, len(items))
+ 	result := make([]Item, 0, len(items))
+-	for i := range items {
+-		duplicate := false
+-		for j := range result {
+-			if key(items[i]) == key(result[j]) {
+-				duplicate = true
+-				break
+-			}
+-		}
+-		if !duplicate {
+-			result = append(result, items[i])
++	for _, item := range items {
++		id := key(item)
++		if !seen[id] {
++			seen[id] = true
++			result = append(result, item)
+ 		}
+ 	}
+ 	return result

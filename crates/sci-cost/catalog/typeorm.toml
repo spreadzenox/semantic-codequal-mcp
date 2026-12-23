@@ -1,0 +1,166 @@
+schema = 3
+language = "typescript"
+package = "typeorm"
+versions = ">=0.3.20,<1.0.0"
+
+[[entry]]
+id = "typeorm.repository.find"
+symbol = "Repository.find"
+receiver = "typeorm.Repository"
+bind = { r = "result_rows", w = "width(arg0)" }
+source = "https://github.com/typeorm/typeorm/blob/0.3.20/src/repository/Repository.ts"
+preconditions = ["target_exact", "exact_type(arg0,typeorm.Repository)", "flag(pool_warm,true)", "bounded_payload"]
+kind = "estimate"
+result = "materialized"
+retained = "r*w"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "2*r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "typeorm.repository.findOne"
+symbol = "Repository.findOne"
+receiver = "typeorm.Repository"
+bind = { w = "width(arg0)" }
+source = "https://github.com/typeorm/typeorm/blob/0.3.20/src/repository/Repository.ts"
+preconditions = ["target_exact", "exact_type(arg0,typeorm.Repository)", "flag(pool_warm,true)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "w"
+alloc_volume_bytes = "w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "1"
+
+[[entry]]
+id = "typeorm.repository.findBy"
+symbol = "Repository.findBy"
+receiver = "typeorm.Repository"
+bind = { r = "result_rows", w = "width(arg0)" }
+source = "https://github.com/typeorm/typeorm/blob/0.3.20/src/repository/Repository.ts"
+preconditions = ["target_exact", "exact_type(arg0,typeorm.Repository)", "flag(pool_warm,true)", "bounded_payload"]
+kind = "estimate"
+result = "materialized"
+retained = "r*w"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "2*r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "typeorm.repository.save"
+symbol = "Repository.save"
+receiver = "typeorm.Repository"
+bind = { r = "rows(arg0)", w = "width(arg0)" }
+source = "https://github.com/typeorm/typeorm/blob/0.3.20/src/repository/Repository.ts"
+preconditions = ["target_exact", "exact_type(arg0,typeorm.Repository)", "flag(batch,false)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "r*w"
+peak_ram_bytes = "r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "2"
+http_roundtrips = "0"
+sql_rows_scanned = "2*r"
+
+[[entry]]
+id = "typeorm.repository.insert"
+symbol = "Repository.insert"
+receiver = "typeorm.Repository"
+bind = { r = "rows(arg0)", w = "width(arg0)" }
+source = "https://github.com/typeorm/typeorm/blob/0.3.20/src/repository/Repository.ts"
+preconditions = ["target_exact", "exact_type(arg0,typeorm.Repository)", "flag(batch,true)", "bounded_payload"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "r*w"
+peak_ram_bytes = "r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "typeorm.repository.createQueryBuilder"
+symbol = "Repository.createQueryBuilder"
+receiver = "typeorm.Repository"
+bind = { n = "len(arg0)" }
+source = "https://github.com/typeorm/typeorm/blob/0.3.20/src/repository/Repository.ts"
+preconditions = ["target_exact", "exact_type(arg0,typeorm.Repository)"]
+kind = "upper"
+result = "plan"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "typeorm.relation.eager"
+symbol = "Repository.find"
+receiver = "typeorm.Repository"
+bind = { r = "result_rows", w = "width(arg0)" }
+source = "https://typeorm.io/docs/working-with-entity-manager/find-options/"
+preconditions = ["target_exact", "exact_type(arg0,typeorm.Repository)", "flag(eager_relation,true)", "flag(join_strategy,true)"]
+kind = "estimate"
+result = "materialized"
+retained = "r*w"
+[entry.cost]
+cpu_ops = "r*w"
+peak_ram_bytes = "2*r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "typeorm.relation.lazy_n_plus_one"
+symbol = "Repository.findOne"
+receiver = "typeorm.Repository"
+bind = { r = "result_rows" }
+source = "https://typeorm.io/docs/working-with-entity-manager/find-options/"
+preconditions = ["target_exact", "exact_type(arg0,typeorm.Repository)", "flag(lazy_relation,true)", "flag(batched,false)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "r+1"
+http_roundtrips = "0"
+sql_rows_scanned = "r+1"
+
+[[entry]]
+id = "typeorm.relation.in_batches"
+symbol = "Repository.findBy"
+receiver = "typeorm.Repository"
+bind = { n = "len(arg0)", c = "kw(batch_size)", r = "result_rows" }
+source = "https://typeorm.io/docs/working-with-entity-manager/find-options/"
+preconditions = ["target_exact", "exact_type(arg0,typeorm.Repository)", "flag(batched,true)", "gt(c,0)"]
+kind = "estimate"
+result = "materialized"
+retained = "r*8"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "r*8"
+alloc_volume_bytes = "r*8"
+db_roundtrips = "n/c+1"
+http_roundtrips = "0"
+sql_rows_scanned = "n"

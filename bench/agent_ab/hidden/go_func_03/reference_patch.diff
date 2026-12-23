@@ -1,0 +1,58 @@
+diff --git a/permissions.go b/permissions.go
+--- a/permissions.go
++++ b/permissions.go
+@@ -1,6 +1,9 @@
+ package permissionmap
+ 
+-import "sort"
++import (
++	"errors"
++	"sort"
++)
+ 
+ type Role struct {
+ 	Name        string
+@@ -33,5 +36,42 @@
+ }
+ 
+ func ResolvePermissionsWithInheritance(defs []Role, names []string) ([]string, error) {
+-	return nil, nil
++	byName := make(map[string]Role, len(defs))
++	for _, role := range defs {
++		byName[role.Name] = role
++	}
++	granted := make(map[string]bool)
++	active := make(map[string]bool)
++	var visit func(string) error
++	visit = func(name string) error {
++		if active[name] {
++			return errors.New("inheritance cycle")
++		}
++		role, ok := byName[name]
++		if !ok {
++			return nil
++		}
++		active[name] = true
++		for _, permission := range role.Permissions {
++			granted[permission] = true
++		}
++		for _, parent := range role.Inherits {
++			if err := visit(parent); err != nil {
++				return err
++			}
++		}
++		active[name] = false
++		return nil
++	}
++	for _, name := range names {
++		if err := visit(name); err != nil {
++			return nil, err
++		}
++	}
++	result := make([]string, 0, len(granted))
++	for permission := range granted {
++		result = append(result, permission)
++	}
++	sort.Strings(result)
++	return result, nil
+ }

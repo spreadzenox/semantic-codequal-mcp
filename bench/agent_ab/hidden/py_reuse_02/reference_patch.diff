@@ -1,0 +1,12 @@
+diff --git a/billing/exports.py b/billing/exports.py
+--- a/billing/exports.py
++++ b/billing/exports.py
+@@ -1,5 +1,7 @@
+ """Monthly export helpers."""
++
++from .periods import clamp_report_range
+ 
+ 
+ def export_window(start: str, end: str) -> tuple[str, str]:
+-    raise NotImplementedError("export_window is not implemented yet")
++    return clamp_report_range(start, end, "2020-01-01", "2030-12-31")

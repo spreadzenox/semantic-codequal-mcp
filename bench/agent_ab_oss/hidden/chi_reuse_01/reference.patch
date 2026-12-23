@@ -1,0 +1,11 @@
+diff --git a/middleware/qvalue_check.go b/middleware/qvalue_check.go
+new file mode 100644
+--- /dev/null
++++ b/middleware/qvalue_check.go
+@@ -0,0 +1,6 @@
++package middleware
++
++// CheckQValue parses an HTTP quality parameter and reports whether it is positive and valid.
++func CheckQValue(param string) (positive, valid bool) {
++	return parseEncodingWeight(param)
++}

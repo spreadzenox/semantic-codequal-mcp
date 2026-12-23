@@ -1,0 +1,16 @@
+diff --git a/tags.go b/tags.go
+--- a/tags.go
++++ b/tags.go
+@@ -1,7 +1,9 @@
+ package textutil
+ 
+-import "errors"
+-
+ func TagSlug(label string) (string, error) {
+-	return "", errors.New("tag slug not implemented")
++	slug, err := Slugify(label)
++	if err != nil {
++		return "", err
++	}
++	return "tag-" + slug, nil
+ }

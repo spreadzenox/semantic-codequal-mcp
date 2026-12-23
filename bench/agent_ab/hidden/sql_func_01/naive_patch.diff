@@ -1,0 +1,26 @@
+diff --git a/orderdb/history.py b/orderdb/history.py
+--- a/orderdb/history.py
++++ b/orderdb/history.py
+@@ -1,12 +1,15 @@
+ """Customer order history queries."""
+ 
+ 
+-def list_customer_orders(conn, customer_id):
++def list_customer_orders(conn, customer_id, *, include_cancelled=True):
+     rows = conn.execute(
+-        "SELECT id, status, total_cents FROM orders WHERE customer_id = ? ORDER BY id",
+-        (customer_id,),
++        "SELECT customer_id, id, status, total_cents FROM orders ORDER BY id"
+     ).fetchall()
+-    return [
+-        {"id": row[0], "status": row[1], "total_cents": row[2]}
+-        for row in rows
+-    ]
++    result = []
++    for row_customer, order_id, status, total_cents in rows:
++        if row_customer != customer_id:
++            continue
++        if not include_cancelled and status == "cancelled":
++            continue
++        result.append({"id": order_id, "status": status, "total_cents": total_cents})
++    return result

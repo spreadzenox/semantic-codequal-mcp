@@ -1,0 +1,366 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# CPython probes of the sci-norm N3/N4 rewrite schemas. Each rule is run as a
+# pair (left-hand side, right-hand side) over vector groups. `inside` groups
+# satisfy the rule's formal precondition and must agree exactly; `outside`
+# groups violate it and are tagged with all of the rule's obligations
+# (witnesses that the precondition is necessary, never authorization).
+family = "norm"
+domain = "pure-exact-ir"
+profiles = ["python"]
+
+[groups]
+int3 = [["i:3", "i:4", "i:5"], ["i:-7", "i:1180591620717411303424", "i:0"], ["i:0", "i:0", "i:0"], ["i:-1", "i:1", "i:-18446744073709551616"]]
+bool3 = [["b:false", "b:false", "b:false"], ["b:false", "b:false", "b:true"], ["b:false", "b:true", "b:false"], ["b:false", "b:true", "b:true"], ["b:true", "b:false", "b:false"], ["b:true", "b:false", "b:true"], ["b:true", "b:true", "b:false"], ["b:true", "b:true", "b:true"]]
+cond3 = [["b:true", "i:3", "i:4"], ["b:false", "i:3", "i:4"], ["b:true", "b:false", "b:true"], ["b:false", "b:true", "b:false"]]
+float3 = [["d:0.1", "d:0.2", "d:0.3"], ["d:1e308", "d:1e308", "d:-1e308"], ["d:nan", "d:1.0", "d:2.0"], ["d:inf", "d:-inf", "d:0.0"]]
+str3 = [["s:a", "s:b", "s:c"]]
+intbool3 = [["i:2", "i:3", "i:0"], ["i:0", "i:5", "i:7"], ["i:1", "i:2", "i:3"]]
+int3-nonzero = [["i:7", "i:2", "i:0"], ["i:-7", "i:-1180591620717411303424", "i:0"]]
+int3-zero-divisor = [["i:7", "i:0", "i:0"]]
+
+[[rule]]
+rule = "n3.egraph.add-comm"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.add-assoc-right"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.add-assoc-left"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.add-zero-right"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.add-zero-left"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.sub-zero"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.mul-comm"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.mul-assoc-right"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.mul-assoc-left"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.mul-one-right"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.mul-one-left"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.mul-zero-right"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.mul-zero-left"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.egraph.not-not"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.demorgan-and"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.demorgan-and-rev"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.demorgan-or"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.demorgan-or-rev"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.and-comm"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.and-assoc-right"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.and-assoc-left"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.or-comm"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.or-assoc-right"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.or-assoc-left"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.and-true"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.and-false"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.or-false"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.or-true"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.eq-assoc-right"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.eq-assoc-left"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.ne-assoc-right"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.ne-assoc-left"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.ite-bool-and"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.ite-bool-or"
+obligations = ["pure-exact-bool"]
+inside = ["bool3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.eq-comm"
+obligations = ["pure-exact-operands"]
+inside = ["int3", "bool3"]
+outside = ["float3"]
+
+[[rule]]
+rule = "n3.egraph.ne-comm"
+obligations = ["pure-exact-operands"]
+inside = ["int3", "bool3"]
+outside = ["float3"]
+
+[[rule]]
+rule = "n3.egraph.ite-branch-inversion"
+obligations = ["pure-exact-operands"]
+inside = ["cond3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.ite-true"
+obligations = ["pure-exact-operands"]
+inside = ["cond3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n3.egraph.ite-false"
+obligations = ["pure-exact-operands"]
+inside = ["cond3"]
+outside = ["intbool3", "float3"]
+
+[[rule]]
+rule = "n4.egraph.distributivity-right"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n4.egraph.distributivity-left"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n4.egraph.factorization-right"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n4.egraph.factorization-left"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n4.egraph.factorization-mixed"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n4.egraph.mul-two-right"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n4.egraph.mul-two-left"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n4.egraph.add-self"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n4.egraph.sub-self"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.commute-integer-operands"
+obligations = ["pure-exact-int"]
+inside = ["int3"]
+outside = ["float3", "str3"]
+
+[[rule]]
+rule = "n3.discard-dead-primitive"
+obligations = ["pure-exact-int", "no-raises"]
+inside = ["int3-nonzero"]
+outside = ["int3-zero-divisor"]
+
+# Constant folding of exact primitives: values are checked against an
+# independent exact-integer oracle (reference.py), not against CPython itself.
+[[case]]
+law = "python/norm/n3/fold-primitive"
+id = "fold-small"
+op = "norm_fold"
+args = ["i:3", "i:4"]
+
+[[case]]
+law = "python/norm/n3/fold-primitive"
+id = "fold-big"
+op = "norm_fold"
+args = ["i:-1180591620717411303424", "i:9223372036854775807"]
+
+[[case]]
+law = "python/norm/n3/fold-primitive"
+id = "fold-zero"
+op = "norm_fold"
+args = ["i:0", "i:-5"]
+
+[[case]]
+law = "python/norm/n3/fold-primitive"
+id = "fold-float-outside"
+op = "norm_fold"
+args = ["d:0.1", "d:0.2"]
+tags = ["pure-exact-int"]
+
+# Interval propagation: observed extrema over the full grid must equal the
+# interval arithmetic of rewrite.rs (sums, differences and corner products).
+[[case]]
+law = "python/norm/n3/propagate-integer-interval"
+id = "interval-mixed-signs"
+op = "norm_interval"
+args = ["i:-3", "i:2", "i:-1", "i:4"]
+
+[[case]]
+law = "python/norm/n3/propagate-integer-interval"
+id = "interval-negative"
+op = "norm_interval"
+args = ["i:-5", "i:-2", "i:-4", "i:-1"]
+
+[[case]]
+law = "python/norm/n3/propagate-integer-interval"
+id = "interval-wide"
+op = "norm_interval"
+args = ["i:-9223372036854775808", "i:9223372036854775807", "i:-2", "i:3"]

@@ -1,0 +1,148 @@
+schema = 3
+language = "python"
+package = "psycopg2"
+versions = ">=2.9.0,<3.0.0"
+
+[[entry]]
+id = "psy.cursor.execute"
+symbol = "psycopg2.extensions.cursor.execute"
+receiver = "psycopg2.extensions.cursor"
+bind = { r = "result_rows" }
+source = "https://www.psycopg.org/docs/cursor.html"
+preconditions = ["target_exact", "exact_type(arg0,psycopg2.extensions.cursor)", "flag(server_side_cursor,false)"]
+kind = "estimate"
+result = "stream"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "psy.cursor.fetchall"
+symbol = "psycopg2.extensions.cursor.fetchall"
+receiver = "psycopg2.extensions.cursor"
+bind = { r = "result_rows", w = "width(arg0)" }
+source = "https://www.psycopg.org/docs/cursor.html"
+preconditions = ["target_exact", "exact_type(arg0,psycopg2.extensions.cursor)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "r*w"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "2*r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "psy.cursor.fetchmany"
+symbol = "psycopg2.extensions.cursor.fetchmany"
+receiver = "psycopg2.extensions.cursor"
+bind = { c = "kw(size)", r = "result_rows", w = "width(arg0)" }
+source = "https://www.psycopg.org/docs/cursor.html"
+preconditions = ["target_exact", "exact_type(arg0,psycopg2.extensions.cursor)", "gt(c,0)", "le(c,1000)"]
+kind = "upper"
+result = "materialized"
+retained = "c*w"
+[entry.cost]
+cpu_ops = "c"
+peak_ram_bytes = "2*c*w"
+alloc_volume_bytes = "c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "psy.cursor.fetchone"
+symbol = "psycopg2.extensions.cursor.fetchone"
+receiver = "psycopg2.extensions.cursor"
+bind = { w = "width(arg0)" }
+source = "https://www.psycopg.org/docs/cursor.html"
+preconditions = ["target_exact", "exact_type(arg0,psycopg2.extensions.cursor)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "w"
+alloc_volume_bytes = "w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "psy.cursor.executemany.simple"
+symbol = "psycopg2.extensions.cursor.executemany"
+receiver = "psycopg2.extensions.cursor"
+bind = { r = "rows(arg0)", w = "width(arg0)" }
+source = "https://www.psycopg.org/docs/cursor.html"
+preconditions = ["target_exact", "exact_type(arg0,psycopg2.extensions.cursor)", "flag(pipeline,false)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "r*w"
+peak_ram_bytes = "w"
+alloc_volume_bytes = "w"
+db_roundtrips = "r"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "psy.extras.execute_values.pages"
+symbol = "psycopg2.extras.execute_values"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "kw(page_size)" }
+source = "https://www.psycopg.org/docs/extras.html"
+preconditions = ["target_exact", "gt(c,0)", "bounded_payload"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "c"
+alloc_volume_bytes = "c"
+db_roundtrips = "r/c+1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "psy.extras.execute_values.exact_pages"
+symbol = "psycopg2.extras.execute_values"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "kw(page_size)" }
+source = "https://www.psycopg.org/docs/extras.html"
+preconditions = ["target_exact", "gt(c,0)", "flag(last_page_full,true)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "c"
+alloc_volume_bytes = "c"
+db_roundtrips = "r/c"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "psy.connect.plain"
+symbol = "psycopg2.connect"
+receiver = "-"
+bind = { n = "trip_count" }
+source = "https://www.psycopg.org/docs/module.html"
+preconditions = ["target_exact", "flag(ssl,false)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

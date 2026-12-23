@@ -1,0 +1,15 @@
+diff --git a/rich/flag_resolver.py b/rich/flag_resolver.py
+new file mode 100644
+--- /dev/null
++++ b/rich/flag_resolver.py
+@@ -0,0 +1,10 @@
++from __future__ import annotations
++
++
++def resolve_flag(*candidates: bool | None) -> bool:
++    """Return the first explicit boolean flag or False if all are None."""
++    assert candidates, "1 or more values required"
++    for item in candidates:
++        if item is not None:
++            return item
++    return bool(item)

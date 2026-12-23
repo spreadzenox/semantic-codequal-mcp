@@ -1,0 +1,274 @@
+schema = 3
+language = "rust"
+package = "std"
+versions = ">=1.75.0,<2.0.0"
+
+[[entry]]
+id = "rust.vec.push"
+symbol = "Vec::push"
+receiver = "Vec"
+bind = { n = "len(arg0)" }
+source = "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.push"
+preconditions = ["target_exact", "exact_type(arg0,Vec)", "flag(amortized,true)", "flag(capacity_sufficient,true)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "8*(n+1)"
+alloc_volume_bytes = "8"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.vec.insert"
+symbol = "Vec::insert"
+receiver = "Vec"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.insert"
+preconditions = ["target_exact", "exact_type(arg0,Vec)", "le(n,1000000)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "2*n*w"
+alloc_volume_bytes = "n*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.vec.remove"
+symbol = "Vec::remove"
+receiver = "Vec"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.remove"
+preconditions = ["target_exact", "exact_type(arg0,Vec)", "le(n,1000000)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "n*w"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.vec.extend"
+symbol = "Vec::extend"
+receiver = "Vec"
+bind = { n = "len(arg0)", m = "len(arg1)", w = "width(arg0)" }
+source = "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.extend"
+preconditions = ["target_exact", "exact_type(arg0,Vec)", "exact_type(arg1,Vec)", "flag(amortized,true)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "m"
+peak_ram_bytes = "2*(n+m)*w"
+alloc_volume_bytes = "m*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.vec.with_capacity"
+symbol = "Vec::with_capacity"
+receiver = "-"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.with_capacity"
+preconditions = ["target_exact", "exact_type(arg0,usize)", "le(n,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "n*w"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "n*w"
+alloc_volume_bytes = "n*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.vec.clone"
+symbol = "Vec::clone"
+receiver = "Vec"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.clone"
+preconditions = ["target_exact", "exact_type(arg0,Vec)", "pure_callback", "flag(element_clone_trivial,true)"]
+kind = "upper"
+result = "materialized"
+retained = "n*w"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "2*n*w"
+alloc_volume_bytes = "n*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.vec.sort"
+symbol = "Vec::sort"
+receiver = "Vec"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.sort"
+preconditions = ["target_exact", "exact_type(arg0,Vec)", "pure_callback", "flag(overloaded_comparator,false)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n*log2(max(2,n))"
+peak_ram_bytes = "2*n*w"
+alloc_volume_bytes = "n*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.vec.sort_unstable"
+symbol = "Vec::sort_unstable"
+receiver = "Vec"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://doc.rust-lang.org/std/vec/struct.Vec.html#method.sort_unstable"
+preconditions = ["target_exact", "exact_type(arg0,Vec)", "pure_callback"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n*log2(max(2,n))"
+peak_ram_bytes = "8*log2(max(2,n))"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.hashmap.get"
+symbol = "HashMap::get"
+receiver = "HashMap"
+bind = { n = "len(arg0)" }
+source = "https://doc.rust-lang.org/std/collections/struct.HashMap.html#method.get"
+preconditions = ["target_exact", "exact_type(arg0,HashMap)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.hashmap.insert"
+symbol = "HashMap::insert"
+receiver = "HashMap"
+bind = { n = "len(arg0)" }
+source = "https://doc.rust-lang.org/std/collections/struct.HashMap.html#method.insert"
+preconditions = ["target_exact", "exact_type(arg0,HashMap)", "flag(hash_collision,false)", "flag(amortized,true)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "32*(n+1)"
+alloc_volume_bytes = "16"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.hashmap.entry"
+symbol = "HashMap::entry"
+receiver = "HashMap"
+bind = { n = "len(arg0)" }
+source = "https://doc.rust-lang.org/std/collections/struct.HashMap.html#method.entry"
+preconditions = ["target_exact", "exact_type(arg0,HashMap)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "view"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.string.push_str"
+symbol = "String::push_str"
+receiver = "String"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://doc.rust-lang.org/std/string/struct.String.html#method.push_str"
+preconditions = ["target_exact", "exact_type(arg0,String)", "exact_type(arg1,str)", "flag(amortized,true)"]
+kind = "estimate"
+result = "effect"
+retained = "n+m"
+[entry.cost]
+cpu_ops = "m"
+peak_ram_bytes = "2*(n+m)"
+alloc_volume_bytes = "m"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.string.clone"
+symbol = "String::clone"
+receiver = "String"
+bind = { n = "len(arg0)" }
+source = "https://doc.rust-lang.org/std/string/struct.String.html#method.clone"
+preconditions = ["target_exact", "exact_type(arg0,String)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "2*n"
+alloc_volume_bytes = "n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.iterator.collect"
+symbol = "Iterator::collect"
+receiver = "Iterator"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://doc.rust-lang.org/std/iter/trait.Iterator.html#method.collect"
+preconditions = ["target_exact", "pure_callback", "flag(size_hint_exact,true)"]
+kind = "upper"
+result = "materialized"
+retained = "n*w"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "2*n*w"
+alloc_volume_bytes = "n*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "rust.slice.contains"
+symbol = "slice::contains"
+receiver = "slice"
+bind = { n = "len(arg0)" }
+source = "https://doc.rust-lang.org/std/primitive.slice.html#method.contains"
+preconditions = ["target_exact", "exact_type(arg0,slice)", "le(n,1000000)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

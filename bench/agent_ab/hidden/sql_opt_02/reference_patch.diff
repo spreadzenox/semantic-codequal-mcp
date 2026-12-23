@@ -1,0 +1,41 @@
+diff --git a/billingdb/totals.py b/billingdb/totals.py
+--- a/billingdb/totals.py
++++ b/billingdb/totals.py
+@@ -2,23 +2,18 @@
+ 
+ 
+ def list_invoice_totals(conn):
+-    invoices = conn.execute(
+-        "SELECT id, customer_name FROM invoices ORDER BY id"
++    rows = conn.execute(
++        """
++        SELECT i.id, i.customer_name,
++               COALESCE(SUM(p.price_cents * ii.quantity), 0) AS total_cents
++        FROM invoices AS i
++        LEFT JOIN invoice_items AS ii ON ii.invoice_id = i.id
++        LEFT JOIN products AS p ON p.id = ii.product_id
++        GROUP BY i.id, i.customer_name
++        ORDER BY i.id
++        """
+     ).fetchall()
+-    result = []
+-    for invoice_id, customer_name in invoices:
+-        items = conn.execute(
+-            "SELECT product_id, quantity FROM invoice_items WHERE invoice_id = ?",
+-            (invoice_id,),
+-        ).fetchall()
+-        total = 0
+-        for product_id, quantity in items:
+-            product = conn.execute(
+-                "SELECT price_cents FROM products WHERE id = ?", (product_id,)
+-            ).fetchone()
+-            if product is not None:
+-                total += product[0] * quantity
+-        result.append(
+-            {"invoice_id": invoice_id, "customer_name": customer_name, "total_cents": total}
+-        )
+-    return result
++    return [
++        {"invoice_id": row[0], "customer_name": row[1], "total_cents": row[2]}
++        for row in rows
++    ]

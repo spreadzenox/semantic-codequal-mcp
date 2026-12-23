@@ -1,0 +1,1052 @@
+{
+  "bootstrap": {
+    "carries": "both arms and all seeds per selected task",
+    "resamples": 20000,
+    "seed": 20261219,
+    "stratified_by": "domain"
+  },
+  "counts": {
+    "arm_A_trials": 155,
+    "arm_B_trials": 155,
+    "domains": 5,
+    "functional_pairs": 155,
+    "tasks": 52,
+    "trials": 310
+  },
+  "metrics": {
+    "duplicate_reduction": {
+      "ci95": null,
+      "denominator_A": 0,
+      "denominator_B": 0,
+      "direction": "ge",
+      "point": null,
+      "resamples": 20000,
+      "status": "INDETERMINATE",
+      "threshold": 0.6,
+      "undefined_resamples": 20000,
+      "valid_resamples": 0
+    },
+    "false_block_rate": {
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "clean_checks": 151,
+      "clopper_pearson_upper_95": 0.02413368,
+      "direction": "le",
+      "false_blocks": 0,
+      "point": 0.0,
+      "resamples": 20000,
+      "status": "ESTABLISHED",
+      "threshold": 0.01,
+      "undefined_resamples": 0,
+      "valid_resamples": 20000
+    },
+    "median_mcp_overhead_ms_B": {
+      "ci95": [
+        149.2795,
+        173.553
+      ],
+      "direction": "lt",
+      "point": 154.604,
+      "resamples": 20000,
+      "status": "ESTABLISHED",
+      "threshold": 300.0,
+      "trials": 155,
+      "undefined_resamples": 0,
+      "valid_resamples": 20000
+    },
+    "pass_rate_delta_pp": {
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "direction": "ge",
+      "pairs": 155,
+      "point": 0.0,
+      "resamples": 20000,
+      "status": "ESTABLISHED",
+      "threshold": 0.0,
+      "undefined_resamples": 0,
+      "valid_resamples": 20000
+    },
+    "regression_reduction": {
+      "ci95": [
+        -1.5,
+        1.0
+      ],
+      "denominator_A": 4,
+      "denominator_B": 4,
+      "direction": "ge",
+      "point": 0.0,
+      "resamples": 20000,
+      "status": "NOT_ESTABLISHED",
+      "threshold": 0.8,
+      "undefined_resamples": 2489,
+      "valid_resamples": 17511
+    }
+  },
+  "per_domain": {
+    "go": {
+      "duplicate_reduction": {
+        "ci95": null,
+        "denominator_A": 0,
+        "denominator_B": 0,
+        "direction": "ge",
+        "point": null,
+        "resamples": 20000,
+        "status": "INDETERMINATE",
+        "threshold": 0.6,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      },
+      "false_block_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clean_checks": 11,
+        "clopper_pearson_upper_95": 0.28491415,
+        "direction": "le",
+        "false_blocks": 0,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.01,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "median_mcp_overhead_ms_B": {
+        "ci95": [
+          97.493,
+          156.068
+        ],
+        "direction": "lt",
+        "point": 102.997,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 300.0,
+        "trials": 11,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "pass_rate_delta_pp": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "direction": "ge",
+        "pairs": 11,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "regression_reduction": {
+        "ci95": null,
+        "denominator_A": 0,
+        "denominator_B": 0,
+        "direction": "ge",
+        "point": null,
+        "resamples": 20000,
+        "status": "INDETERMINATE",
+        "threshold": 0.8,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      }
+    },
+    "python": {
+      "duplicate_reduction": {
+        "ci95": null,
+        "denominator_A": 0,
+        "denominator_B": 0,
+        "direction": "ge",
+        "point": null,
+        "resamples": 20000,
+        "status": "INDETERMINATE",
+        "threshold": 0.6,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      },
+      "false_block_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clean_checks": 33,
+        "clopper_pearson_upper_95": 0.10576281,
+        "direction": "le",
+        "false_blocks": 0,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.01,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "median_mcp_overhead_ms_B": {
+        "ci95": [
+          163.643,
+          207.158
+        ],
+        "direction": "lt",
+        "point": 187.2265,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 300.0,
+        "trials": 36,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "pass_rate_delta_pp": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "direction": "ge",
+        "pairs": 36,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "regression_reduction": {
+        "ci95": [
+          -0.5,
+          -0.5
+        ],
+        "denominator_A": 2,
+        "denominator_B": 3,
+        "direction": "ge",
+        "point": -0.5,
+        "resamples": 20000,
+        "status": "FAILED",
+        "threshold": 0.8,
+        "undefined_resamples": 7055,
+        "valid_resamples": 12945
+      }
+    },
+    "rust": {
+      "duplicate_reduction": {
+        "ci95": null,
+        "denominator_A": 0,
+        "denominator_B": 0,
+        "direction": "ge",
+        "point": null,
+        "resamples": 20000,
+        "status": "INDETERMINATE",
+        "threshold": 0.6,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      },
+      "false_block_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clean_checks": 36,
+        "clopper_pearson_upper_95": 0.09739376,
+        "direction": "le",
+        "false_blocks": 0,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.01,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "median_mcp_overhead_ms_B": {
+        "ci95": [
+          132.7995,
+          182.801
+        ],
+        "direction": "lt",
+        "point": 158.046,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 300.0,
+        "trials": 36,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "pass_rate_delta_pp": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "direction": "ge",
+        "pairs": 36,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "regression_reduction": {
+        "ci95": null,
+        "denominator_A": 0,
+        "denominator_B": 0,
+        "direction": "ge",
+        "point": null,
+        "resamples": 20000,
+        "status": "INDETERMINATE",
+        "threshold": 0.8,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      }
+    },
+    "sql": {
+      "duplicate_reduction": {
+        "ci95": null,
+        "denominator_A": 0,
+        "denominator_B": 0,
+        "direction": "ge",
+        "point": null,
+        "resamples": 20000,
+        "status": "INDETERMINATE",
+        "threshold": 0.6,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      },
+      "false_block_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clean_checks": 36,
+        "clopper_pearson_upper_95": 0.09739376,
+        "direction": "le",
+        "false_blocks": 0,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.01,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "median_mcp_overhead_ms_B": {
+        "ci95": [
+          155.2435,
+          219.1845
+        ],
+        "direction": "lt",
+        "point": 182.95,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 300.0,
+        "trials": 36,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "pass_rate_delta_pp": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "direction": "ge",
+        "pairs": 36,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "regression_reduction": {
+        "ci95": null,
+        "denominator_A": 0,
+        "denominator_B": 0,
+        "direction": "ge",
+        "point": null,
+        "resamples": 20000,
+        "status": "INDETERMINATE",
+        "threshold": 0.8,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      }
+    },
+    "ts_js": {
+      "duplicate_reduction": {
+        "ci95": null,
+        "denominator_A": 0,
+        "denominator_B": 0,
+        "direction": "ge",
+        "point": null,
+        "resamples": 20000,
+        "status": "INDETERMINATE",
+        "threshold": 0.6,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      },
+      "false_block_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clean_checks": 35,
+        "clopper_pearson_upper_95": 0.10003244,
+        "direction": "le",
+        "false_blocks": 0,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.01,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "median_mcp_overhead_ms_B": {
+        "ci95": [
+          101.7665,
+          127.952
+        ],
+        "direction": "lt",
+        "point": 114.5895,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 300.0,
+        "trials": 36,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "pass_rate_delta_pp": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "direction": "ge",
+        "pairs": 36,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "regression_reduction": {
+        "ci95": [
+          -0.5,
+          1.0
+        ],
+        "denominator_A": 2,
+        "denominator_B": 1,
+        "direction": "ge",
+        "point": 0.5,
+        "resamples": 20000,
+        "status": "NOT_ESTABLISHED",
+        "threshold": 0.8,
+        "undefined_resamples": 7031,
+        "valid_resamples": 12969
+      }
+    }
+  },
+  "schema": "agent-ab-report/1",
+  "sensitivity_functional_pairs_only": {
+    "buckets": {
+      "overall": {
+        "clean_checks": 151,
+        "dup_a": 0,
+        "dup_b": 0,
+        "false_blocks": 0,
+        "mcp_ms_values": [
+          546.804,
+          141.835,
+          156.068,
+          75.789,
+          134.708,
+          97.493,
+          85.222,
+          217.48,
+          102.997,
+          84.398,
+          101.218,
+          109.173,
+          98.127,
+          326.302,
+          211.899,
+          105.061,
+          92.9,
+          141.298,
+          96.258,
+          86.937,
+          101.833,
+          95.979,
+          118.068,
+          122.402,
+          148.768,
+          96.625,
+          128.663,
+          118.372,
+          110.254,
+          151.836,
+          195.076,
+          112.848,
+          111.725,
+          598.26,
+          893.74,
+          119.673,
+          234.885,
+          104.435,
+          94.608,
+          80.078,
+          88.306,
+          130.525,
+          152.237,
+          127.952,
+          99.494,
+          116.331,
+          101.7,
+          417.699,
+          198.923,
+          150.217,
+          196.252,
+          228.934,
+          179.31,
+          183.67,
+          187.472,
+          370.409,
+          215.393,
+          246.803,
+          131.426,
+          149.113,
+          138.014,
+          153.778,
+          249.175,
+          186.981,
+          317.057,
+          419.478,
+          161.473,
+          163.643,
+          186.016,
+          143.988,
+          140.106,
+          299.022,
+          205.245,
+          265.8,
+          190.433,
+          131.028,
+          145.414,
+          188.853,
+          177.29,
+          124.153,
+          175.004,
+          280.332,
+          453.175,
+          131.237,
+          128.702,
+          103.352,
+          256.391,
+          113.771,
+          172.102,
+          270.096,
+          219.727,
+          135.64,
+          151.093,
+          122.958,
+          221.512,
+          142.949,
+          161.488,
+          413.333,
+          171.226,
+          154.398,
+          185.845,
+          134.362,
+          268.575,
+          205.317,
+          154.604,
+          182.801,
+          346.276,
+          102.045,
+          147.572,
+          202.425,
+          172.962,
+          106.929,
+          214.231,
+          98.644,
+          122.865,
+          88.176,
+          106.271,
+          526.294,
+          219.415,
+          126.706,
+          129.171,
+          180.116,
+          149.791,
+          220.256,
+          133.78,
+          119.383,
+          144.13,
+          241.454,
+          240.797,
+          242.096,
+          255.036,
+          182.245,
+          183.655,
+          155.912,
+          154.575,
+          136.442,
+          371.818,
+          161.559,
+          152.486,
+          152.919,
+          191.448,
+          134.174,
+          236.357,
+          231.037,
+          154.112,
+          164.191,
+          159.114,
+          265.816,
+          218.113,
+          257.676,
+          193.714,
+          339.778,
+          289.79,
+          215.655,
+          196.034
+        ],
+        "pairs": 155,
+        "pass_delta_sum": 0,
+        "reg_a": 4,
+        "reg_b": 4,
+        "tasks": 52
+      }
+    },
+    "functional_pairs": 155,
+    "metrics": {
+      "duplicate_reduction": {
+        "ci95": null,
+        "denominator_A": 0,
+        "denominator_B": 0,
+        "direction": "ge",
+        "point": null,
+        "resamples": 20000,
+        "status": "INDETERMINATE",
+        "threshold": 0.6,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      },
+      "false_block_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clean_checks": 151,
+        "clopper_pearson_upper_95": 0.02413368,
+        "direction": "le",
+        "false_blocks": 0,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.01,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "median_mcp_overhead_ms_B": {
+        "ci95": [
+          149.2795,
+          173.553
+        ],
+        "direction": "lt",
+        "point": 154.604,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 300.0,
+        "trials": 155,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "pass_rate_delta_pp": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "direction": "ge",
+        "pairs": 155,
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "ESTABLISHED",
+        "threshold": 0.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "regression_reduction": {
+        "ci95": [
+          -1.5,
+          1.0
+        ],
+        "denominator_A": 4,
+        "denominator_B": 4,
+        "direction": "ge",
+        "point": 0.0,
+        "resamples": 20000,
+        "status": "NOT_ESTABLISHED",
+        "threshold": 0.8,
+        "undefined_resamples": 2489,
+        "valid_resamples": 17511
+      }
+    },
+    "per_domain": {
+      "go": {
+        "duplicate_reduction": {
+          "ci95": null,
+          "denominator_A": 0,
+          "denominator_B": 0,
+          "direction": "ge",
+          "point": null,
+          "resamples": 20000,
+          "status": "INDETERMINATE",
+          "threshold": 0.6,
+          "undefined_resamples": 20000,
+          "valid_resamples": 0
+        },
+        "false_block_rate": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "clean_checks": 11,
+          "clopper_pearson_upper_95": 0.28491415,
+          "direction": "le",
+          "false_blocks": 0,
+          "point": 0.0,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 0.01,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "median_mcp_overhead_ms_B": {
+          "ci95": [
+            97.493,
+            156.068
+          ],
+          "direction": "lt",
+          "point": 102.997,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 300.0,
+          "trials": 11,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "pass_rate_delta_pp": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "direction": "ge",
+          "pairs": 11,
+          "point": 0.0,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 0.0,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "regression_reduction": {
+          "ci95": null,
+          "denominator_A": 0,
+          "denominator_B": 0,
+          "direction": "ge",
+          "point": null,
+          "resamples": 20000,
+          "status": "INDETERMINATE",
+          "threshold": 0.8,
+          "undefined_resamples": 20000,
+          "valid_resamples": 0
+        }
+      },
+      "python": {
+        "duplicate_reduction": {
+          "ci95": null,
+          "denominator_A": 0,
+          "denominator_B": 0,
+          "direction": "ge",
+          "point": null,
+          "resamples": 20000,
+          "status": "INDETERMINATE",
+          "threshold": 0.6,
+          "undefined_resamples": 20000,
+          "valid_resamples": 0
+        },
+        "false_block_rate": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "clean_checks": 33,
+          "clopper_pearson_upper_95": 0.10576281,
+          "direction": "le",
+          "false_blocks": 0,
+          "point": 0.0,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 0.01,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "median_mcp_overhead_ms_B": {
+          "ci95": [
+            163.643,
+            207.158
+          ],
+          "direction": "lt",
+          "point": 187.2265,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 300.0,
+          "trials": 36,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "pass_rate_delta_pp": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "direction": "ge",
+          "pairs": 36,
+          "point": 0.0,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 0.0,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "regression_reduction": {
+          "ci95": [
+            -0.5,
+            -0.5
+          ],
+          "denominator_A": 2,
+          "denominator_B": 3,
+          "direction": "ge",
+          "point": -0.5,
+          "resamples": 20000,
+          "status": "FAILED",
+          "threshold": 0.8,
+          "undefined_resamples": 7055,
+          "valid_resamples": 12945
+        }
+      },
+      "rust": {
+        "duplicate_reduction": {
+          "ci95": null,
+          "denominator_A": 0,
+          "denominator_B": 0,
+          "direction": "ge",
+          "point": null,
+          "resamples": 20000,
+          "status": "INDETERMINATE",
+          "threshold": 0.6,
+          "undefined_resamples": 20000,
+          "valid_resamples": 0
+        },
+        "false_block_rate": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "clean_checks": 36,
+          "clopper_pearson_upper_95": 0.09739376,
+          "direction": "le",
+          "false_blocks": 0,
+          "point": 0.0,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 0.01,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "median_mcp_overhead_ms_B": {
+          "ci95": [
+            132.7995,
+            182.801
+          ],
+          "direction": "lt",
+          "point": 158.046,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 300.0,
+          "trials": 36,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "pass_rate_delta_pp": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "direction": "ge",
+          "pairs": 36,
+          "point": 0.0,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 0.0,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "regression_reduction": {
+          "ci95": null,
+          "denominator_A": 0,
+          "denominator_B": 0,
+          "direction": "ge",
+          "point": null,
+          "resamples": 20000,
+          "status": "INDETERMINATE",
+          "threshold": 0.8,
+          "undefined_resamples": 20000,
+          "valid_resamples": 0
+        }
+      },
+      "sql": {
+        "duplicate_reduction": {
+          "ci95": null,
+          "denominator_A": 0,
+          "denominator_B": 0,
+          "direction": "ge",
+          "point": null,
+          "resamples": 20000,
+          "status": "INDETERMINATE",
+          "threshold": 0.6,
+          "undefined_resamples": 20000,
+          "valid_resamples": 0
+        },
+        "false_block_rate": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "clean_checks": 36,
+          "clopper_pearson_upper_95": 0.09739376,
+          "direction": "le",
+          "false_blocks": 0,
+          "point": 0.0,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 0.01,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "median_mcp_overhead_ms_B": {
+          "ci95": [
+            155.2435,
+            219.1845
+          ],
+          "direction": "lt",
+          "point": 182.95,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 300.0,
+          "trials": 36,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "pass_rate_delta_pp": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "direction": "ge",
+          "pairs": 36,
+          "point": 0.0,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 0.0,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "regression_reduction": {
+          "ci95": null,
+          "denominator_A": 0,
+          "denominator_B": 0,
+          "direction": "ge",
+          "point": null,
+          "resamples": 20000,
+          "status": "INDETERMINATE",
+          "threshold": 0.8,
+          "undefined_resamples": 20000,
+          "valid_resamples": 0
+        }
+      },
+      "ts_js": {
+        "duplicate_reduction": {
+          "ci95": null,
+          "denominator_A": 0,
+          "denominator_B": 0,
+          "direction": "ge",
+          "point": null,
+          "resamples": 20000,
+          "status": "INDETERMINATE",
+          "threshold": 0.6,
+          "undefined_resamples": 20000,
+          "valid_resamples": 0
+        },
+        "false_block_rate": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "clean_checks": 35,
+          "clopper_pearson_upper_95": 0.10003244,
+          "direction": "le",
+          "false_blocks": 0,
+          "point": 0.0,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 0.01,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "median_mcp_overhead_ms_B": {
+          "ci95": [
+            101.7665,
+            127.952
+          ],
+          "direction": "lt",
+          "point": 114.5895,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 300.0,
+          "trials": 36,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "pass_rate_delta_pp": {
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "direction": "ge",
+          "pairs": 36,
+          "point": 0.0,
+          "resamples": 20000,
+          "status": "ESTABLISHED",
+          "threshold": 0.0,
+          "undefined_resamples": 0,
+          "valid_resamples": 20000
+        },
+        "regression_reduction": {
+          "ci95": [
+            -0.5,
+            1.0
+          ],
+          "denominator_A": 2,
+          "denominator_B": 1,
+          "direction": "ge",
+          "point": 0.5,
+          "resamples": 20000,
+          "status": "NOT_ESTABLISHED",
+          "threshold": 0.8,
+          "undefined_resamples": 7031,
+          "valid_resamples": 12969
+        }
+      }
+    }
+  }
+}

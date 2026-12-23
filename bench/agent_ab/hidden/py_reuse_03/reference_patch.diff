@@ -1,0 +1,13 @@
+diff --git a/textkit/readability.py b/textkit/readability.py
+--- a/textkit/readability.py
++++ b/textkit/readability.py
+@@ -1,5 +1,8 @@
+ """Readability estimates built on project tokenization rules."""
++
++from .tokens import tokenize_words
+ 
+ 
+ def reading_time_seconds(text: str) -> int:
+-    raise NotImplementedError("reading_time_seconds is not implemented yet")
++    words = tokenize_words(text)
++    return max(1, round(len(words) / 200))

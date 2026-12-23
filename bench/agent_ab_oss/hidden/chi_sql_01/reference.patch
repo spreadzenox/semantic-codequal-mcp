@@ -1,0 +1,35 @@
+diff --git a/middleware/tenant_counts.go b/middleware/tenant_counts.go
+new file mode 100644
+--- /dev/null
++++ b/middleware/tenant_counts.go
+@@ -0,0 +1,30 @@
++package middleware
++
++// SQLQuerier executes read queries against a relational database.
++type SQLQuerier interface {
++	Query(query string, args ...any) ([]map[string]any, error)
++}
++
++// TenantCount summarizes item counts per tenant.
++type TenantCount struct {
++	ID    int64
++	Name  string
++	Count int64
++}
++
++// LoadTenantItemCounts returns tenants ordered by id with their item counts.
++func LoadTenantItemCounts(db SQLQuerier) ([]TenantCount, error) {
++	rows, err := db.Query("SELECT t.id, t.name, COUNT(i.id) AS count FROM tenants t LEFT JOIN items i ON i.tenant_id = t.id GROUP BY t.id, t.name ORDER BY t.id ASC")
++	if err != nil {
++		return nil, err
++	}
++	out := make([]TenantCount, 0, len(rows))
++	for _, r := range rows {
++		out = append(out, TenantCount{
++			ID:    r["id"].(int64),
++			Name:  r["name"].(string),
++			Count: r["count"].(int64),
++		})
++	}
++	return out, nil
++}

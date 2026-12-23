@@ -1,0 +1,29 @@
+diff --git a/src/categories.js b/src/categories.js
+--- a/src/categories.js
++++ b/src/categories.js
+@@ -1,17 +1,14 @@
+ export function countByCategory(rows) {
+-  const categories = [];
++  let counts = {};
+   for (const row of rows) {
+-    if (!categories.includes(row.category)) {
+-      categories.push(row.category);
++    const category = row.category;
++    counts[category] = (counts[category] || 0) + 1;
++    const ordered = Object.keys(counts).sort((a, b) => String(a).localeCompare(String(b)));
++    const rebuilt = {};
++    for (const key of ordered) {
++      rebuilt[key] = counts[key];
+     }
+-  }
+-  const counts = {};
+-  for (const category of categories) {
+-    let total = 0;
+-    for (const row of rows) {
+-      if (row.category === category) total += 1;
+-    }
+-    counts[category] = total;
++    counts = rebuilt;
+   }
+   return counts;
+ }

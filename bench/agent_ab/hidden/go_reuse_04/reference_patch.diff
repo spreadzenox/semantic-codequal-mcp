@@ -1,0 +1,12 @@
+diff --git a/report.go b/report.go
+--- a/report.go
++++ b/report.go
+@@ -1,7 +1,5 @@
+ package daterange
+ 
+-import "errors"
+-
+ func ReportWindow(start string, end string) (string, string, error) {
+-	return "", "", errors.New("report window not implemented")
++	return ClampWindow(start, end, "2020-01-01", "2030-12-31")
+ }

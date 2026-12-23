@@ -1,0 +1,8 @@
+4a3e17a74d4dde8cbc53914fe790cb7a43c301773850fac60e6c72064c95f64d  target/release/sci
+a717bf7ffb974df95777ae77ef5325857da58902d0b19e45ce7f60b7d4906cdd  target/release-small/sci
+3dc6fca4e9377269bf38634cfba3add1980297bb21ec9f7e9349eed4b124c772  release/v3.1/SPDX-SBOM.json
+9d09a73a87eaf866ee2e31660186141cf672b50980b55d9a619d39854790b191  release/v3.1/THIRD_PARTY_NOTICES.md
+03db5b761f5ca8538a2b2402a3205cb52b004768c43b35cbb80bd25b29cfba5b  release/v3.1/binary-profiles.json
+6aa5d94de5f964835d4e64bcfd616e3b84a8d332cb16705284fa74f51d8dfb8b  docs/research/v3-1-field-hardening.md
+3f4a8c44bb0e49bd5fa08d845648b584373ad9d6b7992224b6ba270f7f51c596  docs/AGENT-AB-OSS-BENCHMARK-V3.1.md
+286f9f533e44ff9b52a32aa0197d5c615ed4888978922704e223c6368b0a1f50  docs/research/v3-1-oss-field-audit.md

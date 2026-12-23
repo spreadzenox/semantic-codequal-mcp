@@ -1,0 +1,12 @@
+diff --git a/playhouse/page_bounds.py b/playhouse/page_bounds.py
+new file mode 100644
+--- /dev/null
++++ b/playhouse/page_bounds.py
+@@ -0,0 +1,7 @@
++from __future__ import annotations
++
++
++def build_limit_offset(page: int, per_page: int, max_per_page: int = 100) -> tuple[int, int]:
++    safe_page = max(1, int(page))
++    safe_limit = min(max(1, int(per_page)), max(1, int(max_per_page)))
++    return safe_limit, (safe_page - 1) * safe_limit

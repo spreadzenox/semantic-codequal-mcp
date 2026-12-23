@@ -1,0 +1,127 @@
+name: sci check
+description: >
+  Check a pull request with sci: duplicated code the repository already has, costly
+  loops and N+1 queries, with a job summary. Local analysis, no code leaves the runner.
+branding:
+  icon: layers
+  color: blue
+
+inputs:
+  version:
+    description: sci release to install, without the leading v.
+    required: false
+    default: "3.2.0"
+  base:
+    description: Commit the change is compared to. Defaults to the pull request base.
+    required: false
+    default: ""
+  depth:
+    description: >
+      0 deterministic only; 1 adds the small learned models (a few MB, milliseconds per
+      function); 2 adds the code encoder (about 510 MB, cached between runs).
+    required: false
+    default: "0"
+  fail-on:
+    description: Verdict that fails the job. FAIL, WARN or never.
+    required: false
+    default: "FAIL"
+  repository:
+    description: GitHub repository that publishes the sci releases.
+    required: false
+    default: "spreadzenox/semantic-codequal-mcp"
+
+outputs:
+  verdict:
+    description: PASS, WARN, FAIL or UNKNOWN.
+    value: ${{ steps.check.outputs.verdict }}
+  report:
+    description: Path of the JSON answer of check_diff.
+    value: ${{ steps.check.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install sci
+      shell: bash
+      env:
+        SCI_VERSION: ${{ inputs.version }}
+        SCI_RELEASES: ${{ inputs.repository }}
+      run: |
+        set -euo pipefail
+        case "${RUNNER_OS}-${RUNNER_ARCH}" in
+          Linux-X64) target=x86_64-unknown-linux-gnu ;;
+          Linux-ARM64) target=aarch64-unknown-linux-gnu ;;
+          macOS-ARM64) target=aarch64-apple-darwin ;;
+          macOS-X64) target=x86_64-apple-darwin ;;
+          *) echo "sci has no release for ${RUNNER_OS}-${RUNNER_ARCH}" >&2; exit 2 ;;
+        esac
+        base="https://github.com/${SCI_RELEASES}/releases/download/v${SCI_VERSION}"
+        dir="${RUNNER_TEMP}/sci-${SCI_VERSION}"
+        mkdir -p "$dir"
+        curl --fail --location --silent --show-error --proto '=https' --retry 3 \
+          --output "$dir/sci.tar.gz" "$base/sci-${target}.tar.gz"
+        curl --fail --location --silent --show-error --proto '=https' --retry 3 \
+          --output "$dir/SHA256SUMS" "$base/SHA256SUMS"
+        expected="$(awk -v name="sci-${target}.tar.gz" '$2 == name {print $1}' "$dir/SHA256SUMS")"
+        actual="$( (sha256sum "$dir/sci.tar.gz" 2>/dev/null || shasum -a 256 "$dir/sci.tar.gz") | awk '{print $1}')"
+        if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+          echo "sci: checksum mismatch for sci-${target}.tar.gz" >&2
+          exit 2
+        fi
+        tar -xzf "$dir/sci.tar.gz" -C "$dir"
+        echo "$dir" >> "$GITHUB_PATH"
+
+    - name: Cache the learned models
+      if: inputs.depth != '0'
+      uses: actions/cache@v4
+      with:
+        path: ~/.local/share/sci/models
+        key: sci-models-${{ inputs.version }}-depth${{ inputs.depth }}
+
+    - name: Install the learned models
+      if: inputs.depth != '0'
+      shell: bash
+      env:
+        SCI_DEPTH_INPUT: ${{ inputs.depth }}
+      run: |
+        set -euo pipefail
+        sci models status >/dev/null 2>&1 || sci models install --depth "$SCI_DEPTH_INPUT"
+        sci models status
+
+    - name: Cache the code vectors
+      if: inputs.depth == '2'
+      uses: actions/cache@v4
+      with:
+        path: .git/sci-v1/vectors-*.bin
+        key: sci-vectors-${{ inputs.version }}-${{ github.sha }}
+        restore-keys: sci-vectors-${{ inputs.version }}-
+
+    - name: Check the change
+      id: check
+      shell: bash
+      env:
+        SCI_BASE: ${{ inputs.base || github.event.pull_request.base.sha || github.event.before }}
+        SCI_DEPTH_INPUT: ${{ inputs.depth }}
+        SCI_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -euo pipefail
+        if [ -z "$SCI_BASE" ] || ! git cat-file -e "${SCI_BASE}^{commit}" 2>/dev/null; then
+          echo "sci: the base commit is not in this checkout; use actions/checkout with fetch-depth: 0" >&2
+          exit 2
+        fi
+        report="${RUNNER_TEMP}/sci-check-diff.json"
+        # Both sides of the change are indexed first: the check itself answers within
+        # an interactive budget and would stop short on a commit it has never read.
+        for side in "$SCI_BASE" HEAD; do
+          printf '{"repo":".","head":"%s","depth":%s,"timeout_ms":600000}\n' "$side" "$SCI_DEPTH_INPUT" \
+            | sci --repo-root . index-repository --input - --json > "${RUNNER_TEMP}/sci-index.json"
+        done
+        printf '{"repo":".","base":"%s","head":"HEAD","depth":%s,"timeout_ms":600000}\n' "$SCI_BASE" "$SCI_DEPTH_INPUT" \
+          | sci --repo-root . check-diff --input - --json > "$report" || true
+        python3 "${GITHUB_ACTION_PATH}/action/summarize.py" "$report" >> "$GITHUB_STEP_SUMMARY"
+        verdict="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("verdict", "UNKNOWN"))' "$report")"
+        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        case "$SCI_FAIL_ON:$verdict" in
+          FAIL:FAIL|WARN:FAIL|WARN:WARN) echo "sci: verdict $verdict" >&2; exit 1 ;;
+        esac

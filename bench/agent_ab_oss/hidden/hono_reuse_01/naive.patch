@@ -1,0 +1,18 @@
+diff --git a/src/middleware/asset-path.ts b/src/middleware/asset-path.ts
+new file mode 100644
+--- /dev/null
++++ b/src/middleware/asset-path.ts
+@@ -0,0 +1,13 @@
++export const resolveSafeAssetPath = (root: string, requested: string): string | undefined => {
++  if (/(?:^|[\/\\])\.\.(?:$|[\/\\])/.test(requested)) {
++    return undefined
++  }
++  let clean = requested.replace(/^\.?[\/\\]/, '').replace(/\\/g, '/')
++  let base = root.replace(/\/$/, '')
++  let joined = base ? base + '/' + clean : clean
++  joined = joined.replace(/^\.?\//, '')
++  if (base[0] !== '/' && joined[0] === '/') {
++    return undefined
++  }
++  return joined
++}

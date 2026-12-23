@@ -1,0 +1,13 @@
+diff --git a/rich/layout_clip.py b/rich/layout_clip.py
+new file mode 100644
+--- /dev/null
++++ b/rich/layout_clip.py
+@@ -0,0 +1,8 @@
++from __future__ import annotations
++
++from rich.cells import split_text
++
++
++def partition_line(line: str, column: int) -> tuple[str, str]:
++    """Split terminal text at the given cell column."""
++    return split_text(line, column)

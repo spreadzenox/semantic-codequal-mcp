@@ -1,0 +1,11 @@
+diff --git a/serde_core/src/private/preview_esc.rs b/serde_core/src/private/preview_esc.rs
+new file mode 100644
+--- /dev/null
++++ b/serde_core/src/private/preview_esc.rs
+@@ -0,0 +1,6 @@
++pub fn escape_control_preview(s: &str, max_chars: usize) -> String {
++    s.chars()
++        .take(max_chars)
++        .map(|ch| if ch.is_ascii_control() { '?' } else { ch })
++        .collect()
++}

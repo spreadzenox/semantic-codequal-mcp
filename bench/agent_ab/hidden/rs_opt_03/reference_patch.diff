@@ -1,0 +1,40 @@
+diff --git a/src/intersect.rs b/src/intersect.rs
+--- a/src/intersect.rs
++++ b/src/intersect.rs
+@@ -1,3 +1,5 @@
++use std::collections::HashSet;
++
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct Code {
+     pub value: u32,
+@@ -5,26 +7,12 @@
+ }
+ 
+ pub fn common_codes<F: Fn(&Code) -> u32>(left: &[Code], right: &[Code], key: F) -> Vec<Code> {
++    let right_set: HashSet<u32> = right.iter().map(&key).collect();
++    let mut seen: HashSet<u32> = HashSet::new();
+     let mut result: Vec<Code> = Vec::new();
+     for code in left {
+-        let mut present = false;
+-        for other in right {
+-            if key(code) == key(other) {
+-                present = true;
+-                break;
+-            }
+-        }
+-        if !present {
+-            continue;
+-        }
+-        let mut duplicate = false;
+-        for existing in &result {
+-            if key(existing) == key(code) {
+-                duplicate = true;
+-                break;
+-            }
+-        }
+-        if !duplicate {
++        let id = key(code);
++        if right_set.contains(&id) && seen.insert(id) {
+             result.push(code.clone());
+         }
+     }

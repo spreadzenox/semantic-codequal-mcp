@@ -1,0 +1,11 @@
+{
+  "helper_end_line": 23,
+  "helper_file": "serde_core/src/private/size_hint.rs",
+  "helper_name": "cautious",
+  "helper_start_line": 11,
+  "min_shingle_overlap": 0.25,
+  "reuse_patterns": [
+    "cautious"
+  ],
+  "target_file": "serde_core/src/private/alloc_hint.rs"
+}

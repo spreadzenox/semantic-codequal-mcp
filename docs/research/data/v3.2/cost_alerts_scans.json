@@ -1,0 +1,1387 @@
+{
+ "how": "scan_repo at depth 0 with two builds on a fresh copy of each repository. The call lists at most 100 places per repository: the totals count every alert, `listed` and `removed` only the listed ones. In this published copy the repositories are numbered instead of named, and the removed alerts keep their rule and the expression flagged, without file or line.",
+ "repositories": 59,
+ "lines": 3522610,
+ "before": 1908,
+ "after": 1574,
+ "listed": {
+  "before": {
+   "cost.avoidable-loop-copy": 353,
+   "cost.loop-invariant-regex-compile": 14,
+   "cost.n_plus_one_db": 310,
+   "cost.n_plus_one_http": 116,
+   "cost.nested-linear-membership": 402,
+   "cost.premature-collect": 3,
+   "cost.repeated-df-concat": 3,
+   "cost.repeated_invariant_io": 57,
+   "cost.rowwise-iterrows": 15,
+   "cost.string-concat-in-loop": 398
+  },
+  "after": {
+   "cost.avoidable-loop-copy": 197,
+   "cost.loop-invariant-regex-compile": 14,
+   "cost.n_plus_one_db": 310,
+   "cost.n_plus_one_http": 116,
+   "cost.nested-linear-membership": 415,
+   "cost.premature-collect": 3,
+   "cost.repeated-df-concat": 4,
+   "cost.repeated_invariant_io": 57,
+   "cost.rowwise-iterrows": 24,
+   "cost.string-concat-in-loop": 333
+  }
+ },
+ "removed_count": 199,
+ "per_repository": [
+  {
+   "name": "repository_01",
+   "lines": 124588,
+   "before": 42,
+   "after": 38
+  },
+  {
+   "name": "repository_02",
+   "lines": 14542,
+   "before": 38,
+   "after": 16
+  },
+  {
+   "name": "repository_03",
+   "lines": 96210,
+   "before": 11,
+   "after": 7
+  },
+  {
+   "name": "repository_04",
+   "lines": 2475,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "name": "repository_05",
+   "lines": 17746,
+   "before": 4,
+   "after": 4
+  },
+  {
+   "name": "repository_06",
+   "lines": 103845,
+   "before": 27,
+   "after": 5
+  },
+  {
+   "name": "repository_07",
+   "lines": 72395,
+   "before": 38,
+   "after": 23
+  },
+  {
+   "name": "repository_08",
+   "lines": 74497,
+   "before": 5,
+   "after": 4
+  },
+  {
+   "name": "repository_09",
+   "lines": 3181,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "name": "repository_10",
+   "lines": 140075,
+   "before": 104,
+   "after": 102
+  },
+  {
+   "name": "repository_11",
+   "lines": 99240,
+   "before": 48,
+   "after": 46
+  },
+  {
+   "name": "repository_12",
+   "lines": 19585,
+   "before": 65,
+   "after": 51
+  },
+  {
+   "name": "repository_13",
+   "lines": 21148,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "name": "repository_14",
+   "lines": 2424,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "name": "repository_15",
+   "lines": 45548,
+   "before": 12,
+   "after": 12
+  },
+  {
+   "name": "repository_16",
+   "lines": 119939,
+   "before": 13,
+   "after": 10
+  },
+  {
+   "name": "repository_17",
+   "lines": 13550,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "name": "repository_18",
+   "lines": 126758,
+   "before": 44,
+   "after": 37
+  },
+  {
+   "name": "repository_19",
+   "lines": 137457,
+   "before": 69,
+   "after": 56
+  },
+  {
+   "name": "repository_20",
+   "lines": 56794,
+   "before": 247,
+   "after": 130
+  },
+  {
+   "name": "repository_21",
+   "lines": 18322,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "name": "repository_22",
+   "lines": 38727,
+   "before": 5,
+   "after": 5
+  },
+  {
+   "name": "repository_23",
+   "lines": 32266,
+   "before": 4,
+   "after": 4
+  },
+  {
+   "name": "repository_24",
+   "lines": 13043,
+   "before": 3,
+   "after": 3
+  },
+  {
+   "name": "repository_25",
+   "lines": 23251,
+   "before": 5,
+   "after": 2
+  },
+  {
+   "name": "repository_26",
+   "lines": 3366,
+   "before": 1,
+   "after": 1
+  },
+  {
+   "name": "repository_27",
+   "lines": 18623,
+   "before": 4,
+   "after": 4
+  },
+  {
+   "name": "repository_28",
+   "lines": 18493,
+   "before": 27,
+   "after": 20
+  },
+  {
+   "name": "repository_29",
+   "lines": 49751,
+   "before": 71,
+   "after": 60
+  },
+  {
+   "name": "repository_30",
+   "lines": 9527,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "name": "repository_31",
+   "lines": 127860,
+   "before": 21,
+   "after": 19
+  },
+  {
+   "name": "repository_32",
+   "lines": 2655,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "name": "repository_33",
+   "lines": 32770,
+   "before": 5,
+   "after": 5
+  },
+  {
+   "name": "repository_34",
+   "lines": 111514,
+   "before": 42,
+   "after": 41
+  },
+  {
+   "name": "repository_35",
+   "lines": 64829,
+   "before": 60,
+   "after": 55
+  },
+  {
+   "name": "repository_36",
+   "lines": 12777,
+   "before": 4,
+   "after": 4
+  },
+  {
+   "name": "repository_37",
+   "lines": 8499,
+   "before": 3,
+   "after": 2
+  },
+  {
+   "name": "repository_38",
+   "lines": 109785,
+   "before": 134,
+   "after": 134
+  },
+  {
+   "name": "repository_39",
+   "lines": 159093,
+   "before": 50,
+   "after": 48
+  },
+  {
+   "name": "repository_40",
+   "lines": 10413,
+   "before": 1,
+   "after": 1
+  },
+  {
+   "name": "repository_41",
+   "lines": 68174,
+   "before": 27,
+   "after": 26
+  },
+  {
+   "name": "repository_42",
+   "lines": 19262,
+   "before": 29,
+   "after": 18
+  },
+  {
+   "name": "repository_43",
+   "lines": 39049,
+   "before": 61,
+   "after": 58
+  },
+  {
+   "name": "repository_44",
+   "lines": 3489,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "name": "repository_45",
+   "lines": 117417,
+   "before": 53,
+   "after": 48
+  },
+  {
+   "name": "repository_46",
+   "lines": 51670,
+   "before": 10,
+   "after": 10
+  },
+  {
+   "name": "repository_47",
+   "lines": 74274,
+   "before": 63,
+   "after": 59
+  },
+  {
+   "name": "repository_48",
+   "lines": 123481,
+   "before": 114,
+   "after": 82
+  },
+  {
+   "name": "repository_49",
+   "lines": 11215,
+   "before": 29,
+   "after": 27
+  },
+  {
+   "name": "repository_50",
+   "lines": 170409,
+   "before": 138,
+   "after": 135
+  },
+  {
+   "name": "repository_51",
+   "lines": 21482,
+   "before": 3,
+   "after": 3
+  },
+  {
+   "name": "repository_52",
+   "lines": 53241,
+   "before": 23,
+   "after": 23
+  },
+  {
+   "name": "repository_53",
+   "lines": 10153,
+   "before": 3,
+   "after": 3
+  },
+  {
+   "name": "repository_54",
+   "lines": 148301,
+   "before": 19,
+   "after": 19
+  },
+  {
+   "name": "repository_55",
+   "lines": 203756,
+   "before": 18,
+   "after": 18
+  },
+  {
+   "name": "repository_56",
+   "lines": 2236,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "name": "repository_57",
+   "lines": 75871,
+   "before": 38,
+   "after": 28
+  },
+  {
+   "name": "repository_58",
+   "lines": 74629,
+   "before": 41,
+   "after": 38
+  },
+  {
+   "name": "repository_59",
+   "lines": 96940,
+   "before": 28,
+   "after": 26
+  }
+ ],
+ "removed": [
+  {
+   "repository": "repository_01",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{r[\"path\"]: r[\"order\"] for r in seen[\"requests\"]}[\"/worker.js\"]"
+  },
+  {
+   "repository": "repository_01",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "types[1:-1]"
+  },
+  {
+   "repository": "repository_01",
+   "reason": "cost.string-concat-in-loop",
+   "code": "attributes += \"; Secure\""
+  },
+  {
+   "repository": "repository_01",
+   "reason": "cost.string-concat-in-loop",
+   "code": "attributes += f\"; Max-Age={int(expires - now)}\""
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += f\" | sculta: wt={sp['watertight']!s:5} comp={sp['components']} g={sp['genus']} vol={sp['volume']:.4f} {s['elapsed_ms']:7.2f}ms | dvo"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += \" (subsurf cage layout differs)\""
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += f\" | {r:5.2f}x\""
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.string-concat-in-loop",
+   "code": "raw += bytes((a - b) & 255 for a, b in zip(r, bytes(ch) + r[:-ch]))"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "rgb[:, :, channel]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "params[2:]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "vertices[:, 2]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "vertices[:, 2]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "boxes[:, :, axis]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "outline[:, axis]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "outline[:, axis]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "ring[:, axis]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "ring[:, axis]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "vertices[faces[i : i + 65536]]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "a[:, :, i]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "b[:, :, i]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "vertices[:, i]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"aluminum\": \"plate\", \"steel\": \"pin\"}[mat[\"name\"]]"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.string-concat-in-loop",
+   "code": "encoded += bytes([128 + tail, 10])"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.string-concat-in-loop",
+   "code": "encoded += bytes([tail]) + b\"\\n\" * tail"
+  },
+  {
+   "repository": "repository_02",
+   "reason": "cost.string-concat-in-loop",
+   "code": "out += bytes((2, 2, w >> 8, w & 255))"
+  },
+  {
+   "repository": "repository_03",
+   "reason": "cost.string-concat-in-loop",
+   "code": "outer += \" and migration guidance\""
+  },
+  {
+   "repository": "repository_03",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "raws[min(spellings[column], key=lambda key: (len(str(raws[key])), str(raws[key])))]"
+  },
+  {
+   "repository": "repository_03",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "[cell.strip() for cell in line.strip(\"|\").split(\"|\")][3:]"
+  },
+  {
+   "repository": "repository_03",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"class\": Catalog, \"module\": module}[holder]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "got[:, axis]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "got[:, axis]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "ext_all[:, None]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "base[:, 2]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "d[:2, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "trail[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "trail[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "lead[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "trail[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "lead[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "trail[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "trail[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "lead[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "trail[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "lead[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "trail[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "trail[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "lead[:, i]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "ws[j, :3]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "ws[j, 3:]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "ws[j, :3]"
+  },
+  {
+   "repository": "repository_06",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "ws[j, 3:]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "parts[:-1]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.string-concat-in-loop",
+   "code": "tag += \" (default)\" if m.name == default else \"\""
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "input_ids[b, seq_len - lookback :]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "args[1:]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "blank_arc[:, t - d, :, i]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "emit_arc[:, t - d, :, i]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "emit_arc[:, t, :, self.durations.index(0)]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "c[:, i]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "num_words[:-1]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "num_words[:-1]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "num_words[:-1]"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.string-concat-in-loop",
+   "code": "s += \"%\" + trail_p"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.string-concat-in-loop",
+   "code": "s += num_trailing"
+  },
+  {
+   "repository": "repository_07",
+   "reason": "cost.string-concat-in-loop",
+   "code": "reason += f\", similar to: {', '.join(similar[:3])}\""
+  },
+  {
+   "repository": "repository_08",
+   "reason": "cost.string-concat-in-loop",
+   "code": "value += \"/\""
+  },
+  {
+   "repository": "repository_10",
+   "reason": "cost.string-concat-in-loop",
+   "code": "note += f\"; failed at line {failed_line}: {failed_command}\""
+  },
+  {
+   "repository": "repository_11",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"debian\": \"Ubuntu/Debian\", \"fedora\": \"Fedora\", \"any\": \"Fix\"}[name]"
+  },
+  {
+   "repository": "repository_11",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"deb\": build_deb, \"rpm\": build_rpm}[kind]"
+  },
+  {
+   "repository": "repository_12",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"tfstate\": \"tfstate_names\", \"export\": \"export_names\", \"dotenv\": \"config_names\"}[kind]"
+  },
+  {
+   "repository": "repository_12",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"s\": 1, \"m\": 60, \"h\": 3600, \"d\": 86400}[span[-1]]"
+  },
+  {
+   "repository": "repository_12",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"gte\": n >= v, \"gt\": n > v, \"lte\": n <= v, \"lt\": n < v, \"eq\": n == v}[op]"
+  },
+  {
+   "repository": "repository_12",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"s\": 1, \"m\": 60, \"h\": 3600, \"d\": 86400}[span[-1]]"
+  },
+  {
+   "repository": "repository_12",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"gte\": n >= v, \"gt\": n > v, \"lte\": n <= v, \"lt\": n < v, \"eq\": n == v}[op]"
+  },
+  {
+   "repository": "repository_12",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"IGNORECASE\": re.IGNORECASE, \"MULTILINE\": re.MULTILINE, \"DOTALL\": re.DOTALL}[flag.name]"
+  },
+  {
+   "repository": "repository_12",
+   "reason": "cost.string-concat-in-loop",
+   "code": "head += f\"Content-Length: {len(body)}\\r\\n\""
+  },
+  {
+   "repository": "repository_12",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"NONE\": s, \"LOWERCASE\": s.lower(), \"URL_DECODE\": unquote(s)}[t[\"Type\"]]"
+  },
+  {
+   "repository": "repository_12",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"Lowercase\": s.lower(), \"UrlDecode\": unquote(s)}[t]"
+  },
+  {
+   "repository": "repository_12",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"high\": 85, \"medium\": 60, \"low\": 30}[r[\"confidence\"]]"
+  },
+  {
+   "repository": "repository_16",
+   "reason": "cost.string-concat-in-loop",
+   "code": "entry += f\", {_fmt_cost(mc)}\""
+  },
+  {
+   "repository": "repository_16",
+   "reason": "cost.string-concat-in-loop",
+   "code": "entry += f\", {_fmt_cost(sc)}\""
+  },
+  {
+   "repository": "repository_16",
+   "reason": "cost.string-concat-in-loop",
+   "code": "pending_str += f\" +{len(pending)-3}\""
+  },
+  {
+   "repository": "repository_18",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "digits[1:]"
+  },
+  {
+   "repository": "repository_18",
+   "reason": "cost.string-concat-in-loop",
+   "code": "aurc += f\", answered only {_fmt(f['aurc_answered'], 3)}\""
+  },
+  {
+   "repository": "repository_18",
+   "reason": "cost.string-concat-in-loop",
+   "code": "headline += f\" ({metric_name})\""
+  },
+  {
+   "repository": "repository_18",
+   "reason": "cost.string-concat-in-loop",
+   "code": "coverage += f\" ({int(ok)} of {int(ok + missing + rejected)}\""
+  },
+  {
+   "repository": "repository_18",
+   "reason": "cost.string-concat-in-loop",
+   "code": "coverage += f\", {int(rejected)} rejected)\" if rejected else \")\""
+  },
+  {
+   "repository": "repository_18",
+   "reason": "cost.string-concat-in-loop",
+   "code": "number += f\".{rng.randint(0, 99):02d}\""
+  },
+  {
+   "repository": "repository_18",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "cells[1:]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "price_matrix[:, country_idx]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "product_country_error_densities[product_idx, :]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "product_country_error_densities[product_idx, :]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "product_country_error_densities[product_idx, :]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "product_country_error_densities[product_idx, :]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "product_country_error_densities[product_idx, :]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "product_country_error_densities[product_idx, :]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "product_country_error_distribution[:, country_idx, country_idx]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "product_country_error_distribution[country_idx, :, country_idx]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "product_country_error_distribution[product_idx, country_idx, :]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "product_country_error_distribution[product_idx, country_idx, :]"
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "pce_distributions["
+  },
+  {
+   "repository": "repository_19",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{1: 6, 2: 7}[c]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.string-concat-in-loop",
+   "code": "output_catalog_path += \".gz\""
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "filter_counters[f\"row GeneRegion isn't {args.region_type} in any of the gene models: {' or '.join(args.gene_models_source)}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "filter_counters[f\"row GeneRegion is {' or '.join(args.exclude_region_type)} in all gene models: {' and '.join(args.gene_models_source)}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.string-concat-in-loop",
+   "code": "valid_locus_ids += \" ...\""
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "variant_record[f\"Num Repeats: Allele {i}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "drop_row[f\"NumRepeatsShortAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "drop_row[f\"NumRepeatsLongAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "drop_row[f\"NumRepeatsShortAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "drop_row[f\"NumRepeatsLongAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "keep_row[f\"NumRepeatsShortAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "keep_row[f\"NumRepeatsLongAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "keep_row[f\"NumRepeatsShortAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "keep_row[f\"NumRepeatsLongAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "drop_row[f\"NumRepeatsShortAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "drop_row[f\"NumRepeatsShortAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "drop_row[f\"NumRepeatsLongAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_20",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "drop_row[f\"NumRepeatsLongAllele:{sample_id}\"]"
+  },
+  {
+   "repository": "repository_25",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "tag_share[None, start:stop]"
+  },
+  {
+   "repository": "repository_25",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "tag_lift[None, start:stop]"
+  },
+  {
+   "repository": "repository_25",
+   "reason": "cost.string-concat-in-loop",
+   "code": "rendered += \" (exact)\""
+  },
+  {
+   "repository": "repository_28",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{'yes': 'marked required', 'sometimes': 'conditional', 'no': 'not marked required'}[field['required']]"
+  },
+  {
+   "repository": "repository_28",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "labels[-size:]"
+  },
+  {
+   "repository": "repository_28",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{'cn': 23, 'hk': 12, 'mo': 8, 'tw': 13}[code]"
+  },
+  {
+   "repository": "repository_28",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{'china': (22, 12), 'hong_kong': (11, 4), 'macao': (7, 3), 'taiwan': (11, 5)}[place]"
+  },
+  {
+   "repository": "repository_29",
+   "reason": "cost.string-concat-in-loop",
+   "code": "name += \" (optional)\""
+  },
+  {
+   "repository": "repository_29",
+   "reason": "cost.string-concat-in-loop",
+   "code": "name += \", \" + \", \".join(f\"`{n}`\" for n in param.secondary_opts)"
+  },
+  {
+   "repository": "repository_29",
+   "reason": "cost.string-concat-in-loop",
+   "code": "text += \" One of \" + \", \".join(f\"`{c}`\" for c in choices) + \".\""
+  },
+  {
+   "repository": "repository_29",
+   "reason": "cost.string-concat-in-loop",
+   "code": "text += f\" Default `{json.dumps(spec['default'])}`.\""
+  },
+  {
+   "repository": "repository_29",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "units[1:]"
+  },
+  {
+   "repository": "repository_29",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += f\" Suggested: {f['suggestion']}.\""
+  },
+  {
+   "repository": "repository_29",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += ("
+  },
+  {
+   "repository": "repository_29",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "votes[\"/\".join(segments[:-size]) + \"/\"]"
+  },
+  {
+   "repository": "repository_31",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "conditions[\"bedrock:InferenceProfileArn\"]"
+  },
+  {
+   "repository": "repository_31",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "conditions[\"bedrock:InferenceProfileArn\"]"
+  },
+  {
+   "repository": "repository_34",
+   "reason": "cost.string-concat-in-loop",
+   "code": "text += f\"\\n{document_text}\""
+  },
+  {
+   "repository": "repository_35",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"user\": \"user_message_chunk\", \"assistant\": \"agent_message_chunk\","
+  },
+  {
+   "repository": "repository_35",
+   "reason": "cost.string-concat-in-loop",
+   "code": "note += \" · ↑ takes it back\""
+  },
+  {
+   "repository": "repository_35",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{60: 9, 80: 9, 120: 6}[columns]"
+  },
+  {
+   "repository": "repository_35",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{60: 10, 120: 7}[width]"
+  },
+  {
+   "repository": "repository_35",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "keys[:-1]"
+  },
+  {
+   "repository": "repository_37",
+   "reason": "cost.string-concat-in-loop",
+   "code": "val_str += f\"{round(val_time.microsecond * 1e-6, digits)}\"[1:]"
+  },
+  {
+   "repository": "repository_39",
+   "reason": "cost.string-concat-in-loop",
+   "code": "words += f\" since {since}\""
+  },
+  {
+   "repository": "repository_39",
+   "reason": "cost.string-concat-in-loop",
+   "code": "rendered += \" | saved_result=\" + json.dumps("
+  },
+  {
+   "repository": "repository_41",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += '  ' + m.applied.strftime('%Y-%m-%d %H:%M:%S')"
+  },
+  {
+   "repository": "repository_42",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "[pt for pt in saliency[\"points\"]"
+  },
+  {
+   "repository": "repository_42",
+   "reason": "cost.string-concat-in-loop",
+   "code": "where += f\" at step {_safe_token(first['stepId'])}\" if first.get(\"type\") and first.get(\"stepId\") else \"\""
+  },
+  {
+   "repository": "repository_42",
+   "reason": "cost.string-concat-in-loop",
+   "code": "where += f\" (oracle {_safe_token(first['oracleId'])})\" if first.get(\"type\") and first.get(\"oracleId\") else \"\""
+  },
+  {
+   "repository": "repository_42",
+   "reason": "cost.string-concat-in-loop",
+   "code": "extra += f' options \"{\" | \".join(shown)}\"' + (f\" and {rest} more (choose takes any by its text)\" if rest > 0 else \"\")"
+  },
+  {
+   "repository": "repository_43",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += \" MaxNodes=%d\" % (partition.max_nodes * racks) if partition.max_nodes else \"\""
+  },
+  {
+   "repository": "repository_43",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += \" PreemptMode=%s\" % (\"REQUEUE\" if partition.preemptable else \"OFF\")"
+  },
+  {
+   "repository": "repository_43",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += \" Default=YES\" if partition.default else \"\""
+  },
+  {
+   "repository": "repository_45",
+   "reason": "cost.string-concat-in-loop",
+   "code": "record += b\"\\x00\" + struct.pack(\"<I\", team_id) + slots_bytes(team_slots)"
+  },
+  {
+   "repository": "repository_45",
+   "reason": "cost.string-concat-in-loop",
+   "code": "record += bytes([2]) + bytes(RATING_ITEM_BYTES - 1)"
+  },
+  {
+   "repository": "repository_45",
+   "reason": "cost.string-concat-in-loop",
+   "code": "output += b\"\\xff\" * 4 + bytes(6)"
+  },
+  {
+   "repository": "repository_45",
+   "reason": "cost.string-concat-in-loop",
+   "code": "rows += bytes(8) + b\"\\xff\" * 8 + bytes([raw_value])"
+  },
+  {
+   "repository": "repository_45",
+   "reason": "cost.string-concat-in-loop",
+   "code": "rows += packed_date(1, 2030) + b\"\\xff\" * 8 + bytes(1)"
+  },
+  {
+   "repository": "repository_47",
+   "reason": "cost.string-concat-in-loop",
+   "code": "tag_str += \"...\""
+  },
+  {
+   "repository": "repository_47",
+   "reason": "cost.string-concat-in-loop",
+   "code": "param_str += f\": {param['type']}\""
+  },
+  {
+   "repository": "repository_47",
+   "reason": "cost.string-concat-in-loop",
+   "code": "param_str += \" (optional)\""
+  },
+  {
+   "repository": "repository_47",
+   "reason": "cost.string-concat-in-loop",
+   "code": "param_str += f\" = {repr(param['default'])}\""
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "deltas[i, y1:y2, x1:x2]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "x1[order[1:]]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "y1[order[1:]]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "x2[order[1:]]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "y2[order[1:]]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "areas[order[1:]]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"video1\": 0, \"video2\": 1, \"video3\": 2}[ch_key]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.string-concat-in-loop",
+   "code": "failure += \" \" + tail.decode(errors=\"replace\")"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "curr_scores[idx, :split]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "curr_scores[idx, split:]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "ref_scores[idx, :split]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "ref_scores[idx, split:]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "x1[order[1:]]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "y1[order[1:]]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "x2[order[1:]]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "y2[order[1:]]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "areas[order[1:]]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "raw_tokens[normalized[:end].count(\" \")]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "raw_tokens[normalized[: match.end()].count(\" \")]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "grown[:beam_width]"
+  },
+  {
+   "repository": "repository_48",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "pred[i, :4]"
+  },
+  {
+   "repository": "repository_49",
+   "reason": "cost.string-concat-in-loop",
+   "code": "why += \" — key invalid/expired?\""
+  },
+  {
+   "repository": "repository_49",
+   "reason": "cost.string-concat-in-loop",
+   "code": "why += \" — out of credits/quota\""
+  },
+  {
+   "repository": "repository_50",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "bigram_histo[expression_str[i : i + 2]]"
+  },
+  {
+   "repository": "repository_57",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{\"ok\": \"success\", \"no_end\": \"no end\", \"cut_off\": \"cut off early\"}[key]"
+  },
+  {
+   "repository": "repository_57",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += f\"; use {c.route}\""
+  },
+  {
+   "repository": "repository_57",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += \" \" + quote(name[:PROMPT_VALUE_CHARS])"
+  },
+  {
+   "repository": "repository_57",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += \" = \" + quote(value[:PROMPT_VALUE_CHARS])"
+  },
+  {
+   "repository": "repository_57",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += \" (disabled)\""
+  },
+  {
+   "repository": "repository_57",
+   "reason": "cost.string-concat-in-loop",
+   "code": "line += f\" (in open {el['layer']})\""
+  },
+  {
+   "repository": "repository_57",
+   "reason": "cost.string-concat-in-loop",
+   "code": "s += f\" = {quote(value[:PROMPT_VALUE_CHARS])}\""
+  },
+  {
+   "repository": "repository_57",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "down[:-1]"
+  },
+  {
+   "repository": "repository_57",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "data[1:]"
+  },
+  {
+   "repository": "repository_58",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "{True: \"supported\", False: \"unsupported\", None: \"unknown\"}["
+  },
+  {
+   "repository": "repository_58",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "[line for line in (text or \"\").splitlines() if line.strip()][-lines:]"
+  },
+  {
+   "repository": "repository_59",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "riders[:expected]"
+  },
+  {
+   "repository": "repository_59",
+   "reason": "cost.avoidable-loop-copy",
+   "code": "riders[expected:]"
+  }
+ ]
+}

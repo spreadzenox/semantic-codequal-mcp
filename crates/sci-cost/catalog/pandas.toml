@@ -1,0 +1,184 @@
+schema = 3
+language = "python"
+package = "pandas"
+versions = ">=2.2.0,<3.0.0"
+
+[[entry]]
+id = "pd.iterrows"
+symbol = "pandas.DataFrame.iterrows"
+receiver = "pandas.DataFrame"
+bind = { r = "rows(arg0)", w = "width(arg0)" }
+source = "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.iterrows.html"
+preconditions = ["target_exact", "exact_type(arg0,pandas.DataFrame)", "bounded_payload"]
+kind = "upper"
+result = "stream"
+retained = "8*w"
+[entry.cost]
+cpu_ops = "r*w"
+peak_ram_bytes = "16*w"
+alloc_volume_bytes = "8*r*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pd.apply.axis1.pure"
+symbol = "pandas.DataFrame.apply"
+receiver = "pandas.DataFrame"
+bind = { r = "rows(arg0)", w = "width(arg0)" }
+source = "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.apply.html"
+preconditions = ["target_exact", "exact_type(arg0,pandas.DataFrame)", "pure_callback", "le(r,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "8*r"
+[entry.cost]
+cpu_ops = "r*w"
+peak_ram_bytes = "16*r"
+alloc_volume_bytes = "8*r"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pd.merge"
+symbol = "pandas.DataFrame.merge"
+receiver = "pandas.DataFrame"
+bind = { l = "rows(arg0)", rr = "rows(arg1)", o = "result_rows", w = "width(arg0)" }
+source = "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html"
+preconditions = ["target_exact", "exact_type(arg0,pandas.DataFrame)", "exact_type(arg1,pandas.DataFrame)", "flag(hash_join,true)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "o*w"
+[entry.cost]
+cpu_ops = "l+rr+o"
+peak_ram_bytes = "o*w+l*w+rr*w"
+alloc_volume_bytes = "o*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pd.sort_values.pure"
+symbol = "pandas.DataFrame.sort_values"
+receiver = "pandas.DataFrame"
+bind = { r = "rows(arg0)", w = "width(arg0)" }
+source = "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sort_values.html"
+preconditions = ["target_exact", "exact_type(arg0,pandas.DataFrame)", "pure_callback", "flag(overloaded_comparator,false)"]
+kind = "upper"
+result = "materialized"
+retained = "r*w"
+[entry.cost]
+cpu_ops = "r*log2(max(2,r))"
+peak_ram_bytes = "2*r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pd.groupby.aggregate"
+symbol = "pandas.DataFrame.groupby"
+receiver = "pandas.DataFrame"
+bind = { r = "rows(arg0)", o = "result_rows", w = "width(arg0)" }
+source = "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html"
+preconditions = ["target_exact", "exact_type(arg0,pandas.DataFrame)", "flag(hash_group,true)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "o*w"
+[entry.cost]
+cpu_ops = "r+o"
+peak_ram_bytes = "r*w+o*w"
+alloc_volume_bytes = "o*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pd.concat"
+symbol = "pandas.concat"
+receiver = "-"
+bind = { r = "result_rows", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://pandas.pydata.org/docs/reference/api/pandas.concat.html"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "2*r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pd.read_csv.chunksize"
+symbol = "pandas.read_csv"
+receiver = "-"
+bind = { c = "kw(chunksize)", b = "payload_bytes" }
+source = "https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html"
+preconditions = ["target_exact", "exact_type(arg0,builtins.str)", "gt(c,0)", "bounded_payload"]
+kind = "estimate"
+result = "stream"
+retained = "c*64"
+[entry.cost]
+cpu_ops = "b"
+peak_ram_bytes = "c*64"
+alloc_volume_bytes = "c*64"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pd.copy"
+symbol = "pandas.DataFrame.copy"
+receiver = "pandas.DataFrame"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.copy.html"
+preconditions = ["target_exact", "exact_type(arg0,pandas.DataFrame)", "flag(copy_on_write,false)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "2*r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pd.copy_on_write.deferred"
+symbol = "pandas.DataFrame.copy"
+receiver = "pandas.DataFrame"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://pandas.pydata.org/docs/user_guide/copy_on_write.html"
+preconditions = ["target_exact", "exact_type(arg0,pandas.DataFrame)", "flag(copy_on_write,true)", "flag(mutated,false)"]
+kind = "upper"
+result = "view"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "pd.copy_on_write.mutate"
+symbol = "pandas.DataFrame.copy"
+receiver = "pandas.DataFrame"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://pandas.pydata.org/docs/user_guide/copy_on_write.html"
+preconditions = ["target_exact", "exact_type(arg0,pandas.DataFrame)", "flag(copy_on_write,true)", "flag(mutated,true)"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "2*r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

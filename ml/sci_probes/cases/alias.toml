@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Aliasing: copy vs view vs write-through vs shared mutation.
+family = "alias"
+domain = "built-in sequences, nested sequences, closures and default arguments"
+
+[[case]]
+id = "assign-mutate"
+op = "assign_mutate"
+args = []
+
+[[case]]
+id = "slice-mutate"
+op = "slice_mutate"
+args = []
+
+[[case]]
+id = "shallow-copy-nested"
+op = "shallow_copy_nested"
+args = []
+
+[[case]]
+id = "append-alias"
+op = "append_alias"
+args = []
+
+[[case]]
+id = "default-arg"
+op = "default_arg"
+args = []
+
+[[case]]
+id = "loop-closures"
+op = "loop_closures"
+args = []

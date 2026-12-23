@@ -1,0 +1,9 @@
+diff --git a/schema.sql b/schema.sql
+--- a/schema.sql
++++ b/schema.sql
+@@ -5,3 +5,5 @@
+     created_at TEXT NOT NULL,
+     subject TEXT NOT NULL
+ );
++
++CREATE INDEX idx_tickets_tenant_status_created ON tickets(tenant_id, status, created_at);

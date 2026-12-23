@@ -1,0 +1,44 @@
+diff --git a/src/roles.rs b/src/roles.rs
+--- a/src/roles.rs
++++ b/src/roles.rs
+@@ -29,6 +29,38 @@
+     defs: &[Role],
+     names: &[String],
+ ) -> Result<Vec<String>, String> {
+-    let _ = (defs, names);
+-    Err("inheritance resolution not implemented".to_string())
++    let mut by_name: HashMap<&str, &Role> = HashMap::new();
++    for role in defs {
++        by_name.insert(role.name.as_str(), role);
++    }
++    let mut granted: HashSet<String> = HashSet::new();
++    let mut active: HashSet<String> = HashSet::new();
++    fn visit(
++        name: &str,
++        by_name: &HashMap<&str, &Role>,
++        granted: &mut HashSet<String>,
++        active: &mut HashSet<String>,
++    ) -> Result<(), String> {
++        if active.contains(name) {
++            return Err("inheritance cycle".to_string());
++        }
++        let Some(role) = by_name.get(name) else {
++            return Ok(());
++        };
++        active.insert(name.to_string());
++        for permission in &role.permissions {
++            granted.insert(permission.clone());
++        }
++        for parent in &role.inherits {
++            visit(parent, by_name, granted, active)?;
++        }
++        active.remove(name);
++        Ok(())
++    }
++    for name in names {
++        visit(name, &by_name, &mut granted, &mut active)?;
++    }
++    let mut result: Vec<String> = granted.into_iter().collect();
++    result.sort();
++    Ok(result)
+ }

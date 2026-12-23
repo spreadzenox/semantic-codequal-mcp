@@ -1,0 +1,20 @@
+diff --git a/variant.go b/variant.go
+--- a/variant.go
++++ b/variant.go
+@@ -1,7 +1,13 @@
+ package catalog
+ 
+-import "errors"
+-
+ func VariantCode(baseSKU string, size string) (string, error) {
+-	return "", errors.New("variant code not implemented")
++	base, err := CanonicalizeSKU(baseSKU)
++	if err != nil {
++		return "", err
++	}
++	suffix, err := CanonicalizeSKU(size)
++	if err != nil {
++		return "", err
++	}
++	return base + "-" + suffix, nil
+ }

@@ -1,0 +1,17 @@
+diff --git a/sqlglot/optimizer/identifier_batch.py b/sqlglot/optimizer/identifier_batch.py
+new file mode 100644
+--- /dev/null
++++ b/sqlglot/optimizer/identifier_batch.py
+@@ -0,0 +1,12 @@
++from __future__ import annotations
++
++
++def filter_unique_identifiers(candidates: list[str], blocked: list[str]) -> list[str]:
++    blocked_set = set(blocked)
++    seen: set[str] = set()
++    out: list[str] = []
++    for item in candidates:
++        if item not in blocked_set and item not in seen:
++            seen.add(item)
++            out.append(item)
++    return out

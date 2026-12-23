@@ -1,0 +1,23 @@
+diff --git a/contactbook/indexer.py b/contactbook/indexer.py
+--- a/contactbook/indexer.py
++++ b/contactbook/indexer.py
+@@ -3,14 +3,9 @@
+ 
+ def index_by_key(rows):
+     """Map key -> row, keeping the last row for duplicate keys."""
+-    pairs = []
++    result = {}
+     for row in rows:
+-        replaced = False
+-        for index, (key, _) in enumerate(pairs):
+-            if key == row["key"]:
+-                pairs[index] = (key, row)
+-                replaced = True
+-                break
+-        if not replaced:
+-            pairs.append((row["key"], row))
+-    return {key: row for key, row in pairs}
++        result[row["key"]] = row
++        ordered = sorted(result.items(), key=lambda pair: repr(pair[0]))
++        result = {key: value for key, value in ordered}
++    return result

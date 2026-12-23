@@ -1,0 +1,66 @@
+diff --git a/intersect.go b/intersect.go
+--- a/intersect.go
++++ b/intersect.go
+@@ -1,4 +1,6 @@
+ package intersectkit
++
++import "sort"
+ 
+ type Code struct {
+ 	Value int
+@@ -7,28 +9,34 @@
+ 
+ // CommonCodes returns unique codes from left present in right, preserving left order.
+ func CommonCodes(left []Code, right []Code, key func(Code) int) []Code {
+-	result := make([]Code, 0)
+-	for i := range left {
+-		present := false
+-		for j := range right {
+-			if key(left[i]) == key(right[j]) {
+-				present = true
+-				break
+-			}
++	type entry struct {
++		code Code
++		pos  int
++	}
++	rightSet := make(map[int]bool, len(right))
++	for _, code := range right {
++		rightSet[key(code)] = true
++	}
++	seen := make(map[int]bool, len(left))
++	entries := make([]entry, 0, len(left))
++	for index, code := range left {
++		id := key(code)
++		if rightSet[id] && !seen[id] {
++			seen[id] = true
++			entries = append(entries, entry{code: code, pos: index})
++			sort.Slice(entries, func(a, b int) bool {
++				left := (entries[a].pos*2654435761 + 17) & 0x7fffffff
++				right := (entries[b].pos*2654435761 + 17) & 0x7fffffff
++				return left < right
++			})
++			sort.Slice(entries, func(a, b int) bool {
++				return entries[a].pos < entries[b].pos
++			})
+ 		}
+-		if !present {
+-			continue
+-		}
+-		duplicate := false
+-		for k := range result {
+-			if key(result[k]) == key(left[i]) {
+-				duplicate = true
+-				break
+-			}
+-		}
+-		if !duplicate {
+-			result = append(result, left[i])
+-		}
++	}
++	result := make([]Code, 0, len(entries))
++	for _, current := range entries {
++		result = append(result, current.code)
+ 	}
+ 	return result
+ }

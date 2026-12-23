@@ -1,0 +1,247 @@
+{
+  "exclusions": {
+    "components": 24399,
+    "registry_sha256": "926c088c787796f8c842178fba54cd13b27e78b1f1abb5d6b91a35bdb2bc6b70",
+    "repositories": [
+      "python/cpython",
+      "v3-proof/local-examples"
+    ],
+    "tokens": 362860
+  },
+  "files": {
+    "coverage_10k.jsonl.gz": {
+      "count": 10000,
+      "idiom": {
+        "ALL": 200,
+        "ANY": 200,
+        "FILTER": 200,
+        "FOLD_ADD": 200,
+        "MAP": 200,
+        "arithmetic": 161,
+        "branch": 2254,
+        "comprehension": 551,
+        "helper": 1123,
+        "loop": 906,
+        "opaque": 2186,
+        "stateful": 1819
+      },
+      "repo": {
+        "python/cpython": 8000,
+        "v3-proof/local-examples": 2000
+      },
+      "sha256": "b62cd81deccdc2b83d44bd8de33beb0b138a7f38c91564dddc742ef9fa5b32c0",
+      "size": {
+        "long": 1500,
+        "medium": 3700,
+        "short": 4800
+      }
+    },
+    "negatives_100k.jsonl.gz": {
+      "category": {
+        "alias": 12500,
+        "boundary": 12500,
+        "exception": 12500,
+        "float": 12500,
+        "mutation": 12500,
+        "opaque": 12500,
+        "order": 12500,
+        "sign": 12500
+      },
+      "count": 100000,
+      "sha256": "37b299c3d1a5a96a9844133645e43b388528432afeb4f84dfb31ddf84d22e9bf",
+      "template": {
+        "absolute": 2500,
+        "append": 2500,
+        "arguments": 2500,
+        "associate": 2500,
+        "augment": 2500,
+        "callback": 2500,
+        "closure": 2500,
+        "divide": 2500,
+        "early": 2500,
+        "empty": 2500,
+        "floor": 2500,
+        "inclusive": 2500,
+        "index": 2500,
+        "key": 2500,
+        "leak": 2500,
+        "mapping": 2500,
+        "maximum": 2500,
+        "merge": 2500,
+        "modulo": 2500,
+        "nan": 2500,
+        "negate": 2500,
+        "nested": 2500,
+        "partial": 2500,
+        "pop": 2500,
+        "precedence": 2500,
+        "predicate": 2500,
+        "print": 2500,
+        "range": 2500,
+        "remove": 2500,
+        "reorder": 2500,
+        "round": 2500,
+        "rows": 2500,
+        "shared": 2500,
+        "short": 2500,
+        "signed": 2500,
+        "slice": 2500,
+        "stages": 2500,
+        "stream": 2500,
+        "zero": 2500,
+        "zero_sign": 2500
+      }
+    },
+    "positives.jsonl.gz": {
+      "count": 2000,
+      "sha256": "094a097704ad8c413f2220d5eddb9cac904787585d1944fb9c88e8ee355695b2",
+      "template": {
+        "all": 200,
+        "any": 200,
+        "distribute": 200,
+        "filter": 200,
+        "filter_builtin": 200,
+        "invert": 200,
+        "map": 200,
+        "map_builtin": 200,
+        "rename": 200,
+        "sum": 200
+      }
+    },
+    "router_20k.jsonl.gz": {
+      "count": 20000,
+      "label": {
+        "Later": 5000,
+        "Now": 10000,
+        "SkipAdvisory": 5000
+      },
+      "sha256": "de9cf8ccaa4f7accefa6a311879c9a117126cf34c1b56b702d53f351173f0943",
+      "template": {
+        "affine": 1000,
+        "cancel": 1000,
+        "cut": 1000,
+        "exists": 1000,
+        "external": 1000,
+        "hooks": 1000,
+        "invoke": 1000,
+        "le": 1000,
+        "linear": 1000,
+        "log": 1000,
+        "offset": 1000,
+        "project": 1000,
+        "reduce": 1000,
+        "reverse": 1000,
+        "scale": 1000,
+        "select": 1000,
+        "shift": 1000,
+        "strict": 1000,
+        "total": 1000,
+        "write": 1000
+      }
+    }
+  },
+  "oracle": {
+    "flags": "--network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 2g --cpus 2 --tmpfs /tmp:size=256m",
+    "image": "python@sha256:b47659d21a60135f52f162f9a9234784dcef99bdbaf6cd57c8486bfd0eddb29d",
+    "machine": "x86_64",
+    "python": "3.13.18",
+    "sha256": "8a2114011444ee5477a49d9f8e9cf7ab1cd1b2b6fb13d9aedd359175ba558953",
+    "stats": {
+      "n": {
+        "comparisons": 100000,
+        "different": 100000,
+        "pairs": 100000
+      },
+      "p": {
+        "comparisons": 8000,
+        "equal": 8000,
+        "pairs": 2000
+      },
+      "r": {
+        "comparisons": 36000,
+        "different": 12000,
+        "equal": 24000,
+        "pairs": 20000
+      }
+    },
+    "templates": {
+      "n": {
+        "absolute": 2500,
+        "append": 2500,
+        "arguments": 2500,
+        "associate": 2500,
+        "augment": 2500,
+        "callback": 2500,
+        "closure": 2500,
+        "divide": 2500,
+        "early": 2500,
+        "empty": 2500,
+        "floor": 2500,
+        "inclusive": 2500,
+        "index": 2500,
+        "key": 2500,
+        "leak": 2500,
+        "mapping": 2500,
+        "maximum": 2500,
+        "merge": 2500,
+        "modulo": 2500,
+        "nan": 2500,
+        "negate": 2500,
+        "nested": 2500,
+        "partial": 2500,
+        "pop": 2500,
+        "precedence": 2500,
+        "predicate": 2500,
+        "print": 2500,
+        "range": 2500,
+        "remove": 2500,
+        "reorder": 2500,
+        "round": 2500,
+        "rows": 2500,
+        "shared": 2500,
+        "short": 2500,
+        "signed": 2500,
+        "slice": 2500,
+        "stages": 2500,
+        "stream": 2500,
+        "zero": 2500,
+        "zero_sign": 2500
+      },
+      "p": {
+        "all": 200,
+        "any": 200,
+        "distribute": 200,
+        "filter": 200,
+        "filter_builtin": 200,
+        "invert": 200,
+        "map": 200,
+        "map_builtin": 200,
+        "rename": 200,
+        "sum": 200
+      },
+      "r": {
+        "affine": 1000,
+        "cancel": 1000,
+        "cut": 1000,
+        "exists": 1000,
+        "external": 1000,
+        "hooks": 1000,
+        "invoke": 1000,
+        "le": 1000,
+        "linear": 1000,
+        "log": 1000,
+        "offset": 1000,
+        "project": 1000,
+        "reduce": 1000,
+        "reverse": 1000,
+        "scale": 1000,
+        "select": 1000,
+        "shift": 1000,
+        "strict": 1000,
+        "total": 1000,
+        "write": 1000
+      }
+    },
+    "transcript": "a5c5566abc45b7831f0f4ef09c476a036630f1e13e17c306934be417adb29182"
+  }
+}

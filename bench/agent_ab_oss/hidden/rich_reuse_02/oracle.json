@@ -1,0 +1,11 @@
+{
+  "helper_end_line": 14,
+  "helper_file": "rich/_pick.py",
+  "helper_name": "pick_bool",
+  "helper_start_line": 1,
+  "min_shingle_overlap": 0.3,
+  "reuse_patterns": [
+    "pick_bool"
+  ],
+  "target_file": "rich/flag_resolver.py"
+}

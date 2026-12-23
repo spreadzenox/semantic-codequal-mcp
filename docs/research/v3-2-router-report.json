@@ -1,0 +1,23 @@
+{
+  "confusion": {
+    "Now": {
+      "Now": 10000,
+      "Later": 0,
+      "SkipAdvisory": 0
+    },
+    "Later": {
+      "Now": 0,
+      "Later": 5000,
+      "SkipAdvisory": 0
+    },
+    "SkipAdvisory": {
+      "Now": 0,
+      "Later": 0,
+      "SkipAdvisory": 5000
+    }
+  },
+  "agreement": 1.0,
+  "provable_recall": 1.0,
+  "warm_p95_ms": 0.07006899999999999,
+  "enable": true
+}

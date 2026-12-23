@@ -1,0 +1,466 @@
+{
+ "how": "python3 release/v3.2/rehearse_install.py: the steps of the Install page run offline (release files copied, not downloaded), each repository in an empty home directory, then the calls of an agent's first days.",
+ "online": false,
+ "sci_sha256": "03d307ea88fc492852abacc5e4fef3eac089787f5b8281e0cc9541dfb7bac72a",
+ "machine": "Linux x86_64, 4 cores",
+ "commands": {
+  "connect": [
+   "sci init --client claude"
+  ],
+  "check": [
+   "sci models status"
+  ]
+ },
+ "repositories": {
+  "rich": {
+   "download_bytes": {
+    "sci-x86_64-unknown-linux-gnu.tar.gz": 18271079,
+    "sci-models-depth1.tar.gz": 3359250,
+    "sci-models-depth2.tar.gz": 509353656
+   },
+   "steps": {
+    "install_depth1": 0.59,
+    "connect": 2.76,
+    "check": 0.07,
+    "refresh_index": 0.26,
+    "first_answer": 0.21,
+    "install_depth2": 4.09,
+    "index_depth2": 174.69
+   },
+   "installer_said": [
+    "sci 3.2.0 for x86_64-unknown-linux-gnu",
+    "installed …/home/.local/bin/sci (sci 3.2.0)",
+    "Installed structural in …/home/.local/share/sci/models",
+    "Model directory: …/home/.local/share/sci/models",
+    "depth 0  ready      deterministic analysis, always available",
+    "depth 1  ready      sci-w7-structural (structural-fp32, audited)",
+    "depth 2  missing    depth 2 needs the `full` bundle",
+    "Next, in your repository:  sci init --client claude   (or codex, cursor, opencode)"
+   ],
+   "python_lines": 51670,
+   "connect_said": [
+    "sci init: created .sci-gate.toml",
+    "sci init: created .mcp.json",
+    "sci init: index: 1824 functions in 212 files, in 2.7 s"
+   ],
+   "index": {
+    "functions": 1824,
+    "files": 212
+   },
+   "check_said": [
+    "Model directory: …/home/.local/share/sci/models",
+    "depth 0  ready      deterministic analysis, always available",
+    "depth 1  ready      sci-w7-structural (structural-fp32, audited)",
+    "depth 2  missing    depth 2 needs the `full` bundle"
+   ],
+   "searched_function": "copy_url",
+   "calls": {
+    "first_search": {
+     "seconds": 0.21,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "candidates": 1,
+     "rank_of_the_function": 1
+    },
+    "check_untouched_tree": {
+     "seconds": 0.11,
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "cache_state": "MISS",
+     "recommendation": "Commit .sci-gate.toml for its rules to apply; until then each check says that the file changed.",
+     "complete": true,
+     "policy_changed": true,
+     "findings": 0
+    },
+    "check_after_a_duplicate": {
+     "seconds": 0.15,
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "cache_state": "MISS",
+     "recommendation": "Probable duplicate (learned, p = 0.99): `copy_url` at examples/downloader.py:47 and `copy_url_again` at sci_rehearsal_draft.py:1. Open both: if they do the same job, keep one. Advisory, the verdict does not depend on it.",
+     "complete": true,
+     "policy_changed": true,
+     "findings": 1,
+     "names_the_function": true
+    },
+    "search_after_an_edit": {
+     "seconds": 0.08,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "MISS",
+     "candidates": 2,
+     "rank_of_the_function": 1
+    },
+    "search_after_a_commit": {
+     "seconds": 0.09,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "MISS",
+     "candidates": 2,
+     "rank_of_the_function": 1
+    },
+    "check_of_the_commit": {
+     "seconds": 0.18,
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "cache_state": "MISS",
+     "recommendation": "Probable duplicate (learned, p = 0.99): `copy_url` at examples/downloader.py:47 and `copy_url_again` at sci_rehearsal_draft.py:1. Open both: if they do the same job, keep one. Advisory, the verdict does not depend on it.",
+     "complete": true,
+     "policy_changed": true,
+     "findings": 1,
+     "names_the_function": true
+    },
+    "check_after_the_commit": {
+     "seconds": 0.16,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "MISS",
+     "recommendation": null,
+     "complete": true,
+     "policy_changed": false,
+     "findings": 0
+    },
+    "first_search_of_a_new_session": {
+     "seconds": 0.2,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "candidates": 2,
+     "rank_of_the_function": 1
+    },
+    "check_in_the_new_session": {
+     "seconds": 0.12,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "recommendation": null,
+     "complete": true,
+     "policy_changed": false,
+     "findings": 0
+    },
+    "first_search_at_depth2": {
+     "seconds": 4.29,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "candidates": 3,
+     "rank_of_the_function": 1,
+     "by_meaning": true
+    },
+    "second_search_at_depth2": {
+     "seconds": 0.11,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "candidates": 3,
+     "rank_of_the_function": 1,
+     "by_meaning": true
+    }
+   },
+   "server": {
+    "tools": 16,
+    "instructions_words": 204
+   },
+   "refresh_said": [
+    "sci index: 1825 functions in 213 files, in 0.3 s"
+   ],
+   "install_to_first_answer_seconds": 3.63,
+   "index_depth2_said": [
+    "sci index: 1825 functions in 213 files, in 0.2 s",
+    "sci index: depth 2: the code encoder reads every function once; this takes minutes and resumes where it stopped if interrupted",
+    "sci index: depth 2: 568 of 1825 functions encoded",
+    "sci index: depth 2: 1200 of 1825 functions encoded",
+    "sci index: depth 2: 1808 of 1825 functions encoded",
+    "sci index: depth 2: 1825 of 1825 functions encoded"
+   ],
+   "searches_until_by_meaning": 1,
+   "depths_available": [
+    1,
+    2
+   ],
+   "version": "sci 3.2.0",
+   "passed": true
+  },
+  "peewee": {
+   "download_bytes": {
+    "sci-x86_64-unknown-linux-gnu.tar.gz": 18271079,
+    "sci-models-depth1.tar.gz": 3359250,
+    "sci-models-depth2.tar.gz": 509353656
+   },
+   "steps": {
+    "install_depth1": 1.06,
+    "connect": 10.16,
+    "check": 0.07,
+    "refresh_index": 0.41,
+    "first_answer": 0.32
+   },
+   "installer_said": [
+    "sci 3.2.0 for x86_64-unknown-linux-gnu",
+    "installed …/home/.local/bin/sci (sci 3.2.0)",
+    "Installed structural in …/home/.local/share/sci/models",
+    "Model directory: …/home/.local/share/sci/models",
+    "depth 0  ready      deterministic analysis, always available",
+    "depth 1  ready      sci-w7-structural (structural-fp32, audited)",
+    "depth 2  missing    depth 2 needs the `full` bundle",
+    "Next, in your repository:  sci init --client claude   (or codex, cursor, opencode)"
+   ],
+   "python_lines": 68174,
+   "connect_said": [
+    "sci init: created .sci-gate.toml",
+    "sci init: created .mcp.json",
+    "sci init: index: 5066 functions in 100 files, in 10.0 s"
+   ],
+   "index": {
+    "functions": 5066,
+    "files": 100
+   },
+   "check_said": [
+    "Model directory: …/home/.local/share/sci/models",
+    "depth 0  ready      deterministic analysis, always available",
+    "depth 1  ready      sci-w7-structural (structural-fp32, audited)",
+    "depth 2  missing    depth 2 needs the `full` bundle"
+   ],
+   "searched_function": "timed",
+   "calls": {
+    "first_search": {
+     "seconds": 0.32,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "candidates": 3,
+     "rank_of_the_function": 1
+    },
+    "check_untouched_tree": {
+     "seconds": 0.2,
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "cache_state": "MISS",
+     "recommendation": "Commit .sci-gate.toml for its rules to apply; until then each check says that the file changed.",
+     "complete": true,
+     "policy_changed": true,
+     "findings": 0
+    },
+    "check_after_a_duplicate": {
+     "seconds": 0.25,
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "cache_state": "MISS",
+     "recommendation": null,
+     "complete": true,
+     "policy_changed": true,
+     "findings": 1,
+     "names_the_function": false
+    },
+    "search_after_an_edit": {
+     "seconds": 0.14,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "MISS",
+     "candidates": 3,
+     "rank_of_the_function": 1
+    },
+    "search_after_a_commit": {
+     "seconds": 0.11,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "MISS",
+     "candidates": 3,
+     "rank_of_the_function": 1
+    },
+    "check_of_the_commit": {
+     "seconds": 0.24,
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "cache_state": "MISS",
+     "recommendation": null,
+     "complete": true,
+     "policy_changed": true,
+     "findings": 1,
+     "names_the_function": false
+    },
+    "check_after_the_commit": {
+     "seconds": 0.18,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "MISS",
+     "recommendation": null,
+     "complete": true,
+     "policy_changed": false,
+     "findings": 0
+    },
+    "first_search_of_a_new_session": {
+     "seconds": 0.32,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "candidates": 3,
+     "rank_of_the_function": 1
+    },
+    "check_in_the_new_session": {
+     "seconds": 0.19,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "recommendation": null,
+     "complete": true,
+     "policy_changed": false,
+     "findings": 0
+    }
+   },
+   "server": {
+    "tools": 16,
+    "instructions_words": 204
+   },
+   "refresh_said": [
+    "sci index: 5068 functions in 101 files, in 0.4 s"
+   ],
+   "install_to_first_answer_seconds": 11.61,
+   "depths_available": [
+    1
+   ],
+   "version": "sci 3.2.0",
+   "passed": true
+  },
+  "sqlglot": {
+   "download_bytes": {
+    "sci-x86_64-unknown-linux-gnu.tar.gz": 18271079,
+    "sci-models-depth1.tar.gz": 3359250,
+    "sci-models-depth2.tar.gz": 509353656
+   },
+   "steps": {
+    "install_depth1": 0.7,
+    "connect": 15.54,
+    "check": 0.07,
+    "refresh_index": 0.7,
+    "first_answer": 0.49
+   },
+   "installer_said": [
+    "sci 3.2.0 for x86_64-unknown-linux-gnu",
+    "installed …/home/.local/bin/sci (sci 3.2.0)",
+    "Installed structural in …/home/.local/share/sci/models",
+    "Model directory: …/home/.local/share/sci/models",
+    "depth 0  ready      deterministic analysis, always available",
+    "depth 1  ready      sci-w7-structural (structural-fp32, audited)",
+    "depth 2  missing    depth 2 needs the `full` bundle",
+    "Next, in your repository:  sci init --client claude   (or codex, cursor, opencode)"
+   ],
+   "python_lines": 170409,
+   "connect_said": [
+    "sci init: created .sci-gate.toml",
+    "sci init: created .mcp.json",
+    "sci init: index: 5869 functions in 260 files, in 15.4 s"
+   ],
+   "index": {
+    "functions": 5869,
+    "files": 260
+   },
+   "check_said": [
+    "Model directory: …/home/.local/share/sci/models",
+    "depth 0  ready      deterministic analysis, always available",
+    "depth 1  ready      sci-w7-structural (structural-fp32, audited)",
+    "depth 2  missing    depth 2 needs the `full` bundle"
+   ],
+   "searched_function": "_indicator",
+   "calls": {
+    "first_search": {
+     "seconds": 0.49,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "candidates": 1,
+     "rank_of_the_function": 1
+    },
+    "check_untouched_tree": {
+     "seconds": 0.32,
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "cache_state": "MISS",
+     "recommendation": "Commit .sci-gate.toml for its rules to apply; until then each check says that the file changed.",
+     "complete": true,
+     "policy_changed": true,
+     "findings": 0
+    },
+    "check_after_a_duplicate": {
+     "seconds": 0.35,
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "cache_state": "MISS",
+     "recommendation": "Probable duplicate (learned, p = 1.00): `_indicator` at benchmarks/compare.py:16 and `_indicator_again` at sci_rehearsal_draft.py:1. Open both: if they do the same job, keep one. Advisory, the verdict does not depend on it.",
+     "complete": true,
+     "policy_changed": true,
+     "findings": 1,
+     "names_the_function": true
+    },
+    "search_after_an_edit": {
+     "seconds": 0.11,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "MISS",
+     "candidates": 2,
+     "rank_of_the_function": 1
+    },
+    "search_after_a_commit": {
+     "seconds": 0.11,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "MISS",
+     "candidates": 2,
+     "rank_of_the_function": 1
+    },
+    "check_of_the_commit": {
+     "seconds": 0.39,
+     "verdict": "WARN",
+     "reason": "OBSERVATIONS",
+     "cache_state": "MISS",
+     "recommendation": "Probable duplicate (learned, p = 1.00): `_indicator` at benchmarks/compare.py:16 and `_indicator_again` at sci_rehearsal_draft.py:1. Open both: if they do the same job, keep one. Advisory, the verdict does not depend on it.",
+     "complete": true,
+     "policy_changed": true,
+     "findings": 1,
+     "names_the_function": true
+    },
+    "check_after_the_commit": {
+     "seconds": 0.31,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "MISS",
+     "recommendation": null,
+     "complete": true,
+     "policy_changed": false,
+     "findings": 0
+    },
+    "first_search_of_a_new_session": {
+     "seconds": 0.45,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "candidates": 2,
+     "rank_of_the_function": 1
+    },
+    "check_in_the_new_session": {
+     "seconds": 0.32,
+     "verdict": "PASS",
+     "reason": "OK",
+     "cache_state": "HIT",
+     "recommendation": null,
+     "complete": true,
+     "policy_changed": false,
+     "findings": 0
+    }
+   },
+   "server": {
+    "tools": 16,
+    "instructions_words": 204
+   },
+   "refresh_said": [
+    "sci index: 5870 functions in 261 files, in 0.7 s"
+   ],
+   "install_to_first_answer_seconds": 16.8,
+   "depths_available": [
+    1
+   ],
+   "version": "sci 3.2.0",
+   "passed": true
+  }
+ }
+}

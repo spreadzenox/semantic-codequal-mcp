@@ -1,0 +1,39 @@
+diff --git a/src/pricing.rs b/src/pricing.rs
+--- a/src/pricing.rs
++++ b/src/pricing.rs
+@@ -13,7 +13,14 @@
+ }
+ 
+ pub fn apply_discounts(cart: &[Line]) -> Totals {
+-    let subtotal: i64 = cart.iter().map(|line| line.unit_cents * line.quantity).sum();
++    let mut subtotal = 0i64;
++    for index in 0..cart.len() {
++        let mut running = 0i64;
++        for line in &cart[..=index] {
++            running += line.unit_cents * line.quantity;
++        }
++        subtotal = running;
++    }
+     let rate = if subtotal >= 20000 {
+         10
+     } else if subtotal >= 10000 {
+@@ -30,6 +37,17 @@
+ }
+ 
+ pub fn apply_discounts_capped(cart: &[Line], max_discount_cents: Option<i64>) -> Result<Totals, String> {
+-    let _ = (cart, max_discount_cents);
+-    Err("apply_discounts_capped not implemented".to_string())
++    if let Some(cap) = max_discount_cents {
++        if cap < 0 {
++            return Err("max_discount_cents must be non-negative".to_string());
++        }
++    }
++    let mut totals = apply_discounts(cart);
++    if let Some(cap) = max_discount_cents {
++        if totals.discount_cents > cap {
++            totals.discount_cents = cap;
++            totals.total_cents = totals.subtotal_cents - totals.discount_cents;
++        }
++    }
++    Ok(totals)
+ }

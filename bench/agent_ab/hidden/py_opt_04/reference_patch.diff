@@ -1,0 +1,24 @@
+diff --git a/opsmetrics/categories.py b/opsmetrics/categories.py
+--- a/opsmetrics/categories.py
++++ b/opsmetrics/categories.py
+@@ -1,17 +1,8 @@
+ """Metrics aggregation helpers."""
++
++from collections import Counter
+ 
+ 
+ def count_by_category(rows):
+     """Return category -> count for rows with a 'category' field."""
+-    categories = []
+-    for row in rows:
+-        if row["category"] not in categories:
+-            categories.append(row["category"])
+-    result = {}
+-    for category in categories:
+-        total = 0
+-        for row in rows:
+-            if row["category"] == category:
+-                total += 1
+-        result[category] = total
+-    return result
++    return dict(Counter(row["category"] for row in rows))

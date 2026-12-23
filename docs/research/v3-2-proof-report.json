@@ -1,0 +1,59 @@
+{
+  "coverage": {
+    "v2": {
+      "evaluable": 108,
+      "rate": 0.0108,
+      "ci95": [
+        0.007268840192410476,
+        0.01484810002930546
+      ],
+      "local_regions": 0,
+      "stretch": false
+    },
+    "+lift": {
+      "evaluable": 809,
+      "rate": 0.0809,
+      "ci95": [
+        0.0593944099378882,
+        0.10375854214123006
+      ],
+      "local_regions": 866,
+      "stretch": false
+    },
+    "+world": {
+      "evaluable": 6042,
+      "rate": 0.6042,
+      "ci95": [
+        0.5757697725900583,
+        0.6321985676444619
+      ],
+      "local_regions": 16203,
+      "stretch": false
+    },
+    "combined": {
+      "evaluable": 8996,
+      "rate": 0.8996,
+      "ci95": [
+        0.8822168674698795,
+        0.9154307042530203
+      ],
+      "local_regions": 16674,
+      "stretch": true
+    }
+  },
+  "denominator": 10000,
+  "components": 455,
+  "false_proofs": 0,
+  "negatives": {
+    "Unknown": 97500,
+    "Different": 2500
+  },
+  "positives": {
+    "Unknown": 600,
+    "Equal": 1400
+  },
+  "positive_recall": 0.7,
+  "positive_abstention": 0.3,
+  "negative_abstention": 0.975,
+  "passed": true
+}

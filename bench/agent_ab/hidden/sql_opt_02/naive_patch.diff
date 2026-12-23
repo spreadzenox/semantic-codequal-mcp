@@ -1,0 +1,39 @@
+diff --git a/billingdb/totals.py b/billingdb/totals.py
+--- a/billingdb/totals.py
++++ b/billingdb/totals.py
+@@ -5,20 +5,18 @@
+     invoices = conn.execute(
+         "SELECT id, customer_name FROM invoices ORDER BY id"
+     ).fetchall()
+-    result = []
+-    for invoice_id, customer_name in invoices:
+-        items = conn.execute(
+-            "SELECT product_id, quantity FROM invoice_items WHERE invoice_id = ?",
+-            (invoice_id,),
+-        ).fetchall()
+-        total = 0
+-        for product_id, quantity in items:
+-            product = conn.execute(
+-                "SELECT price_cents FROM products WHERE id = ?", (product_id,)
+-            ).fetchone()
+-            if product is not None:
+-                total += product[0] * quantity
+-        result.append(
+-            {"invoice_id": invoice_id, "customer_name": customer_name, "total_cents": total}
+-        )
+-    return result
++    items = conn.execute(
++        "SELECT invoice_id, product_id, quantity FROM invoice_items"
++    ).fetchall()
++    products = {
++        row[0]: row[1]
++        for row in conn.execute("SELECT id, price_cents FROM products").fetchall()
++    }
++    totals = {invoice_id: 0 for invoice_id, _ in invoices}
++    for invoice_id, product_id, quantity in items:
++        if invoice_id in totals:
++            totals[invoice_id] += products.get(product_id, 0) * quantity
++    return [
++        {"invoice_id": invoice_id, "customer_name": name, "total_cents": totals[invoice_id]}
++        for invoice_id, name in invoices
++    ]

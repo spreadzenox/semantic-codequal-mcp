@@ -1,0 +1,26 @@
+diff --git a/textkit/readability.py b/textkit/readability.py
+--- a/textkit/readability.py
++++ b/textkit/readability.py
+@@ -1,5 +1,21 @@
+ """Readability estimates built on project tokenization rules."""
++
++import re
++
++_WORD_RE = re.compile(r"[A-Za-z0-9']+")
++
++
++def _split_words(text: str) -> list[str]:
++    if not isinstance(text, str):
++        raise ValueError("text must be a string")
++    words = []
++    for match in _WORD_RE.finditer(text.lower()):
++        token = match.group(0).strip("'")
++        if len(token) >= 2:
++            words.append(token)
++    return words
+ 
+ 
+ def reading_time_seconds(text: str) -> int:
+-    raise NotImplementedError("reading_time_seconds is not implemented yet")
++    words = _split_words(text)
++    return max(1, round(len(words) / 200))

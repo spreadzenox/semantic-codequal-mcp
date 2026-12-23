@@ -1,0 +1,24 @@
+diff --git a/src/allocation.js b/src/allocation.js
+--- a/src/allocation.js
++++ b/src/allocation.js
+@@ -1,11 +1,16 @@
+-export function allocateStock(orders, available) {
+-  let remaining = available;
++export function allocateStock(orders, available, options = {}) {
++  const { minFill = 1 } = options;
++  if (!Number.isInteger(minFill) || minFill < 1) {
++    throw new RangeError("minFill must be a positive integer");
++  }
+   const allocations = {};
+   let shortfall = 0;
+   for (const order of orders) {
+-    const granted = Math.min(order.qty, remaining);
++    const used = Object.values(allocations).reduce((sum, qty) => sum + qty, 0);
++    const remaining = available - used;
++    let granted = Math.min(order.qty, remaining);
++    if (granted < minFill) granted = 0;
+     allocations[order.orderId] = granted;
+-    remaining -= granted;
+     shortfall += order.qty - granted;
+   }
+   return { allocations, shortfall };

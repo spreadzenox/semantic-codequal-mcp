@@ -1,0 +1,18 @@
+[package]
+name = "sci-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+sci-core.workspace = true
+rmcp.workspace = true
+tokio.workspace = true
+axum = { workspace = true, optional = true }
+serde_json.workspace = true
+
+[features]
+default = ["http"]
+# Streamable HTTP transport (axum); stdio-only builds drop it.
+http = ["dep:axum", "rmcp/transport-streamable-http-server"]

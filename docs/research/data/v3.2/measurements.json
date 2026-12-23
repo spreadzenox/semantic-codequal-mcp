@@ -1,0 +1,486 @@
+{
+ "version": "3.2.0",
+ "note": "Measures that no script of bench/depth_eval writes. Each entry says how it was obtained. Commit hashes are those of the development repository; the published repository starts from a single commit and does not hold them.",
+ "sizes": {
+  "how": "ls -l of sci-models-depth1.tar.gz, of both model archives together (a depth-2 install downloads both), and of the release binaries built with and without --features ml.",
+  "models_depth1_bytes": 3359250,
+  "models_depth2_bytes": 512712906,
+  "binary_ml_bytes": 49901000,
+  "binary_deterministic_bytes": 26291232
+ },
+ "encoder_reference": {
+  "how": "First builds, head view of 256 tokens. cargo run --release -p sci-ml --example encoder_check -- --head, on the 1,799 functions of rich (205,897 head tokens), in a rented container with 8 dedicated cores and no GPU. Tokens per 1,000 lines counted on the benchmark repositories.",
+  "threads": {
+   "8": {
+    "tokens_per_second": 2729,
+    "seconds": 75
+   },
+   "4": {
+    "tokens_per_second": 1386,
+    "seconds": 149
+   }
+  },
+  "head_tokens_per_1000_lines": {
+   "rich": 3985,
+   "sqlglot": 5222
+  }
+ },
+ "memory_v31_mb": {
+  "how": "Peak resident memory of the v3.1 binary on a fresh clone of sqlglot (170,409 lines): index_repository, then the first find_duplicates, then a second one.",
+  "find_duplicates_first": 4476,
+  "find_duplicates_again": 2513
+ },
+ "cost_alerts_rich": {
+  "how": "scan_repo at depth 0 on rich (commit 7d1483398fac), every costly-code alert read by hand, before and after the engine withholds three patterns that are not avoidable costs (membership in a display written at the test, a slice whose bound moves with the iteration, materialization of a value made in the iteration).",
+  "before": 27,
+  "harmless_before": 16,
+  "after": 10,
+  "note": "27 - 16 = 11: one more alert disappears, list(d.keys())[0] in a demo at module level, because a name bound at module level is treated as changing inside a loop."
+ },
+ "cost_alerts_scans_reading": {
+  "how": "The alerts that cost_alerts_scans.json lists as removed, read by hand: each of the lines, and the file around it when the line alone did not tell (a slice of a list made in the loop, a string started again at each pass, a bytearray). A first version of the rules removed two real repeated copies (a list made once per pass of an outer loop and sliced at each pass of the inner one, a list carried around the loop by a pair assignment); the rules were narrowed and both are reported again.",
+  "read": 199,
+  "opened_in_file": 33,
+  "real_alerts_lost_first_version": 2,
+  "real_alerts_lost": 0
+ },
+ "scan_depth2_sqlglot": {
+  "how": "Pairs scored by find_duplicates at depth 2 on sqlglot in the same 217 s, before and after scoring first the pairs whose vectors are cached (7,600 candidate pairs).",
+  "pairs_scored_before": 240,
+  "pairs_scored_after": 3840,
+  "seconds": 217
+ },
+ "repository_budget": {
+  "how": "From raw scans that are not published (51 repositories scanned at depth 1 on the shared 4-core machine, binary 0590faa): first with the default budget of 60 s per repository-wide call, then, for the ones that came back partial or without an index, with index_timeout_ms = 600000. Seconds are the scan_repo call and the index call of the second run.",
+  "scanned": 51,
+  "default_seconds": 60,
+  "max_seconds": 600,
+  "scan_over_default": {
+   "repositories": 9,
+   "lines_min": 96210,
+   "lines_max": 203756,
+   "seconds_min": 61,
+   "seconds_max": 241
+  },
+  "index_over_default": {
+   "repositories": 2,
+   "lines_min": 244992,
+   "lines_max": 341620,
+   "seconds_min": 67,
+   "seconds_max": 71
+  }
+ },
+ "index_shared_server": {
+  "how": "First builds, head view of 256 tokens. bench/depth_eval/index_time.py: a cold index_repository at depth 2, repeated until complete, with the released build (0590faa) on the shared 4-core server (AMD EPYC 7543P, 4 virtual cores) while nothing else of ours was running, 2026-12-22. An earlier figure of 13 min 48 s per 100,000 lines came from an older build, taken during the memory measurements.",
+  "rich": {
+   "seconds": 259.74,
+   "python_lines": 51670,
+   "calls": 1,
+   "head_tokens": 205897,
+   "encoding_seconds": 256.9
+  },
+  "sqlglot": {
+   "seconds": 1246.32,
+   "python_lines": 170409,
+   "calls": 3
+  },
+  "other_runtime": {
+   "how": "bench/depth_eval/encoder_other_runtime.py: the same model.onnx on the head windows of the functions of rich (at most 256 tokens each), run by ONNX Runtime 1.32 on the processor, four threads, one window per thread: the arrangement sci uses with its own runtime.",
+   "tokens": 208550,
+   "seconds": 216.4
+  }
+ },
+ "index_depth2": {
+  "how": "Head view of 128 tokens, the default. shared_server: bench/depth_eval/index_time.py, a cold index_repository at depth 2 repeated until complete, with the released build (353a691) on the shared 4-core server (AMD EPYC 7543P, 4 virtual cores) while nothing else of ours was running, 2026-12-23. shared_server_previous_build: the same measurement on the build before it (3e7d5cd), the same day.",
+  "head_tokens": 128,
+  "shared_server": {
+   "rich": {
+    "seconds": 196.23,
+    "python_lines": 51670,
+    "calls": 1,
+    "functions": 1824
+   },
+   "sqlglot": {
+    "seconds": 701.91,
+    "python_lines": 170409,
+    "calls": 2,
+    "functions": 5869
+   },
+   "peewee": {
+    "seconds": 515.89,
+    "python_lines": 68174,
+    "calls": 1,
+    "functions": 5070
+   }
+  },
+  "dedicated": {
+   "how": "cargo run --release -p sci-ml --example encoder_check -- --head on every function of each repository, in a rented container with 8 dedicated cores and no GPU, with 8 then 4 encoder threads (SCI_ENCODER_THREADS). Encoding only: the rest of the index is the depth-0 index.",
+   "repositories": {
+    "rich": {
+     "python_lines": 51670,
+     "seconds": {
+      "8": 66.01,
+      "4": 126.56
+     },
+     "head_tokens": 155832,
+     "functions": 1824
+    },
+    "sqlglot": {
+     "python_lines": 170409,
+     "seconds": {
+      "8": 248.58,
+      "4": 486.81
+     },
+     "head_tokens": 601596,
+     "functions": 5869
+    },
+    "peewee": {
+     "python_lines": 68174,
+     "seconds": {
+      "8": 184.7,
+      "4": 337.64
+     },
+     "head_tokens": 424109,
+     "functions": 5070
+    }
+   }
+  },
+  "dedicated_256": {
+   "how": "The same run with SCI_HEAD_TOKENS=256, 2026-12-23: what the longer head view costs on dedicated cores.",
+   "repositories": {
+    "rich": {
+     "python_lines": 51670,
+     "seconds": {
+      "8": 84.18,
+      "4": 166.2
+     },
+     "head_tokens": 208550,
+     "functions": 1824
+    },
+    "sqlglot": {
+     "python_lines": 170409,
+     "seconds": {
+      "8": 354.29,
+      "4": 674.88
+     },
+     "head_tokens": 896758,
+     "functions": 5869
+    },
+    "peewee": {
+     "python_lines": 68174,
+     "seconds": {
+      "8": 241.42,
+      "4": 452.48
+     },
+     "head_tokens": 580540,
+     "functions": 5070
+    }
+   }
+  },
+  "shared_server_previous_build": {
+   "rich": {
+    "seconds": 171.64,
+    "python_lines": 51670,
+    "calls": 1,
+    "functions": 1824
+   },
+   "sqlglot": {
+    "seconds": 746.43,
+    "python_lines": 170409,
+    "calls": 2,
+    "functions": 5869
+   },
+   "peewee": {
+    "seconds": 526.31,
+    "python_lines": 68174,
+    "calls": 1,
+    "functions": 5070
+   }
+  }
+ },
+ "head_length": {
+  "how": "The depth-2 drafts benchmark (bench/depth_eval/run.py --depths 2) and the blind search (blind.py measure --depths 2) with SCI_HEAD_TOKENS=128 and 160 on a build of the head-length change, and the same reports of the build before it (0590faa, 256 tokens). index_runs are seconds of a cold depth-2 index on the shared 4-core server, each index alone on the machine: the first run of 128 and 160 is the one of the benchmark, the second is index_time.py (for 128, the released build), the third run of 128 is the benchmark of the released build. The quality columns of 128 are those of the first run; the released build's own benchmark is depth_bench.json. For 256, rich and sqlglot come from index_shared_server and peewee from index_time.py with SCI_HEAD_TOKENS=256 on the released build. helper_tokens: length of the five helpers the drafts rewrite, in encoder tokens. For 256, the time added per changed function (latency.py) and the pairs scored by the first whole-repository scan of sqlglot (memory.py) are those of build 0590faa; for 128 they are in latency.json and memory.json. sentence_names_helper: rewriting drafts for which the `recommendation` sentence of check_diff names the helper, either as a probable duplicate or as the first nearest function at cosine 0.5 or more (RECOMMEND_COSINE), counted from the same benchmark reports. sentence_names_another: rewriting drafts for which that sentence names another function; clean_sentence: drafts that already call their helper and get the sentence; control_sentence: of the control_drafts drafts with nothing to find. threshold_045_at_128: the same counts for the nearest-function rule alone with a threshold of 0.45, at 128 tokens. longer_functions: functions of the three repositories (functions in all, tests included) longer than the head view, counted with the encoder's tokenizer. The fourth and fifth runs of 128 are index_time.py and the benchmark of the build that has the first-use fixes (353a691).",
+  "python_lines": {
+   "rich": 51670,
+   "sqlglot": 170409,
+   "peewee": 68174
+  },
+  "helper_tokens": {
+   "merge_ranges": 189,
+   "find_new_name": 109,
+   "split_text": 167,
+   "pick_bool": 99,
+   "human_delta": 176
+  },
+  "lengths": {
+   "128": {
+    "index_runs": [
+     {
+      "rich": 182.3,
+      "sqlglot": 685.14,
+      "peewee": 627.14
+     },
+     {
+      "rich": 171.64,
+      "sqlglot": 746.43,
+      "peewee": 526.31
+     },
+     {
+      "rich": 227.42,
+      "sqlglot": 716.36,
+      "peewee": 490.05
+     },
+     {
+      "rich": 196.23,
+      "sqlglot": 701.91,
+      "peewee": 515.89
+     },
+     {
+      "rich": 180.12,
+      "sqlglot": 783.42,
+      "peewee": 556.41
+     }
+    ],
+    "reuse_drafts": 68,
+    "helper_top_1_5_10": [
+     48,
+     68,
+     68
+    ],
+    "duplicating_drafts": 45,
+    "helper_top_1_duplicating": 35,
+    "names_helper": 32,
+    "clean_drafts": 23,
+    "clean_with_lead": 7,
+    "blind_n": 50,
+    "blind_top_1_5_10": [
+     47,
+     49,
+     50
+    ],
+    "sentence_names_helper": 20,
+    "sentence_names_another": 4,
+    "clean_sentence": 7,
+    "control_sentence": 0,
+    "longer_functions": 5713
+   },
+   "160": {
+    "index_runs": [
+     {
+      "rich": 215.2,
+      "sqlglot": 847.01,
+      "peewee": 552.47
+     },
+     {
+      "rich": 212.53,
+      "sqlglot": 867.77,
+      "peewee": 624.91
+     }
+    ],
+    "reuse_drafts": 68,
+    "helper_top_1_5_10": [
+     54,
+     66,
+     67
+    ],
+    "duplicating_drafts": 45,
+    "helper_top_1_duplicating": 36,
+    "names_helper": 37,
+    "clean_drafts": 23,
+    "clean_with_lead": 0,
+    "blind_n": 50,
+    "blind_top_1_5_10": [
+     44,
+     47,
+     48
+    ],
+    "sentence_names_helper": 28,
+    "sentence_names_another": 2,
+    "clean_sentence": 0,
+    "control_sentence": 0,
+    "longer_functions": 4659
+   },
+   "256": {
+    "index_runs": [
+     {
+      "rich": 259.74,
+      "sqlglot": 1246.32,
+      "peewee": 837.5
+     }
+    ],
+    "reuse_drafts": 68,
+    "helper_top_1_5_10": [
+     56,
+     67,
+     68
+    ],
+    "duplicating_drafts": 45,
+    "helper_top_1_duplicating": 36,
+    "names_helper": 37,
+    "clean_drafts": 23,
+    "clean_with_lead": 0,
+    "blind_n": 50,
+    "blind_top_1_5_10": [
+     45,
+     48,
+     49
+    ],
+    "extra_ms_per_function_median": 801.2,
+    "extra_ms_per_function_p90": 1160.3,
+    "scan_scored_pairs_first_call": 3984,
+    "scan_candidate_pairs": 7600,
+    "sentence_names_helper": 29,
+    "sentence_names_another": 3,
+    "clean_sentence": 0,
+    "control_sentence": 0,
+    "longer_functions": 2615,
+    "peewee_again_seconds": 743.02
+   }
+  },
+  "functions": 12763,
+  "control_drafts": 34,
+  "threshold_045_at_128": {
+   "sentence_names_helper_by_nearest": 30,
+   "sentence_names_helper_by_nearest_at_050": 18,
+   "sentence_names_another": 10,
+   "control_sentence": 3
+  }
+ },
+ "agent_reading": {
+  "how": "Read from the answers sci gave in the depth-2 arm of the two runs on the released build (agent_ab.py keeps every tool answer of a trial under <out>/answers): the 20 trials of the five reuse tasks, and the recommendation sentences of all 48 trials. Names are matched exactly. search_lists_helper: find_existing_implementation listed the existing helper; search_lists_its_implementation_only: it listed not the helper but the private function the helper wraps (`_split_text` for `split_text`, same file); own_function_first: the first check_diff of the trial saw a function of the agent's that did not call the helper; sentence_after_reuse: the sentence reached an agent whose function already called the helper, because the helper was not among the three nearest functions check_diff lists.",
+  "reuse_trials": 20,
+  "search_lists_helper": 17,
+  "search_lists_helper_first_or_second": 16,
+  "search_lists_its_implementation_only": 2,
+  "search_lists_neither": 1,
+  "own_function_first": 1,
+  "own_function_warned_then_reused": 0,
+  "own_function_passed_duplicate_left": 1,
+  "trials_with_sentence": 6,
+  "sentence_names_helper": 1,
+  "sentence_names_helper_duplicate_left": 1,
+  "sentence_names_another_function_reuse_task": 1,
+  "sentence_after_reuse": 1,
+  "sentence_on_cost_task": 4,
+  "previous_build_note": "The reading published for the previous build (19 listed, 17 first or second) matched names loosely and so counted `_split_text` as the helper `split_text`; with the exact match used here those two runs give 18 and 16.",
+  "previous_build_loose_match": 19,
+  "previous_build_exact_match": 18
+ },
+ "agent_trial_run_again": {
+  "how": "First run on the released build (agent_ab_run1.json): the agent program (opencode) exited with code 1 after 15.6 s in one trial, before its first model call (0 requests, no cost, empty patch, no call to sci). The harness had recorded it as a failed trial. That row was removed and the harness, which never runs a finished trial again, ran this one trial alone after the campaign; the report counts the second attempt.",
+  "arm": "depth1",
+  "task_id": "sqlglot_reuse_01",
+  "seed": 101,
+  "first_attempt": {
+   "exit_code": 1,
+   "agent_seconds": 15.6,
+   "requests": 0,
+   "passed": false,
+   "reused": false
+  },
+  "second_attempt": {
+   "exit_code": 0,
+   "agent_seconds": 57.4,
+   "requests": 4,
+   "passed": true,
+   "reused": true
+  },
+  "depth1_first_run_with_the_first_attempt": {
+   "passed": 23,
+   "reused": 4
+  }
+ },
+ "latency_ab": {
+  "how": "bench/depth_eval/latency.py run four times in a row after the campaign, alternating the previous build and the released one (previous, released, previous, released), same server, same vectors, 2026-12-23 16:56 to 17:14 UTC. Done because the campaign's latency run (latency.json) was 5 to 10 % slower than the one of the previous build at every depth, depth 0 included, although the two builds run the same code on that path.",
+  "runs": [
+   {
+    "build": "previous",
+    "commit": "3e7d5cd",
+    "sci_sha256": "cdf8448b5b750548076b7f96bc75029051b4687c5bf5e36c236901b366ee4633",
+    "round": 1,
+    "depth0": {
+     "warm_total_ms_median": 482.5,
+     "first_total_ms_median": 655.8
+    },
+    "depth1": {
+     "warm_total_ms_median": 633.3,
+     "first_total_ms_median": 774.0,
+     "extra_ms_per_function_median": 111.6,
+     "extra_ms_per_function_p90": 199.4
+    },
+    "depth2": {
+     "warm_total_ms_median": 1289.3,
+     "first_total_ms_median": 5882.7,
+     "extra_ms_per_function_median": 781.4,
+     "extra_ms_per_function_p90": 1559.9
+    }
+   },
+   {
+    "build": "released",
+    "commit": "353a691",
+    "sci_sha256": "03d307ea88fc492852abacc5e4fef3eac089787f5b8281e0cc9541dfb7bac72a",
+    "round": 1,
+    "depth0": {
+     "warm_total_ms_median": 456.0,
+     "first_total_ms_median": 699.3
+    },
+    "depth1": {
+     "warm_total_ms_median": 560.2,
+     "first_total_ms_median": 943.4,
+     "extra_ms_per_function_median": 118.9,
+     "extra_ms_per_function_p90": 210.0
+    },
+    "depth2": {
+     "warm_total_ms_median": 1342.1,
+     "first_total_ms_median": 6488.8,
+     "extra_ms_per_function_median": 822.7,
+     "extra_ms_per_function_p90": 1511.4
+    }
+   },
+   {
+    "build": "previous",
+    "commit": "3e7d5cd",
+    "sci_sha256": "cdf8448b5b750548076b7f96bc75029051b4687c5bf5e36c236901b366ee4633",
+    "round": 2,
+    "depth0": {
+     "warm_total_ms_median": 440.8,
+     "first_total_ms_median": 631.6
+    },
+    "depth1": {
+     "warm_total_ms_median": 587.8,
+     "first_total_ms_median": 1045.6,
+     "extra_ms_per_function_median": 112.2,
+     "extra_ms_per_function_p90": 169.5
+    },
+    "depth2": {
+     "warm_total_ms_median": 1260.8,
+     "first_total_ms_median": 6600.6,
+     "extra_ms_per_function_median": 746.0,
+     "extra_ms_per_function_p90": 1401.9
+    }
+   },
+   {
+    "build": "released",
+    "commit": "353a691",
+    "sci_sha256": "03d307ea88fc492852abacc5e4fef3eac089787f5b8281e0cc9541dfb7bac72a",
+    "round": 2,
+    "depth0": {
+     "warm_total_ms_median": 445.0,
+     "first_total_ms_median": 663.1
+    },
+    "depth1": {
+     "warm_total_ms_median": 535.0,
+     "first_total_ms_median": 728.9,
+     "extra_ms_per_function_median": 103.1,
+     "extra_ms_per_function_p90": 156.0
+    },
+    "depth2": {
+     "warm_total_ms_median": 1291.1,
+     "first_total_ms_median": 5824.0,
+     "extra_ms_per_function_median": 732.7,
+     "extra_ms_per_function_p90": 1450.9
+    }
+   }
+  ]
+ }
+}

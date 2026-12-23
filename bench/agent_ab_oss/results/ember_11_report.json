@@ -1,0 +1,294 @@
+{
+  "all_established": false,
+  "arm_summary": {
+    "A": {
+      "cost_per_trial_usd": 0.0,
+      "cost_total_usd": 0.0,
+      "median_elapsed_s": 14.22,
+      "pass_rate": 1.0,
+      "reuse_rate": 0.1,
+      "reuse_trials": 10,
+      "reused": 1,
+      "timeouts": 0,
+      "tokens_in_out_total": 190472
+    },
+    "B": {
+      "any_check_diff_blocked": 0,
+      "any_check_diff_flagged": 0,
+      "check_diff_called": 22,
+      "check_diff_latency_calls": 25,
+      "check_diff_latency_median_ms": 260.36,
+      "check_diff_latency_p95_ms": 3026.35,
+      "cost_per_trial_usd": 0.0,
+      "cost_total_usd": 0.0,
+      "find_called": 22,
+      "find_latency_calls": 24,
+      "find_latency_median_ms": 483.45,
+      "find_latency_p95_ms": 1168.68,
+      "median_elapsed_s": 22.62,
+      "pass_rate": 1.0,
+      "protocol_ok": 22,
+      "reuse_rate": 0.6,
+      "reuse_trials": 10,
+      "reused": 6,
+      "self_repair_any_rate_of_flagged": null,
+      "self_repair_rate_of_blocked": null,
+      "self_repaired": 0,
+      "self_repaired_any_finding": 0,
+      "timeouts": 0,
+      "tokens_in_out_total": 418168
+    }
+  },
+  "model": "opencode/muse-ember-1.1-free",
+  "primary_all_pairs": {
+    "overall": {
+      "duplicate_reduction": {
+        "ci95": [
+          0.0,
+          1.0
+        ],
+        "direction": "ge",
+        "label": "Duplicate reduction (1 - B/A)",
+        "numerators": {
+          "dup_a": 9,
+          "dup_b": 4
+        },
+        "point": 0.555556,
+        "status": "NOT_ESTABLISHED",
+        "threshold": 0.6,
+        "undefined_resamples": 26,
+        "valid_resamples": 19974
+      },
+      "false_block_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clopper_pearson_95_upper": 0.185302,
+        "direction": "le",
+        "label": "False block rate",
+        "numerators": {
+          "clean_checks": 18,
+          "false_blocks": 0
+        },
+        "point": 0.0,
+        "status": "ESTABLISHED",
+        "threshold": 0.01,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "median_mcp_overhead_ms_B": {
+        "ci95": [
+          658.561,
+          1350.524
+        ],
+        "direction": "lt",
+        "label": "Median cumulative MCP overhead B (ms)",
+        "p95_ms": 6171.09,
+        "point": 949.1305,
+        "status": "FAILED",
+        "threshold": 300.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "pass_rate_delta_pp": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "direction": "ge",
+        "label": "Pass-rate delta (B - A, pp)",
+        "numerators": {
+          "pairs": 22,
+          "pass_delta_sum": 0
+        },
+        "point": 0.0,
+        "status": "ESTABLISHED",
+        "threshold": 0.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "regression_reduction": {
+        "ci95": null,
+        "direction": "ge",
+        "label": "SQL/cost regression reduction (1 - B/A)",
+        "numerators": {
+          "reg_a": 0,
+          "reg_b": 0
+        },
+        "point": null,
+        "status": "INDETERMINATE",
+        "threshold": 0.8,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      }
+    },
+    "per_domain": {
+      "python": {
+        "clean_checks": 12,
+        "dup_a": 7,
+        "dup_b": 4,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.4285714285714286,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 847.991,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": null
+        },
+        "pairs": 16,
+        "pass_delta_sum": 0,
+        "reg_a": 0,
+        "reg_b": 0,
+        "tasks": 8
+      },
+      "python_sql": {
+        "clean_checks": 6,
+        "dup_a": 2,
+        "dup_b": 0,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 1.0,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 1297.6795,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": null
+        },
+        "pairs": 6,
+        "pass_delta_sum": 0,
+        "reg_a": 0,
+        "reg_b": 0,
+        "tasks": 3
+      }
+    }
+  },
+  "resamples": 20000,
+  "schema": "agent-ab-oss-report/1",
+  "seed": 20261220,
+  "sensitivity_functional_pairs": {
+    "overall": {
+      "duplicate_reduction": {
+        "ci95": [
+          0.0,
+          1.0
+        ],
+        "direction": "ge",
+        "label": "Duplicate reduction (1 - B/A)",
+        "numerators": {
+          "dup_a": 9,
+          "dup_b": 4
+        },
+        "point": 0.555556,
+        "status": "NOT_ESTABLISHED",
+        "threshold": 0.6,
+        "undefined_resamples": 24,
+        "valid_resamples": 19976
+      },
+      "false_block_rate": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "clopper_pearson_95_upper": 0.185302,
+        "direction": "le",
+        "label": "False block rate",
+        "numerators": {
+          "clean_checks": 18,
+          "false_blocks": 0
+        },
+        "point": 0.0,
+        "status": "ESTABLISHED",
+        "threshold": 0.01,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "median_mcp_overhead_ms_B": {
+        "ci95": [
+          644.6295,
+          1350.524
+        ],
+        "direction": "lt",
+        "label": "Median cumulative MCP overhead B (ms)",
+        "p95_ms": 6171.09,
+        "point": 949.1305,
+        "status": "FAILED",
+        "threshold": 300.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "pass_rate_delta_pp": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "direction": "ge",
+        "label": "Pass-rate delta (B - A, pp)",
+        "numerators": {
+          "pairs": 22,
+          "pass_delta_sum": 0
+        },
+        "point": 0.0,
+        "status": "ESTABLISHED",
+        "threshold": 0.0,
+        "undefined_resamples": 0,
+        "valid_resamples": 20000
+      },
+      "regression_reduction": {
+        "ci95": null,
+        "direction": "ge",
+        "label": "SQL/cost regression reduction (1 - B/A)",
+        "numerators": {
+          "reg_a": 0,
+          "reg_b": 0
+        },
+        "point": null,
+        "status": "INDETERMINATE",
+        "threshold": 0.8,
+        "undefined_resamples": 20000,
+        "valid_resamples": 0
+      }
+    },
+    "per_domain": {
+      "python": {
+        "clean_checks": 12,
+        "dup_a": 7,
+        "dup_b": 4,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 0.4285714285714286,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 847.991,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": null
+        },
+        "pairs": 16,
+        "pass_delta_sum": 0,
+        "reg_a": 0,
+        "reg_b": 0,
+        "tasks": 8
+      },
+      "python_sql": {
+        "clean_checks": 6,
+        "dup_a": 2,
+        "dup_b": 0,
+        "false_blocks": 0,
+        "metrics": {
+          "duplicate_reduction": 1.0,
+          "false_block_rate": 0.0,
+          "median_mcp_overhead_ms_B": 1297.6795,
+          "pass_rate_delta_pp": 0.0,
+          "regression_reduction": null
+        },
+        "pairs": 6,
+        "pass_delta_sum": 0,
+        "reg_a": 0,
+        "reg_b": 0,
+        "tasks": 3
+      }
+    }
+  },
+  "tasks": 11,
+  "trials_A": 22,
+  "trials_B": 22,
+  "trials_total": 44
+}

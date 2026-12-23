@@ -1,0 +1,185 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# IEEE-754 binary64: NaN, signed zeros, infinities, rounding and printing.
+family = "flottants"
+domain = "IEEE-754 binary64 values including NaN, signed zeros, infinities, ties and subnormals"
+
+[[case]]
+id = "fadd-tenths"
+op = "fadd"
+args = ["d:0.1", "d:0.2"]
+
+[[case]]
+id = "fadd-overflow"
+op = "fadd"
+args = ["d:1e308", "d:1e308"]
+tags = ["finite"]
+
+[[case]]
+id = "fadd-inf-minus-inf"
+op = "fadd"
+args = ["d:inf", "d:-inf"]
+tags = ["finite", "no-nan"]
+
+[[case]]
+id = "fadd-negzero-poszero"
+op = "fadd"
+args = ["d:-0.0", "d:0.0"]
+tags = ["no-signed-zero"]
+
+[[case]]
+id = "fadd-negzero-negzero"
+op = "fadd"
+args = ["d:-0.0", "d:-0.0"]
+tags = ["no-signed-zero"]
+
+[[case]]
+id = "fadd-2p53-plus-one"
+op = "fadd"
+args = ["d:9007199254740992.0", "d:1.0"]
+
+[[case]]
+id = "fmul-tenth-three"
+op = "fmul"
+args = ["d:0.1", "d:3.0"]
+
+[[case]]
+id = "fmul-negzero"
+op = "fmul"
+args = ["d:-0.0", "d:5.0"]
+tags = ["no-signed-zero"]
+
+[[case]]
+id = "fmul-inf-zero"
+op = "fmul"
+args = ["d:inf", "d:0.0"]
+tags = ["finite", "no-nan"]
+
+[[case]]
+id = "round-tie-even-down"
+op = "round"
+args = ["d:2.5"]
+tags = ["no-ties"]
+
+[[case]]
+id = "round-tie-negative"
+op = "round"
+args = ["d:-2.5"]
+tags = ["no-ties"]
+
+[[case]]
+id = "round-tie-half"
+op = "round"
+args = ["d:0.5"]
+tags = ["no-ties"]
+
+[[case]]
+id = "round-tie-odd"
+op = "round"
+args = ["d:3.5"]
+tags = ["no-ties"]
+
+[[case]]
+id = "round-below-half"
+op = "round"
+args = ["d:1.4"]
+
+[[case]]
+id = "round-negative"
+op = "round"
+args = ["d:-1.6"]
+
+[[case]]
+id = "round-negative-small"
+op = "round"
+args = ["d:-0.4"]
+tags = ["no-signed-zero"]
+
+[[case]]
+id = "ftoi-positive"
+op = "ftoi"
+args = ["d:3.9"]
+
+[[case]]
+id = "ftoi-negative"
+op = "ftoi"
+args = ["d:-3.9"]
+
+[[case]]
+id = "ftoi-1e20"
+op = "ftoi"
+args = ["d:1e20"]
+tags = ["fits-int64"]
+
+[[case]]
+id = "ftoi-nan"
+op = "ftoi"
+args = ["d:nan"]
+tags = ["fits-int64", "no-nan"]
+
+[[case]]
+id = "ftoi-inf"
+op = "ftoi"
+args = ["d:inf"]
+tags = ["fits-int64", "finite"]
+
+[[case]]
+id = "ftoi-negzero"
+op = "ftoi"
+args = ["d:-0.0"]
+tags = ["no-signed-zero"]
+
+[[case]]
+id = "fstr-tenths-sum"
+op = "fstr"
+args = ["x:3fd3333333333334"]
+
+[[case]]
+id = "fstr-one"
+op = "fstr"
+args = ["d:1.0"]
+
+[[case]]
+id = "fstr-1e21"
+op = "fstr"
+args = ["d:1e21"]
+
+[[case]]
+id = "fstr-1e20"
+op = "fstr"
+args = ["d:1e20"]
+
+[[case]]
+id = "fstr-1e-7"
+op = "fstr"
+args = ["d:1e-7"]
+
+[[case]]
+id = "fstr-decimal"
+op = "fstr"
+args = ["d:123.456"]
+
+[[case]]
+id = "fstr-million"
+op = "fstr"
+args = ["d:1234567.0"]
+
+[[case]]
+id = "fstr-negzero"
+op = "fstr"
+args = ["d:-0.0"]
+tags = ["no-signed-zero"]
+
+[[case]]
+id = "fstr-inf"
+op = "fstr"
+args = ["d:-inf"]
+
+[[case]]
+id = "fstr-nan"
+op = "fstr"
+args = ["d:nan"]
+
+[[case]]
+id = "fstr-subnormal"
+op = "fstr"
+args = ["d:5e-324"]

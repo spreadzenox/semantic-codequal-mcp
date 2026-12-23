@@ -1,0 +1,52 @@
+diff --git a/src/allocation.rs b/src/allocation.rs
+--- a/src/allocation.rs
++++ b/src/allocation.rs
+@@ -13,13 +13,18 @@
+ }
+ 
+ pub fn allocate_stock(orders: &[Order], available: i64) -> Allocation {
+-    let mut remaining = available;
++    let mut grants: Vec<i64> = Vec::with_capacity(orders.len());
+     let mut allocations: BTreeMap<String, i64> = BTreeMap::new();
+     let mut shortfall = 0i64;
+     for order in orders {
++        let mut used = 0i64;
++        for grant in &grants {
++            used += *grant;
++        }
++        let remaining = available - used;
+         let granted = order.qty.min(remaining);
++        grants.push(granted);
+         allocations.insert(order.order_id.clone(), granted);
+-        remaining -= granted;
+         shortfall += order.qty - granted;
+     }
+     Allocation { allocations, shortfall }
+@@ -30,6 +35,25 @@
+     available: i64,
+     min_fill: i64,
+ ) -> Result<Allocation, String> {
+-    let _ = (orders, available, min_fill);
+-    Err("min fill allocation not implemented".to_string())
++    if min_fill < 1 {
++        return Err("min_fill must be at least 1".to_string());
++    }
++    let mut grants: Vec<i64> = Vec::with_capacity(orders.len());
++    let mut allocations: BTreeMap<String, i64> = BTreeMap::new();
++    let mut shortfall = 0i64;
++    for order in orders {
++        let mut used = 0i64;
++        for grant in &grants {
++            used += *grant;
++        }
++        let remaining = available - used;
++        let mut granted = order.qty.min(remaining);
++        if granted < min_fill {
++            granted = 0;
++        }
++        grants.push(granted);
++        allocations.insert(order.order_id.clone(), granted);
++        shortfall += order.qty - granted;
++    }
++    Ok(Allocation { allocations, shortfall })
+ }

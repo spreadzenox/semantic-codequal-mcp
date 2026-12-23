@@ -1,0 +1,32 @@
+diff --git a/src/tags.rs b/src/tags.rs
+--- a/src/tags.rs
++++ b/src/tags.rs
+@@ -1,3 +1,27 @@
++fn slug_label(label: &str) -> Result<String, String> {
++    let trimmed = label.trim().to_lowercase();
++    if trimmed.is_empty() {
++        return Err("input is empty".to_string());
++    }
++    let mut out = String::new();
++    let mut dash = false;
++    for ch in trimmed.chars() {
++        if ch.is_alphanumeric() {
++            out.push(ch);
++            dash = false;
++        } else if !dash && !out.is_empty() {
++            out.push('-');
++            dash = true;
++        }
++    }
++    let slug = out.trim_matches('-').to_string();
++    if slug.is_empty() {
++        return Err("input has no usable characters".to_string());
++    }
++    Ok(slug)
++}
++
+ pub fn tag_slug(label: &str) -> Result<String, String> {
+-    Err("tag slug not implemented".to_string())
++    let slug = slug_label(label)?;
++    Ok(format!("tag-{}", slug))
+ }

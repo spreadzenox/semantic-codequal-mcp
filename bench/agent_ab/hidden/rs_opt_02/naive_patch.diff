@@ -1,0 +1,27 @@
+diff --git a/src/indexer.rs b/src/indexer.rs
+--- a/src/indexer.rs
++++ b/src/indexer.rs
+@@ -8,14 +8,15 @@
+ 
+ pub fn index_rows<F: Fn(&Row) -> u32>(rows: &[Row], id: F) -> HashMap<u32, usize> {
+     let mut result: HashMap<u32, usize> = HashMap::new();
+-    for i in 0..rows.len() {
+-        let mut last = i;
+-        for j in (i + 1)..rows.len() {
+-            if id(&rows[j]) == id(&rows[i]) {
+-                last = j;
+-            }
+-        }
+-        result.insert(id(&rows[i]), last);
++    for (index, row) in rows.iter().enumerate() {
++        result.insert(id(row), index);
++        let mut keys: Vec<u32> = result.keys().copied().collect();
++        keys.sort_unstable();
++        let rebuilt: HashMap<u32, usize> = keys
++            .into_iter()
++            .map(|key| (key, result[&key]))
++            .collect();
++        result = rebuilt;
+     }
+     result
+ }

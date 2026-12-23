@@ -1,0 +1,54 @@
+{
+ "cells": {
+  "depth 2 production": {
+   "dup": 5,
+   "dup_or_near_share": 0.567,
+   "dup_share": 0.167,
+   "n": 30,
+   "near": 12,
+   "no": 13
+  },
+  "depth 2 production other vocabulary": {
+   "dup": 0,
+   "dup_or_near_share": 0.333,
+   "dup_share": 0.0,
+   "n": 18,
+   "near": 6,
+   "no": 12
+  },
+  "depth 2 production peewee": {
+   "dup": 0,
+   "dup_or_near_share": 0.6,
+   "dup_share": 0.0,
+   "n": 10,
+   "near": 6,
+   "no": 4
+  },
+  "depth 2 production rich": {
+   "dup": 0,
+   "dup_or_near_share": 0.2,
+   "dup_share": 0.0,
+   "n": 10,
+   "near": 2,
+   "no": 8
+  },
+  "depth 2 production shared vocabulary": {
+   "dup": 5,
+   "dup_or_near_share": 0.917,
+   "dup_share": 0.417,
+   "n": 12,
+   "near": 6,
+   "no": 1
+  },
+  "depth 2 production sqlglot": {
+   "dup": 5,
+   "dup_or_near_share": 0.9,
+   "dup_share": 0.5,
+   "n": 10,
+   "near": 4,
+   "no": 1
+  }
+ },
+ "sample_per_cell": 10,
+ "unlabelled": 0
+}

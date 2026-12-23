@@ -1,0 +1,21 @@
+diff --git a/rich/layout_clip.py b/rich/layout_clip.py
+new file mode 100644
+--- /dev/null
++++ b/rich/layout_clip.py
+@@ -0,0 +1,16 @@
++from __future__ import annotations
++
++import unicodedata
++
++
++def partition_line(line: str, column: int) -> tuple[str, str]:
++    """Split terminal text at the given cell column."""
++    col = 0
++    for idx, ch in enumerate(line):
++        width = 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
++        if col == column:
++            return line[:idx], line[idx:]
++        if col + width > column:
++            return line[:idx] + " ", " " + line[idx + 1 :]
++        col += width
++    return line, ""

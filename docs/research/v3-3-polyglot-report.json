@@ -1,0 +1,829 @@
+{
+  "base_commit": "3e0241c34fb62eaaa413fb99991d8d70175ce76f",
+  "sources_before_index": {
+    "click": {
+      "license": "BSD-3-Clause",
+      "sources": 91,
+      "excluded_by_policy": 14
+    },
+    "flask": {
+      "license": "BSD-3-Clause",
+      "sources": 83,
+      "excluded_by_policy": 17
+    },
+    "httpx": {
+      "license": "BSD-3-Clause",
+      "sources": 60,
+      "excluded_by_policy": 0
+    },
+    "rich": {
+      "license": "MIT",
+      "sources": 212,
+      "excluded_by_policy": 36
+    },
+    "sqlalchemy": {
+      "license": "MIT",
+      "sources": 682,
+      "excluded_by_policy": 80
+    },
+    "zod": {
+      "license": "MIT",
+      "sources": 528,
+      "excluded_by_policy": 7
+    },
+    "hono": {
+      "license": "MIT",
+      "sources": 429,
+      "excluded_by_policy": 11
+    },
+    "chi": {
+      "license": "MIT",
+      "sources": 91,
+      "excluded_by_policy": 0
+    },
+    "clap": {
+      "license": "MIT OR Apache-2.0",
+      "sources": 338,
+      "excluded_by_policy": 71
+    },
+    "full-stack-fastapi-template": {
+      "license": "MIT",
+      "sources": 152,
+      "excluded_by_policy": 22
+    }
+  },
+  "predictions_sha256": {
+    "retr.jsonl": "a15483d741b71abceaedd970fed4af6c96287486bd2c942d974b5081f96a93ea",
+    "cross_fallback.jsonl": "79ff2ca8ef5ab1e62d1de0a9bf5deaeaa41b17382c6ae77a244b81b23ff79c67",
+    "diff.jsonl": "5630c88f0184a1143fecd7c140f44999bef12ee1cfea87eaafa426b070fd323b"
+  },
+  "modified_sources_sha256": {
+    "crates/sci-core/examples/eval_polyglot_v3.rs": "17f66645e66c295e759d5a871e6a9cad62d6f73119d140f5c8a738c3648f903d",
+    "crates/sci-core/src/compare.rs": "9eeb012428442e29673f68b2b5b0962f9a954844d50568bf0475f2615244fad0",
+    "crates/sci-core/src/contract.rs": "7df922daad817475e1f32e20ee3775369eccc7c978a0579c919ac3d43af19a6b",
+    "crates/sci-core/src/factorizable.rs": "4f4d1eedf174d7d8cd0a7c452cd094ea0c739fbcd0cb3ab8e03eb968eeff584c",
+    "crates/sci-core/src/index.rs": "337d61b5337aa0ac7ab1e3aa4699cf9259a2e164619bd822e4ba2882e73470bc",
+    "crates/sci-core/src/lib.rs": "de0c8d1e8bd62654db94518cbbd73d02f850d6edc8ac1d99ea1b28f3f93eba12",
+    "crates/sci-core/src/ml.rs": "1a954d1e5dafd1249eb88b9c9c7e99601532f47fa5965f92a5a00891b8b0d8fe",
+    "crates/sci-core/src/policy.rs": "f99f6ae6d33b15f2fe12151bb4ab5dba8052a626b154b75762ec175aeb0dea38",
+    "crates/sci-core/src/polyglot.rs": "0baf9f2badb1a1d9c45d581d36674cdf03983dc321e6ec7a7666fcb88c3b83e1",
+    "crates/sci-core/src/polyglot_shape.rs": "b8c7544ef1fddc441a091bf0f940e8c5e0374f14d932d74a7f2b86605a105702",
+    "crates/sci-core/src/search.rs": "f865a13dffb592d7657d6a46aed491560b5d5cddb45b9d59f9b470455c673beb",
+    "crates/sci-store/src/lib.rs": "d3d35de8b1d4b399920494ffc41259a6091ed9b256d9355a11f98221ac60bfa4",
+    "crates/sci-store/src/wire.rs": "d6fa9f76f54991d2a9f7deb59f21a30f804bd18fc9f79ab85ac67c1ebac3b2ff"
+  },
+  "system": {
+    "kernel": "Linux 6.12.113+deb13-amd64 x86_64 GNU/Linux",
+    "cpu": "AMD EPYC 7543P",
+    "vCPU": 4,
+    "mem_total": "MemTotal:       16383268 kB",
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "python": "Python 3.13.5",
+    "load_before_runs": {
+      "retr": "10:52:44 up 62 days, 20:09,  5 users,  load average: 2.52, 4.84, 6.21",
+      "diff": "10:58:24 up 62 days, 20:14,  5 users,  load average: 4.71, 4.30, 5.49",
+      "cross": "10:35:00 up 62 days, 19:51, 5 users, load average: 11.66, 6.64, 5.30"
+    }
+  },
+  "bench": "bench/v3_polyglot v3.1",
+  "repairs": "La v3.0 réduisait les brouillons à huit gabarits et l’ancienne mesure donnait 78/1 000. La v3.1 traduit les structures et masque les noms et les chaînes. Le banc annonce une médiane de 1,0 pour la concordance des branches et des boucles, 992 formes normalisées, zéro échec de masquage et 1 000 sources syntaxiquement valides. Une traduction peut perdre des instructions, en particulier dans les appels imbriqués. Le correctif de positive_div_floor fait retourner 0 aux deux variantes pour x < 0 dans les cinq langages. La vérification représentative fournie avec la tâche porte sur 560 appels dont 240 à x négatif, sans divergence. Cette campagne ne réexécute pas ces appels et ne lance pas Docker.",
+  "pins": {
+    "click": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "flask": "49943b5a94413a530761350f04e896f76e8d620e",
+    "httpx": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+    "rich": "7d1483398facc2a90e7dd247cf5a355980fb2d97",
+    "sqlalchemy": "ee6b3f96209770b7f491e0d87604255829d666c9",
+    "zod": "e3309646b9165cffa3e0af305d9c01f6167bc2da",
+    "hono": "e85c476c9122ce509be4d42e0f0500d45df02597",
+    "chi": "7a71d40988a63728d8a700c0667325ed29fd3933",
+    "clap": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+    "full-stack-fastapi-template": "a79cf1cd4c4b3884b24a9361844726736ae423fb"
+  },
+  "retrieval_runs": {
+    "chi": {
+      "index": {
+        "cold_index_ms": 590.012595,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 91,
+        "indexed_functions": 1140,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 94.929289
+      },
+      "queries": 100,
+      "query_max_ms": 29.223777,
+      "query_p50_ms": 14.409286999999999,
+      "query_p95_ms": 20.669059,
+      "verdicts": {
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 18.922359999999998,
+      "warmups": 24
+    },
+    "clap": {
+      "index": {
+        "cold_index_ms": 1565.9538,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 267,
+        "indexed_functions": 4145,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 166.033051
+      },
+      "queries": 100,
+      "query_max_ms": 42.648743,
+      "query_p50_ms": 17.719002,
+      "query_p95_ms": 25.981558,
+      "verdicts": {
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 19.36328,
+      "warmups": 24
+    },
+    "click": {
+      "index": {
+        "cold_index_ms": 2133.285818,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 77,
+        "indexed_functions": 1848,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 83.60155499999999
+      },
+      "queries": 100,
+      "query_max_ms": 27.386169,
+      "query_p50_ms": 15.306505999999999,
+      "query_p95_ms": 22.644803000000003,
+      "verdicts": {
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 20.557579999999998,
+      "warmups": 24
+    },
+    "flask": {
+      "index": {
+        "cold_index_ms": 1212.096266,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 66,
+        "indexed_functions": 1401,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 86.43808
+      },
+      "queries": 100,
+      "query_max_ms": 24.018627000000002,
+      "query_p50_ms": 15.932841,
+      "query_p95_ms": 20.154351000000002,
+      "verdicts": {
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 23.008568999999998,
+      "warmups": 24
+    },
+    "full-stack-fastapi-template": {
+      "index": {
+        "cold_index_ms": 562.5301780000001,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 130,
+        "indexed_functions": 616,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 128.5909
+      },
+      "queries": 100,
+      "query_max_ms": 269.15301400000004,
+      "query_p50_ms": 31.802552999999996,
+      "query_p95_ms": 68.950467,
+      "verdicts": {
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 34.321708,
+      "warmups": 24
+    },
+    "hono": {
+      "index": {
+        "cold_index_ms": 5138.134292,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 418,
+        "indexed_functions": 10896,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 234.28952999999998
+      },
+      "queries": 100,
+      "query_max_ms": 49.665703,
+      "query_p50_ms": 29.53664,
+      "query_p95_ms": 41.614801,
+      "verdicts": {
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 42.353084,
+      "warmups": 24
+    },
+    "httpx": {
+      "index": {
+        "cold_index_ms": 1644.572971,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 60,
+        "indexed_functions": 1134,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 98.26741799999999
+      },
+      "queries": 100,
+      "query_max_ms": 50.994675,
+      "query_p50_ms": 16.775858,
+      "query_p95_ms": 34.122277,
+      "verdicts": {
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 25.309147,
+      "warmups": 24
+    },
+    "rich": {
+      "index": {
+        "cold_index_ms": 3517.910802,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 176,
+        "indexed_functions": 1796,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 126.89148
+      },
+      "queries": 100,
+      "query_max_ms": 31.326386999999997,
+      "query_p50_ms": 15.501588,
+      "query_p95_ms": 22.89601,
+      "verdicts": {
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 29.828031000000003,
+      "warmups": 24
+    },
+    "sqlalchemy": {
+      "index": {
+        "cold_index_ms": 50917.013015000004,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 602,
+        "indexed_functions": 31959,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 1091.9930820000002
+      },
+      "queries": 100,
+      "query_max_ms": 63.04124,
+      "query_p50_ms": 41.865899,
+      "query_p95_ms": 53.139395,
+      "verdicts": {
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 315.233116,
+      "warmups": 24
+    },
+    "zod": {
+      "index": {
+        "cold_index_ms": 4852.841535,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 521,
+        "indexed_functions": 10052,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 265.422431
+      },
+      "queries": 100,
+      "query_max_ms": 95.685859,
+      "query_p50_ms": 29.783389,
+      "query_p95_ms": 49.185782999999994,
+      "verdicts": {
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 34.303434,
+      "warmups": 24
+    }
+  },
+  "diff_runs": {
+    "chi": {
+      "blocked": 12,
+      "diff_max_ms": 102.470914,
+      "diff_p50_ms": 61.034721,
+      "diff_p95_ms": 87.66911400000001,
+      "diffs": 112,
+      "index": {
+        "cold_index_ms": 505.99688799999996,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 91,
+        "indexed_functions": 1140,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 75.998499
+      },
+      "timeouts": 0,
+      "verdicts": {
+        "FAIL:REGRESSION": 12,
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 46.326858,
+      "warmups": 24
+    },
+    "clap": {
+      "blocked": 12,
+      "diff_max_ms": 225.13455900000002,
+      "diff_p50_ms": 82.48754799999999,
+      "diff_p95_ms": 145.578463,
+      "diffs": 112,
+      "index": {
+        "cold_index_ms": 1495.6015790000001,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 267,
+        "indexed_functions": 4145,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 194.294263
+      },
+      "timeouts": 0,
+      "verdicts": {
+        "FAIL:REGRESSION": 12,
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 70.966572,
+      "warmups": 24
+    },
+    "click": {
+      "blocked": 12,
+      "diff_max_ms": 398.021751,
+      "diff_p50_ms": 94.860831,
+      "diff_p95_ms": 265.749685,
+      "diffs": 112,
+      "index": {
+        "cold_index_ms": 2101.463889,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 77,
+        "indexed_functions": 1848,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 116.134905
+      },
+      "timeouts": 0,
+      "verdicts": {
+        "FAIL:REGRESSION": 12,
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 49.269439999999996,
+      "warmups": 24
+    },
+    "flask": {
+      "blocked": 12,
+      "diff_max_ms": 239.20903600000003,
+      "diff_p50_ms": 91.49729500000001,
+      "diff_p95_ms": 140.886036,
+      "diffs": 112,
+      "index": {
+        "cold_index_ms": 1272.6472609999998,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 66,
+        "indexed_functions": 1401,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 101.655867
+      },
+      "timeouts": 0,
+      "verdicts": {
+        "FAIL:REGRESSION": 12,
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 51.018723,
+      "warmups": 24
+    },
+    "full-stack-fastapi-template": {
+      "blocked": 11,
+      "diff_max_ms": 102.38169699999999,
+      "diff_p50_ms": 57.442941999999995,
+      "diff_p95_ms": 80.796814,
+      "diffs": 112,
+      "index": {
+        "cold_index_ms": 531.549645,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 130,
+        "indexed_functions": 616,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 76.50401
+      },
+      "timeouts": 0,
+      "verdicts": {
+        "FAIL:REGRESSION": 11,
+        "PASS:OK": 101
+      },
+      "warmup_p95_ms": 52.141721000000004,
+      "warmups": 24
+    },
+    "hono": {
+      "blocked": 12,
+      "diff_max_ms": 184.452741,
+      "diff_p50_ms": 100.21059,
+      "diff_p95_ms": 170.480807,
+      "diffs": 112,
+      "index": {
+        "cold_index_ms": 3613.015157,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 418,
+        "indexed_functions": 10896,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 200.58291
+      },
+      "timeouts": 0,
+      "verdicts": {
+        "FAIL:REGRESSION": 12,
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 74.705397,
+      "warmups": 24
+    },
+    "httpx": {
+      "blocked": 12,
+      "diff_max_ms": 1539.086361,
+      "diff_p50_ms": 91.546797,
+      "diff_p95_ms": 848.596588,
+      "diffs": 112,
+      "index": {
+        "cold_index_ms": 1597.39567,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 60,
+        "indexed_functions": 1134,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 90.376691
+      },
+      "timeouts": 0,
+      "verdicts": {
+        "FAIL:REGRESSION": 12,
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 51.986063,
+      "warmups": 24
+    },
+    "rich": {
+      "blocked": 12,
+      "diff_max_ms": 298.406153,
+      "diff_p50_ms": 102.657792,
+      "diff_p95_ms": 195.858205,
+      "diffs": 112,
+      "index": {
+        "cold_index_ms": 4564.4884870000005,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 176,
+        "indexed_functions": 1796,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 247.541283
+      },
+      "timeouts": 0,
+      "verdicts": {
+        "FAIL:REGRESSION": 12,
+        "PASS:OK": 100
+      },
+      "warmup_p95_ms": 254.41288299999997,
+      "warmups": 24
+    },
+    "sqlalchemy": {
+      "blocked": 10,
+      "diff_max_ms": 1076.4512829999999,
+      "diff_p50_ms": 209.906021,
+      "diff_p95_ms": 702.4315909999999,
+      "diffs": 112,
+      "index": {
+        "cold_index_ms": 53422.628391000006,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 602,
+        "indexed_functions": 31959,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 938.4611550000001
+      },
+      "timeouts": 0,
+      "verdicts": {
+        "FAIL:REGRESSION": 10,
+        "PASS:OK": 100,
+        "WARN:OBSERVATIONS": 2
+      },
+      "warmup_p95_ms": 129.267401,
+      "warmups": 24
+    },
+    "zod": {
+      "blocked": 8,
+      "diff_max_ms": 365.435747,
+      "diff_p50_ms": 121.34527800000001,
+      "diff_p95_ms": 211.547426,
+      "diffs": 112,
+      "index": {
+        "cold_index_ms": 5168.530509,
+        "complete": true,
+        "excluded_files": 0,
+        "excluded_reasons": {},
+        "indexed_files": 521,
+        "indexed_functions": 10052,
+        "skipped_files": 0,
+        "verdict": "PASS",
+        "warm_update_index_ms": 293.248463
+      },
+      "timeouts": 0,
+      "verdicts": {
+        "FAIL:REGRESSION": 8,
+        "PASS:OK": 104
+      },
+      "warmup_p95_ms": 115.663591,
+      "warmups": 24
+    }
+  },
+  "cross_lang_run": {
+    "contract": {
+      "dynamic_params": true,
+      "input_bound": 2147483648,
+      "max_seq_len": 65536,
+      "rust_release": false
+    },
+    "counts": {
+      "n:Different": 67500,
+      "n:Unknown": 132500,
+      "p:Equal": 2400
+    },
+    "elapsed_s": 371.543131028,
+    "pair_ms": {
+      "max": 759.509694,
+      "p50": 2.559789,
+      "p95": 21.275267
+    },
+    "pairs": 202400,
+    "threads": 4
+  },
+  "scores": [
+    {
+      "retrieval": {
+        "hits": 916,
+        "macro_recall_by_repo": 0.916,
+        "p95_ms": 48.234453,
+        "passed": true,
+        "queries": 1000,
+        "recall_at_10": 0.916,
+        "recall_by_direction": {
+          "go->javascript": 1.0,
+          "go->python": 0.992424,
+          "go->rust": 0.8,
+          "go->typescript": 0.776119,
+          "javascript->go": 0.92,
+          "javascript->python": 0.977273,
+          "javascript->rust": 0.72,
+          "javascript->typescript": 0.895522,
+          "python->go": 0.84,
+          "python->javascript": 1.0,
+          "python->rust": 0.72,
+          "python->typescript": 0.852941,
+          "rust->go": 0.84,
+          "rust->javascript": 1.0,
+          "rust->python": 0.946565,
+          "rust->typescript": 0.895522,
+          "typescript->go": 0.96,
+          "typescript->javascript": 1.0,
+          "typescript->python": 0.992424,
+          "typescript->rust": 0.88
+        },
+        "recall_by_repo": {
+          "chi": 0.89,
+          "clap": 0.78,
+          "click": 0.99,
+          "flask": 0.98,
+          "full-stack-fastapi-template": 0.97,
+          "hono": 0.87,
+          "httpx": 0.98,
+          "rich": 1.0,
+          "sqlalchemy": 0.93,
+          "zod": 0.77
+        },
+        "thresholds": {
+          "recall_at_10_min": 0.9,
+          "warm_p95_ms_max": 150.0,
+          "warmups_per_repo_min": 20
+        },
+        "warmup_deficits": {},
+        "warmups_per_repo": {
+          "chi": 24,
+          "clap": 24,
+          "click": 24,
+          "flask": 24,
+          "full-stack-fastapi-template": 24,
+          "hono": 24,
+          "httpx": 24,
+          "rich": 24,
+          "sqlalchemy": 24,
+          "zod": 24
+        }
+      }
+    },
+    {
+      "cross_lang": {
+        "negatives": {
+          "Different": 67500,
+          "Unknown": 132500,
+          "abstention_rate": 0.6625,
+          "false_proofs": 0,
+          "total": 200000
+        },
+        "passed": true,
+        "positives": {
+          "Equal": 2400,
+          "abstention_rate": 0.0,
+          "recall": 1.0,
+          "total": 2400
+        },
+        "thresholds": {
+          "false_proofs_max": 0,
+          "positive_recall_min": 0.9
+        }
+      }
+    },
+    {
+      "p58p59": {
+        "false_blocks": 0,
+        "false_negatives": 7,
+        "negatives": 1000,
+        "p95_ms": 276.681501,
+        "passed": true,
+        "per_repo": {
+          "chi": {
+            "negatives": 100,
+            "positives": 12,
+            "true_negatives": 100,
+            "true_positives": 12
+          },
+          "clap": {
+            "negatives": 100,
+            "positives": 12,
+            "true_negatives": 100,
+            "true_positives": 12
+          },
+          "click": {
+            "negatives": 100,
+            "positives": 12,
+            "true_negatives": 100,
+            "true_positives": 12
+          },
+          "flask": {
+            "negatives": 100,
+            "positives": 12,
+            "true_negatives": 100,
+            "true_positives": 12
+          },
+          "full-stack-fastapi-template": {
+            "false_negatives": 1,
+            "negatives": 100,
+            "positives": 12,
+            "true_negatives": 100,
+            "true_positives": 11
+          },
+          "hono": {
+            "negatives": 100,
+            "positives": 12,
+            "true_negatives": 100,
+            "true_positives": 12
+          },
+          "httpx": {
+            "negatives": 100,
+            "positives": 12,
+            "true_negatives": 100,
+            "true_positives": 12
+          },
+          "rich": {
+            "negatives": 100,
+            "positives": 12,
+            "true_negatives": 100,
+            "true_positives": 12
+          },
+          "sqlalchemy": {
+            "false_negatives": 2,
+            "negatives": 100,
+            "positives": 12,
+            "true_negatives": 100,
+            "true_positives": 10
+          },
+          "zod": {
+            "false_negatives": 4,
+            "negatives": 100,
+            "positives": 12,
+            "true_negatives": 100,
+            "true_positives": 8
+          }
+        },
+        "positives": 120,
+        "precision": 1.0,
+        "recall": 0.941667,
+        "thresholds": {
+          "false_blocks_max": 0,
+          "p95_ms_max": 300.0,
+          "precision_min": 0.95,
+          "warmups_per_repo_min": 20
+        },
+        "true_positives": 113,
+        "warmup_deficits": {},
+        "warmups_per_repo": {
+          "chi": 24,
+          "clap": 24,
+          "click": 24,
+          "flask": 24,
+          "full-stack-fastapi-template": 24,
+          "hono": 24,
+          "httpx": 24,
+          "rich": 24,
+          "sqlalchemy": 24,
+          "zod": 24
+        }
+      }
+    }
+  ],
+  "scorer_stdout": [
+    "{\n  \"retrieval\": {\n    \"hits\": 916,\n    \"macro_recall_by_repo\": 0.916,\n    \"p95_ms\": 48.234453,\n    \"passed\": true,\n    \"queries\": 1000,\n    \"recall_at_10\": 0.916,\n    \"recall_by_direction\": {\n      \"go->javascript\": 1.0,\n      \"go->python\": 0.992424,\n      \"go->rust\": 0.8,\n      \"go->typescript\": 0.776119,\n      \"javascript->go\": 0.92,\n      \"javascript->python\": 0.977273,\n      \"javascript->rust\": 0.72,\n      \"javascript->typescript\": 0.895522,\n      \"python->go\": 0.84,\n      \"python->javascript\": 1.0,\n      \"python->rust\": 0.72,\n      \"python->typescript\": 0.852941,\n      \"rust->go\": 0.84,\n      \"rust->javascript\": 1.0,\n      \"rust->python\": 0.946565,\n      \"rust->typescript\": 0.895522,\n      \"typescript->go\": 0.96,\n      \"typescript->javascript\": 1.0,\n      \"typescript->python\": 0.992424,\n      \"typescript->rust\": 0.88\n    },\n    \"recall_by_repo\": {\n      \"chi\": 0.89,\n      \"clap\": 0.78,\n      \"click\": 0.99,\n      \"flask\": 0.98,\n      \"full-stack-fastapi-template\": 0.97,\n      \"hono\": 0.87,\n      \"httpx\": 0.98,\n      \"rich\": 1.0,\n      \"sqlalchemy\": 0.93,\n      \"zod\": 0.77\n    },\n    \"thresholds\": {\n      \"recall_at_10_min\": 0.9,\n      \"warm_p95_ms_max\": 150.0,\n      \"warmups_per_repo_min\": 20\n    },\n    \"warmup_deficits\": {},\n    \"warmups_per_repo\": {\n      \"chi\": 24,\n      \"clap\": 24,\n      \"click\": 24,\n      \"flask\": 24,\n      \"full-stack-fastapi-template\": 24,\n      \"hono\": 24,\n      \"httpx\": 24,\n      \"rich\": 24,\n      \"sqlalchemy\": 24,\n      \"zod\": 24\n    }\n  }\n}\n",
+    "{\n  \"cross_lang\": {\n    \"negatives\": {\n      \"Different\": 67500,\n      \"Unknown\": 132500,\n      \"abstention_rate\": 0.6625,\n      \"false_proofs\": 0,\n      \"total\": 200000\n    },\n    \"passed\": true,\n    \"positives\": {\n      \"Equal\": 2400,\n      \"abstention_rate\": 0.0,\n      \"recall\": 1.0,\n      \"total\": 2400\n    },\n    \"thresholds\": {\n      \"false_proofs_max\": 0,\n      \"positive_recall_min\": 0.9\n    }\n  }\n}\n",
+    "{\n  \"p58p59\": {\n    \"false_blocks\": 0,\n    \"false_negatives\": 7,\n    \"negatives\": 1000,\n    \"p95_ms\": 276.681501,\n    \"passed\": true,\n    \"per_repo\": {\n      \"chi\": {\n        \"negatives\": 100,\n        \"positives\": 12,\n        \"true_negatives\": 100,\n        \"true_positives\": 12\n      },\n      \"clap\": {\n        \"negatives\": 100,\n        \"positives\": 12,\n        \"true_negatives\": 100,\n        \"true_positives\": 12\n      },\n      \"click\": {\n        \"negatives\": 100,\n        \"positives\": 12,\n        \"true_negatives\": 100,\n        \"true_positives\": 12\n      },\n      \"flask\": {\n        \"negatives\": 100,\n        \"positives\": 12,\n        \"true_negatives\": 100,\n        \"true_positives\": 12\n      },\n      \"full-stack-fastapi-template\": {\n        \"false_negatives\": 1,\n        \"negatives\": 100,\n        \"positives\": 12,\n        \"true_negatives\": 100,\n        \"true_positives\": 11\n      },\n      \"hono\": {\n        \"negatives\": 100,\n        \"positives\": 12,\n        \"true_negatives\": 100,\n        \"true_positives\": 12\n      },\n      \"httpx\": {\n        \"negatives\": 100,\n        \"positives\": 12,\n        \"true_negatives\": 100,\n        \"true_positives\": 12\n      },\n      \"rich\": {\n        \"negatives\": 100,\n        \"positives\": 12,\n        \"true_negatives\": 100,\n        \"true_positives\": 12\n      },\n      \"sqlalchemy\": {\n        \"false_negatives\": 2,\n        \"negatives\": 100,\n        \"positives\": 12,\n        \"true_negatives\": 100,\n        \"true_positives\": 10\n      },\n      \"zod\": {\n        \"false_negatives\": 4,\n        \"negatives\": 100,\n        \"positives\": 12,\n        \"true_negatives\": 100,\n        \"true_positives\": 8\n      }\n    },\n    \"positives\": 120,\n    \"precision\": 1.0,\n    \"recall\": 0.941667,\n    \"thresholds\": {\n      \"false_blocks_max\": 0,\n      \"p95_ms_max\": 300.0,\n      \"precision_min\": 0.95,\n      \"warmups_per_repo_min\": 20\n    },\n    \"true_positives\": 113,\n    \"warmup_deficits\": {},\n    \"warmups_per_repo\": {\n      \"chi\": 24,\n      \"clap\": 24,\n      \"click\": 24,\n      \"flask\": 24,\n      \"full-stack-fastapi-template\": 24,\n      \"hono\": 24,\n      \"httpx\": 24,\n      \"rich\": 24,\n      \"sqlalchemy\": 24,\n      \"zod\": 24\n    }\n  }\n}\n"
+  ],
+  "notes": [
+    "Le classement structurel utilise les paramètres, les contrôles imbriqués dans l’ordre du parcours, les fréquences d’opérateurs, les appels et leur arité, les fermetures et les petits entiers. Il ignore le texte des noms et des chaînes, les chemins et la langue dans le score. Les égalités de score conservent l’ordre de l’index. Un second profil réduit certains enchaînements d’expressions pour tolérer les traductions partielles. Les macros à crochets peuvent être relues comme tableaux pour extraire les sous-expressions. Une correspondance structurelle reste une suggestion, sans valeur de preuve.\n\nLe banc a servi aux itérations de développement. Ces résultats ne mesurent pas la généralisation sur des dépôts inédits. Des fonctions distinctes ont la même structure après masquage. Des surcharges et des fonctions contenues dans des macros ont aussi des limites de source différentes de celles du banc.\n\nSQLAlchemy compte 31 959 fonctions. Le p95 de recherche est de 53,139395 ms, le maximum de 63,04124 ms. La montée en charge reste visible pendant les 24 requêtes d’échauffement avec un p95 de 315,233116 ms, hors score. Le seuil de 150 ms s’applique aux requêtes à chaud. La recherche Python sur un corpus exclusivement Python conserve la voie historique. Cette voie ne concerne aucune des requêtes interlangues.",
+    "Les quatre threads utilisent le même contrat pour les deux classes. Les bornes sont de 2³¹ pour les entrées et de 65 536 pour les séquences, avec `rust_release=false` et `dynamic_params=true`. La mesure complète utilise le solveur interne (`SCI_VERIFY_FORCE_FALLBACK=1`) et un délai de 10 s par paire. La tentative exploratoire avec Z3 a été interrompue après la fin de la campagne interne. Les preuves sont conditionnelles aux hypothèses de domaine et aux lois embarquées. Les essais représentatifs ne suffisent jamais à conclure à l’égalité.\n\n| Classe | Equal | Different | Unknown | Abstention |\n|---|---:|---:|---:|---:|\n| Négatifs | 0 | 67 500 | 132 500 | 66,25 % |\n| Positifs | 2 400 | 0 | 0 | 0 % |\n\nAu total, 132 500 des 202 400 paires restent indécidées (65,46 %). Le résultat ne signifie donc pas que tous les contre-exemples ont été trouvés.\n\nLe calcul des verdicts dure 371,543131028 s. Le p50 par paire vaut 2,559789 ms et le p95 vaut 21,275267 ms. Les résultats des deux premières séries ont été conservés lors des dernières optimisations propres à `check_diff`. Les sources locales référencées dans le JSON correspondent à la vérification finale.",
+    "Le contrôle partage le contenu des fichiers inchangés, leurs analyses et leurs jetons avec l’index. Il consulte directement la présence de l’instantané en base. Les fonctions modifiées servent de point de départ à la recherche de doublons dans tout le périmètre. La comparaison avec la version antérieure d’une paire intervient après certification. Les ajouts de commentaires indépendants peuvent réutiliser les intervalles corrigés après comparaison des arbres syntaxiques. Pour un ajout Python indépendant en fin de fichier, le module complet est validé et seule la nouvelle fonction est normalisée. En cas de doute, le moteur réanalyse le fichier.\n\nLe contrôle incrémental cible les fonctions entières. Il ne restitue pas tous les doublons historiques et ne fait pas l’exploration exhaustive de fragments internes de l’analyse complète. Les blocages exigent un certificat d’identité ou une factorisation vérifiée. Le corpus négatif comprend uniquement des insertions de commentaires et les cas positifs sont des injections synthétiques. La précision observée ne permet pas de prédire le taux de faux blocages en production."
+  ],
+  "abi": "ABI v2 OK, 64 rows, baseline SHA-256 1f16e290907152d412770089f8535ec69fc49481ad88f2341988e1899198d3a7",
+  "licenses": {
+    "packages": 246,
+    "gpl_agpl_only": [],
+    "missing": [],
+    "licenses": {
+      "Unlicense OR MIT": 8,
+      "MIT OR Apache-2.0": 144,
+      "BlueOak-1.0.0 OR MIT OR Apache-2.0": 1,
+      "Apache-2.0 WITH LLVM-exception": 1,
+      "Apache-2.0 OR MIT": 12,
+      "MIT": 44,
+      "CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception": 1,
+      "Apache-2.0": 9,
+      "CC0-1.0 OR MIT-0 OR Apache-2.0": 1,
+      "MIT/Apache-2.0": 10,
+      "Zlib": 2,
+      "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT": 3,
+      "MIT AND BSD-3-Clause": 1,
+      "MIT OR Apache-2.0 OR LGPL-2.1-or-later": 1,
+      "Apache-2.0 OR BSL-1.0": 1,
+      "Unlicense/MIT": 2,
+      "Zlib OR Apache-2.0 OR MIT": 1,
+      "(MIT OR Apache-2.0) AND Unicode-3.0": 2,
+      "BSD-2-Clause OR Apache-2.0 OR MIT": 2
+    }
+  },
+  "checks": {
+    "scope_check": "OK (only crates/sci-core/** and crates/sci-store/** modified)",
+    "cargo_fmt": "OK (cargo fmt --all -- --check, exit 0)",
+    "cargo_clippy": "OK (cargo clippy --locked --workspace --all-targets -- -D warnings, exit 0)",
+    "cargo_test_workspace": "OK (715 passed, 0 failed, 0 ignored)",
+    "release_build": "OK (sci-cli, sci-core, extract_features, eval_polyglot_v3)",
+    "abi_v2": "ABI v2 OK, 64 rows, baseline SHA-256 1f16e290907152d412770089f8535ec69fc49481ad88f2341988e1899198d3a7",
+    "acceptance_m1_5": "17 responses matched across CLI/MCP and two independent replays; timeout and validation passed",
+    "license_audit": "OK (246 packages, 0 missing, 0 GPL/AGPL-only)"
+  }
+}

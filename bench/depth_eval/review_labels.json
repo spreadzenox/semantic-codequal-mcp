@@ -1,0 +1,574 @@
+{
+ "peewee|examples/analytics/reports.py:19|examples/analytics/reports.py:49": {
+  "label": "near",
+  "note": "same query pattern on another column"
+ },
+ "peewee|examples/analytics/reports.py:49|examples/analytics/reports.py:61": {
+  "label": "near",
+  "note": "same query pattern on another header"
+ },
+ "peewee|examples/blog/app.py:167|examples/blog/app.py:214": {
+  "label": "no",
+  "note": "two views that end with the same helper call"
+ },
+ "peewee|examples/twitter/app.py:253|examples/twitter/app.py:268": {
+  "label": "no",
+  "note": "follow and unfollow share a first and a last line"
+ },
+ "peewee|peewee.py:1218|peewee.py:2312": {
+  "label": "no",
+  "note": "two __sql__ methods of unrelated nodes"
+ },
+ "peewee|peewee.py:1458|peewee.py:906": {
+  "label": "near",
+  "note": "both write AS alias in the source scope"
+ },
+ "peewee|peewee.py:3338|peewee.py:3551": {
+  "label": "dup",
+  "note": "same body, only the SQL function name differs"
+ },
+ "peewee|peewee.py:3846|playhouse/mysql_ext.py:31": {
+  "label": "dup",
+  "note": "same method, one keyword argument apart"
+ },
+ "peewee|peewee.py:4064|playhouse/cysqlite_ext.py:230": {
+  "label": "near",
+  "note": "override that changes the last line"
+ },
+ "peewee|peewee.py:4071|playhouse/cysqlite_ext.py:223": {
+  "label": "near",
+  "note": "override that changes the last line"
+ },
+ "peewee|peewee.py:4219|playhouse/mysql_ext.py:51": {
+  "label": "near",
+  "note": "the same connect step for two drivers"
+ },
+ "peewee|peewee.py:4250|playhouse/pwasyncio.py:870": {
+  "label": "near",
+  "note": "sync and async twins"
+ },
+ "peewee|peewee.py:4624|peewee.py:4680": {
+  "label": "near",
+  "note": "connect for psycopg2 and for psycopg 3"
+ },
+ "peewee|peewee.py:5277|playhouse/pwasyncio.py:1151": {
+  "label": "near",
+  "note": "sync and async twins"
+ },
+ "peewee|peewee.py:6401|peewee.py:6415": {
+  "label": "near",
+  "note": "scalar and list forms of one comparison helper"
+ },
+ "peewee|peewee.py:6924|peewee.py:6986": {
+  "label": "dup",
+  "note": "same four lines but the last"
+ },
+ "peewee|playhouse/cysqlite_ext.py:159|playhouse/cysqlite_ext.py:177": {
+  "label": "near",
+  "note": "two hook setters of the same shape"
+ },
+ "peewee|playhouse/migrate.py:283|playhouse/migrate.py:418": {
+  "label": "no",
+  "note": "same fluent builder, different statements"
+ },
+ "peewee|playhouse/migrate.py:300|playhouse/migrate.py:482": {
+  "label": "near",
+  "note": "thin ALTER TABLE wrappers"
+ },
+ "peewee|playhouse/migrate.py:482|playhouse/migrate.py:572": {
+  "label": "no",
+  "note": "same builder idiom, different statements"
+ },
+ "peewee|playhouse/migrations.py:683|playhouse/migrations.py:693": {
+  "label": "near",
+  "note": "two commands sharing guard and diff"
+ },
+ "peewee|playhouse/postgres_ext.py:140|playhouse/postgres_ext.py:148": {
+  "label": "no",
+  "note": "converse conversions"
+ },
+ "peewee|playhouse/postgres_ext.py:281|playhouse/postgres_ext.py:520": {
+  "label": "near",
+  "note": "sibling classes, same operator, different receiver"
+ },
+ "peewee|playhouse/postgres_ext.py:286|playhouse/postgres_ext.py:525": {
+  "label": "near",
+  "note": "sibling classes, same operator, different receiver"
+ },
+ "peewee|playhouse/postgres_ext.py:657|playhouse/postgres_ext.py:669": {
+  "label": "dup",
+  "note": "__iter__ could return iter(self.iterator())"
+ },
+ "peewee|playhouse/pwasyncio.py:1013|playhouse/pwasyncio.py:1274": {
+  "label": "near",
+  "note": "pool shutdown for two drivers"
+ },
+ "peewee|playhouse/pwasyncio.py:1102|playhouse/pwasyncio.py:824": {
+  "label": "near",
+  "note": "two cleanup closures with the same ending"
+ },
+ "peewee|playhouse/pwasyncio.py:310|playhouse/pwasyncio.py:838": {
+  "label": "no",
+  "note": "ensure a pool, create a pool"
+ },
+ "peewee|playhouse/pwasyncio.py:310|playhouse/pwasyncio.py:971": {
+  "label": "no",
+  "note": "ensure a pool, create a pool"
+ },
+ "peewee|playhouse/pwasyncio.py:712|playhouse/pwasyncio.py:960": {
+  "label": "near",
+  "note": "same close for two drivers"
+ },
+ "peewee|playhouse/shortcuts.py:309|playhouse/sqlite_udf.py:61": {
+  "label": "no",
+  "note": "a lock around a call to super, nothing else in common"
+ },
+ "peewee|playhouse/sqlite_udf.py:346|playhouse/sqlite_udf.py:405": {
+  "label": "near",
+  "note": "two aggregates with the same three lines, different result"
+ },
+ "peewee|playhouse/sqlite_udf.py:53|playhouse/sqlite_udf.py:61": {
+  "label": "near",
+  "note": "locked wrappers of two dict methods"
+ },
+ "peewee|playhouse/sqliteq.py:79|playhouse/sqliteq.py:85": {
+  "label": "near",
+  "note": "twin accessors behind the same wait"
+ },
+ "peewee|tests/dataset.py:509|tests/dataset.py:551": {
+  "label": "near",
+  "note": "same test for two formats"
+ },
+ "peewee|tests/json_field.py:1090|tests/json_field.py:1155": {
+  "label": "dup",
+  "note": "identical fixtures"
+ },
+ "peewee|tests/json_field.py:1111|tests/json_field.py:1118": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "peewee|tests/json_field.py:261|tests/json_field.py:273": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "peewee|tests/migrations.py:1426|tests/migrations.py:1547": {
+  "label": "near",
+  "note": "same test in two classes"
+ },
+ "peewee|tests/prefetch_tests.py:184|tests/prefetch_tests.py:226": {
+  "label": "near",
+  "note": "same test with and without a join"
+ },
+ "peewee|tests/prefetch_tests.py:359|tests/prefetch_tests.py:481": {
+  "label": "no",
+  "note": "different scenarios, shared loop header"
+ },
+ "peewee|tests/sqlite.py:455|tests/sqlite.py:468": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "peewee|tests/sqlite.py:564|tests/sqlite.py:586": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "peewee|tests/with_related_tests.py:1029|tests/with_related_tests.py:962": {
+  "label": "no",
+  "note": "tests of different behaviours"
+ },
+ "rich|benchmarks/benchmarks.py:149|benchmarks/benchmarks.py:170": {
+  "label": "near",
+  "note": "two benchmark setups"
+ },
+ "rich|rich/_inspect.py:37|rich/pretty.py:257": {
+  "label": "no",
+  "note": "two constructors storing their own options"
+ },
+ "rich|rich/_win32_console.py:454|rich/_win32_console.py:484": {
+  "label": "near",
+  "note": "two erase variants over the same two calls"
+ },
+ "rich|rich/_win32_console.py:503|rich/_win32_console.py:514": {
+  "label": "near",
+  "note": "same call with other coordinates"
+ },
+ "rich|rich/_win32_console.py:547|rich/_win32_console.py:553": {
+  "label": "near",
+  "note": "hide and show cursor, one flag differs"
+ },
+ "rich|rich/align.py:265|rich/segment.py:699": {
+  "label": "no",
+  "note": "same protocol method, unrelated bodies"
+ },
+ "rich|rich/console.py:1184|rich/console.py:1225": {
+  "label": "near",
+  "note": "send one control code if the console is a terminal"
+ },
+ "rich|rich/containers.py:35|rich/measure.py:125": {
+  "label": "dup",
+  "note": "the method repeats measure_renderables"
+ },
+ "rich|rich/padding.py:79|rich/progress_bar.py:156": {
+  "label": "no",
+  "note": "same protocol method, unrelated rendering"
+ },
+ "rich|rich/panel.py:277|rich/pretty.py:323": {
+  "label": "no",
+  "note": "same protocol method, unrelated bodies"
+ },
+ "rich|rich/pretty.py:341|rich/pretty.py:359": {
+  "label": "no",
+  "note": "two one-line tuples"
+ },
+ "rich|rich/progress.py:1142|rich/progress.py:1148": {
+  "label": "near",
+  "note": "twin accessors under the lock"
+ },
+ "rich|rich/progress.py:1381|rich/progress.py:1636": {
+  "label": "no",
+  "note": "different actions under the same lock"
+ },
+ "rich|rich/progress.py:1395|rich/progress.py:1636": {
+  "label": "no",
+  "note": "stop a task, remove a task"
+ },
+ "rich|rich/progress.py:238|rich/progress.py:243": {
+  "label": "near",
+  "note": "read and readinto twins"
+ },
+ "rich|rich/progress.py:238|rich/progress.py:248": {
+  "label": "near",
+  "note": "read and readline, both advance the progress"
+ },
+ "rich|rich/progress.py:628|rich/progress.py:749": {
+  "label": "dup",
+  "note": "subclass repeats the parent's render after a prologue"
+ },
+ "rich|rich/progress.py:986|rich/progress_bar.py:61": {
+  "label": "no",
+  "note": "share only the None guard"
+ },
+ "rich|rich/progress_bar.py:57|rich/rule.py:44": {
+  "label": "no",
+  "note": "two one-line __repr__"
+ },
+ "rich|rich/prompt.py:211|rich/prompt.py:354": {
+  "label": "no",
+  "note": "different checks"
+ },
+ "rich|rich/prompt.py:225|rich/prompt.py:354": {
+  "label": "no",
+  "note": "different conversions, shared error path"
+ },
+ "rich|rich/style.py:431|rich/style.py:436": {
+  "label": "near",
+  "note": "__eq__ and __ne__ twins"
+ },
+ "rich|rich/syntax.py:630|rich/text.py:707": {
+  "label": "no",
+  "note": "unrelated renderers"
+ },
+ "rich|rich/text.py:1016|rich/text.py:560": {
+  "label": "no",
+  "note": "unrelated"
+ },
+ "rich|rich/text.py:1169|rich/text.py:560": {
+  "label": "no",
+  "note": "extend a style, crop the right"
+ },
+ "rich|rich/text.py:581|rich/text.py:621": {
+  "label": "near",
+  "note": "two highlighters with the same span loop"
+ },
+ "rich|rich/text.py:766|rich/text.py:994": {
+  "label": "no",
+  "note": "unrelated methods of Text"
+ },
+ "rich|rich/text.py:905|rich/text.py:921": {
+  "label": "near",
+  "note": "pad left and pad right"
+ },
+ "rich|tests/test_console.py:337|tests/test_console.py:344": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_console.py:562|tests/test_console.py:574": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_console.py:736|tests/test_layout.py:87": {
+  "label": "no",
+  "note": "unrelated screen tests"
+ },
+ "rich|tests/test_live.py:100|tests/test_live.py:85": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_live.py:129|tests/test_live.py:37": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_live.py:145|tests/test_live.py:85": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_live.py:68|tests/test_live.py:85": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_logging.py:34|tests/test_logging.py:63": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_markup.py:149|tests/test_markup.py:193": {
+  "label": "no",
+  "note": "different tests, same assertion form"
+ },
+ "rich|tests/test_pretty.py:105|tests/test_pretty.py:69": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_pretty.py:105|tests/test_pretty.py:83": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_pretty.py:464|tests/test_pretty.py:649": {
+  "label": "no",
+  "note": "different tests"
+ },
+ "rich|tests/test_pretty.py:565|tests/test_pretty.py:579": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_pretty.py:69|tests/test_pretty.py:83": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_progress.py:280|tests/test_progress.py:309": {
+  "label": "near",
+  "note": "same test through two entry points"
+ },
+ "rich|tests/test_progress.py:592|tests/test_progress.py:616": {
+  "label": "no",
+  "note": "different tests of open"
+ },
+ "rich|tests/test_progress.py:592|tests/test_progress.py:629": {
+  "label": "no",
+  "note": "different tests"
+ },
+ "rich|tests/test_prompt.py:24|tests/test_prompt.py:42": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_protocol.py:53|tests/test_protocol.py:67": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_repr.py:16|tests/test_repr.py:49": {
+  "label": "near",
+  "note": "two fixtures that differ by one yield"
+ },
+ "rich|tests/test_segment.py:116|tests/test_segment.py:126": {
+  "label": "no",
+  "note": "tests of two functions"
+ },
+ "rich|tests/test_segment.py:154|tests/test_segment.py:212": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_style.py:173|tests/test_style.py:67": {
+  "label": "no",
+  "note": "unrelated assertions"
+ },
+ "rich|tests/test_syntax.py:123|tests/test_syntax.py:75": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_syntax.py:318|tests/test_syntax.py:331": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_text.py:140|tests/test_text.py:155": {
+  "label": "near",
+  "note": "two cases of one test"
+ },
+ "rich|tests/test_traceback.py:102|tests/test_traceback.py:235": {
+  "label": "near",
+  "note": "two cases of one test shape"
+ },
+ "rich|tests/test_traceback.py:235|tests/test_traceback.py:92": {
+  "label": "near",
+  "note": "two cases of one test shape"
+ },
+ "sqlglot|sqlglot/dialects/dialect.py:1545|sqlglot/generator.py:2864": {
+  "label": "dup",
+  "note": "same body, only the brackets differ"
+ },
+ "sqlglot|sqlglot/dialects/dialect.py:2205|sqlglot/generators/hive.py:529": {
+  "label": "near",
+  "note": "one-line casts to different types"
+ },
+ "sqlglot|sqlglot/dialects/dialect.py:2963|sqlglot/dialects/dialect.py:2967": {
+  "label": "dup",
+  "note": "identical bodies"
+ },
+ "sqlglot|sqlglot/dialects/dialect.py:3263|sqlglot/generators/duckdb.py:2603": {
+  "label": "near",
+  "note": "dialect override repeating the shared prologue"
+ },
+ "sqlglot|sqlglot/executor/context.py:101|sqlglot/executor/context.py:96": {
+  "label": "near",
+  "note": "two setters over the same tables"
+ },
+ "sqlglot|sqlglot/expressions/builders.py:1084|sqlglot/expressions/builders.py:1114": {
+  "label": "near",
+  "note": "twin builders"
+ },
+ "sqlglot|sqlglot/expressions/dml.py:118|sqlglot/expressions/query.py:1565": {
+  "label": "near",
+  "note": "thin builders"
+ },
+ "sqlglot|sqlglot/expressions/dml.py:423|sqlglot/expressions/query.py:190": {
+  "label": "near",
+  "note": "thin builders"
+ },
+ "sqlglot|sqlglot/expressions/query.py:1326|sqlglot/expressions/query.py:1366": {
+  "label": "near",
+  "note": "twin builder methods for two clauses"
+ },
+ "sqlglot|sqlglot/expressions/query.py:1326|sqlglot/expressions/query.py:228": {
+  "label": "near",
+  "note": "twin builder methods for two clauses"
+ },
+ "sqlglot|sqlglot/expressions/query.py:1366|sqlglot/expressions/query.py:228": {
+  "label": "near",
+  "note": "twin builder methods for two clauses"
+ },
+ "sqlglot|sqlglot/expressions/query.py:1406|sqlglot/expressions/query.py:1604": {
+  "label": "near",
+  "note": "thin builders"
+ },
+ "sqlglot|sqlglot/expressions/query.py:1565|sqlglot/expressions/query.py:268": {
+  "label": "near",
+  "note": "thin wrappers of one shared builder"
+ },
+ "sqlglot|sqlglot/expressions/query.py:2287|sqlglot/expressions/query.py:2349": {
+  "label": "near",
+  "note": "thin wrappers of one shared helper"
+ },
+ "sqlglot|sqlglot/generator.py:1372|sqlglot/generator.py:5627": {
+  "label": "no",
+  "note": "one-line formatters of different statements"
+ },
+ "sqlglot|sqlglot/generator.py:2531|sqlglot/generator.py:3360": {
+  "label": "near",
+  "note": "one-line templates of different shape"
+ },
+ "sqlglot|sqlglot/generator.py:2531|sqlglot/generator.py:5624": {
+  "label": "near",
+  "note": "one-line templates of different shape"
+ },
+ "sqlglot|sqlglot/generator.py:2531|sqlglot/generator.py:6595": {
+  "label": "no",
+  "note": "one-line formatters of different statements"
+ },
+ "sqlglot|sqlglot/generator.py:2531|sqlglot/generators/snowflake.py:1126": {
+  "label": "dup",
+  "note": "same body, only the separator differs"
+ },
+ "sqlglot|sqlglot/generator.py:3063|sqlglot/generator.py:3806": {
+  "label": "dup",
+  "note": "same body, only the keyword differs"
+ },
+ "sqlglot|sqlglot/generator.py:3360|sqlglot/generator.py:5627": {
+  "label": "no",
+  "note": "one-line formatters of different statements"
+ },
+ "sqlglot|sqlglot/generator.py:3360|sqlglot/generators/snowflake.py:1126": {
+  "label": "near",
+  "note": "one-line templates of different shape"
+ },
+ "sqlglot|sqlglot/generator.py:3393|sqlglot/generators/starrocks.py:361": {
+  "label": "dup",
+  "note": "override repeating the parent, one keyword apart"
+ },
+ "sqlglot|sqlglot/generator.py:3769|sqlglot/generator.py:3806": {
+  "label": "dup",
+  "note": "same two lines but the keyword"
+ },
+ "sqlglot|sqlglot/generator.py:3769|sqlglot/generators/clickhouse.py:759": {
+  "label": "dup",
+  "note": "same two lines but the keyword"
+ },
+ "sqlglot|sqlglot/generator.py:3806|sqlglot/generators/clickhouse.py:759": {
+  "label": "dup",
+  "note": "same two lines but the keyword"
+ },
+ "sqlglot|sqlglot/generator.py:4303|sqlglot/generator.py:4387": {
+  "label": "no",
+  "note": "unrelated generators"
+ },
+ "sqlglot|sqlglot/generator.py:4433|sqlglot/generator.py:4438": {
+  "label": "near",
+  "note": "twins, one suffix apart"
+ },
+ "sqlglot|sqlglot/generator.py:4449|sqlglot/generators/hive.py:529": {
+  "label": "near",
+  "note": "one-line casts to different types"
+ },
+ "sqlglot|sqlglot/generator.py:5356|sqlglot/generator.py:6652": {
+  "label": "no",
+  "note": "formatters of different statements"
+ },
+ "sqlglot|sqlglot/generator.py:6113|sqlglot/generator.py:6438": {
+  "label": "near",
+  "note": "name plus optional list, formatted differently"
+ },
+ "sqlglot|sqlglot/generator.py:6589|sqlglot/generator.py:6629": {
+  "label": "near",
+  "note": "optional value appended, formatted differently"
+ },
+ "sqlglot|sqlglot/generator.py:6652|sqlglot/generators/mysql.py:870": {
+  "label": "near",
+  "note": "name and values, two templates"
+ },
+ "sqlglot|sqlglot/generators/bigquery.py:416|sqlglot/generators/spark2.py:82": {
+  "label": "near",
+  "note": "same conversion per dialect, one branch and one cast differ"
+ },
+ "sqlglot|sqlglot/generators/duckdb.py:388|sqlglot/generators/duckdb.py:489": {
+  "label": "near",
+  "note": "two transpilers built on the same slicing scheme"
+ },
+ "sqlglot|sqlglot/generators/fabric.py:28|sqlglot/parsers/fabric.py:8": {
+  "label": "dup",
+  "note": "same traversal of column types, only the default differs"
+ },
+ "sqlglot|sqlglot/generators/mysql.py:865|sqlglot/generators/mysql.py:870": {
+  "label": "near",
+  "note": "twins, one literal apart"
+ },
+ "sqlglot|sqlglot/generators/trino.py:194|sqlglot/generators/trino.py:201": {
+  "label": "near",
+  "note": "two block generators with the same label handling"
+ },
+ "sqlglot|sqlglot/parsers/bigquery.py:106|sqlglot/parsers/bigquery.py:119": {
+  "label": "dup",
+  "note": "same body, only the expression class differs"
+ },
+ "sqlglot|sqlglot/parsers/trino.py:255|sqlglot/parsers/trino.py:269": {
+  "label": "no",
+  "note": "two different grammars"
+ },
+ "sqlglot|sqlglot/typing/bigquery.py:133|sqlglot/typing/mysql.py:66": {
+  "label": "no",
+  "note": "different typing rules"
+ },
+ "sqlglot|sqlglot/typing/bigquery.py:50|sqlglot/typing/redshift.py:12": {
+  "label": "no",
+  "note": "different typing rules, same idiom"
+ },
+ "sqlglot|sqlglot/typing/snowflake.py:204|sqlglot/typing/snowflake.py:244": {
+  "label": "near",
+  "note": "same annotation scheme, different rules"
+ }
+}

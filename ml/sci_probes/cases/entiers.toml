@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Native integer arithmetic: 2^53 +/- 1, 32/64-bit bounds, overflow, shifts.
+family = "entiers"
+domain = "decimal integers up to 2^64, 32/64-bit bounds, shift counts up to 70"
+
+[[case]]
+id = "add-small"
+op = "add"
+args = ["i:1", "i:2"]
+
+[[case]]
+id = "add-mixed-sign"
+op = "add"
+args = ["i:-5", "i:3"]
+
+[[case]]
+id = "add-2p53-plus-one"
+op = "add"
+args = ["i:9007199254740992", "i:1"]
+tags = ["abs-le-2^53"]
+
+[[case]]
+id = "add-2p53-minus-one"
+op = "add"
+args = ["i:9007199254740992", "i:-1"]
+
+[[case]]
+id = "add-max-plus-one"
+op = "add"
+args = ["i:9223372036854775807", "i:1"]
+tags = ["abs-le-2^53", "no-overflow"]
+
+[[case]]
+id = "add-min-minus-one"
+op = "add"
+args = ["i:-9223372036854775808", "i:-1"]
+tags = ["abs-le-2^53", "no-overflow"]
+
+[[case]]
+id = "add32-small"
+op = "add32"
+args = ["i:20", "i:22"]
+
+[[case]]
+id = "add32-max-plus-one"
+op = "add32"
+args = ["i:2147483647", "i:1"]
+tags = ["no-overflow"]
+
+[[case]]
+id = "add32-min-minus-one"
+op = "add32"
+args = ["i:-2147483648", "i:-1"]
+tags = ["no-overflow"]
+
+[[case]]
+id = "mul-small"
+op = "mul"
+args = ["i:3", "i:-4"]
+
+[[case]]
+id = "mul-2p32-squared"
+op = "mul"
+args = ["i:4294967296", "i:4294967296"]
+tags = ["abs-le-2^53", "no-overflow"]
+
+[[case]]
+id = "mul-max-by-two"
+op = "mul"
+args = ["i:9223372036854775807", "i:2"]
+tags = ["abs-le-2^53", "no-overflow"]
+
+[[case]]
+id = "neg-small"
+op = "neg"
+args = ["i:5"]
+
+[[case]]
+id = "neg-min"
+op = "neg"
+args = ["i:-9223372036854775808"]
+tags = ["abs-le-2^53", "no-overflow"]
+
+[[case]]
+id = "parse-small"
+op = "parse"
+args = ["s:12"]
+
+[[case]]
+id = "parse-2p53-minus-one"
+op = "parse"
+args = ["s:9007199254740991"]
+
+[[case]]
+id = "parse-2p53"
+op = "parse"
+args = ["s:9007199254740992"]
+
+[[case]]
+id = "parse-2p53-plus-one"
+op = "parse"
+args = ["s:9007199254740993"]
+tags = ["abs-le-2^53"]
+
+[[case]]
+id = "parse-i64-max"
+op = "parse"
+args = ["s:9223372036854775807"]
+tags = ["abs-le-2^53"]
+
+[[case]]
+id = "parse-i64-max-plus-one"
+op = "parse"
+args = ["s:9223372036854775808"]
+tags = ["abs-le-2^53", "no-overflow"]
+
+[[case]]
+id = "parse-i64-min"
+op = "parse"
+args = ["s:-9223372036854775808"]
+tags = ["abs-le-2^53"]
+
+[[case]]
+id = "shl-small"
+op = "shl"
+args = ["i:1", "i:3"]
+
+[[case]]
+id = "shl-negative"
+op = "shl"
+args = ["i:-8", "i:1"]
+
+[[case]]
+id = "shl-31"
+op = "shl"
+args = ["i:1", "i:31"]
+tags = ["int32-range"]
+
+[[case]]
+id = "shl-32"
+op = "shl"
+args = ["i:1", "i:32"]
+tags = ["int32-range"]
+
+[[case]]
+id = "shl-63"
+op = "shl"
+args = ["i:1", "i:63"]
+tags = ["int32-range", "no-overflow"]
+
+[[case]]
+id = "shl-64"
+op = "shl"
+args = ["i:1", "i:64"]
+tags = ["int32-range", "no-overflow", "shift-lt-width"]
+
+[[case]]
+id = "shr-negative"
+op = "shr"
+args = ["i:-8", "i:1"]
+
+[[case]]
+id = "shr-large-count"
+op = "shr"
+args = ["i:-1", "i:70"]
+tags = ["shift-lt-width"]
+
+[[case]]
+id = "shr-beyond-int32"
+op = "shr"
+args = ["i:1099511627776", "i:3"]
+tags = ["int32-range"]

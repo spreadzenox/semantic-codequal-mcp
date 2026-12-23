@@ -1,0 +1,328 @@
+schema = 3
+language = "python"
+package = "numpy"
+versions = ">=1.26.0,<3.0.0"
+
+[[entry]]
+id = "np.array"
+symbol = "numpy.array"
+receiver = "-"
+bind = { n = "len(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.array.html"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "n*w"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "2*n*w"
+alloc_volume_bytes = "n*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.zeros"
+symbol = "numpy.zeros"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.zeros.html"
+preconditions = ["target_exact", "exact_type(arg0,builtins.tuple)", "le(r,1000000)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.empty"
+symbol = "numpy.empty"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.empty.html"
+preconditions = ["target_exact", "exact_type(arg0,builtins.tuple)", "le(r,1000000)", "flag(initialized,false)"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.copy"
+symbol = "numpy.copy"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.copy.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(object_dtype,false)", "flag(known_stride,true)"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "2*r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.copy.object_reserve"
+symbol = "numpy.copy"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)" }
+source = "https://numpy.org/doc/stable/reference/arrays.dtypes.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(object_dtype,true)"]
+kind = "estimate"
+result = "materialized"
+retained = "unknown"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "unknown"
+alloc_volume_bytes = "unknown"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.reshape.view"
+symbol = "numpy.reshape"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.reshape.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(contiguous,true)", "flag(known_stride,true)"]
+kind = "upper"
+result = "view"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.reshape.copy"
+symbol = "numpy.reshape"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.reshape.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(contiguous,false)", "flag(known_stride,true)"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "2*r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.transpose.view"
+symbol = "numpy.transpose"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.transpose.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(known_stride,true)", "flag(copy_requested,false)"]
+kind = "upper"
+result = "view"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.transpose.copy"
+symbol = "numpy.transpose"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.transpose.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(copy_requested,true)"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "2*r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.broadcast_to"
+symbol = "numpy.broadcast_to"
+receiver = "-"
+bind = { r = "result_rows", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.broadcast_to.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(broadcast_compatible,true)", "flag(known_stride,true)"]
+kind = "upper"
+result = "view"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.broadcast_to.unknown_stride"
+symbol = "numpy.broadcast_to"
+receiver = "-"
+bind = { r = "result_rows", c = "cols(arg0)" }
+source = "https://numpy.org/doc/stable/reference/arrays.ndarray.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(broadcast_compatible,true)", "flag(known_stride,false)"]
+kind = "estimate"
+result = "view"
+retained = "unknown"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "unknown"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.add"
+symbol = "numpy.add"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.add.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "exact_type(arg1,numpy.ndarray)", "flag(broadcast_compatible,true)", "flag(object_dtype,false)"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "3*r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.matmul"
+symbol = "numpy.matmul"
+receiver = "-"
+bind = { r = "rows(arg0)", k = "cols(arg0)", c = "cols(arg1)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.matmul.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "exact_type(arg1,numpy.ndarray)", "flag(object_dtype,false)"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c*k"
+peak_ram_bytes = "r*c*w+r*k*w+k*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.dot"
+symbol = "numpy.dot"
+receiver = "-"
+bind = { r = "rows(arg0)", k = "cols(arg0)", c = "cols(arg1)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.dot.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "exact_type(arg1,numpy.ndarray)", "flag(object_dtype,false)"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c*k"
+peak_ram_bytes = "r*c*w+r*k*w+k*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.sort"
+symbol = "numpy.sort"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.sort.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(object_dtype,false)", "pure_callback"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c*log2(max(2,r*c))"
+peak_ram_bytes = "2*r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.concatenate"
+symbol = "numpy.concatenate"
+receiver = "-"
+bind = { r = "result_rows", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.concatenate.html"
+preconditions = ["target_exact", "exact_type(arg0,builtins.list)", "flag(known_stride,true)"]
+kind = "upper"
+result = "materialized"
+retained = "r*c*w"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "2*r*c*w"
+alloc_volume_bytes = "r*c*w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.sum"
+symbol = "numpy.sum"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.sum.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(object_dtype,false)", "le(r,1000000)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "w"
+alloc_volume_bytes = "w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "np.mean"
+symbol = "numpy.mean"
+receiver = "-"
+bind = { r = "rows(arg0)", c = "cols(arg0)", w = "width(arg0)" }
+source = "https://numpy.org/doc/stable/reference/generated/numpy.mean.html"
+preconditions = ["target_exact", "exact_type(arg0,numpy.ndarray)", "flag(object_dtype,false)", "le(r,1000000)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "w"
+alloc_volume_bytes = "w"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

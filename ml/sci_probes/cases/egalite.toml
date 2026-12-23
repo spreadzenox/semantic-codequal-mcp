@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Equality: coercion, identity, reflexivity and NaN.
+family = "egalite"
+domain = "binary64 values including NaN and signed zeros; mixed-type operands; fresh containers"
+
+[[case]]
+id = "feq-nan-nan"
+op = "feq"
+args = ["d:nan", "d:nan"]
+tags = ["no-nan"]
+
+[[case]]
+id = "feq-zero-negzero"
+op = "feq"
+args = ["d:0.0", "d:-0.0"]
+tags = ["no-signed-zero"]
+
+[[case]]
+id = "feq-same"
+op = "feq"
+args = ["d:1.5", "d:1.5"]
+
+[[case]]
+id = "feq-tenths"
+op = "feq"
+args = ["x:3fd3333333333334", "d:0.3"]
+
+[[case]]
+id = "self-eq-nan"
+op = "self_eq"
+args = ["d:nan"]
+tags = ["no-nan"]
+
+[[case]]
+id = "self-eq-finite"
+op = "self_eq"
+args = ["d:1.5"]
+
+[[case]]
+id = "eq-int-float-one"
+op = "eq_int_float"
+args = ["i:1", "d:1.0"]
+tags = ["same-static-type"]
+
+[[case]]
+id = "eq-int-float-2p53"
+op = "eq_int_float"
+args = ["i:9007199254740993", "d:9007199254740992.0"]
+tags = ["same-static-type", "abs-le-2^53"]
+
+[[case]]
+id = "eq-str-int"
+op = "eq_str_int"
+args = ["s:1", "i:1"]
+tags = ["same-static-type"]
+
+[[case]]
+id = "eq-str-int-empty"
+op = "eq_str_int"
+args = ["s:", "i:0"]
+tags = ["same-static-type"]
+
+[[case]]
+id = "eq-bool-int"
+op = "eq_bool_int"
+args = ["b:true", "i:1"]
+tags = ["same-static-type"]
+
+[[case]]
+id = "big-eq-2p53"
+op = "big_eq"
+args = ["i:9007199254740992", "i:9007199254740993"]
+tags = ["abs-le-2^53"]
+
+[[case]]
+id = "big-eq-small"
+op = "big_eq"
+args = ["i:5", "i:5"]
+
+[[case]]
+id = "identity-fresh"
+op = "identity_fresh"
+args = []

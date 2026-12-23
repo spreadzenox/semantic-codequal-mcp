@@ -1,0 +1,23 @@
+diff --git a/src/helper/db-summary.ts b/src/helper/db-summary.ts
+new file mode 100644
+--- /dev/null
++++ b/src/helper/db-summary.ts
+@@ -0,0 +1,18 @@
++export interface DbRunner {
++  query: (sql: string, params?: unknown[]) => Array<Record<string, unknown>>
++}
++
++export const listProjectTaskCounts = (
++  db: DbRunner
++): Array<{ id: number; name: string; taskCount: number }> => {
++  const rows = db.query(
++    'SELECT p.id AS id, p.name AS name, COUNT(t.id) AS taskCount ' +
++      'FROM projects p LEFT JOIN tasks t ON t.project_id = p.id ' +
++      'GROUP BY p.id, p.name ORDER BY p.id ASC'
++  )
++  return rows.map((r) => ({
++    id: Number(r.id),
++    name: String(r.name),
++    taskCount: Number(r.taskCount),
++  }))
++}

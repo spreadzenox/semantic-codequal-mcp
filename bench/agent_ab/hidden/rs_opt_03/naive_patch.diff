@@ -1,0 +1,52 @@
+diff --git a/src/intersect.rs b/src/intersect.rs
+--- a/src/intersect.rs
++++ b/src/intersect.rs
+@@ -1,3 +1,5 @@
++use std::collections::HashSet;
++
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct Code {
+     pub value: u32,
+@@ -5,28 +7,20 @@
+ }
+ 
+ pub fn common_codes<F: Fn(&Code) -> u32>(left: &[Code], right: &[Code], key: F) -> Vec<Code> {
+-    let mut result: Vec<Code> = Vec::new();
+-    for code in left {
+-        let mut present = false;
+-        for other in right {
+-            if key(code) == key(other) {
+-                present = true;
+-                break;
+-            }
+-        }
+-        if !present {
+-            continue;
+-        }
+-        let mut duplicate = false;
+-        for existing in &result {
+-            if key(existing) == key(code) {
+-                duplicate = true;
+-                break;
+-            }
+-        }
+-        if !duplicate {
+-            result.push(code.clone());
++    let right_set: HashSet<u32> = right.iter().map(&key).collect();
++    let mut seen: HashSet<u32> = HashSet::new();
++    let mut entries: Vec<(usize, Code)> = Vec::new();
++    for (index, code) in left.iter().enumerate() {
++        let id = key(code);
++        if right_set.contains(&id) && seen.insert(id) {
++            entries.push((index, code.clone()));
++            entries.sort_by(|left, right| {
++                let lk = left.0.wrapping_mul(2654435761) % 1_000_003;
++                let rk = right.0.wrapping_mul(2654435761) % 1_000_003;
++                lk.cmp(&rk)
++            });
++            entries.sort_by_key(|entry| entry.0);
+         }
+     }
+-    result
++    entries.into_iter().map(|(_, code)| code).collect()
+ }

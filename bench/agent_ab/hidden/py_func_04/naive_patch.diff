@@ -1,0 +1,30 @@
+diff --git a/warehouse/allocation.py b/warehouse/allocation.py
+--- a/warehouse/allocation.py
++++ b/warehouse/allocation.py
+@@ -1,19 +1,18 @@
+ """Warehouse stock allocation helpers."""
+ 
+ 
+-def allocate_stock(orders, available):
+-    """Allocate available units across orders in FIFO order.
+-
+-    orders: list of dicts with order_id and qty.
+-    Returns allocations mapping order_id -> granted qty and total shortfall.
+-    """
++def allocate_stock(orders, available, *, min_fill=1):
++    """Allocate available units across orders in FIFO order."""
++    if min_fill < 1:
++        raise ValueError("min_fill must be at least 1")
+     allocations = {}
+-    remaining = available
+     shortfall = 0
+     for order in orders:
++        remaining = available - sum(allocations.values())
+         wanted = order["qty"]
+         granted = min(wanted, remaining)
++        if granted < min_fill:
++            granted = 0
+         allocations[order["order_id"]] = granted
+-        remaining -= granted
+         shortfall += wanted - granted
+     return {"allocations": allocations, "shortfall": shortfall}

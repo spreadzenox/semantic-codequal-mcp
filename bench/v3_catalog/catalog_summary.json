@@ -1,0 +1,20 @@
+{
+  "files": {
+    "database_sql.toml": 8,
+    "ecmascript.toml": 28,
+    "go.toml": 13,
+    "http.toml": 13,
+    "numpy.toml": 18,
+    "pandas.toml": 10,
+    "polars.toml": 10,
+    "prisma.toml": 8,
+    "psycopg2.toml": 8,
+    "python312.toml": 29,
+    "rust.toml": 15,
+    "sqlalchemy.toml": 11,
+    "typeorm.toml": 9
+  },
+  "schema": 1,
+  "sha256": "8ab344e4b28ac1f3b3fab6cebf8cce6b58305a9de358fc6620163344254c9c35",
+  "total": 180
+}

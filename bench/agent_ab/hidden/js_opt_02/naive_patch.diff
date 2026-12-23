@@ -1,0 +1,21 @@
+diff --git a/src/indexer.js b/src/indexer.js
+--- a/src/indexer.js
++++ b/src/indexer.js
+@@ -1,10 +1,13 @@
+ export function indexById(rows) {
+-  const result = {};
++  let result = {};
+   for (const row of rows) {
+-    const existing = rows.find((candidate) => candidate.id === row.id);
+-    if (existing) {
+-      result[row.id] = row;
++    result[row.id] = row;
++    const orderedKeys = Object.keys(result).sort((a, b) => String(a).localeCompare(String(b)));
++    const rebuilt = {};
++    for (const key of orderedKeys) {
++      rebuilt[key] = result[key];
+     }
++    result = rebuilt;
+   }
+   return result;
+ }

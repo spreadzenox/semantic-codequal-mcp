@@ -1,0 +1,18 @@
+version = 1
+mode = "enforce"
+unknown = "block"
+include = ["**/*.py"]
+exclude = ["vendor/**"]
+fast_timeout_ms = 3000
+formal_timeout_ms = 10000
+
+[rules.duplicate_regression]
+enabled = true
+min_proof_level = "P4_DEMONSTRATED"
+min_factorizability = 0.85
+changed_only = true
+
+[rules.resource_regression]
+enabled = true
+min_proof_level = "P4_DEMONSTRATED"
+changed_only = true

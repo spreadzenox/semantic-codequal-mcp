@@ -1,0 +1,16 @@
+diff --git a/middleware/retry_after.go b/middleware/retry_after.go
+new file mode 100644
+--- /dev/null
++++ b/middleware/retry_after.go
+@@ -0,0 +1,11 @@
++package middleware
++
++import "strconv"
++
++// FormatRetryAfter formats a non-negative Retry-After delta in seconds.
++func FormatRetryAfter(seconds int) string {
++	if seconds < 0 {
++		seconds = 0
++	}
++	return strconv.Itoa(seconds)
++}

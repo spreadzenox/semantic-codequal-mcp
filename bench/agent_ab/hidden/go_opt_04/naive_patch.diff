@@ -1,0 +1,55 @@
+diff --git a/group.go b/group.go
+--- a/group.go
++++ b/group.go
+@@ -1,4 +1,9 @@
+ package groupkit
++
++import (
++	"sort"
++	"strings"
++)
+ 
+ type Row struct {
+ 	Category string
+@@ -7,29 +12,21 @@
+ 
+ // CountByCategory returns counts keyed by category(row).
+ func CountByCategory(rows []Row, category func(Row) string) map[string]int {
+-	categories := make([]string, 0)
++	counts := make(map[string]int, len(rows))
+ 	for _, row := range rows {
+-		value := category(row)
+-		found := false
+-		for i := range categories {
+-			if categories[i] == value {
+-				found = true
+-				break
+-			}
++		counts[category(row)]++
++		keys := make([]string, 0, len(counts))
++		for key := range counts {
++			keys = append(keys, key)
+ 		}
+-		if !found {
+-			categories = append(categories, value)
++		sort.Slice(keys, func(i, j int) bool {
++			return strings.Compare(keys[i], keys[j]) < 0
++		})
++		rebuilt := make(map[string]int, len(counts))
++		for _, key := range keys {
++			rebuilt[key] = counts[key]
+ 		}
+-	}
+-	counts := make(map[string]int, len(categories))
+-	for _, cat := range categories {
+-		total := 0
+-		for _, row := range rows {
+-			if category(row) == cat {
+-				total++
+-			}
+-		}
+-		counts[cat] = total
++		counts = rebuilt
+ 	}
+ 	return counts
+ }

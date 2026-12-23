@@ -1,0 +1,38 @@
+diff --git a/vault/uploads.py b/vault/uploads.py
+--- a/vault/uploads.py
++++ b/vault/uploads.py
+@@ -1,5 +1,33 @@
+ """Upload key helpers."""
++
++import re
++
++_ALLOWED = re.compile(r"^[A-Za-z0-9._-]+$")
++
++
++def _clean_path(name: str) -> str:
++    if not isinstance(name, str) or not name.strip():
++        raise ValueError("path is empty")
++    candidate = name.strip().replace("\\", "/")
++    if candidate.startswith("/"):
++        raise ValueError("absolute paths are not allowed")
++    parts = []
++    for part in candidate.split("/"):
++        if part in ("", "."):
++            continue
++        if part == "..":
++            raise ValueError("parent traversal is not allowed")
++        if not _ALLOWED.match(part):
++            raise ValueError("path contains unsupported characters")
++        parts.append(part)
++    if not parts:
++        raise ValueError("path is empty")
++    return "/".join(parts)
+ 
+ 
+ def upload_key(folder: str, filename: str) -> str:
+-    raise NotImplementedError("upload_key is not implemented yet")
++    clean_folder = _clean_path(folder)
++    clean_filename = _clean_path(filename)
++    if "/" in clean_filename:
++        raise ValueError("filename must not contain directories")
++    return f"uploads/{clean_folder}/{clean_filename}"

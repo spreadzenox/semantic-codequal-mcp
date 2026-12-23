@@ -1,0 +1,24 @@
+diff --git a/app/search.py b/app/search.py
+--- a/app/search.py
++++ b/app/search.py
+@@ -1,5 +1,19 @@
+ """Customer search helpers."""
+ 
+ 
++def _like_pattern(term: str) -> str:
++    if not isinstance(term, str):
++        raise ValueError("term must be a string")
++    cleaned = term.strip()
++    if not cleaned:
++        raise ValueError("term is empty")
++    escaped = []
++    for char in cleaned:
++        if char in ("\\", "%", "_"):
++            escaped.append("\\")
++        escaped.append(char)
++    return "%" + "".join(escaped) + "%"
++
++
+ def customer_search_pattern(term: str) -> str:
+-    raise NotImplementedError("customer_search_pattern is not implemented yet")
++    return _like_pattern(term)

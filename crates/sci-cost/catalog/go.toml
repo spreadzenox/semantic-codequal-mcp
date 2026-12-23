@@ -1,0 +1,238 @@
+schema = 3
+language = "go"
+package = "go"
+versions = ">=1.22.0,<2.0.0"
+
+[[entry]]
+id = "go.append.amortized"
+symbol = "builtin.append"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://pkg.go.dev/builtin#append"
+preconditions = ["target_exact", "exact_type(arg0,slice)", "flag(amortized,true)", "flag(realloc_required,false)"]
+kind = "estimate"
+result = "view"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "8*(n+1)"
+alloc_volume_bytes = "8"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.append.realloc"
+symbol = "builtin.append"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://pkg.go.dev/builtin#append"
+preconditions = ["target_exact", "exact_type(arg0,slice)", "flag(amortized,false)", "flag(realloc_required,true)"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "16*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.copy"
+symbol = "builtin.copy"
+receiver = "-"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://pkg.go.dev/builtin#copy"
+preconditions = ["target_exact", "exact_type(arg0,slice)", "exact_type(arg1,slice)", "le(n,1000000)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "8*n"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.make.slice"
+symbol = "builtin.make"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://pkg.go.dev/builtin#make"
+preconditions = ["target_exact", "exact_type(arg0,int)", "le(n,1000000)", "flag(element_type_known,true)"]
+kind = "upper"
+result = "materialized"
+retained = "8*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "8*n"
+alloc_volume_bytes = "8*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.make.map"
+symbol = "builtin.make"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://pkg.go.dev/builtin#make"
+preconditions = ["target_exact", "exact_type(arg0,int)", "le(n,1000000)", "flag(element_type_known,true)"]
+kind = "estimate"
+result = "materialized"
+retained = "32*n"
+[entry.cost]
+cpu_ops = "n"
+peak_ram_bytes = "32*n"
+alloc_volume_bytes = "32*n"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.map.lookup"
+symbol = "map.index"
+receiver = "map"
+bind = { n = "len(arg0)" }
+source = "https://go.dev/ref/spec#Map_types"
+preconditions = ["target_exact", "exact_type(arg0,map)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.map.insert"
+symbol = "map.assign"
+receiver = "map"
+bind = { n = "len(arg0)" }
+source = "https://go.dev/ref/spec#Map_types"
+preconditions = ["target_exact", "exact_type(arg0,map)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "32*(n+1)"
+alloc_volume_bytes = "16"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.map.delete"
+symbol = "builtin.delete"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://pkg.go.dev/builtin#delete"
+preconditions = ["target_exact", "exact_type(arg0,map)", "flag(hash_collision,false)", "le(n,1000000)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "32*n"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.strings.builder.write_string"
+symbol = "strings.Builder.WriteString"
+receiver = "strings.Builder"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://pkg.go.dev/strings#Builder.WriteString"
+preconditions = ["target_exact", "exact_type(arg0,strings.Builder)", "exact_type(arg1,string)", "flag(amortized,true)"]
+kind = "estimate"
+result = "effect"
+retained = "n+m"
+[entry.cost]
+cpu_ops = "m"
+peak_ram_bytes = "2*(n+m)"
+alloc_volume_bytes = "m"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.strings.join"
+symbol = "strings.Join"
+receiver = "-"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://pkg.go.dev/strings#Join"
+preconditions = ["target_exact", "exact_type(arg0,slice)", "exact_type(arg1,string)", "bounded_payload"]
+kind = "upper"
+result = "materialized"
+retained = "n+m"
+[entry.cost]
+cpu_ops = "n+m"
+peak_ram_bytes = "2*(n+m)"
+alloc_volume_bytes = "n+m"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.string.concat"
+symbol = "string.add"
+receiver = "string"
+bind = { n = "len(arg0)", m = "len(arg1)" }
+source = "https://go.dev/ref/spec#String_concatenation"
+preconditions = ["target_exact", "exact_type(arg0,string)", "exact_type(arg1,string)", "le(n,1000000)"]
+kind = "upper"
+result = "materialized"
+retained = "n+m"
+[entry.cost]
+cpu_ops = "n+m"
+peak_ram_bytes = "2*(n+m)"
+alloc_volume_bytes = "n+m"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.slices.sort"
+symbol = "slices.Sort"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://pkg.go.dev/slices#Sort"
+preconditions = ["target_exact", "exact_type(arg0,slice)", "pure_callback", "flag(ordered,true)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n*log2(max(2,n))"
+peak_ram_bytes = "8*log2(max(2,n))"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"
+
+[[entry]]
+id = "go.sort.slice"
+symbol = "sort.Slice"
+receiver = "-"
+bind = { n = "len(arg0)" }
+source = "https://pkg.go.dev/sort#Slice"
+preconditions = ["target_exact", "exact_type(arg0,slice)", "pure_callback"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "n*log2(max(2,n))"
+peak_ram_bytes = "8*log2(max(2,n))"
+alloc_volume_bytes = "0"
+db_roundtrips = "0"
+http_roundtrips = "0"
+sql_rows_scanned = "0"

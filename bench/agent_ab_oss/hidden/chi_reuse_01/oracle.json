@@ -1,0 +1,11 @@
+{
+  "helper_end_line": 358,
+  "helper_file": "middleware/compress.go",
+  "helper_name": "parseEncodingWeight",
+  "helper_start_line": 338,
+  "min_shingle_overlap": 0.25,
+  "reuse_patterns": [
+    "parseEncodingWeight"
+  ],
+  "target_file": "middleware/qvalue_check.go"
+}

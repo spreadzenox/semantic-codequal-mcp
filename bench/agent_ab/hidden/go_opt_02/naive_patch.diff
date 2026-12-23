@@ -1,0 +1,36 @@
+diff --git a/indexer.go b/indexer.go
+--- a/indexer.go
++++ b/indexer.go
+@@ -1,4 +1,6 @@
+ package recordindex
++
++import "sort"
+ 
+ type Row struct {
+ 	ID   int
+@@ -8,14 +10,18 @@
+ // IndexRows maps id(row) to the last row with that id.
+ func IndexRows(rows []Row, id func(Row) int) map[int]Row {
+ 	result := make(map[int]Row, len(rows))
+-	for i := range rows {
+-		last := rows[i]
+-		for j := i + 1; j < len(rows); j++ {
+-			if id(rows[j]) == id(rows[i]) {
+-				last = rows[j]
+-			}
++	for _, row := range rows {
++		result[id(row)] = row
++		keys := make([]int, 0, len(result))
++		for key := range result {
++			keys = append(keys, key)
+ 		}
+-		result[id(rows[i])] = last
++		sort.Ints(keys)
++		rebuilt := make(map[int]Row, len(result))
++		for _, key := range keys {
++			rebuilt[key] = result[key]
++		}
++		result = rebuilt
+ 	}
+ 	return result
+ }

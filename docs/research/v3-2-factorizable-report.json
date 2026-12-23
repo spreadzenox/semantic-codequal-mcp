@@ -1,0 +1,445 @@
+{
+  "abstentions": {
+    "candidates": 0,
+    "diffs": 0,
+    "total": 0
+  },
+  "candidate_counts": {
+    "abstentions": 0,
+    "expected_negatives": 257,
+    "expected_positives": 110,
+    "fn": 55,
+    "fp": 0,
+    "n": 367,
+    "predicted_positives": 55,
+    "tn": 257,
+    "tp": 55
+  },
+  "cold_check_diff": {
+    "count": 0,
+    "max_ms": null,
+    "p50_ms": null,
+    "p95_ms": null,
+    "timeouts": 0
+  },
+  "gate": {
+    "checks": [
+      {
+        "detail": "precision=1.000000 threshold=0.95",
+        "name": "precision_ge_95pct",
+        "passed": true
+      },
+      {
+        "detail": "false_blocks=0 allowed=0",
+        "name": "zero_false_blocks",
+        "passed": true
+      },
+      {
+        "detail": "warm_p95_ms=121.41243970000001 budget_ms=300.0",
+        "name": "warm_check_diff_p95_lt_300ms",
+        "passed": true
+      },
+      {
+        "detail": "warm_timeouts=0",
+        "name": "warm_timeouts_zero",
+        "passed": true
+      }
+    ],
+    "failures": [],
+    "thresholds": {
+      "false_blocks": 0,
+      "precision": 0.95,
+      "warm_p95_ms": 300.0
+    }
+  },
+  "intervals": {
+    "component": {
+      "false_block_rate": {
+        "ci": [
+          0.0,
+          0.0
+        ],
+        "components": 12,
+        "confidence": 0.95,
+        "point": 0.0,
+        "resamples": 2000,
+        "seed": 71605,
+        "valid_resamples": 2000
+      },
+      "precision": {
+        "ci": [
+          1.0,
+          1.0
+        ],
+        "components": 12,
+        "confidence": 0.95,
+        "point": 1.0,
+        "resamples": 2000,
+        "seed": 71603,
+        "valid_resamples": 2000
+      },
+      "recall": {
+        "ci": [
+          0.42201834862385323,
+          0.5803571428571429
+        ],
+        "components": 12,
+        "confidence": 0.95,
+        "point": 0.5,
+        "resamples": 2000,
+        "seed": 71604,
+        "valid_resamples": 2000
+      },
+      "resamples": 2000,
+      "seed": 71602,
+      "unit": "component"
+    },
+    "confidence": 0.95,
+    "wilson": {
+      "false_block_rate": [
+        0.0,
+        0.0038267584855551234
+      ],
+      "positive_diff_recall": [
+        0.18109821656809566,
+        0.33441136664125615
+      ],
+      "precision": [
+        0.9347150988829137,
+        1.0
+      ],
+      "recall": [
+        0.4081523880302757,
+        0.5918476119697244
+      ]
+    }
+  },
+  "negative_diffs": {
+    "abstentions": 0,
+    "false_block_rate": 0.0,
+    "false_blocks": 0,
+    "n": 1000
+  },
+  "passed": true,
+  "per_project": {
+    "project-01": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 4,
+        "fp": 0,
+        "n": 30,
+        "precision": 1.0,
+        "predicted_positives": 5,
+        "recall": 0.5555555555555556,
+        "tn": 21,
+        "tp": 5
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 83
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 0,
+        "n": 10,
+        "recall": 0.0
+      }
+    },
+    "project-02": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 6,
+        "fp": 0,
+        "n": 31,
+        "precision": 1.0,
+        "predicted_positives": 4,
+        "recall": 0.4,
+        "tn": 21,
+        "tp": 4
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 84
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 0,
+        "n": 10,
+        "recall": 0.0
+      }
+    },
+    "project-03": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 4,
+        "fp": 0,
+        "n": 31,
+        "precision": 1.0,
+        "predicted_positives": 6,
+        "recall": 0.6,
+        "tn": 21,
+        "tp": 6
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 84
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 0,
+        "n": 10,
+        "recall": 0.0
+      }
+    },
+    "project-04": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 6,
+        "fp": 0,
+        "n": 31,
+        "precision": 1.0,
+        "predicted_positives": 3,
+        "recall": 0.3333333333333333,
+        "tn": 22,
+        "tp": 3
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 84
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 10,
+        "n": 10,
+        "recall": 1.0
+      }
+    },
+    "project-05": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 3,
+        "fp": 0,
+        "n": 31,
+        "precision": 1.0,
+        "predicted_positives": 6,
+        "recall": 0.6666666666666666,
+        "tn": 22,
+        "tp": 6
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 84
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 0,
+        "n": 10,
+        "recall": 0.0
+      }
+    },
+    "project-06": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 6,
+        "fp": 0,
+        "n": 31,
+        "precision": 1.0,
+        "predicted_positives": 3,
+        "recall": 0.3333333333333333,
+        "tn": 22,
+        "tp": 3
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 83
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 0,
+        "n": 10,
+        "recall": 0.0
+      }
+    },
+    "project-07": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 3,
+        "fp": 0,
+        "n": 31,
+        "precision": 1.0,
+        "predicted_positives": 6,
+        "recall": 0.6666666666666666,
+        "tn": 22,
+        "tp": 6
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 83
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 0,
+        "n": 10,
+        "recall": 0.0
+      }
+    },
+    "project-08": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 6,
+        "fp": 0,
+        "n": 31,
+        "precision": 1.0,
+        "predicted_positives": 3,
+        "recall": 0.3333333333333333,
+        "tn": 22,
+        "tp": 3
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 83
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 10,
+        "n": 10,
+        "recall": 1.0
+      }
+    },
+    "project-09": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 3,
+        "fp": 0,
+        "n": 30,
+        "precision": 1.0,
+        "predicted_positives": 6,
+        "recall": 0.6666666666666666,
+        "tn": 21,
+        "tp": 6
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 83
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 0,
+        "n": 10,
+        "recall": 0.0
+      }
+    },
+    "project-10": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 6,
+        "fp": 0,
+        "n": 30,
+        "precision": 1.0,
+        "predicted_positives": 3,
+        "recall": 0.3333333333333333,
+        "tn": 21,
+        "tp": 3
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 83
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 0,
+        "n": 10,
+        "recall": 0.0
+      }
+    },
+    "project-11": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 3,
+        "fp": 0,
+        "n": 30,
+        "precision": 1.0,
+        "predicted_positives": 6,
+        "recall": 0.6666666666666666,
+        "tn": 21,
+        "tp": 6
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 83
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 0,
+        "n": 10,
+        "recall": 0.0
+      }
+    },
+    "project-12": {
+      "candidates": {
+        "abstentions": 0,
+        "fn": 5,
+        "fp": 0,
+        "n": 30,
+        "precision": 1.0,
+        "predicted_positives": 4,
+        "recall": 0.4444444444444444,
+        "tn": 21,
+        "tp": 4
+      },
+      "negative_diffs": {
+        "abstentions": 0,
+        "false_blocks": 0,
+        "n": 83
+      },
+      "positive_diffs": {
+        "abstentions": 0,
+        "blocked": 10,
+        "n": 10,
+        "recall": 1.0
+      }
+    }
+  },
+  "positive_diffs": {
+    "abstentions": 0,
+    "blocked": 30,
+    "n": 120,
+    "recall": 0.25
+  },
+  "precision": 1.0,
+  "recall": 0.5,
+  "schema": "sci-v3-factor-eval-v1",
+  "seal": {
+    "files": {
+      "candidates.jsonl.gz": "918c46def0689e3de508cebfa0efaa66d0fdb82e497d5063bdacabc5d7b6804c",
+      "negative_diffs.jsonl.gz": "fc984ae0a6d0945a4bc6c0d3da8bd44b9a714ac92dcd76779f004a803c4a2a25",
+      "positive_diffs.jsonl.gz": "173c7750ef649a5df57bcfd6be21b96ffbfbd9614fca174213bcd3080b1079f7"
+    },
+    "schema": "sci-v3-factor-bench-v1",
+    "verified": true
+  },
+  "timeouts": {
+    "cold": 0,
+    "total": 0,
+    "warm": 0
+  },
+  "warm_check_diff": {
+    "budget_ms": 300.0,
+    "count": 1120,
+    "max_ms": 699.171535,
+    "p50_ms": 56.480498,
+    "p95_ms": 121.41243970000001,
+    "timeouts": 0
+  }
+}

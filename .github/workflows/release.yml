@@ -1,0 +1,68 @@
+# Builds the sci binaries when a version tag is pushed and attaches them to a draft
+# release, with one MCP bundle (.mcpb) per target and the `server.json` of the
+# official MCP registry. Nothing runs on ordinary pushes. The model archives are built locally with
+# release/v3.2/package_models.py and uploaded to the same release by hand: they come
+# from the training campaign, not from this repository.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: macos-15, target: aarch64-apple-darwin }
+          - { os: macos-15-intel, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          rustup show
+          cargo build --locked --release -p sci-cli --features ml --target ${{ matrix.target }}
+      - name: Package
+        run: |
+          mkdir dist
+          cp target/${{ matrix.target }}/release/sci LICENSE-MIT LICENSE-APACHE dist/
+          tar -C dist -czf sci-${{ matrix.target }}.tar.gz sci LICENSE-MIT LICENSE-APACHE
+          python3 release/v3.2/package_mcpb.py bundle --target ${{ matrix.target }} --binary dist/sci --out .
+      - name: Smoke test
+        # The binary that will be attached runs here once: it indexes this repository.
+        run: |
+          dist/sci --version
+          dist/sci index
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sci-${{ matrix.target }}
+          path: |
+            sci-${{ matrix.target }}.tar.gz
+            sci-${{ matrix.target }}.mcpb
+
+  release:
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Checksums and registry entry
+        run: |
+          sha256sum sci-*.tar.gz sci-*.mcpb > SHA256SUMS
+          python3 release/v3.2/package_mcpb.py registry --bundles . --out server.json
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --draft \
+            --title "sci ${GITHUB_REF_NAME}" --notes "See docs/DEPTH.md and the README." \
+            sci-*.tar.gz sci-*.mcpb server.json SHA256SUMS

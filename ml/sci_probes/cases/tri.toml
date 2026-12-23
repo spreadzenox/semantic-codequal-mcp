@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Sorting: default order, stability on equal keys, comparators, mutation vs copy.
+family = "tri"
+domain = "int64 lists with duplicates and multi-digit/negative values, binary64 lists with NaN, BMP strings"
+
+[[case]]
+id = "ints-single-digit"
+op = "sort_ints"
+args = ["L:3,1,2"]
+
+[[case]]
+id = "ints-multi-digit"
+op = "sort_ints"
+args = ["L:10,9,1,2,100,-1"]
+tags = ["explicit-numeric-comparator"]
+
+[[case]]
+id = "stable-distinct"
+op = "sort_stable"
+args = ["L:5,3,9,1"]
+
+[[case]]
+id = "stable-small-dups"
+op = "sort_stable"
+args = ["L:1,0,1,0"]
+tags = ["distinct-sort-keys"]
+
+[[case]]
+id = "stable-large-dups"
+op = "sort_stable"
+args = ["L:2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2,0,1,2"]
+tags = ["distinct-sort-keys"]
+
+[[case]]
+id = "inplace"
+op = "sort_inplace"
+args = ["L:3,1,2"]
+
+[[case]]
+id = "copy"
+op = "sort_copy"
+args = ["L:3,1,2"]
+
+[[case]]
+id = "floats-no-nan"
+op = "sort_floats"
+args = ["D:3.0,-1.5,2.0"]
+
+[[case]]
+id = "floats-nan"
+op = "sort_floats"
+args = ["D:3.0,nan,1.0,2.0"]
+tags = ["no-nan"]
+
+[[case]]
+id = "strings-case"
+op = "sort_strings"
+args = ["S:b|B|a|A|\u00e9"]

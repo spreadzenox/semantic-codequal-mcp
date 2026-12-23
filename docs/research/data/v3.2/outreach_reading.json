@@ -1,0 +1,23 @@
+{
+ "how": "At most three findings per kind and per repository, in code that ships, each read with its code and checked in the repository when it looked real. Kept: what a maintainer would agree with in a minute. The verdicts and reasons quote the code read and are not published.",
+ "repositories": 50,
+ "repositories_with_findings": 48,
+ "python_lines": 3141286,
+ "read": 324,
+ "kept": 48,
+ "messages": 28,
+ "kinds": {
+  "duplicated": {
+   "read": 96,
+   "kept": 38
+  },
+  "probable": {
+   "read": 126,
+   "kept": 10
+  },
+  "costly": {
+   "read": 102,
+   "kept": 0
+  }
+ }
+}

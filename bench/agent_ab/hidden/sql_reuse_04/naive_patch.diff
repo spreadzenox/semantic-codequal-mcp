@@ -1,0 +1,33 @@
+diff --git a/app/imports.py b/app/imports.py
+--- a/app/imports.py
++++ b/app/imports.py
+@@ -1,5 +1,28 @@
+ """Payment import helpers."""
+ 
+ 
++def _parse_price(raw):
++    if not isinstance(raw, str):
++        raise ValueError("amount must be a string")
++    text = raw.strip().replace(",", "")
++    if not text:
++        raise ValueError("amount is empty")
++    negative = text.startswith("-")
++    if negative:
++        text = text[1:]
++    if "." in text:
++        whole_text, frac_text = text.split(".", 1)
++    else:
++        whole_text, frac_text = text, ""
++    if len(frac_text) > 2 or not whole_text.isdigit() or (frac_text and not frac_text.isdigit()):
++        raise ValueError("invalid decimal amount")
++    frac_text = (frac_text + "00")[:2]
++    total = int(whole_text) * 100 + int(frac_text)
++    return -total if negative else total
++
++
+ def parse_import_price(raw):
+-    raise NotImplementedError("parse_import_price is not implemented yet")
++    value = _parse_price(raw)
++    if value < 0:
++        raise ValueError("price must be non-negative")
++    return value

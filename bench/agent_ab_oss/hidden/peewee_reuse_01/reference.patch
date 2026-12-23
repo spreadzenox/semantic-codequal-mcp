@@ -1,0 +1,12 @@
+diff --git a/playhouse/report_fmt.py b/playhouse/report_fmt.py
+new file mode 100644
+--- /dev/null
++++ b/playhouse/report_fmt.py
+@@ -0,0 +1,7 @@
++from __future__ import annotations
++
++from playhouse.sqlite_udf import human_delta
++
++
++def format_elapsed(seconds: int, separator: str = ", ") -> str:
++    return human_delta(seconds, glue=separator)

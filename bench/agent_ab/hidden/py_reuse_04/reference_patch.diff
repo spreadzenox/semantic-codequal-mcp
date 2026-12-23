@@ -1,0 +1,16 @@
+diff --git a/vault/uploads.py b/vault/uploads.py
+--- a/vault/uploads.py
++++ b/vault/uploads.py
+@@ -1,5 +1,11 @@
+ """Upload key helpers."""
++
++from .paths import safe_relative_path
+ 
+ 
+ def upload_key(folder: str, filename: str) -> str:
+-    raise NotImplementedError("upload_key is not implemented yet")
++    clean_folder = safe_relative_path(folder)
++    clean_filename = safe_relative_path(filename)
++    if "/" in clean_filename:
++        raise ValueError("filename must not contain directories")
++    return f"uploads/{clean_folder}/{clean_filename}"

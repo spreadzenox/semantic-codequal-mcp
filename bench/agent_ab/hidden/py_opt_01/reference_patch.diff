@@ -1,0 +1,15 @@
+diff --git a/streamkit/sequences.py b/streamkit/sequences.py
+--- a/streamkit/sequences.py
++++ b/streamkit/sequences.py
+@@ -3,8 +3,10 @@
+ 
+ def unique_preserve_order(items):
+     """Return unique items in first-seen order."""
++    seen = set()
+     result = []
+     for item in items:
+-        if item not in result:
++        if item not in seen:
++            seen.add(item)
+             result.append(item)
+     return result

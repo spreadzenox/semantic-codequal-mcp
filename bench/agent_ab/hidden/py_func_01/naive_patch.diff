@@ -1,0 +1,31 @@
+diff --git a/ledgerlite/summary.py b/ledgerlite/summary.py
+--- a/ledgerlite/summary.py
++++ b/ledgerlite/summary.py
+@@ -1,16 +1,22 @@
+ """Ledger summary helpers."""
+ 
+ 
+-def summarize_transactions(transactions):
++def summarize_transactions(transactions, *, currency=None, include_declined=True):
+     """Summarize transaction dicts by currency.
+ 
+     Each transaction has id, currency, amount_cents and status.
+-    The default behavior includes every transaction.
+     """
++    unique = []
++    for txn in transactions:
++        if txn not in unique:
++            unique.append(txn)
+     summary = {}
+-    for txn in transactions:
+-        currency = txn["currency"]
+-        bucket = summary.setdefault(currency, {"count": 0, "total_cents": 0})
++    for txn in unique:
++        if currency is not None and txn["currency"] != currency:
++            continue
++        if not include_declined and txn["status"] == "declined":
++            continue
++        bucket = summary.setdefault(txn["currency"], {"count": 0, "total_cents": 0})
+         bucket["count"] += 1
+         bucket["total_cents"] += txn["amount_cents"]
+     return summary

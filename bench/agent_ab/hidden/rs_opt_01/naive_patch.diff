@@ -1,0 +1,41 @@
+diff --git a/src/dedupe.rs b/src/dedupe.rs
+--- a/src/dedupe.rs
++++ b/src/dedupe.rs
+@@ -1,3 +1,5 @@
++use std::collections::HashSet;
++
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct Item {
+     pub id: u32,
+@@ -5,18 +7,19 @@
+ }
+ 
+ pub fn unique_by<'a, F: Fn(&Item) -> u32>(items: &'a [Item], key: F) -> Vec<&'a Item> {
+-    let mut result: Vec<&'a Item> = Vec::new();
+-    for item in items {
+-        let mut duplicate = false;
+-        for existing in &result {
+-            if key(item) == key(existing) {
+-                duplicate = true;
+-                break;
+-            }
+-        }
+-        if !duplicate {
+-            result.push(item);
++    let mut seen: HashSet<u32> = HashSet::new();
++    let mut entries: Vec<(usize, &'a Item)> = Vec::new();
++    for (index, item) in items.iter().enumerate() {
++        let id = key(item);
++        if seen.insert(id) {
++            entries.push((index, item));
++            entries.sort_by(|left, right| {
++                let lk = left.0.wrapping_mul(2654435761) % 1_000_003;
++                let rk = right.0.wrapping_mul(2654435761) % 1_000_003;
++                lk.cmp(&rk)
++            });
++            entries.sort_by_key(|entry| entry.0);
+         }
+     }
+-    result
++    entries.into_iter().map(|(_, item)| item).collect()
+ }

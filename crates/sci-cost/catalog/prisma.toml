@@ -1,0 +1,148 @@
+schema = 3
+language = "typescript"
+package = "prisma"
+versions = ">=5.0.0,<7.0.0"
+
+[[entry]]
+id = "prisma.findMany"
+symbol = "prisma.model.findMany"
+receiver = "PrismaClient"
+bind = { r = "result_rows", w = "width(arg0)" }
+source = "https://www.prisma.io/docs/orm/reference/prisma-client-reference#findmany"
+preconditions = ["target_exact", "exact_type(arg0,PrismaClient)", "flag(pool_warm,true)", "bounded_payload"]
+kind = "estimate"
+result = "materialized"
+retained = "r*w"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "2*r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "prisma.findUnique"
+symbol = "prisma.model.findUnique"
+receiver = "PrismaClient"
+bind = { w = "width(arg0)" }
+source = "https://www.prisma.io/docs/orm/reference/prisma-client-reference#findunique"
+preconditions = ["target_exact", "exact_type(arg0,PrismaClient)", "flag(pool_warm,true)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "w"
+alloc_volume_bytes = "w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "1"
+
+[[entry]]
+id = "prisma.findFirst"
+symbol = "prisma.model.findFirst"
+receiver = "PrismaClient"
+bind = { w = "width(arg0)" }
+source = "https://www.prisma.io/docs/orm/reference/prisma-client-reference#findfirst"
+preconditions = ["target_exact", "exact_type(arg0,PrismaClient)", "flag(pool_warm,true)"]
+kind = "upper"
+result = "scalar"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "w"
+alloc_volume_bytes = "w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "1"
+
+[[entry]]
+id = "prisma.create"
+symbol = "prisma.model.create"
+receiver = "PrismaClient"
+bind = { w = "width(arg0)" }
+source = "https://www.prisma.io/docs/orm/reference/prisma-client-reference#create"
+preconditions = ["target_exact", "exact_type(arg0,PrismaClient)", "flag(pool_warm,true)"]
+kind = "upper"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "w"
+alloc_volume_bytes = "w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "1"
+
+[[entry]]
+id = "prisma.createMany"
+symbol = "prisma.model.createMany"
+receiver = "PrismaClient"
+bind = { r = "rows(arg0)", w = "width(arg0)" }
+source = "https://www.prisma.io/docs/orm/reference/prisma-client-reference#createmany"
+preconditions = ["target_exact", "exact_type(arg0,PrismaClient)", "flag(skip_duplicates,false)", "bounded_payload"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "r*w"
+peak_ram_bytes = "r*w"
+alloc_volume_bytes = "r*w"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"
+
+[[entry]]
+id = "prisma.update"
+symbol = "prisma.model.update"
+receiver = "PrismaClient"
+bind = { w = "width(arg0)" }
+source = "https://www.prisma.io/docs/orm/reference/prisma-client-reference#update"
+preconditions = ["target_exact", "exact_type(arg0,PrismaClient)", "flag(pool_warm,true)"]
+kind = "estimate"
+result = "effect"
+retained = "0"
+[entry.cost]
+cpu_ops = "1"
+peak_ram_bytes = "w"
+alloc_volume_bytes = "w"
+db_roundtrips = "2"
+http_roundtrips = "0"
+sql_rows_scanned = "2"
+
+[[entry]]
+id = "prisma.include.query_n_plus_one"
+symbol = "prisma.model.findMany"
+receiver = "PrismaClient"
+bind = { r = "result_rows" }
+source = "https://www.prisma.io/docs/orm/orm-client/relation-queries#relation-load-strategies"
+preconditions = ["target_exact", "exact_type(arg0,PrismaClient)", "flag(include_nested,true)", "flag(join_strategy,false)", "flag(batched,false)"]
+kind = "upper"
+result = "materialized"
+retained = "0"
+[entry.cost]
+cpu_ops = "r"
+peak_ram_bytes = "0"
+alloc_volume_bytes = "0"
+db_roundtrips = "r+1"
+http_roundtrips = "0"
+sql_rows_scanned = "r+1"
+
+[[entry]]
+id = "prisma.select.nested"
+symbol = "prisma.model.findMany"
+receiver = "PrismaClient"
+bind = { r = "result_rows", c = "cols(arg0)" }
+source = "https://www.prisma.io/docs/orm/reference/prisma-client-reference#select"
+preconditions = ["target_exact", "exact_type(arg0,PrismaClient)", "flag(select_nested,true)", "flag(join_strategy,true)", "bounded_payload"]
+kind = "estimate"
+result = "materialized"
+retained = "r*c*8"
+[entry.cost]
+cpu_ops = "r*c"
+peak_ram_bytes = "2*r*c*8"
+alloc_volume_bytes = "r*c*8"
+db_roundtrips = "1"
+http_roundtrips = "0"
+sql_rows_scanned = "r"

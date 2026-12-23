@@ -1,0 +1,14 @@
+diff --git a/serde_core/src/private/alloc_hint.rs b/serde_core/src/private/alloc_hint.rs
+new file mode 100644
+--- /dev/null
++++ b/serde_core/src/private/alloc_hint.rs
+@@ -0,0 +1,9 @@
++pub fn safe_vec_capacity<T>(hint: Option<usize>) -> usize {
++    const LIMIT_BYTES: usize = 1024 * 1024;
++    let elem = core::mem::size_of::<T>();
++    if elem == 0 {
++        0
++    } else {
++        core::cmp::min(hint.unwrap_or(0), LIMIT_BYTES / elem)
++    }
++}

@@ -1,0 +1,86 @@
+{
+ "depths": {
+  "0": {
+   "find_duplicates": [
+    {
+     "candidate_pairs": null,
+     "complete": null,
+     "peak_rss_mb": 2581.296875,
+     "scored_pairs": null,
+     "seconds": 19.335238952189684,
+     "verdict": "UNKNOWN"
+    },
+    {
+     "candidate_pairs": null,
+     "complete": null,
+     "peak_rss_mb": 1424.7734375,
+     "scored_pairs": null,
+     "seconds": 7.349197585135698,
+     "verdict": "UNKNOWN"
+    }
+   ],
+   "index": {
+    "calls": 1,
+    "complete": true,
+    "peak_rss_mb": 710.671875,
+    "seconds": 19.616675801575184
+   }
+  },
+  "1": {
+   "find_duplicates": [
+    {
+     "candidate_pairs": 1313,
+     "complete": false,
+     "peak_rss_mb": 2637.68359375,
+     "scored_pairs": 1144,
+     "seconds": 54.53903702646494,
+     "verdict": "UNKNOWN"
+    },
+    {
+     "candidate_pairs": 1313,
+     "complete": true,
+     "peak_rss_mb": 2377.9921875,
+     "scored_pairs": 1313,
+     "seconds": 48.16032658237964,
+     "verdict": "UNKNOWN"
+    }
+   ],
+   "index": {
+    "calls": 1,
+    "complete": true,
+    "peak_rss_mb": 716.0078125,
+    "seconds": 19.76340667437762
+   }
+  },
+  "2": {
+   "find_duplicates": [
+    {
+     "candidate_pairs": 7230,
+     "complete": false,
+     "peak_rss_mb": 4163.3359375,
+     "scored_pairs": 1824,
+     "seconds": 554.1855930136517,
+     "verdict": "UNKNOWN"
+    },
+    {
+     "candidate_pairs": 7230,
+     "complete": false,
+     "peak_rss_mb": 4057.91796875,
+     "scored_pairs": 2448,
+     "seconds": 544.5966604249552,
+     "verdict": "UNKNOWN"
+    }
+   ],
+   "index": {
+    "calls": 2,
+    "complete": true,
+    "peak_rss_mb": 2192.8125,
+    "seconds": 760.4947532080114
+   }
+  }
+ },
+ "python_lines": 170409,
+ "repo": "sqlglot",
+ "sci": "~/.cache/sci-depth-eval/sci-final",
+ "sci_sha256": "03d307ea88fc492852abacc5e4fef3eac089787f5b8281e0cc9541dfb7bac72a"
+}

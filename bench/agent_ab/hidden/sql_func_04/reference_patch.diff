@@ -1,0 +1,25 @@
+diff --git a/catalogdb/products.py b/catalogdb/products.py
+--- a/catalogdb/products.py
++++ b/catalogdb/products.py
+@@ -1,7 +1,20 @@
+ """Product catalog queries."""
+ 
+ 
+-def list_products(conn):
++def list_products(conn, *, include_category=False):
++    if include_category:
++        rows = conn.execute(
++            """
++            SELECT p.id, p.sku, p.name, c.name
++            FROM products AS p
++            LEFT JOIN categories AS c ON c.id = p.category_id
++            ORDER BY p.sku
++            """
++        ).fetchall()
++        return [
++            {"id": row[0], "sku": row[1], "name": row[2], "category_name": row[3]}
++            for row in rows
++        ]
+     rows = conn.execute(
+         "SELECT id, sku, name, category_id FROM products ORDER BY sku"
+     ).fetchall()

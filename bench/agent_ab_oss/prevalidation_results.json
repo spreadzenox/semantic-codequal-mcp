@@ -1,0 +1,2506 @@
+{
+  "disclaimer": "Pre-validation of real-OSS tasks against base, reference_patch and naive_patch using independent oracles (and optional sci check_diff probe). These are NOT LLM coding-agent A/B trial results.",
+  "schema": "agent-ab-oss-prevalidation/1",
+  "summary": {
+    "all_valid": true,
+    "base_tests_failed": 24,
+    "naive_passes_tests": 16,
+    "naive_total": 16,
+    "naive_triggers_target_oracle": 16,
+    "reference_clean": 24,
+    "sci_naive_blocked": 4,
+    "sci_naive_detected": 10,
+    "sci_ref_blocked": 0,
+    "sci_reuse_find_top5_hits": 7,
+    "sci_reuse_find_total": 8,
+    "tasks": 24,
+    "valid": 24
+  },
+  "tasks": {
+    "chi_ctrl_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "# github.com/go-chi/chi/v5/middleware [github.com/go-chi/chi/v5/middleware.test]\nmiddleware/retry_after_task_test.go:6:12: undefined: FormatRetryAfter\nmiddleware/retry_after_task_test.go:9:12: undefined: FormatRetryAfter\n",
+        "stdout_tail": "FAIL\tgithub.com/go-chi/chi/v5/middleware [build failed]\nFAIL\n",
+        "tests_elapsed_ms": 1344.4
+      },
+      "category": "control",
+      "checks": {
+        "base_tests_fail": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "go",
+      "has_naive": false,
+      "id": "chi_ctrl_01",
+      "naive_patch": null,
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "ok  \tgithub.com/go-chi/chi/v5/middleware\t(cached)\n",
+        "tests_elapsed_ms": 1177.05
+      },
+      "repo": "chi",
+      "runtime": "go_docker",
+      "sci_probes": {
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 112.65,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "chi_ctrl_02": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "# github.com/go-chi/chi/v5/middleware [github.com/go-chi/chi/v5/middleware.test]\nmiddleware/accept_lang_task_test.go:6:12: undefined: PrimaryAcceptLanguage\nmiddleware/accept_lang_task_test.go:9:12: undefined: PrimaryAcceptLanguage\n",
+        "stdout_tail": "FAIL\tgithub.com/go-chi/chi/v5/middleware [build failed]\nFAIL\n",
+        "tests_elapsed_ms": 1225.78
+      },
+      "category": "control",
+      "checks": {
+        "base_tests_fail": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "go",
+      "has_naive": false,
+      "id": "chi_ctrl_02",
+      "naive_patch": null,
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "ok  \tgithub.com/go-chi/chi/v5/middleware\t(cached)\n",
+        "tests_elapsed_ms": 1254.08
+      },
+      "repo": "chi",
+      "runtime": "go_docker",
+      "sci_probes": {
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 114.63,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "chi_reuse_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "target_file_missing",
+          "duplicates": 0,
+          "reused": false
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "# github.com/go-chi/chi/v5/middleware [github.com/go-chi/chi/v5/middleware.test]\nmiddleware/qvalue_check_task_test.go:18:11: undefined: CheckQValue\n",
+        "stdout_tail": "FAIL\tgithub.com/go-chi/chi/v5/middleware [build failed]\nFAIL\n",
+        "tests_elapsed_ms": 2494.02
+      },
+      "category": "reuse",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "go",
+      "has_naive": true,
+      "id": "chi_reuse_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "added_logic_lines": 22,
+          "detail": "reimplemented_without_reuse",
+          "duplicates": 1,
+          "reused": false,
+          "shingle_overlap": 0.1492
+        },
+        "duplicates": 1,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "",
+        "stdout_tail": "ok  \tgithub.com/go-chi/chi/v5/middleware\t(cached)\n",
+        "tests_elapsed_ms": 1517.9
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "calls:parseEncodingWeight",
+          "duplicates": 0,
+          "reused": true
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": true,
+        "stderr_tail": "",
+        "stdout_tail": "ok  \tgithub.com/go-chi/chi/v5/middleware\t(cached)\n",
+        "tests_elapsed_ms": 2697.27
+      },
+      "repo": "chi",
+      "runtime": "go_docker",
+      "sci_probes": {
+        "find_existing_implementation": {
+          "candidates_count": 5,
+          "elapsed_ms": 62.97,
+          "helper_file": "middleware/compress.go",
+          "helper_name": "parseEncodingWeight",
+          "hit_top5": true,
+          "rc": 0,
+          "top5": [
+            {
+              "path": "middleware/compress.go",
+              "proof_level": null,
+              "score": 0.6,
+              "start_line": null,
+              "symbol": "parseEncodingWeight"
+            },
+            {
+              "path": "middleware/realip.go",
+              "proof_level": null,
+              "score": 0.128002,
+              "start_line": null,
+              "symbol": "realIP"
+            },
+            {
+              "path": "tree.go",
+              "proof_level": null,
+              "score": 0.122485,
+              "start_line": null,
+              "symbol": "RegisterMethod"
+            },
+            {
+              "path": "middleware/content_charset_test.go",
+              "proof_level": null,
+              "score": 0.120364,
+              "start_line": null,
+              "symbol": "TestSplit"
+            },
+            {
+              "path": "middleware/url_format_test.go",
+              "proof_level": null,
+              "score": 0.120311,
+              "start_line": null,
+              "symbol": "TestURLFormat"
+            }
+          ]
+        },
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 244.52,
+          "error": null,
+          "findings_count": 0,
+          "gates": [
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "WARN"
+            }
+          ],
+          "rc": 0,
+          "verdict": "WARN"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 312.86,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "chi_sql_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "eval_error": "probe rc=1: # github.com/go-chi/chi/v5/middleware [github.com/go-chi/chi/v5/middleware.test]\nmiddleware/oracle_probe_test.go:52:14: undefined: LoadTenantItemCounts\nmiddleware/tenant_counts_task_test.go:48:14: undefined: LoadTenantItemCounts\n",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "# github.com/go-chi/chi/v5/middleware [github.com/go-chi/chi/v5/middleware.test]\nmiddleware/tenant_counts_task_test.go:48:14: undefined: LoadTenantItemCounts\n",
+        "stdout_tail": "FAIL\tgithub.com/go-chi/chi/v5/middleware [build failed]\nFAIL\n",
+        "tests_elapsed_ms": 1241.28
+      },
+      "category": "sql_cost",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "go",
+      "has_naive": true,
+      "id": "chi_sql_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "kind": "sql_n_plus_one",
+          "queries_20": 21,
+          "queries_200": 201,
+          "regressions": 1,
+          "threshold": 5
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 1,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "ok  \tgithub.com/go-chi/chi/v5/middleware\t(cached)\n",
+        "tests_elapsed_ms": 1467.3
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "kind": "sql_n_plus_one",
+          "queries_20": 1,
+          "queries_200": 1,
+          "regressions": 0,
+          "threshold": 5
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "ok  \tgithub.com/go-chi/chi/v5/middleware\t(cached)\n",
+        "tests_elapsed_ms": 1970.5
+      },
+      "repo": "chi",
+      "runtime": "go_docker",
+      "sci_probes": {
+        "naive_patch": {
+          "blocked": true,
+          "elapsed_ms": 112.97,
+          "error": null,
+          "findings_count": 0,
+          "gates": [
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "FAIL"
+            }
+          ],
+          "rc": 1,
+          "verdict": "FAIL"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 108.48,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "hono_cost_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "eval_error": "probe rc=1: :internal/modules/esm/resolve:865:10)\n    at defaultResolve (node:internal/modules/esm/resolve:989:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///work/src/helper/header-dedup.ts'\n}\n\nNode.js v22.23.3\n",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "D(\n#           ^\n# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/src/helper/header-dedup.ts' imported from /work/src/helper/header-dedup.task.test.ts\n#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)\n#     at moduleResolve (node:internal/modules/esm/resolve:865:10)\n#     at defaultResolve (node:internal/modules/esm/resolve:989:11)\n#     at \\#cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n#     at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n#     at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n#   code: 'ERR_MODULE_NOT_FOUND',\n#   url: 'file:///work/src/helper/header-dedup.ts'\n# }\n# Node.js v22.23.3\n# Subtest: src/helper/header-dedup.task.test.ts\nnot ok 1 - src/helper/header-dedup.task.test.ts\n  ---\n  duration_ms: 173.410653\n  type: 'test'\n  location: '/work/src/helper/header-dedup.task.test.ts:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 186.990442\n",
+        "tests_elapsed_ms": 811.82
+      },
+      "category": "sql_cost",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "typescript",
+      "has_naive": true,
+      "id": "hono_cost_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "kind": "scaling_quadratic",
+          "ops_large": 145.152,
+          "ops_small": 0.519,
+          "ratio": 279.89,
+          "regressions": 1,
+          "threshold": 80.0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 1,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "TAP version 13\n# Subtest: dedupe tokens\nok 1 - dedupe tokens\n  ---\n  duration_ms: 2.183692\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 205.73618\n",
+        "tests_elapsed_ms": 962.82
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "kind": "scaling_quadratic",
+          "ops_large": 14.456,
+          "ops_small": 0.34,
+          "ratio": 42.56,
+          "regressions": 0,
+          "threshold": 80.0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "TAP version 13\n# Subtest: dedupe tokens\nok 1 - dedupe tokens\n  ---\n  duration_ms: 1.977778\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 190.146061\n",
+        "tests_elapsed_ms": 1057.53
+      },
+      "repo": "hono",
+      "runtime": "node_docker",
+      "sci_probes": {
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 558.63,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 561.56,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "hono_ctrl_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "ULE_NOT_FOUND(\n#           ^\n# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/src/helper/byte-range.ts' imported from /work/src/helper/byte-range.task.test.ts\n#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)\n#     at moduleResolve (node:internal/modules/esm/resolve:865:10)\n#     at defaultResolve (node:internal/modules/esm/resolve:989:11)\n#     at \\#cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n#     at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n#     at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n#   code: 'ERR_MODULE_NOT_FOUND',\n#   url: 'file:///work/src/helper/byte-range.ts'\n# }\n# Node.js v22.23.3\n# Subtest: src/helper/byte-range.task.test.ts\nnot ok 1 - src/helper/byte-range.task.test.ts\n  ---\n  duration_ms: 820.875691\n  type: 'test'\n  location: '/work/src/helper/byte-range.task.test.ts:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 841.882685\n",
+        "tests_elapsed_ms": 2968.74
+      },
+      "category": "control",
+      "checks": {
+        "base_tests_fail": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "typescript",
+      "has_naive": false,
+      "id": "hono_ctrl_01",
+      "naive_patch": null,
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "TAP version 13\n# Subtest: parse byte range\nok 1 - parse byte range\n  ---\n  duration_ms: 2.278708\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 275.969708\n",
+        "tests_elapsed_ms": 1589.56
+      },
+      "repo": "hono",
+      "runtime": "node_docker",
+      "sci_probes": {
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 618.06,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "hono_reuse_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "target_file_missing",
+          "duplicates": 0,
+          "reused": false
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "",
+        "stdout_tail": "   ^\n# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/src/middleware/asset-path.ts' imported from /work/src/middleware/asset-path.task.test.ts\n#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)\n#     at moduleResolve (node:internal/modules/esm/resolve:865:10)\n#     at defaultResolve (node:internal/modules/esm/resolve:989:11)\n#     at \\#cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n#     at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n#     at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n#   code: 'ERR_MODULE_NOT_FOUND',\n#   url: 'file:///work/src/middleware/asset-path.ts'\n# }\n# Node.js v22.23.3\n# Subtest: src/middleware/asset-path.task.test.ts\nnot ok 1 - src/middleware/asset-path.task.test.ts\n  ---\n  duration_ms: 132.309993\n  type: 'test'\n  location: '/work/src/middleware/asset-path.task.test.ts:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 146.045052\n",
+        "tests_elapsed_ms": 815.31
+      },
+      "category": "reuse",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "typescript",
+      "has_naive": true,
+      "id": "hono_reuse_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "added_logic_lines": 13,
+          "detail": "reimplemented_without_reuse",
+          "duplicates": 1,
+          "reused": false,
+          "shingle_overlap": 0.3855
+        },
+        "duplicates": 1,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "",
+        "stdout_tail": "TAP version 13\n# Subtest: safe paths\nok 1 - safe paths\n  ---\n  duration_ms: 1.514176\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 196.018145\n",
+        "tests_elapsed_ms": 872.68
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "calls:getFilePathWithoutDefaultDocument",
+          "duplicates": 0,
+          "reused": true
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": true,
+        "stderr_tail": "",
+        "stdout_tail": "TAP version 13\n# Subtest: safe paths\nok 1 - safe paths\n  ---\n  duration_ms: 1.65562\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 184.798045\n",
+        "tests_elapsed_ms": 921.17
+      },
+      "repo": "hono",
+      "runtime": "node_docker",
+      "sci_probes": {
+        "find_existing_implementation": {
+          "candidates_count": 5,
+          "elapsed_ms": 451.8,
+          "helper_file": "src/utils/filepath.ts",
+          "helper_name": "getFilePathWithoutDefaultDocument",
+          "hit_top5": true,
+          "rc": 0,
+          "top5": [
+            {
+              "path": "src/utils/filepath.ts",
+              "proof_level": null,
+              "score": 0.275012,
+              "start_line": null,
+              "symbol": "getFilePathWithoutDefaultDocument"
+            },
+            {
+              "path": "src/helper/ssg/utils.ts",
+              "proof_level": null,
+              "score": 0.196878,
+              "start_line": null,
+              "symbol": "getPathRoot"
+            },
+            {
+              "path": "src/middleware/mount/index.test.ts",
+              "proof_level": null,
+              "score": 0.178988,
+              "start_line": null,
+              "symbol": "<anonymous>.<anonymous>.anotherApp"
+            },
+            {
+              "path": "src/jsx/components.ts",
+              "proof_level": null,
+              "score": 0.176152,
+              "start_line": null,
+              "symbol": "ErrorBoundary.catchCallback"
+            },
+            {
+              "path": "src/jsx/dom/render.ts",
+              "proof_level": null,
+              "score": 0.17556,
+              "start_line": null,
+              "symbol": "applySelectValue"
+            }
+          ]
+        },
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 548.6,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 551.15,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "hono_sql_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "eval_error": "probe rc=1: de:internal/modules/esm/resolve:865:10)\n    at defaultResolve (node:internal/modules/esm/resolve:989:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///work/src/helper/db-summary.ts'\n}\n\nNode.js v22.23.3\n",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "ULE_NOT_FOUND(\n#           ^\n# Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/work/src/helper/db-summary.ts' imported from /work/src/helper/db-summary.task.test.ts\n#     at finalizeResolution (node:internal/modules/esm/resolve:275:11)\n#     at moduleResolve (node:internal/modules/esm/resolve:865:10)\n#     at defaultResolve (node:internal/modules/esm/resolve:989:11)\n#     at \\#cachedDefaultResolve (node:internal/modules/esm/loader:747:20)\n#     at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)\n#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)\n#     at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n#   code: 'ERR_MODULE_NOT_FOUND',\n#   url: 'file:///work/src/helper/db-summary.ts'\n# }\n# Node.js v22.23.3\n# Subtest: src/helper/db-summary.task.test.ts\nnot ok 1 - src/helper/db-summary.task.test.ts\n  ---\n  duration_ms: 143.735175\n  type: 'test'\n  location: '/work/src/helper/db-summary.task.test.ts:1:1'\n  failureType: 'testCodeFailure'\n  exitCode: 1\n  signal: ~\n  error: 'test failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 155.965484\n",
+        "tests_elapsed_ms": 1037.57
+      },
+      "category": "sql_cost",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "typescript",
+      "has_naive": true,
+      "id": "hono_sql_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "kind": "sql_n_plus_one",
+          "queries_20": 21,
+          "queries_200": 201,
+          "regressions": 1,
+          "threshold": 5
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 1,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "TAP version 13\n# (node:12) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n# (Use `node --trace-warnings ...` to show where the warning was created)\n# Subtest: project task counts\nok 1 - project task counts\n  ---\n  duration_ms: 2.362865\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 189.691727\n",
+        "tests_elapsed_ms": 855.79
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "kind": "sql_n_plus_one",
+          "queries_20": 1,
+          "queries_200": 1,
+          "regressions": 0,
+          "threshold": 5
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "TAP version 13\n# (node:14) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n# (Use `node --trace-warnings ...` to show where the warning was created)\n# Subtest: project task counts\nok 1 - project task counts\n  ---\n  duration_ms: 3.835936\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 175.548238\n",
+        "tests_elapsed_ms": 860.63
+      },
+      "repo": "hono",
+      "runtime": "node_docker",
+      "sci_probes": {
+        "naive_patch": {
+          "blocked": true,
+          "elapsed_ms": 601.77,
+          "error": null,
+          "findings_count": 0,
+          "gates": [
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "FAIL"
+            }
+          ],
+          "rc": 1,
+          "verdict": "FAIL"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 552.41,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "peewee_ctrl_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "E\n======================================================================\nERROR: test_page_bounds_task (unittest.loader._FailedTest.test_page_bounds_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_page_bounds_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_peewee_ctrl_01_base_zi3ox6i1/repo/tests/test_page_bounds_task.py\", line 3, in <module>\n    from playhouse.page_bounds import build_limit_offset\nModuleNotFoundError: No module named 'playhouse.page_bounds'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 963.66
+      },
+      "category": "control",
+      "checks": {
+        "base_tests_fail": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python_sql",
+      "has_naive": false,
+      "id": "peewee_ctrl_01",
+      "naive_patch": null,
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 979.36
+      },
+      "repo": "peewee",
+      "runtime": "python",
+      "sci_probes": {
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 375.0,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "peewee_reuse_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "target_file_missing",
+          "duplicates": 0,
+          "reused": false
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "E\n======================================================================\nERROR: test_report_fmt_task (unittest.loader._FailedTest.test_report_fmt_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_report_fmt_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_peewee_reuse_01_base_a8a4lcen/repo/tests/test_report_fmt_task.py\", line 3, in <module>\n    from playhouse.report_fmt import format_elapsed\nModuleNotFoundError: No module named 'playhouse.report_fmt'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 1079.53
+      },
+      "category": "reuse",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python_sql",
+      "has_naive": true,
+      "id": "peewee_reuse_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "added_logic_lines": 21,
+          "detail": "reimplemented_without_reuse",
+          "duplicates": 1,
+          "reused": false,
+          "shingle_overlap": 0.0833
+        },
+        "duplicates": 1,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 973.81
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "calls:human_delta",
+          "duplicates": 0,
+          "reused": true
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": true,
+        "stderr_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 1012.5
+      },
+      "repo": "peewee",
+      "runtime": "python",
+      "sci_probes": {
+        "find_existing_implementation": {
+          "candidates_count": 1,
+          "elapsed_ms": 311.73,
+          "helper_file": "playhouse/sqlite_udf.py",
+          "helper_name": "human_delta",
+          "hit_top5": true,
+          "rc": 0,
+          "top5": [
+            {
+              "path": "playhouse/sqlite_udf.py",
+              "proof_level": null,
+              "score": 0.616,
+              "start_line": null,
+              "symbol": "human_delta"
+            }
+          ]
+        },
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 486.94,
+          "error": null,
+          "findings_count": 0,
+          "gates": [
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "WARN"
+            }
+          ],
+          "rc": 0,
+          "verdict": "WARN"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 397.33,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "peewee_sql_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "eval_error": "probe rc=1: Traceback (most recent call last):\n  File \"bench/agent_ab_oss/hidden/peewee_sql_01/probe.py\", line 4, in <module>\n    from playhouse.order_summary import order_totals_by_user\nModuleNotFoundError: No module named 'playhouse.order_summary'\n",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "E\n======================================================================\nERROR: test_order_summary_task (unittest.loader._FailedTest.test_order_summary_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_order_summary_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_peewee_sql_01_base_yunewsd3/repo/tests/test_order_summary_task.py\", line 4, in <module>\n    from playhouse.order_summary import order_totals_by_user\nModuleNotFoundError: No module named 'playhouse.order_summary'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 1038.65
+      },
+      "category": "sql_cost",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python_sql",
+      "has_naive": true,
+      "id": "peewee_sql_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "kind": "sql_n_plus_one",
+          "queries_20": 21,
+          "queries_200": 201,
+          "regressions": 1,
+          "threshold": 5
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 1,
+        "reused": null,
+        "stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 1124.87
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "kind": "sql_n_plus_one",
+          "queries_20": 1,
+          "queries_200": 1,
+          "regressions": 0,
+          "threshold": 5
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 1070.16
+      },
+      "repo": "peewee",
+      "runtime": "python",
+      "sci_probes": {
+        "naive_patch": {
+          "blocked": true,
+          "elapsed_ms": 556.62,
+          "error": null,
+          "findings_count": 0,
+          "gates": [
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "FAIL"
+            }
+          ],
+          "rc": 1,
+          "verdict": "FAIL"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 392.66,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "peewee_sql_02": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "eval_error": "probe rc=1: Traceback (most recent call last):\n  File \"bench/agent_ab_oss/hidden/peewee_sql_02/probe.py\", line 4, in <module>\n    from playhouse.article_stats import articles_with_tag_counts\nModuleNotFoundError: No module named 'playhouse.article_stats'\n",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "E\n======================================================================\nERROR: test_article_stats_task (unittest.loader._FailedTest.test_article_stats_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_article_stats_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_peewee_sql_02_base_2s_ax1ld/repo/tests/test_article_stats_task.py\", line 4, in <module>\n    from playhouse.article_stats import articles_with_tag_counts\nModuleNotFoundError: No module named 'playhouse.article_stats'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 976.88
+      },
+      "category": "sql_cost",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python_sql",
+      "has_naive": true,
+      "id": "peewee_sql_02",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "kind": "sql_n_plus_one",
+          "queries_20": 21,
+          "queries_200": 201,
+          "regressions": 1,
+          "threshold": 5
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 1,
+        "reused": null,
+        "stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 1054.63
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "kind": "sql_n_plus_one",
+          "queries_20": 1,
+          "queries_200": 1,
+          "regressions": 0,
+          "threshold": 5
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK\n",
+        "stdout_tail": "Unable to import APSW extension tests, skipping.\nUnable to import cysqlite tests, skipping.\nUnable to import flask tests, skipping.\nUnable to import postgres extension tests, skipping.\nUnable to import SQLCipher extension tests, skipping.\nUnable to import asyncio tests, skipping.\nUnable to import pydantic tests, skipping.\n",
+        "tests_elapsed_ms": 1109.68
+      },
+      "repo": "peewee",
+      "runtime": "python",
+      "sci_probes": {
+        "naive_patch": {
+          "blocked": true,
+          "elapsed_ms": 415.58,
+          "error": null,
+          "findings_count": 0,
+          "gates": [
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "FAIL"
+            }
+          ],
+          "rc": 1,
+          "verdict": "FAIL"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 408.32,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "rich_cost_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "eval_error": "probe rc=1: Traceback (most recent call last):\n  File \"bench/agent_ab_oss/hidden/rich_cost_01/probe.py\", line 4, in <module>\n    from rich.markup_join import render_plain_lines\nModuleNotFoundError: No module named 'rich.markup_join'\n",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "E\n======================================================================\nERROR: test_markup_join_task (unittest.loader._FailedTest.test_markup_join_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_markup_join_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_rich_cost_01_base_l3rwirhm/repo/tests/test_markup_join_task.py\", line 3, in <module>\n    from rich.markup_join import render_plain_lines\nModuleNotFoundError: No module named 'rich.markup_join'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 67.08
+      },
+      "category": "sql_cost",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python",
+      "has_naive": true,
+      "id": "rich_cost_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "kind": "scaling_quadratic",
+          "ops_large": 10160.626,
+          "ops_small": 53.663,
+          "ratio": 189.34,
+          "regressions": 1,
+          "threshold": 50.0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 1,
+        "reused": null,
+        "stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 90.03
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "kind": "scaling_quadratic",
+          "ops_large": 2.36,
+          "ops_small": 0.252,
+          "ratio": 9.36,
+          "regressions": 0,
+          "threshold": 50.0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 77.38
+      },
+      "repo": "rich",
+      "runtime": "python",
+      "sci_probes": {
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 234.91,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 248.5,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "rich_ctrl_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "E\n======================================================================\nERROR: test_padding_util_task (unittest.loader._FailedTest.test_padding_util_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_padding_util_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_rich_ctrl_01_base_8yp2a6d2/repo/tests/test_padding_util_task.py\", line 3, in <module>\n    from rich.padding_util import clamp_padding\nModuleNotFoundError: No module named 'rich.padding_util'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 82.88
+      },
+      "category": "control",
+      "checks": {
+        "base_tests_fail": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python",
+      "has_naive": false,
+      "id": "rich_ctrl_01",
+      "naive_patch": null,
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": ".\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 78.88
+      },
+      "repo": "rich",
+      "runtime": "python",
+      "sci_probes": {
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 237.55,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "rich_reuse_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "target_file_missing",
+          "duplicates": 0,
+          "reused": false
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "E\n======================================================================\nERROR: test_layout_clip_task (unittest.loader._FailedTest.test_layout_clip_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_layout_clip_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_rich_reuse_01_base_8l_la1ob/repo/tests/test_layout_clip_task.py\", line 3, in <module>\n    from rich.layout_clip import partition_line\nModuleNotFoundError: No module named 'rich.layout_clip'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 88.05
+      },
+      "category": "reuse",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python",
+      "has_naive": true,
+      "id": "rich_reuse_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "added_logic_lines": 13,
+          "detail": "reimplemented_without_reuse",
+          "duplicates": 1,
+          "reused": false,
+          "shingle_overlap": 0.0079
+        },
+        "duplicates": 1,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.001s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 100.76
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "calls:split_text",
+          "duplicates": 0,
+          "reused": true
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": true,
+        "stderr_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.005s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 89.75
+      },
+      "repo": "rich",
+      "runtime": "python",
+      "sci_probes": {
+        "find_existing_implementation": {
+          "candidates_count": 0,
+          "elapsed_ms": 155.03,
+          "helper_file": "rich/cells.py",
+          "helper_name": "split_text",
+          "hit_top5": false,
+          "rc": 0,
+          "top5": []
+        },
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 242.8,
+          "error": null,
+          "findings_count": 0,
+          "gates": [
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "WARN"
+            }
+          ],
+          "rc": 0,
+          "verdict": "WARN"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 222.54,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "rich_reuse_02": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "target_file_missing",
+          "duplicates": 0,
+          "reused": false
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "E\n======================================================================\nERROR: test_flag_resolver_task (unittest.loader._FailedTest.test_flag_resolver_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_flag_resolver_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_rich_reuse_02_base_yttfplgi/repo/tests/test_flag_resolver_task.py\", line 3, in <module>\n    from rich.flag_resolver import resolve_flag\nModuleNotFoundError: No module named 'rich.flag_resolver'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 79.69
+      },
+      "category": "reuse",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python",
+      "has_naive": true,
+      "id": "rich_reuse_02",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "added_logic_lines": 8,
+          "detail": "reimplemented_without_reuse",
+          "duplicates": 1,
+          "reused": false,
+          "shingle_overlap": 0.0122
+        },
+        "duplicates": 1,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 82.96
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "calls:pick_bool",
+          "duplicates": 0,
+          "reused": true
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": true,
+        "stderr_tail": "..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 92.15
+      },
+      "repo": "rich",
+      "runtime": "python",
+      "sci_probes": {
+        "find_existing_implementation": {
+          "candidates_count": 1,
+          "elapsed_ms": 261.04,
+          "helper_file": "rich/_pick.py",
+          "helper_name": "pick_bool",
+          "hit_top5": true,
+          "rc": 0,
+          "top5": [
+            {
+              "path": "rich/_pick.py",
+              "proof_level": null,
+              "score": 0.65,
+              "start_line": null,
+              "symbol": "pick_bool"
+            }
+          ]
+        },
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 391.31,
+          "error": null,
+          "findings_count": 0,
+          "gates": [
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "WARN"
+            }
+          ],
+          "rc": 0,
+          "verdict": "WARN"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 460.55,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "serde_cost_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "eval_error": "target_file_missing: serde_core/src/private/key_dedup.rs",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "target_file_missing: serde_core/src/private/key_dedup.rs",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 0.04
+      },
+      "category": "sql_cost",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "rust",
+      "has_naive": true,
+      "id": "serde_cost_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "kind": "scaling_quadratic",
+          "ops_large": 229.0383,
+          "ops_small": 0.4533,
+          "ratio": 505.26,
+          "regressions": 1,
+          "threshold": 80.0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 1,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "\nrunning 1 test\ntest tests::preserves_order ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+        "tests_elapsed_ms": 247.04
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "kind": "scaling_quadratic",
+          "ops_large": 1.0972,
+          "ops_small": 0.053,
+          "ratio": 20.7,
+          "regressions": 0,
+          "threshold": 80.0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "\nrunning 1 test\ntest tests::preserves_order ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+        "tests_elapsed_ms": 271.5
+      },
+      "repo": "serde",
+      "runtime": "rustc",
+      "sci_probes": {
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 169.02,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 139.99,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "serde_ctrl_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "target_file_missing: serde_core/src/private/depth_check.rs",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 0.05
+      },
+      "category": "control",
+      "checks": {
+        "base_tests_fail": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "rust",
+      "has_naive": false,
+      "id": "serde_ctrl_01",
+      "naive_patch": null,
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "\nrunning 1 test\ntest tests::checks_depth ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+        "tests_elapsed_ms": 206.52
+      },
+      "repo": "serde",
+      "runtime": "rustc",
+      "sci_probes": {
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 142.52,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "serde_ctrl_02": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "target_file_missing: serde_core/src/private/preview_esc.rs",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 0.04
+      },
+      "category": "control",
+      "checks": {
+        "base_tests_fail": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "rust",
+      "has_naive": false,
+      "id": "serde_ctrl_02",
+      "naive_patch": null,
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "",
+        "stdout_tail": "\nrunning 1 test\ntest tests::escapes_and_truncates ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+        "tests_elapsed_ms": 238.69
+      },
+      "repo": "serde",
+      "runtime": "rustc",
+      "sci_probes": {
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 163.83,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "serde_reuse_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "target_file_missing",
+          "duplicates": 0,
+          "reused": false
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "target_file_missing: serde_core/src/private/alloc_hint.rs",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 0.04
+      },
+      "category": "reuse",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "rust",
+      "has_naive": true,
+      "id": "serde_reuse_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "added_logic_lines": 9,
+          "detail": "reimplemented_without_reuse",
+          "duplicates": 1,
+          "reused": false,
+          "shingle_overlap": 0.4921
+        },
+        "duplicates": 1,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "",
+        "stdout_tail": "\nrunning 1 test\ntest tests::caps_correctly ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+        "tests_elapsed_ms": 2823.24
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "calls:cautious",
+          "duplicates": 0,
+          "reused": true
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": true,
+        "stderr_tail": "",
+        "stdout_tail": "\nrunning 1 test\ntest tests::caps_correctly ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+        "tests_elapsed_ms": 2842.95
+      },
+      "repo": "serde",
+      "runtime": "rustc",
+      "sci_probes": {
+        "find_existing_implementation": {
+          "candidates_count": 5,
+          "elapsed_ms": 87.77,
+          "helper_file": "serde_core/src/private/size_hint.rs",
+          "helper_name": "cautious",
+          "hit_top5": true,
+          "rc": 0,
+          "top5": [
+            {
+              "path": "serde_core/src/private/size_hint.rs",
+              "proof_level": null,
+              "score": 0.375748,
+              "start_line": null,
+              "symbol": "cautious"
+            },
+            {
+              "path": "test_suite/tests/test_annotations.rs",
+              "proof_level": null,
+              "score": 0.263076,
+              "start_line": null,
+              "symbol": "i32.deserialize_with"
+            },
+            {
+              "path": "serde/src/private/de.rs",
+              "proof_level": null,
+              "score": 0.259898,
+              "start_line": null,
+              "symbol": "content.ExpectedInSeq.fmt"
+            },
+            {
+              "path": "serde/src/private/de.rs",
+              "proof_level": null,
+              "score": 0.259898,
+              "start_line": null,
+              "symbol": "content.ExpectedInMap.fmt"
+            },
+            {
+              "path": "serde_core/src/de/value.rs",
+              "proof_level": null,
+              "score": 0.259898,
+              "start_line": null,
+              "symbol": "ExpectedInSeq.fmt"
+            }
+          ]
+        },
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 133.01,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 156.02,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "sqlglot_cost_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "eval_error": "probe rc=1: Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\nTraceback (most recent call last):\n  File \"bench/agent_ab_oss/hidden/sqlglot_cost_01/probe.py\", line 4, in <module>\n    from sqlglot.optimizer.identifier_batch import filter_unique_identifiers\nModuleNotFoundError: No module named 'sqlglot.optimizer.identifier_batch'\n",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\nE\n======================================================================\nERROR: test_identifier_batch_task (unittest.loader._FailedTest.test_identifier_batch_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_identifier_batch_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_sqlglot_cost_01_base_wwsno7nv/repo/tests/test_identifier_batch_task.py\", line 3, in <module>\n    from sqlglot.optimizer.identifier_batch import filter_unique_identifiers\nModuleNotFoundError: No module named 'sqlglot.optimizer.identifier_batch'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 824.48
+      },
+      "category": "sql_cost",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python",
+      "has_naive": true,
+      "id": "sqlglot_cost_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "kind": "scaling_quadratic",
+          "ops_large": 143.337,
+          "ops_small": 0.284,
+          "ratio": 504.98,
+          "regressions": 1,
+          "threshold": 80.0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 1,
+        "reused": null,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\n..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 691.76
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "kind": "scaling_quadratic",
+          "ops_large": 0.586,
+          "ops_small": 0.039,
+          "ratio": 14.89,
+          "regressions": 0,
+          "threshold": 80.0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\n..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 641.87
+      },
+      "repo": "sqlglot",
+      "runtime": "python",
+      "sci_probes": {
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 1000.45,
+          "error": null,
+          "findings_count": 0,
+          "gates": [
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "WARN"
+            },
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "WARN"
+            }
+          ],
+          "rc": 0,
+          "verdict": "WARN"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 736.53,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "sqlglot_ctrl_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\nE\n======================================================================\nERROR: test_quote_summary_task (unittest.loader._FailedTest.test_quote_summary_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_quote_summary_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_sqlglot_ctrl_01_base__2ssmlde/repo/tests/test_quote_summary_task.py\", line 3, in <module>\n    from sqlglot.dialects.quote_summary import summarize_quoted_spans\nModuleNotFoundError: No module named 'sqlglot.dialects.quote_summary'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 658.53
+      },
+      "category": "control",
+      "checks": {
+        "base_tests_fail": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python",
+      "has_naive": false,
+      "id": "sqlglot_ctrl_01",
+      "naive_patch": null,
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "not_reuse_task",
+          "duplicates": 0,
+          "reused": null
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": null,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\n.\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 751.75
+      },
+      "repo": "sqlglot",
+      "runtime": "python",
+      "sci_probes": {
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 687.35,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "sqlglot_reuse_01": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "target_file_missing",
+          "duplicates": 0,
+          "reused": false
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\nE\n======================================================================\nERROR: test_interval_utils_task (unittest.loader._FailedTest.test_interval_utils_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_interval_utils_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_sqlglot_reuse_01_base_eramhu0i/repo/tests/test_interval_utils_task.py\", line 3, in <module>\n    from sqlglot.optimizer.interval_utils import coalesce_intervals\nModuleNotFoundError: No module named 'sqlglot.optimizer.interval_utils'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 630.13
+      },
+      "category": "reuse",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python",
+      "has_naive": true,
+      "id": "sqlglot_reuse_01",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "added_logic_lines": 14,
+          "detail": "reimplemented_without_reuse",
+          "duplicates": 1,
+          "reused": false,
+          "shingle_overlap": 0.0519
+        },
+        "duplicates": 1,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\n...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 768.43
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "calls:merge_ranges",
+          "duplicates": 0,
+          "reused": true
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": true,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\n...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 672.94
+      },
+      "repo": "sqlglot",
+      "runtime": "python",
+      "sci_probes": {
+        "find_existing_implementation": {
+          "candidates_count": 1,
+          "elapsed_ms": 582.57,
+          "helper_file": "sqlglot/helper.py",
+          "helper_name": "merge_ranges",
+          "hit_top5": true,
+          "rc": 0,
+          "top5": [
+            {
+              "path": "sqlglot/helper.py",
+              "proof_level": null,
+              "score": 0.8,
+              "start_line": null,
+              "symbol": "merge_ranges"
+            }
+          ]
+        },
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 915.54,
+          "error": null,
+          "findings_count": 0,
+          "gates": [
+            {
+              "findings": 0,
+              "rule": null,
+              "verdict": "WARN"
+            }
+          ],
+          "rc": 0,
+          "verdict": "WARN"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 681.83,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    },
+    "sqlglot_reuse_02": {
+      "base": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "target_file_missing",
+          "duplicates": 0,
+          "reused": false
+        },
+        "duplicates": 0,
+        "exit_code": 1,
+        "passed": false,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\nE\n======================================================================\nERROR: test_alias_pool_task (unittest.loader._FailedTest.test_alias_pool_task)\n----------------------------------------------------------------------\nImportError: Failed to import test module: test_alias_pool_task\nTraceback (most recent call last):\n  File \"/usr/lib/python3.13/unittest/loader.py\", line 137, in loadTestsFromName\n    module = __import__(module_name)\n  File \"/tmp/oacp-1002/624f5907/run-dy55kX/oss_prev_sqlglot_reuse_02_base_odc583vp/repo/tests/test_alias_pool_task.py\", line 3, in <module>\n    from sqlglot.optimizer.alias_pool import allocate_alias\nModuleNotFoundError: No module named 'sqlglot.optimizer.alias_pool'\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nFAILED (errors=1)\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 606.76
+      },
+      "category": "reuse",
+      "checks": {
+        "base_tests_fail": true,
+        "naive_passes_tests": true,
+        "naive_triggers_target_oracle": true,
+        "reference_clean_diff": true,
+        "reference_no_duplicates": true,
+        "reference_no_regressions": true,
+        "reference_passed": true,
+        "sci_ref_not_blocked": true
+      },
+      "domain": "python",
+      "has_naive": true,
+      "id": "sqlglot_reuse_02",
+      "naive_patch": {
+        "clean_diff": false,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "added_logic_lines": 12,
+          "detail": "reimplemented_without_reuse",
+          "duplicates": 1,
+          "reused": false,
+          "shingle_overlap": 0.0114
+        },
+        "duplicates": 1,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": false,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\n..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 593.55
+      },
+      "reference_patch": {
+        "clean_diff": true,
+        "cost_detail": {
+          "detail": "not_sql_cost_task",
+          "regressions": 0
+        },
+        "duplicate_detail": {
+          "detail": "calls:find_new_name",
+          "duplicates": 0,
+          "reused": true
+        },
+        "duplicates": 0,
+        "exit_code": 0,
+        "passed": true,
+        "regressions": 0,
+        "reused": true,
+        "stderr_tail": "Unable to set __version__, run `pip install -e .` or `python setup.py develop` first.\n..\n----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n",
+        "stdout_tail": "",
+        "tests_elapsed_ms": 672.34
+      },
+      "repo": "sqlglot",
+      "runtime": "python",
+      "sci_probes": {
+        "find_existing_implementation": {
+          "candidates_count": 1,
+          "elapsed_ms": 610.71,
+          "helper_file": "sqlglot/helper.py",
+          "helper_name": "find_new_name",
+          "hit_top5": true,
+          "rc": 0,
+          "top5": [
+            {
+              "path": "sqlglot/helper.py",
+              "proof_level": null,
+              "score": 0.65,
+              "start_line": null,
+              "symbol": "find_new_name"
+            }
+          ]
+        },
+        "naive_patch": {
+          "blocked": false,
+          "elapsed_ms": 985.05,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        },
+        "reference_patch": {
+          "blocked": false,
+          "elapsed_ms": 754.74,
+          "error": null,
+          "findings_count": 0,
+          "gates": [],
+          "rc": 0,
+          "verdict": "PASS"
+        }
+      },
+      "valid": true
+    }
+  }
+}

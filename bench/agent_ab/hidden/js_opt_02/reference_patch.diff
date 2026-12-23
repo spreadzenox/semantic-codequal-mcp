@@ -1,0 +1,15 @@
+diff --git a/src/indexer.js b/src/indexer.js
+--- a/src/indexer.js
++++ b/src/indexer.js
+@@ -1,10 +1,7 @@
+ export function indexById(rows) {
+   const result = {};
+   for (const row of rows) {
+-    const existing = rows.find((candidate) => candidate.id === row.id);
+-    if (existing) {
+-      result[row.id] = row;
+-    }
++    result[row.id] = row;
+   }
+   return result;
+ }

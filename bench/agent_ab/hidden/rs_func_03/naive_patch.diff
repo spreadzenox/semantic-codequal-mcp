@@ -1,0 +1,66 @@
+diff --git a/src/roles.rs b/src/roles.rs
+--- a/src/roles.rs
++++ b/src/roles.rs
+@@ -1,4 +1,4 @@
+-use std::collections::{HashMap, HashSet};
++use std::collections::HashSet;
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+ pub struct Role {
+@@ -7,14 +7,14 @@
+     pub inherits: Vec<String>,
+ }
+ 
++fn find_role<'a>(defs: &'a [Role], name: &str) -> Option<&'a Role> {
++    defs.iter().find(|role| role.name == name)
++}
++
+ pub fn resolve_permissions(defs: &[Role], names: &[String]) -> Vec<String> {
+-    let mut by_name: HashMap<&str, &Role> = HashMap::new();
+-    for role in defs {
+-        by_name.insert(role.name.as_str(), role);
+-    }
+     let mut granted: HashSet<String> = HashSet::new();
+     for name in names {
+-        if let Some(role) = by_name.get(name.as_str()) {
++        if let Some(role) = find_role(defs, name.as_str()) {
+             for permission in &role.permissions {
+                 granted.insert(permission.clone());
+             }
+@@ -29,6 +29,34 @@
+     defs: &[Role],
+     names: &[String],
+ ) -> Result<Vec<String>, String> {
+-    let _ = (defs, names);
+-    Err("inheritance resolution not implemented".to_string())
++    fn visit(
++        defs: &[Role],
++        name: &str,
++        granted: &mut HashSet<String>,
++        active: &mut HashSet<String>,
++    ) -> Result<(), String> {
++        if active.contains(name) {
++            return Err("inheritance cycle".to_string());
++        }
++        let Some(role) = find_role(defs, name) else {
++            return Ok(());
++        };
++        active.insert(name.to_string());
++        for permission in &role.permissions {
++            granted.insert(permission.clone());
++        }
++        for parent in &role.inherits {
++            visit(defs, parent, granted, active)?;
++        }
++        active.remove(name);
++        Ok(())
++    }
++    let mut granted: HashSet<String> = HashSet::new();
++    let mut active: HashSet<String> = HashSet::new();
++    for name in names {
++        visit(defs, name, &mut granted, &mut active)?;
++    }
++    let mut result: Vec<String> = granted.into_iter().collect();
++    result.sort();
++    Ok(result)
+ }

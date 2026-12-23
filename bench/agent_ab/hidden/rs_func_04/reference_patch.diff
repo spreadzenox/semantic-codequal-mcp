@@ -1,0 +1,26 @@
+diff --git a/src/allocation.rs b/src/allocation.rs
+--- a/src/allocation.rs
++++ b/src/allocation.rs
+@@ -30,6 +30,20 @@
+     available: i64,
+     min_fill: i64,
+ ) -> Result<Allocation, String> {
+-    let _ = (orders, available, min_fill);
+-    Err("min fill allocation not implemented".to_string())
++    if min_fill < 1 {
++        return Err("min_fill must be at least 1".to_string());
++    }
++    let mut remaining = available;
++    let mut allocations: BTreeMap<String, i64> = BTreeMap::new();
++    let mut shortfall = 0i64;
++    for order in orders {
++        let mut granted = order.qty.min(remaining);
++        if granted < min_fill {
++            granted = 0;
++        }
++        allocations.insert(order.order_id.clone(), granted);
++        remaining -= granted;
++        shortfall += order.qty - granted;
++    }
++    Ok(Allocation { allocations, shortfall })
+ }

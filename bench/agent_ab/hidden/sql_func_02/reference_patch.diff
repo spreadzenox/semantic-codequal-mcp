@@ -1,0 +1,21 @@
+diff --git a/stockdb/levels.py b/stockdb/levels.py
+--- a/stockdb/levels.py
++++ b/stockdb/levels.py
+@@ -1,14 +1,14 @@
+ """Warehouse stock level queries."""
+ 
+ 
+-def list_stock_levels(conn, warehouse_id):
++def list_stock_levels(conn, warehouse_id, *, min_quantity=0):
+     rows = conn.execute(
+         """
+         SELECT id, sku, quantity
+         FROM stock_items
+-        WHERE warehouse_id = ?
++        WHERE warehouse_id = ? AND quantity >= ?
+         ORDER BY sku
+         """,
+-        (warehouse_id,),
++        (warehouse_id, min_quantity),
+     ).fetchall()
+     return [{"id": row[0], "sku": row[1], "quantity": row[2]} for row in rows]

@@ -1,0 +1,18 @@
+diff --git a/taxonomy/codes.py b/taxonomy/codes.py
+--- a/taxonomy/codes.py
++++ b/taxonomy/codes.py
+@@ -3,8 +3,12 @@
+ 
+ def common_codes(left, right):
+     """Return unique codes from left present in right, preserving left order."""
++    right_set = set(right)
++    seen = set()
++    order = {code: index for index, code in enumerate(left)}
+     result = []
+     for code in left:
+-        if code in right and code not in result:
+-            result.append(code)
++        if code in right_set and code not in seen:
++            seen.add(code)
++            result = sorted(result + [code], key=lambda value: order[value])
+     return result

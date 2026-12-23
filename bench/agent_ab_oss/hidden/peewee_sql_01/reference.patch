@@ -1,0 +1,20 @@
+diff --git a/playhouse/order_summary.py b/playhouse/order_summary.py
+new file mode 100644
+--- /dev/null
++++ b/playhouse/order_summary.py
+@@ -0,0 +1,15 @@
++from __future__ import annotations
++
++import sqlite3
++
++
++def order_totals_by_user(conn: sqlite3.Connection) -> list[dict]:
++    rows = conn.execute(
++        "SELECT u.id, u.name, COALESCE(SUM(o.amount_cents), 0) "
++        "FROM users u LEFT JOIN orders o ON o.user_id = u.id "
++        "GROUP BY u.id, u.name ORDER BY u.id ASC"
++    ).fetchall()
++    return [
++        {"id": int(uid), "name": str(name), "total_cents": int(total)}
++        for uid, name, total in rows
++    ]

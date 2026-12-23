@@ -1,0 +1,14 @@
+# The scripts of this release: depth benchmarks, site, launch tools, GitHub Action.
+# `ml/` has its own settings; older benchmarks and release scripts keep their style.
+include = ["bench/depth_eval/**/*.py", "site-next/**/*.py", "launch/**/*.py", "action/**/*.py"]
+# `ml/` is linted from its own directory.
+extend-exclude = ["ml"]
+line-length = 130
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[lint.per-file-ignores]
+# Pages are HTML text: a sentence is one line.
+"site-next/pages.py" = ["E501"]
