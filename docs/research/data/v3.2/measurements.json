@@ -640,6 +640,28 @@
    "with_unreadable_files": 1,
    "its_unreadable_files": 2,
    "its_files": 124
+  },
+  "local_depths": {
+   "how": "On our server, with the released x86_64 Linux executable and the models installed from the release by `sci models install`: the step 'Check the change' read from action.yml and run by action/check_local.py on a clone of rich where one commit adds a copy of `escape` of rich/markup.py under another name. Not a runner: the install steps of the action are not run this way.",
+   "0": {
+    "verdict": "WARN",
+    "gates": 2,
+    "probable_duplicates": 0
+   },
+   "1": {
+    "verdict": "WARN",
+    "gates": 2,
+    "probable_duplicates": 1,
+    "p_duplicate": 1.0
+   },
+   "2": {
+    "verdict": "WARN",
+    "gates": 2,
+    "probable_duplicates": 1,
+    "p_duplicate": 1.0,
+    "nearest_existing_rows": 6,
+    "copied_function_nearest_cosine": 0.904
+   }
   }
  }
 }

@@ -2469,6 +2469,11 @@
   "fr": "9 min 14 s",
   "source": "memory.json: depths.2.find_duplicates[0].seconds"
  },
+ "released.bench.same": {
+  "en": "465 of 465",
+  "fr": "465 sur 465",
+  "source": "depth_bench_released.json against depth_bench.json: every field of each draft's answer, times apart"
+ },
  "released.blind.d0.top1": {
   "en": "9 of 50",
   "fr": "9 sur 50",

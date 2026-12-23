@@ -449,7 +449,7 @@ RESULTS_FR = (
 <li><b>Les analyses de dépôt entier consomment de la mémoire.</b> Jusqu’à {n:memory.scan_d2} au niveau 2 sur {n:memory.lines} lignes. En session normale, le serveur reste sous {n:latency.d2.memory}.</li>
 <li><b>Les alertes de coût sont le côté faible.</b> Les règles reconnaissent une forme sans connaître la taille des données : sur de petits dépôts, aucune des {n:field.costly.read} alertes lues ne méritait d’être signalée à un mainteneur.</li>
 <li><b>Petits échantillons.</b> Trois dépôts, quelques dizaines de modifications : assez pour voir le sens de l’effet, pas pour un chiffre à la décimale.</li>
-<li><b>Mesuré sur Linux.</b> Les chiffres viennent d’un binaire construit sur notre serveur. Celui que vous téléchargez est construit par GitHub à partir des mêmes sources : sa version Linux x86_64, rejouée sur la recherche à l’aveugle, donne les mêmes réponses ({n:released.blind.same} recherches identiques). Les versions macOS démarrent et indexent un dépôt, rien de plus n’a été mesuré dessus.</li>
+<li><b>Mesuré sur Linux.</b> Les chiffres viennent d’un binaire construit sur notre serveur. Celui que vous téléchargez est construit par GitHub à partir des mêmes sources : sa version Linux x86_64, rejouée sur les modifications écrites par des agents et sur la recherche à l’aveugle, donne les mêmes réponses ({n:released.bench.same} modifications et {n:released.blind.same} recherches identiques). Les versions macOS démarrent et indexent un dépôt ; celle pour Apple silicon a aussi rendu le même verdict que Linux sur une pull request, par l’action GitHub. Rien d’autre n’a été mesuré dessus.</li>
 </ul>
 </section>"""
 )
@@ -573,7 +573,7 @@ RESULTS_EN = (
 <li><b>Whole-repository scans use memory.</b> Up to {n:memory.scan_d2} at depth 2 on {n:memory.lines} lines. In a normal session the server stays under {n:latency.d2.memory}.</li>
 <li><b>Cost alerts are the weak side.</b> The rules match a shape without knowing the size of the data: on small repositories, none of the {n:field.costly.read} alerts read was worth reporting to a maintainer.</li>
 <li><b>Small samples.</b> Three repositories, a few dozen changes: enough to see which way the effect goes, not for a figure to the decimal.</li>
-<li><b>Measured on Linux.</b> The figures come from an executable built on our server. The one you download is built by GitHub from the same sources: its x86_64 Linux version, given the blind search again, returns the same answers ({n:released.blind.same} searches identical). The macOS versions start and index a repository; nothing more was measured on them.</li>
+<li><b>Measured on Linux.</b> The figures come from an executable built on our server. The one you download is built by GitHub from the same sources: its x86_64 Linux version, given the agent-written changes and the blind search again, returns the same answers ({n:released.bench.same} changes and {n:released.blind.same} searches identical). The macOS versions start and index a repository; the Apple silicon one also returned the same verdict as Linux on a pull request, through the GitHub Action. Nothing else was measured on them.</li>
 </ul>
 </section>"""
 )

@@ -747,6 +747,27 @@ def released(f: Figures) -> None:
             total += 1
             same += all(row[key] == other[key] for key in ("rank", "first", "first_score", "candidates"))
     f.of("released.blind.same", same, total, f"{name} against {measured}: rank, first result, its score and the number listed")
+    # The drafts of the benchmark: every field of every answer, the times apart.
+    bench, reference = "depth_bench_released.json", "depth_bench.json"
+
+    def timeless(value):
+        if isinstance(value, dict):
+            return {key: timeless(item) for key, item in value.items() if not (key.endswith("_ms") or key in ("ms", "seconds"))}
+        if isinstance(value, list):
+            return [timeless(item) for item in value]
+        return value
+
+    same = total = 0
+    for depth, repositories in f.read(reference, "depths").items():
+        for repository, measured in repositories.items():
+            for kind in ("reuse", "cost"):
+                released_rows = {
+                    (row["task_id"], row.get("label")): row for row in f.read(bench, "depths", depth, repository, kind)
+                }
+                for row in measured[kind]:
+                    total += 1
+                    same += timeless(released_rows[row["task_id"], row.get("label")]) == timeless(row)
+    f.of("released.bench.same", same, total, f"{bench} against {reference}: every field of each draft's answer, times apart")
     rows = f.read(name, "depths", "2", "rows")
     f.number(
         "released.blind.d2.not_by_meaning",
