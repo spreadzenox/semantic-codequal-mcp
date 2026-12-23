@@ -40,8 +40,14 @@ def unread_files(path):
     return [item.get("path", "?") for item in (coverage.get("data") or {}).get("unsupported_files") or []]
 
 
-def incomplete(unread):
+def incomplete(unread, code):
     """Why the check is incomplete and what to do about it."""
+    if code == "TIMEOUT":
+        print(
+            "The check ran out of its time budget on this runner. `fast_timeout_ms` (the check, at most 10000) and "
+            "`index_timeout_ms` (the index, at most 600000) in `.sci-gate.toml` on the base branch set those budgets.\n"
+        )
+        return
     if not unread:
         print(
             "The check is incomplete: a file could not be read, or the search ran out of its time budget. "
@@ -69,10 +75,11 @@ def main(path, coverage=None):
     learned = data.get("ml") or {}
     reason = (report.get("reason") or {}).get("message", "")
     print(f"## sci: {report.get('verdict', 'UNKNOWN')}\n\n{reason}\n")
-    if report.get("recommendation"):
+    # The advice of a timed-out call is written for an agent in a session, not for a runner.
+    if report.get("recommendation") and (report.get("reason") or {}).get("code") != "TIMEOUT":
         print(f"{report['recommendation']}\n")
     if data.get("complete") is False:
-        incomplete(unread_files(coverage))
+        incomplete(unread_files(coverage), (report.get("reason") or {}).get("code"))
     gates = data.get("gates") or []
     if gates:
         print("| Verdict | Rule | Where | What to do |\n|---|---|---|---|")

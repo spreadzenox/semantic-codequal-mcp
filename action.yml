@@ -110,19 +110,35 @@ runs:
           exit 2
         fi
         report="${RUNNER_TEMP}/sci-check-diff.json"
-        # Both sides of the change are indexed first: the check itself answers within
-        # an interactive budget and would stop short on a commit it has never read.
+        field() { python3 -c 'import json,sys
+        try: value=json.load(open(sys.argv[1]))
+        except (OSError, ValueError): value=None
+        for key in sys.argv[2:]: value=value.get(key) if isinstance(value, dict) else None
+        print(value or "")' "$@"; }
+        # The checkout is indexed first with the terminal command: it has ten minutes where a
+        # tool call has one, and a tool call that runs out of time keeps nothing of its work.
+        # At depth 2 it also encodes the functions, and says where it is every minute.
+        sci --repo-root . index --depth "$SCI_DEPTH_INPUT" || echo "sci: the index of the checkout is not complete" >&2
+        # Then the two commits of the change, which start from that index and read only
+        # what differs: the check answers within an interactive budget and would stop
+        # short on a commit it has never read.
         for side in "$SCI_BASE" HEAD; do
           printf '{"repo":".","head":"%s","depth":%s,"timeout_ms":600000}\n' "$side" "$SCI_DEPTH_INPUT" \
-            | sci --repo-root . index-repository --input - --json > "${RUNNER_TEMP}/sci-index.json"
+            | sci --repo-root . index-repository --input - --json > "${RUNNER_TEMP}/sci-index.json" || true
+          echo "sci: index of ${side}: $(field "${RUNNER_TEMP}/sci-index.json" verdict) $(field "${RUNNER_TEMP}/sci-index.json" reason code)"
         done
-        printf '{"repo":".","base":"%s","head":"HEAD","depth":%s,"timeout_ms":600000}\n' "$SCI_BASE" "$SCI_DEPTH_INPUT" \
-          | sci --repo-root . check-diff --input - --json > "$report" || true
-        verdict="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("verdict", "UNKNOWN"))' "$report")"
+        # A check that ran out of its few seconds on a busy runner is asked again.
+        for attempt in 1 2 3; do
+          printf '{"repo":".","base":"%s","head":"HEAD","depth":%s,"timeout_ms":600000}\n' "$SCI_BASE" "$SCI_DEPTH_INPUT" \
+            | sci --repo-root . check-diff --input - --json > "$report" || true
+          [ "$(field "$report" reason code)" = TIMEOUT ] || break
+        done
+        verdict="$(field "$report" verdict)"
+        verdict="${verdict:-UNKNOWN}"
         coverage="${RUNNER_TEMP}/sci-coverage.json"
         if [ "$verdict" = UNKNOWN ]; then
           # Which files could not be read: the summary names them and says how to get a verdict.
-          snapshot="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("snapshot_id") or "")' "$report")"
+          snapshot="$(field "$report" snapshot_id)"
           if [ -n "$snapshot" ]; then
             printf '{"repo":".","snapshot_id":"%s","timeout_ms":600000}\n' "$snapshot" \
               | sci --repo-root . get-analysis-coverage --input - --json > "$coverage" || true
