@@ -83,4 +83,4 @@ case ":${PATH}:" in
   *":$dir:"*) ;;
   *) echo "Add $dir to your PATH to call sci by name." ;;
 esac
-echo "Next, in your repository:  sci init claude   (or codex, cursor, opencode)"
+echo "Next, in your repository:  sci init claude   (or codex, cursor, opencode, antigravity)"
