@@ -1,26 +1,31 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/sci-ir",
-    "crates/sci-frontend-py",
-    "crates/sci-probes",
-    "crates/sci-frontend-ts",
-    "crates/sci-frontend-go",
-    "crates/sci-frontend-rs",
-    "crates/sci-norm",
-    "crates/sci-blast",
-    "crates/sci-cost",
-    "crates/sci-sql",
-    "crates/sci-store",
-    "crates/sci-ml",
-    "crates/sci-verify",
-    "crates/sci-core",
+    "crates/sci-uast",
+    "crates/sci-lang-python",
+    "crates/sci-lang-php",
+    "crates/sci-lang-ruby",
+    "crates/sci-lang-csharp",
+    "crates/sci-lang-c",
+    "crates/sci-lang-rust",
+    "crates/sci-lang-go",
+    "crates/sci-lang-typescript",
+    "crates/sci-langs",
+    "crates/sci-app",
+    "crates/sci-fix",
+    "crates/sci-find",
+    "crates/sci-meaning",
+    "crates/sci-dup",
+    "crates/sci-resolve",
+    "crates/sci-run",
+    "crates/sci-slow",
+    "crates/sci-engine",
+    "crates/sci-libs",
     "crates/sci-mcp",
-    "crates/sci-cli",
 ]
 
 [workspace.package]
-version = "3.2.0"
+version = "4.0.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 rust-version = "1.100.1"
@@ -35,45 +40,48 @@ tree-sitter-typescript = "=0.23.2"
 tree-sitter-javascript = "=0.25.0"
 tree-sitter-go = "=0.25.0"
 tree-sitter-rust = "=0.24.0"
-sqlparser = "=0.58.0"
-num-rational = "=0.4.2"
-rusqlite = { version = "0.37", features = ["bundled"] }
+tree-sitter-c = "=0.24.2"
+tree-sitter-cpp = "=0.23.4"
+tree-sitter-c-sharp = "=0.25.1"
+tree-sitter-ruby = "=0.23.1"
+tree-sitter-php = "=0.26.0"
+rustix = { version = "1", features = ["fs"] }
 tempfile = "3"
-sci-ir = { path = "crates/sci-ir" }
-sci-frontend-py = { path = "crates/sci-frontend-py" }
-sci-probes = { path = "crates/sci-probes" }
-sci-frontend-ts = { path = "crates/sci-frontend-ts" }
-sci-frontend-go = { path = "crates/sci-frontend-go" }
-sci-frontend-rs = { path = "crates/sci-frontend-rs" }
-sci-norm = { path = "crates/sci-norm" }
-sci-blast = { path = "crates/sci-blast" }
-sci-cost = { path = "crates/sci-cost" }
-sci-sql = { path = "crates/sci-sql" }
-sci-store = { path = "crates/sci-store" }
-sci-core = { path = "crates/sci-core" }
-sci-mcp = { path = "crates/sci-mcp", default-features = false }
-sci-ml = { path = "crates/sci-ml" }
-tract-onnx = { version = "0.23.11", default-features = false }
-# Pinned to the line of the Python `tokenizers` wheel that tokenized the training texts.
-tokenizers = { version = "=0.22.2", default-features = false, features = ["fancy-regex"] }
+similar = "2.7"
+sci-uast = { path = "crates/sci-uast" }
+sci-langs = { path = "crates/sci-langs", default-features = false }
+sci-meaning = { path = "crates/sci-meaning" }
+sci-find = { path = "crates/sci-find" }
+sci-dup = { path = "crates/sci-dup" }
+sci-resolve = { path = "crates/sci-resolve" }
+sci-run = { path = "crates/sci-run" }
+sci-fix = { path = "crates/sci-fix", default-features = false }
+sci-slow = { path = "crates/sci-slow" }
+sci-engine = { path = "crates/sci-engine", default-features = false }
+sci-libs = { path = "crates/sci-libs", default-features = false }
+sci-lang-python = { path = "crates/sci-lang-python" }
+sci-lang-php = { path = "crates/sci-lang-php" }
+sci-lang-ruby = { path = "crates/sci-lang-ruby" }
+sci-lang-csharp = { path = "crates/sci-lang-csharp" }
+sci-lang-c = { path = "crates/sci-lang-c" }
+sci-lang-rust = { path = "crates/sci-lang-rust" }
+sci-lang-go = { path = "crates/sci-lang-go" }
+sci-lang-typescript = { path = "crates/sci-lang-typescript" }
+sci-mcp = { path = "crates/sci-mcp" }
 rmcp = { version = "=3.15.0", default-features = false, features = ["server", "transport-io"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "sync", "time"] }
-axum = "0.8"
-toml = "=0.8.23"
-globset = "0.4"
-similar = "2.7"
-sha2 = "0.10"
-rustix = { version = "1", features = ["fs", "process"] }
 
 [profile.dev]
 debug = 0
+
+# Fast enough to measure with, quick to build.
+[profile.bench-fast]
+inherits = "release"
+lto = false
+codegen-units = 16
+opt-level = 2
 
 [profile.release]
 strip = "symbols"
 lto = "fat"
 codegen-units = 1
-
-# Size-optimised variant for the Q4 size-vs-p95 comparison.
-[profile.release-small]
-inherits = "release"
-opt-level = "z"

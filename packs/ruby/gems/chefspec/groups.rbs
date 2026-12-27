@@ -1,0 +1,20 @@
+class RSpec::Core::ExampleGroup
+  include ChefSpec::API
+  include ChefSpec::API::Core
+  include ChefSpec::API::Described
+  include ChefSpec::API::DoNothing
+  include ChefSpec::API::IncludeAnyRecipe
+  include ChefSpec::API::IncludeRecipe
+  include ChefSpec::API::Link
+  include ChefSpec::API::Notifications
+  include ChefSpec::API::Reboot
+  include ChefSpec::API::RenderFile
+  include ChefSpec::API::StateAttrs
+  include ChefSpec::API::Stubs
+  include ChefSpec::API::Subscriptions
+  include ChefSpec::API::User
+  extend ChefSpec::API::Core::ClassMethods
+end
+module ChefSpec::API::Core::ClassMethods
+  def recipe: (*untyped) ?{ () [self: Chef::Recipe] -> untyped } -> untyped
+end

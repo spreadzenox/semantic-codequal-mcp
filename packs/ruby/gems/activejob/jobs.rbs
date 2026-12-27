@@ -1,0 +1,4 @@
+class ActiveJob::Base
+  def logger: () -> ActiveSupport::Logger
+  def self.logger: () -> ActiveSupport::Logger
+end

@@ -1,1 +1,0 @@
-Asset pipeline filename helpers.

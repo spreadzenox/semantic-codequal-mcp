@@ -1,1 +1,0 @@
-Record index core.

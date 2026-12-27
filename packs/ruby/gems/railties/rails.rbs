@@ -1,0 +1,17 @@
+module Rails
+  def self.logger: () -> ActiveSupport::Logger
+end
+class Rails::Railtie::Configuration
+  def action_cable: () -> ActiveSupport::OrderedOptions
+  def action_controller: () -> ActiveSupport::OrderedOptions
+  def action_dispatch: () -> ActiveSupport::OrderedOptions
+  def action_mailer: () -> ActiveSupport::OrderedOptions
+  def action_view: () -> ActiveSupport::OrderedOptions
+  def active_job: () -> ActiveSupport::OrderedOptions
+  def active_model: () -> ActiveSupport::OrderedOptions
+  def active_record: () -> ActiveSupport::OrderedOptions
+  def active_storage: () -> ActiveSupport::OrderedOptions
+  def active_support: () -> ActiveSupport::OrderedOptions
+  def assets: () -> ActiveSupport::OrderedOptions
+  def i18n: () -> ActiveSupport::OrderedOptions
+end

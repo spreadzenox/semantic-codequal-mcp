@@ -1,0 +1,7946 @@
+[
+{
+"bench": "csharp-short",
+"repo": "csharp/2881099__csredis",
+"file": "src/Microsoft.Extensions.Caching.CSRedis/CSRedisCache.cs",
+"name": "GetAndRefreshAsync",
+"code": 4,
+"words": 0,
+"first": [
+[
+"src/Microsoft.Extensions.Caching.CSRedis/CSRedisCache.cs",
+"GetExpirationInSeconds",
+0.0
+],
+[
+"src/Microsoft.Extensions.Caching.CSRedis/CSRedisCache.cs",
+"MapMetadata",
+0.0
+],
+[
+"src/Microsoft.Extensions.Caching.CSRedis/CSRedisCache.cs",
+"RefreshAsync",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/Jeric-X__SyncClipboard",
+"file": "src/SyncClipboard.Core/Utilities/History/HistoryManager.cs",
+"name": "UpdateHistoryProperty",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/SyncClipboard.Core/UserServices/NetworkAccountSwitchService.cs",
+"UpdateStatus",
+0.0
+],
+[
+"src/SyncClipboard.Core/Utilities/Images/PreviewImageCache.cs",
+"LoadAsync",
+0.0
+],
+[
+"src/SyncClipboard.Test/Client/History/HistoryRetentionTests.cs",
+"CopyExistingRecord_RestorationIsAddedAndPendingUpload",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/PowerShell__PSScriptAnalyzer",
+"file": "Engine/Position.cs",
+"name": "Normalize",
+"code": 2,
+"words": 9,
+"first": [
+[
+"Engine/Position.cs",
+"Shift",
+0.0
+],
+[
+"Engine/Position.cs",
+"Normalize",
+0.0
+],
+[
+"Engine/Range.cs",
+"Shift",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/bbepis__XUnity.AutoTranslator",
+"file": "src/Translators/PapagoTranslate/PapagoTranslateEndpoint.cs",
+"name": "OnCreateRequest",
+"code": 5,
+"words": 0,
+"first": [
+[
+"src/Translators/DeepLTranslate.ExtProtocol/ExtDeepLTranslate.cs",
+"RequestWebsite",
+0.0
+],
+[
+"src/Translators/DeepLTranslate.ExtProtocol/ExtDeepLTranslate.cs",
+"GetClientState",
+0.0
+],
+[
+"src/Translators/DeepLTranslate.ExtProtocol/ExtDeepLTranslateLegitimate.cs",
+"EnsureLanguagesAsync",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/daem0nc0re__AtomicSyscall",
+"file": "SyscallResolvers/InitialProcessResolver/Handler/CommandLineParser.cs",
+"name": "ListOptions",
+"code": 1,
+"words": 0,
+"first": [
+[
+"SyscallDumper/SyscallDumper/Handler/CommandLineParser.cs",
+"ListOptions",
+0.0
+],
+[
+"SyscallResolvers/HalosGateResolver/Handler/CommandLineParser.cs",
+"ListOptions",
+0.0
+],
+[
+"SyscallResolvers/HellsGateResolver/Handler/CommandLineParser.cs",
+"ListOptions",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/2881099__csredis",
+"file": "src/CSRedisCore/CSRedisClient.cs",
+"name": "SMove",
+"code": 6,
+"words": 3,
+"first": [
+[
+"src/Microsoft.Extensions.Caching.CSRedis/CSRedisCache.cs",
+"Set",
+0.0
+],
+[
+"src/Microsoft.Extensions.Caching.CSRedis/CSRedisCache.cs",
+"SetAsync",
+0.0
+],
+[
+"src/CSRedisCore/CSRedisClientAsync.cs",
+"SMoveAsync",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/HMBSbige__NatTypeTester",
+"file": "src/NatTypeTester.ViewModels/Settings/StunServerSettingsViewModel.cs",
+"name": "RegisterPersistence",
+"code": 5,
+"words": 0,
+"first": [
+[
+"src/NatTypeTester.ViewModels/Settings/StunServerSettingsViewModel.cs",
+"ApplySettings",
+0.0
+],
+[
+"src/NatTypeTester.ViewModels/Settings/UpdateSettingsViewModel.cs",
+"ApplySettings",
+0.0
+],
+[
+"src/NatTypeTester.ViewModels/Settings/ConnectionSettingsViewModel.cs",
+"ApplySettings",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/KirillOsenkov__XmlParser",
+"file": "src/Microsoft.Language.Xml/Scanner.cs",
+"name": "UTF16ToUnicode",
+"code": 0,
+"words": 4,
+"first": [
+[
+"src/Microsoft.Language.Xml/XmlCharType.cs",
+"IsOnlyCharData",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/Scanner.cs",
+"ScanSurrogatePair",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/Syntax/SyntaxList`1.cs",
+"ReplaceRange",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/daem0nc0re__AtomicSyscall",
+"file": "HeavensGate/HeavensGatePoC/HeavensGatePoC/Library/Utilities.cs",
+"name": "ReadUnicodeString64",
+"code": 0,
+"words": 1,
+"first": [
+[
+"SyscallResolvers/InitialProcessResolver/Library/Modules.cs",
+"ResolveSyscallNumber",
+0.0
+],
+[
+"HeavensGate/HeavensGatePoC/HeavensGatePoC/Library/PeFile.cs",
+"SearchBytes",
+0.0
+],
+[
+"SyscallDumper/SyscallDumper/Library/PeFile.cs",
+"SearchBytes",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/dotnetcore__CAP",
+"file": "src/DotNetCore.CAP.SqlServer/IDataStorage.SqlServer.cs",
+"name": "GetMessagesOfNeedRetryAsync",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/DotNetCore.CAP.InMemoryStorage/IDataStorage.InMemory.cs",
+"ScheduleMessagesOfDelayedAsync",
+0.0
+],
+[
+"src/DotNetCore.CAP.InMemoryStorage/IDataStorage.InMemory.cs",
+"GetReceivedMessagesOfNeedRetry",
+0.0
+],
+[
+"src/DotNetCore.CAP.InMemoryStorage/IDataStorage.InMemory.cs",
+"GetPublishedMessagesOfNeedRetry",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/Jeric-X__SyncClipboard",
+"file": "src/SyncClipboard.Core/RemoteServer/StorageBasedServerHelper.cs",
+"name": "UploadProfileDataAsync",
+"code": 6,
+"words": 3,
+"first": [
+[
+"src/SyncClipboard.Core/RemoteServer/Adapter/OfficialServer/OfficialAdapter.cs",
+"UpdateHistoryAsync",
+0.0
+],
+[
+"src/SyncClipboard.Core/UserServices/SyncService/UploadService.cs",
+"CheckAndUpload",
+0.0
+],
+[
+"src/SyncClipboard.Core/RemoteServer/Adapter/OfficialServer/OfficialAdapter.cs",
+"EnsureHistoryUploadSucceeded",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/KirillOsenkov__XmlParser",
+"file": "src/Microsoft.Language.Xml/Syntax/SyntaxNode.Enumerators.cs",
+"name": "DescendantTriviaOnly",
+"code": 1,
+"words": 10,
+"first": [
+[
+"src/Microsoft.Language.Xml/Syntax/SyntaxNode.Enumerators.cs",
+"DescendantTriviaOnly",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/Syntax/SyntaxDiffer.cs",
+"ReplaceFirstWithChildren",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/Syntax/SyntaxReplacer.cs",
+"ShouldVisit",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/ookii-dialogs__ookii-dialogs-winforms",
+"file": "src/Ookii.Dialogs.WinForms/VistaFolderBrowserDialog.cs",
+"name": "RunDialog",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/Ookii.Dialogs.WinForms/InputDialog.cs",
+"ShowDialog",
+0.0
+],
+[
+"sample/shared/MainForm.cs",
+"ShowVistaOpenFileDialog",
+0.0
+],
+[
+"src/Ookii.Dialogs.WinForms/VistaFileDialog.cs",
+"Reset",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/2881099__csredis",
+"file": "src/CSRedisCore/Internal/RedisCommand.cs",
+"name": "CfInsert",
+"code": 0,
+"words": 4,
+"first": [
+[
+"src/Microsoft.Extensions.Caching.CSRedis/CSRedisCache.cs",
+"Set",
+0.0
+],
+[
+"test/CSRedisCore.Tests/Resp3HelperTests.cs",
+"PrepareCmd",
+0.0
+],
+[
+"src/Microsoft.Extensions.Caching.CSRedis/CSRedisCache.cs",
+"SetAsync",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/KirillOsenkov__XmlParser",
+"file": "src/Microsoft.Language.Xml/Parser.cs",
+"name": "ParseXmlMisc",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/Microsoft.Language.Xml/Parser.cs",
+"ParseXmlMarkupDecl",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/Parser.cs",
+"ParseXmlMisc",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/Syntax/SyntaxList`1.cs",
+"ReplaceRange",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/bbepis__XUnity.AutoTranslator",
+"file": "src/Translators/Lec.ExtProtocol/LecTranslationLibrary.cs",
+"name": "Translate",
+"code": 0,
+"words": 7,
+"first": [
+[
+"src/XUnity.AutoTranslator.Plugin.Core/Extensions/ComponentExtensions.cs",
+"GetPath",
+0.0
+],
+[
+"src/XUnity.AutoTranslator.Plugin.Core/Utilities/ClipboardHelper.cs",
+"CopyToClipboard",
+0.0
+],
+[
+"src/XUnity.Common/Extensions/StringExtensions.cs",
+"SplitToLines",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/2881099__csredis",
+"file": "src/CSRedisCore/CSRedisClientAsync.cs",
+"name": "ExecuteNonQueryAsync",
+"code": 5,
+"words": 0,
+"first": [
+[
+"src/CSRedisCore/CSRedisClient.cs",
+"NodesNotSupport",
+0.0
+],
+[
+"src/CSRedisCore/CSRedisClientAsync.cs",
+"NodesNotSupportAsync",
+0.0
+],
+[
+"src/CSRedisCore/CSRedisClient.cs",
+"ExecuteNonQuery",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/KirillOsenkov__XmlParser",
+"file": "src/Microsoft.Language.Xml/Scanner.cs",
+"name": "GetScannerToken",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/Microsoft.Language.Xml/Syntax/XmlCommentSyntax.cs",
+"GetSlot",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/Scanner.cs",
+"GetScannerToken",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/Syntax/XmlStringSyntax.cs",
+"GetSlot",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/PowerShell__PSScriptAnalyzer",
+"file": "Rules/UseShouldProcessCorrectly.cs",
+"name": "GetViolation",
+"code": 0,
+"words": 0,
+"first": [
+[
+"Rules/UseShouldProcessCorrectly.cs",
+"TryGetShouldProcessValueFromAst",
+0.0
+],
+[
+"Engine/Extensions.cs",
+"GetSupportsShouldProcessAst",
+0.0
+],
+[
+"Rules/UseShouldProcessForStateChangingFunctions.cs",
+"IsStateChangingFunctionWithNoShouldProcessAttribute",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/bbepis__XUnity.AutoTranslator",
+"file": "src/Translators/ezTransXP.ExtProtocol/ezTransTranslationLibrary.cs",
+"name": "PreprocessString",
+"code": 4,
+"words": 0,
+"first": [
+[
+"src/XUnity.AutoTranslator.Plugin.Core/Utilities/TextHelper.cs",
+"EscapeNewlines",
+0.0
+],
+[
+"src/Translators/Common.ExtProtocol/Utilities/SimpleJson.cs",
+"Escape",
+0.0
+],
+[
+"src/XUnity.AutoTranslator.Plugin.Core/Json/SimpleJson.cs",
+"Escape",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "csharp-short",
+"repo": "csharp/ookii-dialogs__ookii-dialogs-winforms",
+"file": "src/Ookii.Dialogs.WinForms/DialogHelper.cs",
+"name": "SizeDialog",
+"code": 3,
+"words": 7,
+"first": [
+[
+"src/Ookii.Dialogs.WinForms/DialogHelper.cs",
+"DrawText",
+0.0
+],
+[
+"src/Ookii.Dialogs.WinForms/InputDialogForm.cs",
+"SizeDialog",
+0.0
+],
+[
+"src/Ookii.Dialogs.WinForms/DialogHelper.cs",
+"SizeDialog",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp",
+"repo": "csharp/daem0nc0re__AtomicSyscall",
+"file": "SyscallResolvers/InitialProcessResolver/Handler/CommandLineParser.cs",
+"name": "ListOptions",
+"code": 1,
+"words": 0,
+"first": [
+[
+"SyscallDumper/SyscallDumper/Handler/CommandLineParser.cs",
+"ListOptions",
+0.01
+],
+[
+"SyscallResolvers/HalosGateResolver/Handler/CommandLineParser.cs",
+"ListOptions",
+0.01
+],
+[
+"SyscallResolvers/HellsGateResolver/Handler/CommandLineParser.cs",
+"ListOptions",
+0.01
+]
+],
+"chance": 0.01
+},
+{
+"bench": "csharp",
+"repo": "csharp/KirillOsenkov__XmlParser",
+"file": "src/Microsoft.Language.Xml/Scanner.cs",
+"name": "UTF16ToUnicode",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/Microsoft.Language.Xml/Scanner.cs",
+"UTF16ToUnicode",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/XmlCharType.cs",
+"CombineSurrogateChar",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/XmlCharType.cs",
+"IsNCNameSurrogateChar",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp",
+"repo": "csharp/daem0nc0re__AtomicSyscall",
+"file": "HeavensGate/HeavensGatePoC/HeavensGatePoC/Library/Utilities.cs",
+"name": "ReadUnicodeString64",
+"code": 1,
+"words": 6,
+"first": [
+[
+"HeavensGate/HeavensGatePoC/HeavensGatePoC/Library/Utilities.cs",
+"ReadUnicodeString64",
+0.0
+],
+[
+"SyscallResolvers/InitialProcessResolver/Library/Utilities.cs",
+"CreateInitialProcess",
+0.0
+],
+[
+"HeavensGate/HeavensGatePoC/HeavensGatePoC/Library/Syscall.cs",
+"NtReadVirtualMemory",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp",
+"repo": "csharp/ookii-dialogs__ookii-dialogs-winforms",
+"file": "src/Ookii.Dialogs.WinForms/VistaFolderBrowserDialog.cs",
+"name": "RunDialog",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/Ookii.Dialogs.WinForms/VistaFolderBrowserDialog.cs",
+"RunDialog",
+0.0
+],
+[
+"src/Ookii.Dialogs.WinForms/VistaFolderBrowserDialog.cs",
+"GetResult",
+0.0
+],
+[
+"src/Ookii.Dialogs.WinForms/VistaFileDialog.cs",
+"RunFileDialog",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp",
+"repo": "csharp/IvanMurzak__Godot-MCP",
+"file": "addons/godot_mcp/Editor/Rql/EditorApi/RqlEditorApi.Resources.cs",
+"name": "DeletableFolder",
+"code": 6,
+"words": 0,
+"first": [
+[
+"addons/godot_mcp/Editor/Tools/Tool_Game.Run.cs",
+"ResolveScene",
+0.0
+],
+[
+"addons/godot_mcp/Runtime/Tools/ScreenshotSavePath.cs",
+"Check",
+0.0
+],
+[
+"addons/godot_mcp/Runtime/Connection/GodotMcpEnvFile.cs",
+"ResolveCredentialsDirectory",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp",
+"repo": "csharp/KirillOsenkov__XmlParser",
+"file": "src/Microsoft.Language.Xml/Parser.cs",
+"name": "ParseXmlMisc",
+"code": 2,
+"words": 7,
+"first": [
+[
+"src/Microsoft.Language.Xml/Parser.cs",
+"ParseXmlProcessingInstruction",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/Parser.cs",
+"ParseXmlMisc",
+0.0
+],
+[
+"src/Microsoft.Language.Xml/Parser.cs",
+"ParseXmlElement",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp",
+"repo": "csharp/2881099__csredis",
+"file": "src/CSRedisCore/CSRedisClientAsync.cs",
+"name": "ExecuteNonQueryAsync",
+"code": 1,
+"words": 9,
+"first": [
+[
+"src/CSRedisCore/CSRedisClientAsync.cs",
+"ExecuteNonQueryAsync",
+0.0
+],
+[
+"src/CSRedisCore/CSRedisClientAsync.cs",
+"ExecuteArrayAsync",
+0.0
+],
+[
+"src/CSRedisCore/CSRedisClient.cs",
+"ExecuteNonQuery",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "csharp",
+"repo": "csharp/bbepis__XUnity.AutoTranslator",
+"file": "src/Translators/ezTransXP.ExtProtocol/ezTransTranslationLibrary.cs",
+"name": "PreprocessString",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/Translators/ezTransXP.ExtProtocol/ezTransTranslationLibrary.cs",
+"PreprocessString",
+0.22
+],
+[
+"src/Translators/Common.ExtProtocol/Utilities/SimpleJson.cs",
+"Escape",
+0.0
+],
+[
+"src/XUnity.AutoTranslator.Plugin.Core/Json/SimpleJson.cs",
+"Escape",
+0.0
+]
+],
+"chance": 0.22
+},
+{
+"bench": "go-short",
+"repo": "go/dundee__gdu",
+"file": "internal/session/session.go",
+"name": "Rescan",
+"code": 0,
+"words": 3,
+"first": [
+[
+"pkg/analyze/walk.go",
+"walker.walkDir",
+0.0
+],
+[
+"internal/publicapi/publicapi_test.go",
+"err",
+0.0
+],
+[
+"internal/cleanup/classify.go",
+"walker.walkChildren",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go-short",
+"repo": "go/google-gemini__gemini-api-cli",
+"file": "internal/sdk/sdkinternal/utils/retries.go",
+"name": "bufferResponseBody",
+"code": 0,
+"words": 0,
+"first": [
+[
+"internal/cli/custom/decide.go",
+"loadDecideBody",
+0.0
+],
+[
+"internal/sdk/sdkinternal/hooks/interaction_errors.go",
+"nonRetryableQuotaClient.Do",
+0.0
+],
+[
+"internal/cli/custom/envruntime/client.go",
+"handleWSHandshakeError",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go-short",
+"repo": "go/apache__dubbo-admin",
+"file": "pkg/store/dbcommon/indices.go",
+"name": "insertResourceIndices",
+"code": 5,
+"words": 0,
+"first": [
+[
+"pkg/store/dbcommon/indices.go",
+"GormStore.applyIndexDiff",
+0.0
+],
+[
+"pkg/store/dbcommon/gorm_store.go",
+"GormStore.Replace",
+0.0
+],
+[
+"pkg/store/dbcommon/indices.go",
+"GormStore.backfillIndices",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "go-short",
+"repo": "go/google-gemini__gemini-api-cli",
+"file": "internal/sdk/sdkinternal/utils/security.go",
+"name": "handleSecurityOption",
+"code": 0,
+"words": 0,
+"first": [
+[
+"internal/cli/custom/runtime_client.go",
+"newRuntimeTransport",
+0.0
+],
+[
+"internal/cli/custom/envruntime/client.go",
+"parseEnvironmentEnvVars",
+0.0
+],
+[
+"internal/cli/custom/envruntime/poller.go",
+"ConvertToProvisionEnvironmentConfig",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go-short",
+"repo": "go/dundee__gdu",
+"file": "pkg/analyze/top_dir.go",
+"name": "entries",
+"code": 1,
+"words": 0,
+"first": [
+[
+"pkg/analyze/top_dir.go",
+"SimpleDir.entries",
+0.01
+],
+[
+"pkg/analyze/stored.go",
+"StoredDir.record",
+0.0
+],
+[
+"pkg/analyze/stored.go",
+"StoredDir.load",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "go-short",
+"repo": "go/maruel__panicparse",
+"file": "stack/state_string.go",
+"name": "_",
+"code": 0,
+"words": 0,
+"first": [
+[
+"stack/source.go",
+"decodeWord",
+0.0
+],
+[
+"stack/stack.go",
+"unescapeName",
+0.0
+],
+[
+"stack/source.go",
+"parsedFile.cutDeclName",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go-short",
+"repo": "go/ozontech__file.d",
+"file": "plugin/action/join/join.go",
+"name": "Do",
+"code": 1,
+"words": 0,
+"first": [
+[
+"plugin/action/join/join.go",
+"Plugin.Do",
+0.0
+],
+[
+"plugin/output/prometheus/metric_collector.go",
+"metricCollector.flushMetrics",
+0.0
+],
+[
+"plugin/action/hash/normalize/token_normalizer.go",
+"initTokens",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "go-short",
+"repo": "go/danm-cni__danm",
+"file": "pkg/svccontrol/controller.go",
+"name": "cleanDeletedDepFromEps",
+"code": 3,
+"words": 10,
+"first": [
+[
+"pkg/svccontrol/controller.go",
+"Controller.updatePodInEps",
+0.0
+],
+[
+"pkg/svccontrol/controller_test.go",
+"TestSyncPod_FromPodCreationTillRemoval",
+0.0
+],
+[
+"pkg/svccontrol/controller.go",
+"Controller.cleanDeletedDepFromEps",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "go-short",
+"repo": "go/maruel__panicparse",
+"file": "stack/source.go",
+"name": "importDir",
+"code": 1,
+"words": 9,
+"first": [
+[
+"stack/source.go",
+"cacheAST.importDir",
+0.0
+],
+[
+"stack/context.go",
+"Snapshot.importDirs",
+0.0
+],
+[
+"stack/context.go",
+"Snapshot.findRoots",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "go-short",
+"repo": "go/rogpeppe__go-internal",
+"file": "internal/syscall/windows/syscall_windows.go",
+"name": "WSARecvMsg",
+"code": 0,
+"words": 1,
+"first": [
+[
+"testscript/plugin/plugin.go",
+"procConn.Read",
+0.0
+],
+[
+"imports/read.go",
+"importReader.readByte",
+0.0
+],
+[
+"testscript/plugin/plugin.go",
+"startProcess",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go-short",
+"repo": "go/apache__dubbo-admin",
+"file": "pkg/store/dbcommon/indices.go",
+"name": "reconcileIndices",
+"code": 0,
+"words": 0,
+"first": [
+[
+"pkg/store/dbcommon/gorm_store.go",
+"GormStore.getKeysByIndexes",
+0.0
+],
+[
+"pkg/store/dbcommon/gorm_store.go",
+"GormStore.Replace",
+0.0
+],
+[
+"pkg/store/dbcommon/indices.go",
+"indexDiff",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go-short",
+"repo": "go/dundee__gdu",
+"file": "internal/tui/format.go",
+"name": "formatItemName",
+"code": 1,
+"words": 0,
+"first": [
+[
+"internal/tui/format.go",
+"UI.formatItemName",
+0.0
+],
+[
+"internal/tui/actions.go",
+"UI.symlinkTargetInfoLine",
+0.01
+],
+[
+"cmd/gdu/app/database.go",
+"checkBadgerDatabase",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "go-short",
+"repo": "go/google-gemini__gemini-api-cli",
+"file": "internal/cli/intents.go",
+"name": "applyCommandOrderEntries",
+"code": 0,
+"words": 0,
+"first": [
+[
+"internal/cli/custom/multiselect.go",
+"multiSelect.parse",
+0.0
+],
+[
+"internal/cli/custom/transcribe.go",
+"transcribeArtifactPaths",
+0.0
+],
+[
+"docs/self-hosted/agent-substrate/pkg/substrate/actor.go",
+"buildAllowlistSet",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go-short",
+"repo": "go/ozontech__file.d",
+"file": "plugin/action/transform/runtime/root_target.go",
+"name": "digOrCreateParent",
+"code": 0,
+"words": 1,
+"first": [
+[
+"plugin/action/transform/runtime/map_target.go",
+"MapTarget.Get",
+0.0
+],
+[
+"plugin/action/transform/core/eval.go",
+"evalIndexAssign",
+0.0
+],
+[
+"plugin/output/file/file.go",
+"Plugin.buildTargetPath",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go-short",
+"repo": "go/rogpeppe__go-internal",
+"file": "testscript/testscript.go",
+"name": "Read",
+"code": 1,
+"words": 0,
+"first": [
+[
+"testscript/testscript.go",
+"backgroundOutputReader.Read",
+0.0
+],
+[
+"testscript/testscript.go",
+"waitOrStop",
+0.0
+],
+[
+"imports/read_test.go",
+"testRead",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "go-short",
+"repo": "go/maruel__panicparse",
+"file": "stack/webstack/webstack.go",
+"name": "SnapshotHandler",
+"code": 1,
+"words": 7,
+"first": [
+[
+"stack/webstack/webstack.go",
+"SnapshotHandler",
+0.0
+],
+[
+"cmd/panicweb/internal/internal.go",
+"URL1Handler",
+0.0
+],
+[
+"cmd/panicweb/internal/internal.go",
+"URL2Handler",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "go-short",
+"repo": "go/apache__dubbo-admin",
+"file": "pkg/console/handler/service.go",
+"name": "ServiceConfigRetryPUT",
+"code": 0,
+"words": 3,
+"first": [
+[
+"pkg/console/service/service.go",
+"UpInsertServiceRetryConfig",
+0.0
+],
+[
+"pkg/controlplane/workload/agent.go",
+"Agent.exchange",
+0.0
+],
+[
+"pkg/console/service/service.go",
+"GetServiceRetryConfig",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go-short",
+"repo": "go/dnote__dnote",
+"file": "pkg/server/cmd/user.go",
+"name": "userCreateCmd",
+"code": 0,
+"words": 6,
+"first": [
+[
+"pkg/server/app/users.go",
+"App.CreateUser",
+0.0
+],
+[
+"pkg/server/app/users.go",
+"UpdateUserPassword",
+0.01
+],
+[
+"pkg/server/testutils/main.go",
+"SetupUserData",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go-short",
+"repo": "go/google-gemini__gemini-api-cli",
+"file": "internal/client/diagnostics.go",
+"name": "previewForm",
+"code": 0,
+"words": 0,
+"first": [
+[
+"docs/self-hosted/agent-substrate/pkg/substrate/actor_daemon.go",
+"isValidEnvKey",
+0.0
+],
+[
+"docs/self-hosted/agent-substrate/pkg/substrate/controller.go",
+"isSafeUnquotedToken",
+0.0
+],
+[
+"docs/self-hosted/agent-substrate/pkg/substrate/actor.go",
+"isGoldenActorUUID",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go",
+"repo": "go/google-gemini__gemini-api-cli",
+"file": "internal/sdk/sdkinternal/utils/retries.go",
+"name": "bufferResponseBody",
+"code": 0,
+"words": 0,
+"first": [
+[
+"internal/cli/custom/envruntime/client.go",
+"HTTPClient.DoJSON",
+0.0
+],
+[
+"internal/cli/custom/envruntime/client.go",
+"handleWSHandshakeError",
+0.0
+],
+[
+"internal/sdk/sdkinternal/hooks/interaction_errors.go",
+"nonRetryableQuotaClient.Do",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go",
+"repo": "go/apache__dubbo-admin",
+"file": "pkg/store/dbcommon/indices.go",
+"name": "insertResourceIndices",
+"code": 10,
+"words": 0,
+"first": [
+[
+"pkg/store/dbcommon/indices.go",
+"GormStore.backfillIndices",
+0.0
+],
+[
+"pkg/store/dbcommon/indices.go",
+"indexDiff",
+0.0
+],
+[
+"pkg/store/dbcommon/indices.go",
+"GormStore.applyIndexDiff",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "go",
+"repo": "go/google-gemini__gemini-api-cli",
+"file": "internal/sdk/sdkinternal/utils/security.go",
+"name": "handleSecurityOption",
+"code": 0,
+"words": 0,
+"first": [
+[
+"internal/cli/custom/decide_validate.go",
+"structJSONFields",
+0.0
+],
+[
+"internal/cli/custom/decide_validate.go",
+"sliceElemType",
+0.0
+],
+[
+"internal/cli/custom/decide_validate.go",
+"collectUnionStructMembers",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go",
+"repo": "go/dundee__gdu",
+"file": "pkg/analyze/top_dir.go",
+"name": "entries",
+"code": 3,
+"words": 0,
+"first": [
+[
+"pkg/analyze/stored.go",
+"StoredDir.record",
+0.0
+],
+[
+"pkg/analyze/stored.go",
+"StoredDir.load",
+0.0
+],
+[
+"pkg/analyze/top_dir.go",
+"SimpleDir.entries",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "go",
+"repo": "go/maruel__panicparse",
+"file": "stack/state_string.go",
+"name": "_",
+"code": 0,
+"words": 0,
+"first": [
+[
+"stack/stack.go",
+"Arg.text",
+0.0
+],
+[
+"stack/context_test.go",
+"testPanicArgsElided",
+0.0
+],
+[
+"stack/context.go",
+"parseArgs",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go",
+"repo": "go/rogpeppe__go-internal",
+"file": "cache/hash.go",
+"name": "Sum",
+"code": 1,
+"words": 0,
+"first": [
+[
+"cache/hash.go",
+"Hash.Sum",
+0.01
+],
+[
+"cache/hash.go",
+"FileHash",
+0.0
+],
+[
+"cache/hash.go",
+"Subkey",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "go",
+"repo": "go/apache__dubbo-admin",
+"file": "pkg/store/dbcommon/indices.go",
+"name": "reconcileIndices",
+"code": 6,
+"words": 2,
+"first": [
+[
+"pkg/store/dbcommon/indices.go",
+"indexDiff",
+0.0
+],
+[
+"pkg/store/dbcommon/indices.go",
+"GormStore.backfillIndices",
+0.0
+],
+[
+"pkg/store/dbcommon/indices.go",
+"GormStore.applyIndexDiff",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "go",
+"repo": "go/google-gemini__gemini-api-cli",
+"file": "internal/cli/intents.go",
+"name": "applyCommandOrderEntries",
+"code": 0,
+"words": 0,
+"first": [
+[
+"internal/cli/custom/runtime_test.go",
+"TestRegisterMountsRuntimeCommandsAsDynamic",
+0.0
+],
+[
+"tests/contract/lists_streaming_test.go",
+"TestAllListCommandsSupportPagination",
+0.0
+],
+[
+"internal/cli/custom/auth_login_test.go",
+"TestAttachAuthLoginMetadataIdempotencyAndErrors",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "go",
+"repo": "go/microsoft__go",
+"file": "cryptobackend/rsa/rsa.go",
+"name": "verifyPSSDispatch",
+"code": 1,
+"words": 7,
+"first": [
+[
+"cryptobackend/rsa/rsa.go",
+"verifyPSSDispatch",
+0.0
+],
+[
+"cryptobackend/rsa/rsa.go",
+"SignPSS",
+0.0
+],
+[
+"cryptobackend/rsa/rsa_msgostd.go",
+"pssMaxSaltLength",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/BrowserSync__browser-sync",
+"file": "packages/browser-sync/lib/async.js",
+"name": "resolveInlineUserPlugins",
+"code": 0,
+"words": 2,
+"first": [
+[
+"packages/browser-sync/test/fixtures/bootstrap/js/bootstrap.bundle.js",
+"_jQueryInterface",
+0.0
+],
+[
+"packages/browser-sync/test/fixtures/bootstrap/js/bootstrap.js",
+"_jQueryInterface",
+0.0
+],
+[
+"packages/browser-sync/test/fixtures/bootstrap/js/bootstrap.bundle.js",
+"_jQueryInterface",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/i18next__react-i18next",
+"file": "src/utils.js",
+"name": "hasLoadedNamespace",
+"code": 3,
+"words": 0,
+"first": [
+[
+"test/hasLoadedNamespaceMock.js",
+"default",
+0.0
+],
+[
+"react-i18next.js",
+"hasLoadedNamespace",
+0.0
+],
+[
+"src/utils.js",
+"hasLoadedNamespace",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/nttgin__BGPalerter",
+"file": "src/connectors/connectorRIS.js",
+"name": "subscribe",
+"code": 7,
+"words": 1,
+"first": [
+[
+"src/inputs/inputYml.js",
+"validate",
+0.0
+],
+[
+"src/inputs/input.js",
+"getMonitoredLessSpecifics",
+0.0
+],
+[
+"index.js",
+"parseCli",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/BrowserSync__browser-sync",
+"file": "packages/browser-sync/lib/browser-sync.js",
+"name": "addMiddleware",
+"code": 2,
+"words": 0,
+"first": [
+[
+"packages/browser-sync/lib/lodash.custom.js",
+"stackSet",
+0.0
+],
+[
+"packages/browser-sync/lib/browser-sync.js",
+"addMiddleware",
+0.0
+],
+[
+"packages/browser-sync/lib/browser-sync.js",
+"removeMiddleware",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/i18next__react-i18next",
+"file": "src/context.js",
+"name": "getInitialProps",
+"code": 2,
+"words": 0,
+"first": [
+[
+"react-i18next.js",
+"getInitialProps",
+0.0
+],
+[
+"src/context.js",
+"getInitialProps",
+0.0
+],
+[
+"test/hasLoadedNamespaceMock.js",
+"default",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/lint-staged__lint-staged",
+"file": "lib/gitWorkflow.js",
+"name": "hidePartiallyStagedChanges",
+"code": 0,
+"words": 2,
+"first": [
+[
+"lib/gitWorkflow.js",
+"getUnstagedFiles",
+0.0
+],
+[
+"test/integration/__utils__/withGitIntegration.js",
+"getGitUtils",
+0.0
+],
+[
+"test/integration/__utils__/withGitIntegration.js",
+"readFile",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/rohitg00__k8sgames",
+"file": "js/engine/SimulationTick.js",
+"name": "_tickPodLifecycle",
+"code": 1,
+"words": 0,
+"first": [
+[
+"js/engine/SimulationTick.js",
+"_tickPodLifecycle",
+0.0
+],
+[
+"js/engine/SimulationTick.js",
+"_tickHealthChecks",
+0.0
+],
+[
+"js/engine/SimulationTick.js",
+"_tickJobs",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/BrowserSync__browser-sync",
+"file": "packages/browser-sync/lib/browser-sync.js",
+"name": "init",
+"code": 0,
+"words": 0,
+"first": [
+[
+"packages/browser-sync/test/fixtures/bootstrap/js/bootstrap.bundle.js",
+"_jQueryInterface",
+0.0
+],
+[
+"packages/browser-sync/test/fixtures/bootstrap/js/bootstrap.js",
+"_jQueryInterface",
+0.0
+],
+[
+"packages/browser-sync/test/fixtures/bootstrap/js/bootstrap.bundle.js",
+"_jQueryInterface",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/fengyuanchen__viewerjs",
+"file": "src/js/handlers.js",
+"name": "loadImage",
+"code": 7,
+"words": 0,
+"first": [
+[
+"docs/js/viewer.js",
+"renderMagnifier",
+0.0
+],
+[
+"docs/js/viewer.js",
+"sizingImage",
+0.0
+],
+[
+"src/js/render.js",
+"sizingImage",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/lint-staged__lint-staged",
+"file": "lib/gitWorkflow.js",
+"name": "getUnstagedFiles",
+"code": 1,
+"words": 10,
+"first": [
+[
+"lib/gitWorkflow.js",
+"getUnstagedFiles",
+0.0
+],
+[
+"lib/gitWorkflow.js",
+"parseGitDiffRawWithPatch",
+0.0
+],
+[
+"lib/getDiffCommand.js",
+"getDiffCommand",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/nttgin__BGPalerter",
+"file": "src/monitors/monitorROAS.js",
+"name": "_checkExpirationTAs",
+"code": 0,
+"words": 3,
+"first": [
+[
+"src/inputs/inputYml.js",
+"validate",
+0.0
+],
+[
+"src/inputs/inputYml.js",
+"prefixesError",
+0.0
+],
+[
+"src/generatePrefixesList.js",
+"getAnnouncedPrefixes",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/plopjs__plop",
+"file": "plopfile.js",
+"name": "default",
+"code": 1,
+"words": 0,
+"first": [
+[
+"packages/node-plop/tests/basic-plopfile/plopfile.js",
+"default",
+0.0
+],
+[
+"packages/node-plop/tests/esm-plopfile/plopfile.mjs",
+"default",
+0.0
+],
+[
+"packages/node-plop/tests/esm-plopfile/plopfile-cjs.js",
+"exports",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/BrowserSync__browser-sync",
+"file": "packages/browser-sync-ui/lib/plugins/remote-debug/latency/latency.js",
+"name": "init",
+"code": 5,
+"words": 0,
+"first": [
+[
+"tests/utils.ts",
+"timeout",
+0.0
+],
+[
+"tests/utils.ts",
+"makesRequestIn",
+0.0
+],
+[
+"examples/server.latency.js",
+"fakeLatency",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/fengyuanchen__viewerjs",
+"file": "src/js/utilities.js",
+"name": "getMaxZoomRatio",
+"code": 2,
+"words": 10,
+"first": [
+[
+"docs/js/viewer.js",
+"getMaxZoomRatio",
+0.0
+],
+[
+"src/js/utilities.js",
+"getMaxZoomRatio",
+0.0
+],
+[
+"docs/js/viewer.js",
+"getMaxRotateDegree",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/i18next__react-i18next",
+"file": "src/useTranslation.js",
+"name": "useRerenderOnEvents",
+"code": 0,
+"words": 1,
+"first": [
+[
+"react-i18next.js",
+"getChildDeclarations",
+0.0
+],
+[
+"test/index.react-server.spec.js",
+"textOf",
+0.0
+],
+[
+"example/test-jest/src/__mocks__/react-i18next.js",
+"renderNodes",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/nolanlawson__emoji-picker-element",
+"file": "src/database/idbInterface.js",
+"name": "loadData",
+"code": 0,
+"words": 6,
+"first": [
+[
+"src/database/utils/assertEmojiData.js",
+"assertEmojiData",
+0.0
+],
+[
+"src/database/utils/assertNonEmptyString.js",
+"assertNonEmptyString",
+0.0
+],
+[
+"src/picker/PickerElement.js",
+"_dbCreate",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/BrowserSync__browser-sync",
+"file": "packages/browser-sync-ui/lib/server.js",
+"name": "serveFile",
+"code": 1,
+"words": 0,
+"first": [
+[
+"packages/browser-sync-ui/lib/server.js",
+"serveFile",
+0.0
+],
+[
+"packages/browser-sync-ui/lib/plugins/remote-debug/no-cache.js",
+"toggle",
+0.0
+],
+[
+"packages/browser-sync-ui/lib/plugins/remote-debug/no-cache.js",
+"init",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/plopjs__plop",
+"file": "packages/node-plop/src/actions/modify.js",
+"name": "default",
+"code": 2,
+"words": 8,
+"first": [
+[
+"packages/node-plop/src/fs-promise-proxy.js",
+"readFile",
+0.01
+],
+[
+"packages/node-plop/src/actions/modify.js",
+"default",
+0.0
+],
+[
+"packages/node-plop/src/fs-promise-proxy.js",
+"writeFile",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/rohitg00__k8sgames",
+"file": "js/resources/ResourceBase.js",
+"name": "recordEvent",
+"code": 1,
+"words": 10,
+"first": [
+[
+"js/resources/ResourceBase.js",
+"recordEvent",
+0.0
+],
+[
+"js/engine/ClusterState.js",
+"_emitEvent",
+0.0
+],
+[
+"js/resources/ResourceBase.js",
+"toYAML",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/fengyuanchen__viewerjs",
+"file": "src/js/others.js",
+"name": "shown",
+"code": 6,
+"words": 3,
+"first": [
+[
+"docs/js/viewer.js",
+"hidden",
+0.0
+],
+[
+"src/js/others.js",
+"hidden",
+0.0
+],
+[
+"src/js/methods.js",
+"full",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/i18next__react-i18next",
+"file": "src/IcuTrans.js",
+"name": "IcuTrans",
+"code": 0,
+"words": 1,
+"first": [
+[
+"react-i18next.js",
+"renderNodes",
+0.0
+],
+[
+"react-i18next.js",
+"useTranslation",
+0.0
+],
+[
+"example/test-jest/src/__mocks__/react-i18next.js",
+"renderNodes",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "javascript-short",
+"repo": "javascript/nolanlawson__emoji-picker-element",
+"file": "src/database/utils/trie.js",
+"name": "trie",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/database/utils/trie.js",
+"trie",
+0.0
+],
+[
+"src/database/customEmojiIndex.js",
+"emojiToTokens",
+0.01
+],
+[
+"src/database/customEmojiIndex.js",
+"customEmojiIndex",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "javascript",
+"repo": "javascript/i18next__react-i18next",
+"file": "src/IcuTrans.js",
+"name": "IcuTrans",
+"code": 0,
+"words": 1,
+"first": [
+[
+"react-i18next.js",
+"useTranslation",
+0.0
+],
+[
+"src/useTranslation.js",
+"useTranslation",
+0.0
+],
+[
+"src/Trans.js",
+"Trans",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "php-short",
+"repo": "php/operasoftware__dns-ui",
+"file": "core.php",
+"name": "encode",
+"code": 2,
+"words": 0,
+"first": [
+[
+"core.php",
+"expand",
+0.01
+],
+[
+"core.php",
+"encode",
+0.0
+],
+[
+"core.php",
+"decode",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/pfrest__pfSense-pkg-RESTAPI",
+"file": "pfSense-pkg-RESTAPI/files/usr/local/pkg/RESTAPI/.resources/scripts/manage.php",
+"name": "notify_dispatcher",
+"code": 0,
+"words": 0,
+"first": [],
+"chance": null
+},
+{
+"bench": "php-short",
+"repo": "php/stripe__stripe-php",
+"file": "lib/HttpClient/CurlClient.php",
+"name": "protectCurlOptions",
+"code": 1,
+"words": 6,
+"first": [
+[
+"lib/HttpClient/CurlClient.php",
+"protectCurlOptions",
+0.0
+],
+[
+"lib/WebhookSignature.php",
+"getSignatureDebugMetadata",
+0.0
+],
+[
+"lib/HttpClient/CurlClient.php",
+"forExternalCurlOptions",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/Ocramius__ProxyManager",
+"file": "src/ProxyManager/ProxyGenerator/LazyLoadingValueHolder/MethodGenerator/LazyLoadingMethodInterceptor.php",
+"name": "generateMethod",
+"code": 0,
+"words": 0,
+"first": [
+[
+"examples/ghost-object-skipped-properties.php",
+"proxy",
+0.0
+],
+[
+"src/ProxyManager/ProxyGenerator/LazyLoadingValueHolderGenerator.php",
+"buildLazyLoadingMethodInterceptor",
+0.0
+],
+[
+"src/ProxyManager/Factory/LazyLoadingGhostFactory.php",
+"createProxy",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "php-short",
+"repo": "php/fossasia__WPFAevent",
+"file": "includes/eventyay-importer/class-wpfaevent-jsonapi-parser.php",
+"name": "normalize_eventyay_sponsor_resources",
+"code": 2,
+"words": 10,
+"first": [
+[
+"admin/class-wpfaevent-partner-dashboard-statistics.php",
+"filter_and_sort_records",
+0.0
+],
+[
+"includes/eventyay-importer/class-wpfaevent-jsonapi-parser.php",
+"normalize_eventyay_sponsor_resources",
+0.0
+],
+[
+"admin/class-wpfaevent-eventyay-importer.php",
+"normalize_eventyay_sponsor_resources",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/pfrest__pfSense-pkg-RESTAPI",
+"file": "pfSense-pkg-RESTAPI/files/usr/local/pkg/RESTAPI/.resources/scripts/manage.php",
+"name": "help",
+"code": 0,
+"words": 0,
+"first": [],
+"chance": null
+},
+{
+"bench": "php-short",
+"repo": "php/webmozarts__assert",
+"file": "src/Assert.php",
+"name": "valueToString",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/Assert.php",
+"valueToString",
+0.0
+],
+[
+"src/PsalmPlugin.php",
+"afterMethodCallAnalysis",
+0.0
+],
+[
+"src/PsalmPlugin.php",
+"narrowIterable",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/Ocramius__ProxyManager",
+"file": "src/ProxyManager/Factory/AbstractBaseFactory.php",
+"name": "generateProxy",
+"code": 7,
+"words": 0,
+"first": [
+[
+"src/ProxyManager/Inflector/ClassNameInflector.php",
+"getUserClassName",
+0.0
+],
+[
+"src/ProxyManager/Inflector/ClassNameInflector.php",
+"isProxyClassName",
+0.0
+],
+[
+"src/ProxyManager/Autoloader/Autoloader.php",
+"__invoke",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/fossasia__WPFAevent",
+"file": "includes/eventyay-importer/class-wpfaevent-eventyay-api-client.php",
+"name": "fetch_eventyay_event_resources",
+"code": 5,
+"words": 10,
+"first": [
+[
+"tests/unit/FeaturedSpeakersTest.php",
+"execute_ajax",
+0.0
+],
+[
+"admin/class-wpfaevent-eventyay-importer.php",
+"fetch_eventyay_rest_json",
+0.0
+],
+[
+"includes/eventyay-importer/class-wpfaevent-eventyay-api-client.php",
+"fetch_eventyay_rest_json",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/operasoftware__dns-ui",
+"file": "model/record.php",
+"name": "__get",
+"code": 1,
+"words": 7,
+"first": [
+[
+"model/record.php",
+"__get",
+0.0
+],
+[
+"model/record.php",
+"update",
+0.0
+],
+[
+"ldap.php",
+"connect",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/stripe__stripe-php",
+"file": "lib/Service/V2/Core/AccountService.php",
+"name": "update",
+"code": 0,
+"words": 0,
+"first": [
+[
+"lib/BaseStripeClient.php",
+"validateConfig",
+0.0
+],
+[
+"lib/Util/Int64.php",
+"coerceResponseValues",
+0.0
+],
+[
+"lib/Util/Secret.php",
+"protectWebhookSecret",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "php-short",
+"repo": "php/webonyx__graphql-php",
+"file": "src/Validator/Rules/UniqueInputFieldNames.php",
+"name": "getASTVisitor",
+"code": 0,
+"words": 9,
+"first": [
+[
+"src/Utils/BreakingChangesFinder.php",
+"findFieldsThatChangedTypeOnInputObjectTypes",
+0.0
+],
+[
+"src/Validator/Rules/ValuesOfCorrectType.php",
+"OBJECT",
+0.0
+],
+[
+"src/Validator/Rules/UniqueFieldDefinitionNames.php",
+"checkFieldUniqueness",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "php-short",
+"repo": "php/Ocramius__ProxyManager",
+"file": "src/ProxyManager/ProxyGenerator/LazyLoadingValueHolderGenerator.php",
+"name": "generate",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/ProxyManager/ProxyGenerator/RemoteObject/MethodGenerator/RemoteObjectMethod.php",
+"getDefaultValuesForMethod",
+0.0
+],
+[
+"src/ProxyManager/ProxyGenerator/AccessInterceptorScopeLocalizer/MethodGenerator/InterceptedMethod.php",
+"generateMethod",
+0.0
+],
+[
+"src/ProxyManager/ProxyGenerator/AccessInterceptorValueHolder/MethodGenerator/InterceptedMethod.php",
+"generateMethod",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "php-short",
+"repo": "php/webonyx__graphql-php",
+"file": "src/Utils/TypeInfo.php",
+"name": "extractTypes",
+"code": 3,
+"words": 0,
+"first": [
+[
+"src/Type/Schema.php",
+"collectImplementations",
+0.0
+],
+[
+"src/Error/FormattedError.php",
+"toSafeTrace",
+0.0
+],
+[
+"src/Utils/TypeInfo.php",
+"extractTypes",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/Ocramius__ProxyManager",
+"file": "src/ProxyManager/ProxyGenerator/Util/PublicScopeSimulator.php",
+"name": "getPublicAccessSimulationCode",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/ProxyManager/ProxyGenerator/Util/PublicScopeSimulator.php",
+"getOperation",
+0.0
+],
+[
+"src/ProxyManager/ProxyGenerator/Util/PublicScopeSimulator.php",
+"getPublicAccessSimulationCode",
+0.0
+],
+[
+"src/ProxyManager/ProxyGenerator/Util/PublicScopeSimulator.php",
+"generateScopeReBind",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/fossasia__WPFAevent",
+"file": "admin/class-wpfaevent-eventyay-importer.php",
+"name": "build_eventyay_modern_partner_endpoint",
+"code": 5,
+"words": 8,
+"first": [
+[
+"admin/class-wpfaevent-eventyay-importer.php",
+"build_eventyay_events_endpoint",
+0.0
+],
+[
+"includes/eventyay-importer/class-wpfaevent-eventyay-api-client.php",
+"build_eventyay_events_endpoint",
+0.0
+],
+[
+"admin/class-wpfaevent-eventyay-importer.php",
+"build_eventyay_legacy_partner_endpoints",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/stripe__stripe-php",
+"file": "lib/ApiRequestor.php",
+"name": "_defaultHeaders",
+"code": 1,
+"words": 0,
+"first": [
+[
+"lib/ApiRequestor.php",
+"_defaultHeaders",
+0.0
+],
+[
+"lib/ApiRequestor.php",
+"_prepareRequest",
+0.0
+],
+[
+"lib/TelemetryId.php",
+"get",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/fossasia__WPFAevent",
+"file": "includes/helpers/class-wpfaevent-event-navigation-helper.php",
+"name": "section_is_visible",
+"code": 0,
+"words": 9,
+"first": [
+[
+"admin/class-wpfaevent-event-dashboard-data.php",
+"normalize_section_visibility",
+0.0
+],
+[
+"includes/eventyay-importer/class-wpfaevent-jsonapi-resource-utils.php",
+"eventyay_first_present_raw",
+0.0
+],
+[
+"includes/eventyay-importer/class-wpfaevent-jsonapi-parser.php",
+"get_jsonapi_relationship_resources",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "php-short",
+"repo": "php/symfony__finder",
+"file": "Finder.php",
+"name": "in",
+"code": 1,
+"words": 0,
+"first": [
+[
+"Finder.php",
+"in",
+0.0
+],
+[
+"Iterator/ExcludeDirectoryFilterIterator.php",
+"__construct",
+0.0
+],
+[
+"Finder.php",
+"normalizeDir",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php-short",
+"repo": "php/Ocramius__ProxyManager",
+"file": "src/ProxyManager/ProxyGenerator/NullObjectGenerator.php",
+"name": "generate",
+"code": 0,
+"words": 5,
+"first": [
+[
+"src/ProxyManager/ProxyGenerator/RemoteObject/MethodGenerator/RemoteObjectMethod.php",
+"getDefaultValuesForMethod",
+0.0
+],
+[
+"src/ProxyManager/ProxyGenerator/AccessInterceptorScopeLocalizer/MethodGenerator/InterceptedMethod.php",
+"generateMethod",
+0.0
+],
+[
+"src/ProxyManager/ProxyGenerator/LazyLoadingValueHolder/MethodGenerator/LazyLoadingMethodInterceptor.php",
+"generateMethod",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "php",
+"repo": "php/pfrest__pfSense-pkg-RESTAPI",
+"file": "pfSense-pkg-RESTAPI/files/usr/local/pkg/RESTAPI/.resources/scripts/manage.php",
+"name": "notify_dispatcher",
+"code": 0,
+"words": 0,
+"first": [],
+"chance": null
+},
+{
+"bench": "php",
+"repo": "php/stripe__stripe-php",
+"file": "lib/HttpClient/CurlClient.php",
+"name": "protectCurlOptions",
+"code": 0,
+"words": 2,
+"first": [
+[
+"lib/HttpClient/CurlClient.php",
+"parseLineIntoHeaderArray",
+0.0
+],
+[
+"lib/WebhookSignature.php",
+"getSignatureDebugMetadata",
+0.0
+],
+[
+"lib/WebhookSignature.php",
+"getSignatures",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "php",
+"repo": "php/kint-php__kint",
+"file": "src/Value/Context/ClassDeclaredContext.php",
+"name": "isAccessible",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/Value/Context/MethodContext.php",
+"__construct",
+0.0
+],
+[
+"src/Parser/Parser.php",
+"parseObject",
+0.0
+],
+[
+"src/Parser/ClassStaticsPlugin.php",
+"buildConstContext",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "php",
+"repo": "php/operasoftware__dns-ui",
+"file": "core.php",
+"name": "expand",
+"code": 1,
+"words": 0,
+"first": [
+[
+"core.php",
+"expand",
+0.0
+],
+[
+"Pest.php",
+"handle_header",
+0.0
+],
+[
+"bindzonefile.php",
+"parse_into_rrsets",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php",
+"repo": "php/pfrest__pfSense-pkg-RESTAPI",
+"file": "pfSense-pkg-RESTAPI/files/usr/local/pkg/RESTAPI/.resources/scripts/manage.php",
+"name": "help",
+"code": 0,
+"words": 0,
+"first": [],
+"chance": null
+},
+{
+"bench": "php",
+"repo": "php/fossasia__WPFAevent",
+"file": "includes/eventyay-importer/class-wpfaevent-eventyay-api-client.php",
+"name": "fetch_eventyay_event_resources",
+"code": 2,
+"words": 6,
+"first": [
+[
+"admin/class-wpfaevent-eventyay-importer.php",
+"fetch_eventyay_event_resources",
+0.0
+],
+[
+"includes/eventyay-importer/class-wpfaevent-eventyay-api-client.php",
+"fetch_eventyay_event_resources",
+0.0
+],
+[
+"includes/eventyay-importer/class-wpfaevent-eventyay-api-client.php",
+"fetch_eventyay_partner_collection",
+0.01
+]
+],
+"chance": 0.0
+},
+{
+"bench": "php",
+"repo": "php/stripe__stripe-php",
+"file": "lib/Service/V2/Core/AccountService.php",
+"name": "update",
+"code": 0,
+"words": 0,
+"first": [
+[
+"lib/ApiOperations/NestedResource.php",
+"_updateNestedResource",
+0.0
+],
+[
+"lib/Stripe.php",
+"setAccountId",
+0.0
+],
+[
+"lib/V2/Core/EventNotification.php",
+"fetchRelatedObject",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "php",
+"repo": "php/webonyx__graphql-php",
+"file": "src/Validator/Rules/UniqueInputFieldNames.php",
+"name": "getASTVisitor",
+"code": 1,
+"words": 8,
+"first": [
+[
+"src/Validator/Rules/UniqueInputFieldNames.php",
+"getASTVisitor",
+0.01
+],
+[
+"src/Validator/Rules/UniqueArgumentNames.php",
+"getASTVisitor",
+0.0
+],
+[
+"src/Validator/Rules/NoFragmentCycles.php",
+"detectCycles",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "php",
+"repo": "php/webonyx__graphql-php",
+"file": "src/Utils/TypeInfo.php",
+"name": "extractTypes",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/Utils/TypeInfo.php",
+"extractTypes",
+0.01
+],
+[
+"src/Utils/SchemaExtender.php",
+"extendImplementedInterfaces",
+0.0
+],
+[
+"src/Validator/Rules/PossibleFragmentSpreads.php",
+"doTypesOverlap",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "python-short",
+"repo": "python/BlinkDL__ChatRWKV",
+"file": "rwkv_pip_package/src/rwkv/model.py",
+"name": "att_seq_v5",
+"code": 0,
+"words": 0,
+"first": [
+[
+"RWKV_v5_demo.py",
+"__init__",
+0.0
+],
+[
+"RWKV_v6_demo.py",
+"__init__",
+0.0
+],
+[
+"RWKV_v6_demo_cuda_bf16.py",
+"__init__",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "python-short",
+"repo": "python/Huanshere__VideoLingo",
+"file": "core/utils/subtitle_fonts.py",
+"name": "local_source",
+"code": 1,
+"words": 0,
+"first": [
+[
+"core/utils/subtitle_fonts.py",
+"local_source",
+0.0
+],
+[
+"tests/test_subtitle_fonts.py",
+"test_a_variable_font_put_in_fonts_is_used_without_a_network",
+0.0
+],
+[
+"core/utils/subtitle_fonts.py",
+"book",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/awslabs__gluonts",
+"file": "src/gluonts/torch/model/tft/estimator.py",
+"name": "_create_instance_splitter",
+"code": 0,
+"words": 3,
+"first": [
+[
+"src/gluonts/nursery/few_shot_prediction/src/meta/datasets/gluonts.py",
+"sequential_triplet_dataset",
+0.01
+],
+[
+"src/gluonts/nursery/few_shot_prediction/src/meta/datasets/gluonts.py",
+"sampling_triplet_dataset",
+0.01
+],
+[
+"src/gluonts/nursery/daf/tslib/dataset/forecasting.py",
+"sliding_windows",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "python-short",
+"repo": "python/dbcli__pgcli",
+"file": "pgcli/pgcompleter.py",
+"name": "get_completions",
+"code": 0,
+"words": 1,
+"first": [
+[
+"pgcli/pgcompleter.py",
+"_match",
+0.0
+],
+[
+"pgcli/packages/parseutils/tables.py",
+"extract_from_part",
+0.0
+],
+[
+"pgcli/pgcompleter.py",
+"find_matches",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "python-short",
+"repo": "python/liangliangyy__DjangoBlog",
+"file": "oauth/views.py",
+"name": "form_valid",
+"code": 1,
+"words": 0,
+"first": [
+[
+"oauth/views.py",
+"form_valid",
+0.0
+],
+[
+"djangoblog/test_email_integration.py",
+"test_email_recipient_is_correct",
+0.0
+],
+[
+"accounts/views.py",
+"form_valid",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/pallets-eco__wtforms",
+"file": "src/wtforms/widgets/core.py",
+"name": "_dispatch_render_option",
+"code": 6,
+"words": 3,
+"first": [
+[
+"src/wtforms/widgets/core.py",
+"__call__",
+0.0
+],
+[
+"src/wtforms/fields/core.py",
+"datalist",
+0.0
+],
+[
+"src/wtforms/fields/core.py",
+"__new__",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/BlinkDL__ChatRWKV",
+"file": "rwkv_pip_package/src/rwkv/model.py",
+"name": "att_seq_v5_1",
+"code": 0,
+"words": 0,
+"first": [
+[
+"rwkv_pip_package/src/rwkv/model.py",
+"RWKV_x070_TMix_seq",
+0.0
+],
+[
+"rwkv_pip_package/src/rwkv/model.py",
+"RWKV_x070_TMix_seq",
+0.0
+],
+[
+"RWKV_v5_demo.py",
+"forward",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "python-short",
+"repo": "python/awslabs__gluonts",
+"file": "src/gluonts/nursery/robust-mts-attack/pts/model/transformer_tempflow/transformer_tempflow_network.py",
+"name": "get_lagged_subsequences",
+"code": 8,
+"words": 0,
+"first": [
+[
+"src/gluonts/torch/util.py",
+"lagged_sequence_values",
+0.0
+],
+[
+"src/gluonts/nursery/robust-mts-attack/pts/model/causal_deepar/causal_deepar_network.py",
+"get_lagged_subsequences",
+0.0
+],
+[
+"src/gluonts/nursery/robust-mts-attack/pts/model/deepar/deepar_network.py",
+"get_lagged_subsequences",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/dbcli__pgcli",
+"file": "pgcli/main.py",
+"name": "get_prompt",
+"code": 2,
+"words": 0,
+"first": [
+[
+"pgcli/pgexecute.py",
+"connect",
+0.0
+],
+[
+"pgcli/main.py",
+"get_prompt",
+0.0
+],
+[
+"tests/utils.py",
+"db_connection",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/google__agents-cli",
+"file": "src/google/agents/cli/scaffold/commands/create.py",
+"name": "_resolve_cicd_runner",
+"code": 3,
+"words": 7,
+"first": [
+[
+"src/google/agents/cli/scaffold/utils/template.py",
+"prompt_cicd_runner_selection",
+0.0
+],
+[
+"src/google/agents/cli/scaffold/commands/enhance.py",
+"_prompt_customize_overrides",
+0.0
+],
+[
+"src/google/agents/cli/scaffold/commands/create.py",
+"_resolve_cicd_runner",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/pallets-eco__wtforms",
+"file": "src/wtforms/fields/choices.py",
+"name": "_choices_from_input",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/wtforms/fields/choices.py",
+"_choices_from_input",
+0.0
+],
+[
+"tests/test_webob.py",
+"getall",
+0.0
+],
+[
+"src/wtforms/fields/choices.py",
+"_normalize_iter_choice",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/BlinkDL__ChatRWKV",
+"file": "src/model_run.py",
+"name": "FF_one",
+"code": 0,
+"words": 0,
+"first": [
+[
+"RWKV_v6_demo_cuda_bf16.py",
+"channel_mixing__",
+0.01
+],
+[
+"RWKV_v5_demo.py",
+"forward",
+0.0
+],
+[
+"RWKV_v5_demo.py",
+"time_mixing",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "python-short",
+"repo": "python/ChiefGyk3D__Clouds-Against-Humanity",
+"file": "scripts/hcl_variables.py",
+"name": "parse_variables",
+"code": 0,
+"words": 7,
+"first": [
+[
+"scripts/cost_check.py",
+"block_end",
+0.0
+],
+[
+"scripts/cost_check.py",
+"_depth_at",
+0.01
+],
+[
+"scripts/cost_check.py",
+"skip_interpolation",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "python-short",
+"repo": "python/awslabs__gluonts",
+"file": "src/gluonts/nursery/daf/estimator/hooks.py",
+"name": "forward_pre_hook",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/gluonts/torch/scaler.py",
+"__call__",
+0.0
+],
+[
+"src/gluonts/nursery/daf/estimator/hooks.py",
+"forward_pre_hook",
+0.0
+],
+[
+"src/gluonts/torch/distributions/truncated_normal.py",
+"__init__",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/awslabs__gluonts",
+"file": "src/gluonts/nursery/robust-mts-attack/pts/model/deepvar/deepvar_estimator.py",
+"name": "create_predictor",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/gluonts/dataset/artificial/ar_p.py",
+"ar_p",
+0.0
+],
+[
+"src/gluonts/dataset/repository/_ercot.py",
+"generate_ercot_dataset",
+0.0
+],
+[
+"src/gluonts/evaluation/_base.py",
+"__call__",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "python-short",
+"repo": "python/dbcli__pgcli",
+"file": "pgcli/pgcompleter.py",
+"name": "get_join_condition_matches",
+"code": 1,
+"words": 8,
+"first": [
+[
+"pgcli/pgcompleter.py",
+"get_join_condition_matches",
+0.0
+],
+[
+"pgcli/pgcompleter.py",
+"get_join_matches",
+0.0
+],
+[
+"pgcli/pgcompleter.py",
+"populate_scoped_cols",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/BlinkDL__ChatRWKV",
+"file": "tokenizer/rwkv_tokenizer.py",
+"name": "benchmark",
+"code": 1,
+"words": 7,
+"first": [
+[
+"tokenizer/rwkv_tokenizer.py",
+"benchmark",
+0.0
+],
+[
+"tokenizer/rwkv_tokenizer.py",
+"encodeBytes",
+0.0
+],
+[
+"RWKV_v5_demo.py",
+"__init__",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/awslabs__gluonts",
+"file": "src/gluonts/nursery/autogluon_tabular/quantile_example.py",
+"name": "run_example",
+"code": 0,
+"words": 6,
+"first": [
+[
+"src/gluonts/nursery/SCott/trainers/SCSG.py",
+"__call__",
+0.0
+],
+[
+"src/gluonts/nursery/SCott/trainers/SAdam.py",
+"__call__",
+0.0
+],
+[
+"src/gluonts/nursery/SCott/trainers/Adam.py",
+"__call__",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "python-short",
+"repo": "python/google__agents-cli",
+"file": "src/google/agents/cli/auth.py",
+"name": "_setup_express_mode",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/google/agents/cli/auth.py",
+"_setup_gemini_api_key",
+0.0
+],
+[
+"src/google/agents/cli/auth.py",
+"_setup_express_mode",
+0.0
+],
+[
+"src/google/agents/cli/auth.py",
+"_setup_google_cloud_adc",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/liangliangyy__DjangoBlog",
+"file": "blog/management/commands/ping_baidu.py",
+"name": "handle",
+"code": 1,
+"words": 0,
+"first": [
+[
+"blog/management/commands/ping_baidu.py",
+"handle",
+0.0
+],
+[
+"plugins/cloudflare_cache/api.py",
+"purge_urls",
+0.0
+],
+[
+"blog/templatetags/blog_tags.py",
+"load_sidebar",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/pallets-eco__wtforms",
+"file": "src/wtforms/fields/core.py",
+"name": "validate",
+"code": 3,
+"words": 0,
+"first": [
+[
+"tests/test_webob.py",
+"getall",
+0.0
+],
+[
+"src/wtforms/fields/core.py",
+"_run_validation_chain",
+0.0
+],
+[
+"src/wtforms/fields/core.py",
+"validate",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python-short",
+"repo": "python/pallets__werkzeug",
+"file": "src/werkzeug/routing/rules.py",
+"name": "compile",
+"code": 10,
+"words": 0,
+"first": [
+[
+"src/werkzeug/wsgi.py",
+"_get_current_url",
+0.0
+],
+[
+"src/werkzeug/routing/map.py",
+"make_redirect_url",
+0.0
+],
+[
+"src/werkzeug/test.py",
+"resolve_redirect",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python",
+"repo": "python/BlinkDL__ChatRWKV",
+"file": "rwkv_pip_package/src/rwkv/model.py",
+"name": "att_seq_v5",
+"code": 1,
+"words": 0,
+"first": [
+[
+"rwkv_pip_package/src/rwkv/model.py",
+"att_seq_v5",
+0.01
+],
+[
+"rwkv_pip_package/src/rwkv/model.py",
+"att_seq_v5_1",
+0.0
+],
+[
+"rwkv_pip_package/src/rwkv/model.py",
+"RWKV_x070_TMix_seq",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "python",
+"repo": "python/BlinkDL__ChatRWKV",
+"file": "rwkv_pip_package/src/rwkv/model.py",
+"name": "att_seq_v5_1",
+"code": 1,
+"words": 0,
+"first": [
+[
+"rwkv_pip_package/src/rwkv/model.py",
+"att_seq_v5_1",
+0.0
+],
+[
+"rwkv_pip_package/src/rwkv/model.py",
+"att_seq_v5",
+0.0
+],
+[
+"rwkv_pip_package/src/rwkv/model.py",
+"att_seq_v6_0",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "python",
+"repo": "python/BlinkDL__ChatRWKV",
+"file": "src/model_run.py",
+"name": "FF_one",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/model_run.py",
+"FF_one",
+0.04
+],
+[
+"src/model_run.py",
+"FF_seq",
+0.02
+],
+[
+"RWKV_v6_demo.py",
+"channel_mixing",
+0.02
+]
+],
+"chance": 0.04
+},
+{
+"bench": "python",
+"repo": "python/BlinkDL__ChatRWKV",
+"file": "tokenizer/rwkv_tokenizer.py",
+"name": "benchmark",
+"code": 1,
+"words": 0,
+"first": [
+[
+"tokenizer/rwkv_tokenizer.py",
+"benchmark",
+0.0
+],
+[
+"rwkv_pip_package/src/rwkv/utils.py",
+"generate",
+0.0
+],
+[
+"v2/chat.py",
+"on_message",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/Shopify__liquid",
+"file": "lib/liquid/template.rb",
+"name": "render",
+"code": 5,
+"words": 0,
+"first": [
+[
+"lib/liquid/template.rb",
+"apply_options_to_context",
+0.0
+],
+[
+"lib/liquid/environment.rb",
+"build",
+0.0
+],
+[
+"lib/liquid/context.rb",
+"initialize",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/binarylogic__authlogic",
+"file": "lib/authlogic/session/base.rb",
+"name": "credentials=",
+"code": 6,
+"words": 0,
+"first": [
+[
+"lib/authlogic/session/base.rb",
+"remember_me?",
+0.01
+],
+[
+"lib/authlogic/session/base.rb",
+"record_selection_method",
+0.0
+],
+[
+"lib/authlogic/session/base.rb",
+"httponly?",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/formtastic__formtastic",
+"file": "lib/formtastic/helpers/input_helper.rb",
+"name": "default_input_type",
+"code": 1,
+"words": 0,
+"first": [
+[
+"lib/formtastic/helpers/input_helper.rb",
+"default_input_type",
+0.0
+],
+[
+"lib/formtastic/helpers/action_helper.rb",
+"default_action_type",
+0.01
+],
+[
+"lib/formtastic/inputs/base/datetime_pickerish.rb",
+"step_from_macro",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/puppetlabs__facter",
+"file": "lib/facter/resolvers/networking.rb",
+"name": "extract_ip_data",
+"code": 8,
+"words": 0,
+"first": [
+[
+"lib/facter/resolvers/windows/networking.rb",
+"find_ip_addresses",
+0.0
+],
+[
+"lib/facter/resolvers/windows/networking.rb",
+"build_interface_info",
+0.0
+],
+[
+"lib/facter/custom_facts/util/parser.rb",
+"parse",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/Shopify__liquid",
+"file": "lib/liquid/tags/include.rb",
+"name": "strict2_parse",
+"code": 0,
+"words": 7,
+"first": [
+[
+"lib/liquid/standardfilters.rb",
+"nil_safe_casecmp",
+0.0
+],
+[
+"lib/liquid/tags/include.rb",
+"lax_parse",
+0.0
+],
+[
+"spec/support/deprecated_specs.rb",
+"load_file",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/rubygems__rubygems.org",
+"file": "app/avo/resources/maintenance_tasks_run.rb",
+"name": "fields",
+"code": 0,
+"words": 0,
+"first": [
+[
+"db/migrate/20091008132519_add_time_stamps_to_users.rb",
+"up",
+0.0
+],
+[
+"app/avo/resources/gem_typo_exception.rb",
+"fields",
+0.0
+],
+[
+"db/migrate/20090826035230_fix_version_dates.rb",
+"up",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/Shopify__liquid",
+"file": "lib/liquid/tags/table_row.rb",
+"name": "render_to_output_buffer",
+"code": 2,
+"words": 0,
+"first": [
+[
+"lib/liquid/utils.rb",
+"slice_collection_using_each",
+0.0
+],
+[
+"lib/liquid/tags/table_row.rb",
+"render_to_output_buffer",
+0.0
+],
+[
+"lib/liquid/standardfilters.rb",
+"join",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/alexreisner__geocoder",
+"file": "lib/geocoder/sql.rb",
+"name": "within_bounding_box",
+"code": 1,
+"words": 0,
+"first": [
+[
+"lib/geocoder/sql.rb",
+"within_bounding_box",
+0.0
+],
+[
+"lib/geocoder/stores/active_record.rb",
+"select_clause",
+0.0
+],
+[
+"lib/geocoder/calculations.rb",
+"bounding_box",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/formtastic__formtastic",
+"file": "lib/formtastic/inputs/base/collections.rb",
+"name": "label_and_value_method_from_collection",
+"code": 1,
+"words": 0,
+"first": [
+[
+"lib/formtastic/inputs/base/collections.rb",
+"label_and_value_method_from_collection",
+0.0
+],
+[
+"lib/formtastic/inputs/check_boxes_input.rb",
+"make_selected_values",
+0.0
+],
+[
+"lib/formtastic/helpers/input_helper.rb",
+"default_input_type",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/Shopify__liquid",
+"file": "lib/liquid/tags/render.rb",
+"name": "strict2_parse",
+"code": 0,
+"words": 3,
+"first": [
+[
+"lib/liquid/range_lookup.rb",
+"parse",
+0.0
+],
+[
+"spec/support/deprecated_specs.rb",
+"load_file",
+0.0
+],
+[
+"lib/liquid/tags/render.rb",
+"render_tag",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/alexreisner__geocoder",
+"file": "lib/geocoder/stores/base.rb",
+"name": "do_lookup",
+"code": 0,
+"words": 4,
+"first": [
+[
+"lib/geocoder/railtie.rb",
+"insert",
+0.0
+],
+[
+"lib/geocoder/lookups/pc_miler.rb",
+"results",
+0.0
+],
+[
+"lib/geocoder/results/yandex.rb",
+"find_in_hash",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/formtastic__formtastic",
+"file": "lib/formtastic/inputs/base/validations.rb",
+"name": "required?",
+"code": 1,
+"words": 0,
+"first": [
+[
+"lib/formtastic/inputs/base/validations.rb",
+"required?",
+0.0
+],
+[
+"lib/formtastic/inputs/base/validations.rb",
+"validator_relevant?",
+0.0
+],
+[
+"lib/formtastic/inputs/base/validations.rb",
+"column_limit",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/rubygems__rubygems.org",
+"file": "app/views/oidc/providers/show_view.rb",
+"name": "view_template",
+"code": 3,
+"words": 0,
+"first": [
+[
+"app/controllers/api/v1/oidc/api_key_roles_controller.rb",
+"assume_role",
+0.0
+],
+[
+"app/controllers/oidc/api_key_roles_controller.rb",
+"index",
+0.0
+],
+[
+"app/views/oidc/providers/show_view.rb",
+"view_template",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/alexreisner__geocoder",
+"file": "lib/geocoder/calculations.rb",
+"name": "geographic_center",
+"code": 1,
+"words": 0,
+"first": [
+[
+"lib/geocoder/calculations.rb",
+"geographic_center",
+0.0
+],
+[
+"lib/geocoder/calculations.rb",
+"endpoint",
+0.0
+],
+[
+"lib/easting_northing.rb",
+"to_WGS84",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/formtastic__formtastic",
+"file": "lib/formtastic/localizer.rb",
+"name": "localize",
+"code": 1,
+"words": 8,
+"first": [
+[
+"lib/formtastic/localizer.rb",
+"localize",
+0.0
+],
+[
+"lib/formtastic/i18n.rb",
+"translate",
+0.0
+],
+[
+"lib/formtastic/inputs/check_boxes_input.rb",
+"hidden_field_for_all",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/Shopify__liquid",
+"file": "lib/liquid/tokenizer.rb",
+"name": "next_variable_token",
+"code": 1,
+"words": 0,
+"first": [
+[
+"lib/liquid/tokenizer.rb",
+"next_variable_token",
+0.0
+],
+[
+"lib/liquid/tags/raw.rb",
+"parse",
+0.0
+],
+[
+"lib/liquid/tags/doc.rb",
+"parse",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/alexreisner__geocoder",
+"file": "lib/geocoder/stores/active_record.rb",
+"name": "near_scope_options",
+"code": 0,
+"words": 2,
+"first": [
+[
+"lib/geocoder/calculations.rb",
+"endpoint",
+0.0
+],
+[
+"lib/easting_northing.rb",
+"to_WGS84",
+0.0
+],
+[
+"lib/geocoder/calculations.rb",
+"distance_between",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/puppetlabs__facter",
+"file": "acceptance/lib/facter/acceptance/base_fact_utils.rb",
+"name": "debian_expected_facts",
+"code": 2,
+"words": 6,
+"first": [
+[
+"acceptance/lib/facter/acceptance/base_fact_utils.rb",
+"aix_expected_facts",
+0.0
+],
+[
+"acceptance/lib/facter/acceptance/base_fact_utils.rb",
+"debian_expected_facts",
+0.0
+],
+[
+"acceptance/lib/facter/acceptance/base_fact_utils.rb",
+"solaris_expected_facts",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/ForestAdmin__forest-rails",
+"file": "app/services/forest_liana/related_record_scopes.rb",
+"name": "visible_condition",
+"code": 1,
+"words": 0,
+"first": [
+[
+"app/services/forest_liana/related_record_scopes.rb",
+"visible_condition",
+0.0
+],
+[
+"app/services/forest_liana/search_query_builder.rb",
+"visible_search",
+0.0
+],
+[
+"app/services/forest_liana/related_record_scopes.rb",
+"visible_keys",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/Shopify__liquid",
+"file": "lib/liquid/tags/render.rb",
+"name": "render_tag",
+"code": 4,
+"words": 0,
+"first": [
+[
+"lib/liquid/tags/include.rb",
+"render_to_output_buffer",
+0.0
+],
+[
+"lib/liquid/utils.rb",
+"slice_collection_using_each",
+0.0
+],
+[
+"lib/liquid/profiler/hooks.rb",
+"render_to_output_buffer",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby-short",
+"repo": "ruby/alexreisner__geocoder",
+"file": "lib/geocoder/lookups/pelias.rb",
+"name": "results",
+"code": 0,
+"words": 0,
+"first": [
+[
+"lib/geocoder/lookups/postcodes_io.rb",
+"results",
+0.0
+],
+[
+"lib/geocoder/lookups/postcode_anywhere_uk.rb",
+"results",
+0.0
+],
+[
+"lib/geocoder/lookups/geoportail_lu.rb",
+"results",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "ruby",
+"repo": "ruby/puppetlabs__facter",
+"file": "lib/facter/resolvers/networking.rb",
+"name": "extract_ip_data",
+"code": 3,
+"words": 0,
+"first": [
+[
+"lib/facter/util/resolvers/networking/networking.rb",
+"calculate_mask_length",
+0.0
+],
+[
+"lib/facter/resolvers/networking.rb",
+"create_bindings",
+0.0
+],
+[
+"lib/facter/resolvers/networking.rb",
+"extract_ip_data",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby",
+"repo": "ruby/Shopify__liquid",
+"file": "lib/liquid/tags/table_row.rb",
+"name": "render_to_output_buffer",
+"code": 1,
+"words": 6,
+"first": [
+[
+"lib/liquid/tags/table_row.rb",
+"render_to_output_buffer",
+0.0
+],
+[
+"lib/liquid/utils.rb",
+"slice_collection_using_each",
+0.0
+],
+[
+"lib/liquid/tags/for.rb",
+"collection_segment",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby",
+"repo": "ruby/alexreisner__geocoder",
+"file": "lib/geocoder/sql.rb",
+"name": "within_bounding_box",
+"code": 1,
+"words": 0,
+"first": [
+[
+"lib/geocoder/sql.rb",
+"within_bounding_box",
+0.0
+],
+[
+"lib/geocoder/sql.rb",
+"approx_bearing",
+0.0
+],
+[
+"lib/geocoder/models/mongoid.rb",
+"geocoder_init",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "ruby",
+"repo": "ruby/Shopify__liquid",
+"file": "lib/liquid/tags/render.rb",
+"name": "render_tag",
+"code": 1,
+"words": 0,
+"first": [
+[
+"lib/liquid/tags/render.rb",
+"render_tag",
+0.0
+],
+[
+"lib/liquid/context.rb",
+"lookup_and_evaluate",
+0.0
+],
+[
+"lib/liquid/condition.rb",
+"interpret_condition",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/piitaya__lovelace-mushroom",
+"file": "src/cards/vacuum-card/vacuum-card.ts",
+"name": "render",
+"code": 0,
+"words": 3,
+"first": [
+[
+"src/ha/panels/lovelace/common/handle-actions.ts",
+"handleAction",
+0.0
+],
+[
+"src/cards/number-card/controls/number-value-control.ts",
+"onChange",
+0.0
+],
+[
+"src/localize.ts",
+"loadTranslations",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/angular-ui__ui-router",
+"file": "src/directives/stateDirectives.ts",
+"name": "$StateRefDirective",
+"code": 4,
+"words": 0,
+"first": [
+[
+"test/angular/1.2/angular.js",
+"compile",
+0.0
+],
+[
+"test/angular/1.3/angular.js",
+"compile",
+0.0
+],
+[
+"src/directives/stateDirectives.ts",
+"$StateRefActiveDirective",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/elastic__elasticsearch-js",
+"file": "src/sniffingTransport.ts",
+"name": "sniff",
+"code": 0,
+"words": 0,
+"first": [
+[
+"test/utils/buildCluster.ts",
+"bootNode",
+0.0
+],
+[
+"test/integration/test-builder.js",
+"parse",
+0.0
+],
+[
+"src/client.ts",
+"close",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/piitaya__lovelace-mushroom",
+"file": "src/ha/common/color/convert-color.ts",
+"name": "rgb2xyz",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/ha/common/color/convert-color.ts",
+"rgb2xyz",
+0.0
+],
+[
+"src/ha/common/color/convert-color.ts",
+"lab2rgb",
+0.0
+],
+[
+"src/ha/common/color/convert-color.ts",
+"hsv2rgb",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/alexjlockwood__ShapeShifter",
+"file": "src/app/modules/editor/components/propertyinput/layoutValues.ts",
+"name": "setLayoutValue",
+"code": 1,
+"words": 9,
+"first": [
+[
+"src/app/modules/editor/components/propertyinput/layoutValues.ts",
+"setLayoutValue",
+0.0
+],
+[
+"src/app/modules/editor/model/interpolators/CustomInterpolator.ts",
+"normalizeCurve",
+0.0
+],
+[
+"src/app/modules/editor/model/layers/LayerUtil.ts",
+"findSibling",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/angular-ui__ui-router",
+"file": "src/directives/stateDirectives.ts",
+"name": "$StateRefDynamicDirective",
+"code": 0,
+"words": 8,
+"first": [
+[
+"src/directives/stateDirectives.ts",
+"clickHook",
+0.0
+],
+[
+"test/stateDirectivesSpec.ts",
+"triggerClick",
+0.0
+],
+[
+"test/angular/1.2/angular.js",
+"compile",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/leaperone__MultiPost-Extension",
+"file": "src/contents/helper/common.ts",
+"name": "waitForElement",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/sync/video/iqiyi.ts",
+"waitForElement",
+0.15
+],
+[
+"src/sync/video/tencentvideo.ts",
+"waitForElement",
+0.15
+],
+[
+"src/sync/video/youku.ts",
+"waitForElement",
+0.15
+]
+],
+"chance": null
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/piitaya__lovelace-mushroom",
+"file": "src/cards/person-card/person-card.ts",
+"name": "render",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/cards/chips-card/chips/entity-chip.ts",
+"render",
+0.0
+],
+[
+"src/cards/climate-card/climate-card.ts",
+"render",
+0.0
+],
+[
+"src/cards/cover-card/cover-card.ts",
+"render",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/rahuldkjain__github-profile-readme-generator",
+"file": "src/components/ui/collapsible-section.tsx",
+"name": "CollapsibleSection",
+"code": 10,
+"words": 1,
+"first": [
+[
+"src/app/page.tsx",
+"goToPrevStep",
+0.0
+],
+[
+"src/app/page.tsx",
+"goToNextStep",
+0.0
+],
+[
+"src/lib/markdown-generator.ts",
+"generateMarkdown",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/angular-ui__ui-router",
+"file": "src/statebuilders/onEnterExitRetain.ts",
+"name": "getStateHookBuilder",
+"code": 7,
+"words": 6,
+"first": [
+[
+"src/directives/viewDirective.ts",
+"registerControllerCallbacks",
+0.0
+],
+[
+"src/legacy/stateEvents.ts",
+"stateChangeStartHandler",
+0.0
+],
+[
+"src/directives/viewDirective.ts",
+"paramsUpdated",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/leaperone__MultiPost-Extension",
+"file": "src/sync/article/volcengine.ts",
+"name": "ArticleVolcengine",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/components/Sync/VideoTab.tsx",
+"VideoTab",
+0.0
+],
+[
+"src/components/Sync/VideoTab.tsx",
+"handleClearAll",
+0.0
+],
+[
+"src/sync/article/wordpress.ts",
+"publishDraftApi",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/paulmillr__chokidar",
+"file": "src/index.ts",
+"name": "unwatch",
+"code": 4,
+"words": 0,
+"first": [
+[
+"src/index.ts",
+"closePath",
+0.0
+],
+[
+"src/index.ts",
+"removeRootAncestors",
+0.0
+],
+[
+"src/tree.ts",
+"forgetPending",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/piitaya__lovelace-mushroom",
+"file": "src/utils/info.ts",
+"name": "computeInfoDisplay",
+"code": 0,
+"words": 1,
+"first": [
+[
+"src/ha/data/media-player.ts",
+"getCurrentProgress",
+0.0
+],
+[
+"src/cards/media-player-card/utils.ts",
+"formatMediaTime",
+0.0
+],
+[
+"src/ha/common/color/convert-color.ts",
+"rgb2hsv",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/vercel-labs__json-render",
+"file": "packages/react-native/src/components/standard.tsx",
+"name": "TextInputComponent",
+"code": 0,
+"words": 1,
+"first": [
+[
+"examples/game-engine/components/editor/scene-inspector.tsx",
+"ColorInput",
+0.01
+],
+[
+"examples/game-engine/components/editor/scene-inspector.tsx",
+"TextInput",
+0.01
+],
+[
+"packages/svelte/src/renderer.ts",
+"onStateChange",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/grpc__grpc-node",
+"file": "packages/proto-loader/bin/proto-loader-gen-types.ts",
+"name": "getTypeNamePermissive",
+"code": 0,
+"words": 0,
+"first": [
+[
+"packages/grpc-reflection/src/implementations/reflection-v1.ts",
+"field",
+0.0
+],
+[
+"packages/grpc-reflection/src/implementations/reflection-v1.ts",
+"constructor",
+0.0
+],
+[
+"packages/grpc-js-xds/src/xds-bootstrap.ts",
+"getStructFromJson",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/vercel-labs__json-render",
+"file": "packages/svelte/src/utils.svelte.ts",
+"name": "flatToTree",
+"code": 0,
+"words": 5,
+"first": [
+[
+"packages/core/src/experimental-composition-tree.ts",
+"indexTree",
+0.0
+],
+[
+"packages/core/src/experimental-compose.ts",
+"destinations",
+0.0
+],
+[
+"packages/ink/src/hooks.ts",
+"flatToTree",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/paulmillr__chokidar",
+"file": "src/reconcile.ts",
+"name": "candidateIgnored",
+"code": 7,
+"words": 0,
+"first": [
+[
+"src/index.ts",
+"isIgnored",
+0.0
+],
+[
+"src/reconcile.ts",
+"addRoot",
+0.0
+],
+[
+"src/reconcile.ts",
+"highestMissingPath",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript-short",
+"repo": "typescript/piitaya__lovelace-mushroom",
+"file": "src/cards/light-card/light-card.ts",
+"name": "renderActiveControl",
+"code": 0,
+"words": 1,
+"first": [
+[
+"src/ha/panels/lovelace/common/directives/action-handler-directive.ts",
+"getActionHandler",
+0.0
+],
+[
+"src/ha/panels/lovelace/common/directives/action-handler-directive.ts",
+"bind",
+0.0
+],
+[
+"src/ha/common/color/convert-light-color.ts",
+"matchMaxScale",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript",
+"repo": "typescript/alexjlockwood__ShapeShifter",
+"file": "src/app/modules/editor/services/layertimeline.service.ts",
+"name": "toggleExpandedLayer",
+"code": 1,
+"words": 6,
+"first": [
+[
+"src/app/modules/editor/services/layertimeline.service.ts",
+"toggleExpandedLayer",
+0.0
+],
+[
+"src/app/modules/editor/services/layertimeline.service.ts",
+"toggleVisibleLayer",
+0.0
+],
+[
+"src/app/modules/editor/services/layertimeline.service.ts",
+"buildCleanupLayerIdActions",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript",
+"repo": "typescript/piitaya__lovelace-mushroom",
+"file": "src/ha/common/color/convert-color.ts",
+"name": "rgb2xyz",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/ha/common/color/convert-color.ts",
+"rgb2xyz",
+0.0
+],
+[
+"src/ha/common/color/convert-color.ts",
+"lab2rgb",
+0.0
+],
+[
+"src/ha/common/color/convert-color.ts",
+"rgb_xyz",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript",
+"repo": "typescript/angular-ui__ui-router",
+"file": "src/directives/stateDirectives.ts",
+"name": "$StateRefDynamicDirective",
+"code": 3,
+"words": 0,
+"first": [
+[
+"src/directives/stateDirectives.ts",
+"$StateRefDirective",
+0.0
+],
+[
+"src/directives/stateDirectives.ts",
+"link",
+0.0
+],
+[
+"src/directives/stateDirectives.ts",
+"$StateRefDynamicDirective",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "typescript",
+"repo": "typescript/leaperone__MultiPost-Extension",
+"file": "src/contents/helper/common.ts",
+"name": "waitForElement",
+"code": 4,
+"words": 0,
+"first": [
+[
+"src/sync/video/iqiyi.ts",
+"waitForElement",
+0.22
+],
+[
+"src/sync/video/tencentvideo.ts",
+"waitForElement",
+0.22
+],
+[
+"src/sync/video/youku.ts",
+"waitForElement",
+0.22
+]
+],
+"chance": 0.15
+},
+{
+"bench": "typescript",
+"repo": "typescript/rahuldkjain__github-profile-readme-generator",
+"file": "src/components/ui/collapsible-section.tsx",
+"name": "CollapsibleSection",
+"code": 0,
+"words": 1,
+"first": [
+[
+"src/hooks/use-theme.ts",
+"updateTheme",
+0.0
+],
+[
+"src/hooks/use-theme.ts",
+"useTheme",
+0.0
+],
+[
+"src/components/analytics/conditional-analytics.tsx",
+"ConditionalAnalytics",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript",
+"repo": "typescript/grpc__grpc-node",
+"file": "packages/proto-loader/bin/proto-loader-gen-types.ts",
+"name": "getTypeNamePermissive",
+"code": 0,
+"words": 0,
+"first": [
+[
+"packages/grpc-js-xds/src/xds-bootstrap.ts",
+"validateValue",
+0.0
+],
+[
+"packages/grpc-js-xds/src/lb-policy-registry/typed-struct.ts",
+"flattenValue",
+0.0
+],
+[
+"packages/grpc-reflection/src/implementations/reflection-v1.ts",
+"fileContainingExtension",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "typescript",
+"repo": "typescript/alexjlockwood__ShapeShifter",
+"file": "src/app/modules/editor/scripts/algorithms/AutoAwesome.ts",
+"name": "getSplitTimes",
+"code": 7,
+"words": 1,
+"first": [
+[
+"src/app/modules/editor/components/canvaseditor/fitCurves.ts",
+"chordLengths",
+0.0
+],
+[
+"src/app/modules/editor/model/paths/Path.ts",
+"shiftCommandStates",
+0.0
+],
+[
+"src/app/modules/editor/scripts/algorithms/NeedlemanWunsch.ts",
+"align",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/attractivechaos__klib",
+"file": "kmath.c",
+"name": "kf_lgamma",
+"code": 1,
+"words": 0,
+"first": [
+[
+"kmath.c",
+"kf_lgamma",
+0.0
+],
+[
+"kmath.c",
+"kf_betai_aux",
+0.0
+],
+[
+"kmath.c",
+"_kf_gammap",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/awslabs__aws-c-common",
+"file": "verification/cbmc/proofs/aws_hash_table_create/aws_hash_table_create_harness.c",
+"name": "aws_hash_table_create_harness",
+"code": 0,
+"words": 5,
+"first": [
+[
+"source/hash_table.c",
+"aws_hash_table_init",
+0.0
+],
+[
+"source/hash_table.c",
+"hash_table_state_is_valid",
+0.0
+],
+[
+"verification/cbmc/proofs/aws_hash_table_init_bounded/aws_hash_table_init_bounded_harness.c",
+"aws_hash_table_init_bounded_harness",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/bitcoin-core__secp256k1",
+"file": "src/field_5x52_impl.h",
+"name": "secp256k1_fe_impl_normalizes_to_zero_var",
+"code": 0,
+"words": 8,
+"first": [
+[
+"src/util.h",
+"secp256k1_is_zero_array",
+0.0
+],
+[
+"src/field_10x26_impl.h",
+"secp256k1_fe_impl_is_zero",
+0.0
+],
+[
+"src/tests.c",
+"test_ecmult_constants_2bit",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/fossasia__badgemagic-firmware",
+"file": "src/data.c",
+"name": "flash2newbm",
+"code": 3,
+"words": 6,
+"first": [
+[
+"src/data.c",
+"data_flash2newmem",
+0.0
+],
+[
+"src/ngctrl.c",
+"flash_splash_screen",
+0.0
+],
+[
+"src/data.c",
+"flash2newbm",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/kovidgoyal__html5-parser",
+"file": "gumbo/parser.c",
+"name": "add_formatting_element",
+"code": 0,
+"words": 1,
+"first": [
+[
+"gumbo/parser.c",
+"count_formatting_elements_of_tag",
+0.0
+],
+[
+"gumbo/parser.c",
+"reconstruct_active_formatting_elements",
+0.0
+],
+[
+"gumbo/string_buffer.c",
+"gumbo_string_buffer_append_codepoint",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/nanomsg__nng",
+"file": "src/sp/transport/inproc/inproc.c",
+"name": "inproc_ep_connect",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/supplemental/http/http_client_test.c",
+"test_http_client_content_length_ows",
+0.0
+],
+[
+"src/supplemental/tls/mbedtls/mbedtls.c",
+"conn_get_timer",
+0.0
+],
+[
+"src/supplemental/http/http_client_test.c",
+"test_http_client_transact",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/pellepl__spiffs",
+"file": "src/spiffs_nucleus.c",
+"name": "spiffs_page_index_check",
+"code": 6,
+"words": 2,
+"first": [
+[
+"src/spiffs_hydrogen.c",
+"SPIFFS_unmount",
+0.0
+],
+[
+"src/spiffs_hydrogen.c",
+"SPIFFS_open_by_page",
+0.0
+],
+[
+"src/test/test_spiffs.c",
+"do_mkdir",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/ZerBea__hcxdumptool",
+"file": "hcxnmealog.c",
+"name": "get_wpacs",
+"code": 2,
+"words": 0,
+"first": [
+[
+"hcxnmealog.c",
+"usage_additional",
+0.0
+],
+[
+"hcxnmealog.c",
+"get_wpacs",
+0.0
+],
+[
+"hcxnmealog.c",
+"get_rsncs",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/attractivechaos__klib",
+"file": "kstring.h",
+"name": "kputw",
+"code": 2,
+"words": 0,
+"first": [
+[
+"kstring.h",
+"kputl",
+0.02
+],
+[
+"kstring.h",
+"kputw",
+0.01
+],
+[
+"kstring.h",
+"kputuw",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "c-short",
+"repo": "c/awslabs__aws-c-common",
+"file": "source/lru_cache.c",
+"name": "aws_cache_new_lru",
+"code": 1,
+"words": 7,
+"first": [
+[
+"source/lru_cache.c",
+"aws_cache_new_lru",
+0.0
+],
+[
+"source/lru_cache.c",
+"s_lru_cache_get_mru_element",
+0.0
+],
+[
+"source/lru_cache.c",
+"aws_lru_cache_get_mru_element",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/bitcoin-core__secp256k1",
+"file": "src/ecmult_impl.h",
+"name": "secp256k1_pippenger_bucket_window",
+"code": 0,
+"words": 5,
+"first": [
+[
+"src/ecmult_impl.h",
+"secp256k1_pippenger_max_points",
+0.0
+],
+[
+"src/modules/schnorrsig/tests_exhaustive_impl.h",
+"test_exhaustive_schnorrsig_verify",
+0.0
+],
+[
+"src/ecmult_impl.h",
+"secp256k1_ecmult_pippenger_wnaf",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/canokeys__canokey-core",
+"file": "applets/admin/admin.c",
+"name": "admin_config",
+"code": 0,
+"words": 0,
+"first": [
+[
+"applets/ctap/ctap-parser.c",
+"parse_config_params",
+0.0
+],
+[
+"applets/ctap/ctap-parser.c",
+"parse_cm_params",
+0.0
+],
+[
+"test/test_apdu.c",
+"test_cbor_skip",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/fossasia__badgemagic-firmware",
+"file": "src/xbm.c",
+"name": "xbm2fb",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/xbm.c",
+"xbm2fb_dirty",
+0.0
+],
+[
+"src/xbm.c",
+"xbm2fb",
+0.0
+],
+[
+"src/flappy.c",
+"draw_pipe",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/kovidgoyal__html5-parser",
+"file": "gumbo/parser.c",
+"name": "handle_in_table_text",
+"code": 0,
+"words": 1,
+"first": [
+[
+"src/as-libxml.c",
+"create_attributes",
+0.0
+],
+[
+"gumbo/svg_tags.c",
+"gumbo_get_svg_tag_replacement",
+0.0
+],
+[
+"gumbo/svg_attrs.c",
+"gumbo_get_svg_attr_replacement",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/nanomsg__nng",
+"file": "src/platform/posix/posix_pollq_kqueue.c",
+"name": "nni_posix_pfd_arm",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/testing/util.c",
+"nuts_poll_fd",
+0.0
+],
+[
+"src/platform/posix/posix_pollq_poll.c",
+"nni_poll_thr",
+0.0
+],
+[
+"include/nng/args.h",
+"nng_args_parse",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/pellepl__spiffs",
+"file": "src/spiffs_cache.c",
+"name": "spiffs_cache_page_free",
+"code": 0,
+"words": 1,
+"first": [
+[
+"src/spiffs_hydrogen.c",
+"SPIFFS_write",
+0.0
+],
+[
+"src/spiffs_cache.c",
+"spiffs_cache_fd_release",
+0.0
+],
+[
+"src/spiffs_hydrogen.c",
+"spiffs_fflush_cache",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/ZerBea__hcxdumptool",
+"file": "hcxdumptool.c",
+"name": "send_80211_associationrequest2bc",
+"code": 5,
+"words": 0,
+"first": [
+[
+"hcxnmealog.c",
+"open_socket_rx",
+0.0
+],
+[
+"hcxdumptool.c",
+"open_socket_rx",
+0.0
+],
+[
+"hcxdumptool.c",
+"rt_get_interfacestatus",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/attractivechaos__klib",
+"file": "khmm.c",
+"name": "hmm_backward",
+"code": 2,
+"words": 8,
+"first": [
+[
+"khmm.c",
+"hmm_post_state",
+0.0
+],
+[
+"khmm.c",
+"hmm_backward",
+0.0
+],
+[
+"khmm.c",
+"hmm_expect",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/awslabs__aws-c-common",
+"file": "source/posix/file.c",
+"name": "aws_file_write_to_offset",
+"code": 1,
+"words": 6,
+"first": [
+[
+"source/posix/file.c",
+"aws_file_write_to_offset",
+0.0
+],
+[
+"source/linux/file_direct_io.c",
+"aws_file_write_to_offset_direct_io",
+0.0
+],
+[
+"source/linux/file_direct_io.c",
+"aws_file_path_read_from_offset_direct_io_with_chunk_size",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/nanomsg__nng",
+"file": "src/supplemental/tls/mbedtls/mbedtls.c",
+"name": "config_groups",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/supplemental/tls/mbedtls/mbedtls.c",
+"config_groups",
+0.0
+],
+[
+"src/supplemental/tls/openssl/openssl.c",
+"ossl_config_groups",
+0.0
+],
+[
+"src/supplemental/tls/tls_test.c",
+"test_tls_groups_handshake",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/pellepl__spiffs",
+"file": "src/spiffs_nucleus.c",
+"name": "spiffs_populate_ix_map",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/test/test_bugreports.c",
+"run_fuzz_test",
+0.0
+],
+[
+"src/spiffs_nucleus.c",
+"spiffs_fd_find_new",
+0.0
+],
+[
+"src/spiffs_nucleus.c",
+"spiffs_obj_lu_find_entry_visitor",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/ZerBea__hcxdumptool",
+"file": "hcxnmealog.c",
+"name": "freq_to_channel",
+"code": 1,
+"words": 10,
+"first": [
+[
+"hcxnmealog.c",
+"freq_to_channel",
+0.0
+],
+[
+"hcxdumptool.c",
+"get_tags",
+0.0
+],
+[
+"hcxdumptool.c",
+"set_interface",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/attractivechaos__klib",
+"file": "kthread.c",
+"name": "kt_forpool_destroy",
+"code": 1,
+"words": 0,
+"first": [
+[
+"kthread.c",
+"kt_forpool_destroy",
+0.0
+],
+[
+"kthread.c",
+"kt_forpool",
+0.0
+],
+[
+"kthread.c",
+"ktp_worker",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/bitcoin-core__secp256k1",
+"file": "src/testrand_impl.h",
+"name": "testrand256",
+"code": 4,
+"words": 0,
+"first": [
+[
+"src/field_5x52_impl.h",
+"secp256k1_fe_impl_set_b32_mod",
+0.0
+],
+[
+"src/util.h",
+"secp256k1_ctz64_var_debruijn",
+0.0
+],
+[
+"src/util.h",
+"secp256k1_read_be64",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "c-short",
+"repo": "c/canokeys__canokey-core",
+"file": "applets/ndef/ndef.c",
+"name": "ndef_update",
+"code": 7,
+"words": 3,
+"first": [
+[
+"applets/ndef/ndef.c",
+"ndef_read_binary",
+0.0
+],
+[
+"applets/oath/oath.c",
+"oath_calculate",
+0.0
+],
+[
+"applets/piv/piv.c",
+"piv_put_data",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/fossasia__badgemagic-firmware",
+"file": "src/ble/profile/ng.c",
+"name": "ng_notify",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/ble/profile/ng.c",
+"ng_notify",
+0.0
+],
+[
+"src/legacyctrl.c",
+"legacy_ble_rx",
+0.0
+],
+[
+"src/ngctrl.c",
+"misc",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/nanomsg__nng",
+"file": "src/supplemental/http/http_client.c",
+"name": "http_dial_cb",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/sp/protocol/reqrep0/req.c",
+"req0_ctx_send",
+0.0
+],
+[
+"src/sp/protocol/reqrep0/req.c",
+"req0_retry_cb",
+0.0
+],
+[
+"src/sp/protocol/reqrep0/req.c",
+"req0_ctx_recv",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/pellepl__spiffs",
+"file": "src/spiffs_cache.c",
+"name": "spiffs_cache_page_get_by_fd",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/spiffs_cache.c",
+"spiffs_cache_page_allocate",
+0.0
+],
+[
+"src/spiffs_cache.c",
+"spiffs_cache_page_get_by_fd",
+0.0
+],
+[
+"src/spiffs_cache.c",
+"spiffs_cache_fd_release",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/ZerBea__hcxdumptool",
+"file": "include/byteorder.h",
+"name": "__hcxbswab64",
+"code": 1,
+"words": 0,
+"first": [
+[
+"include/byteorder.h",
+"__hcxbswab64",
+0.01
+],
+[
+"hcxnmealog.c",
+"get_radiotapfield",
+0.0
+],
+[
+"hcxdumptool.c",
+"get_radiotapfield",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "c-short",
+"repo": "c/attractivechaos__klib",
+"file": "knetfile.c",
+"name": "kftp_connect_file",
+"code": 7,
+"words": 2,
+"first": [
+[
+"knetfile.c",
+"khttp_connect_file",
+0.0
+],
+[
+"knetfile.c",
+"knet_seek",
+0.0
+],
+[
+"kurl.c",
+"kurl_seek",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/awslabs__aws-c-common",
+"file": "source/array_list.c",
+"name": "aws_array_list_copy",
+"code": 10,
+"words": 8,
+"first": [
+[
+"source/arch/intel/encoding_avx2.c",
+"aws_common_private_base64_decode_sse41",
+0.0
+],
+[
+"source/allocator.c",
+"s_aligned_realloc",
+0.0
+],
+[
+"source/bignum.c",
+"s_big_integer_itoa",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/canokeys__canokey-core",
+"file": "applets/piv/piv-attestation.c",
+"name": "piv_der_read_tlv",
+"code": 3,
+"words": 0,
+"first": [
+[
+"src/apdu.c",
+"build_capdu",
+0.0
+],
+[
+"test/test_apdu.c",
+"test_cbor_read_len",
+0.0
+],
+[
+"applets/piv/piv-attestation.c",
+"piv_der_read_tlv",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c-short",
+"repo": "c/kovidgoyal__html5-parser",
+"file": "gumbo/tokenizer.c",
+"name": "handle_rawtext_end_tag_name_state",
+"code": 0,
+"words": 10,
+"first": [
+[
+"gumbo/tag.c",
+"gumbo_tag_from_original_text",
+0.0
+],
+[
+"src/as-libxml.c",
+"create_attributes",
+0.0
+],
+[
+"gumbo/tokenizer.c",
+"finish_attribute_name",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c-short",
+"repo": "c/nanomsg__nng",
+"file": "src/core/tcp.c",
+"name": "tcp_dial_res_cb",
+"code": 0,
+"words": 4,
+"first": [
+[
+"src/platform/windows/win_resolv.c",
+"parse_ip",
+0.0
+],
+[
+"src/platform/posix/posix_resolv_gai.c",
+"parse_ip",
+0.0
+],
+[
+"src/platform/windows/win_resolv.c",
+"resolv_worker",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c",
+"repo": "c/ZerBea__hcxdumptool",
+"file": "hcxdumptool.c",
+"name": "send_80211_probereresponse_list",
+"code": 2,
+"words": 6,
+"first": [
+[
+"hcxdumptool.c",
+"send_80211_probereresponse_directed",
+0.0
+],
+[
+"hcxdumptool.c",
+"send_80211_probereresponse_list",
+0.0
+],
+[
+"hcxdumptool.c",
+"send_80211_probereresponse",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/attractivechaos__klib",
+"file": "kmath.c",
+"name": "kf_lgamma",
+"code": 2,
+"words": 0,
+"first": [
+[
+"kmath.c",
+"_kf_gammap",
+0.0
+],
+[
+"kmath.c",
+"kf_lgamma",
+0.0
+],
+[
+"khmm.c",
+"hmm_Q0",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/bitcoin-core__secp256k1",
+"file": "src/field_5x52_impl.h",
+"name": "secp256k1_fe_impl_normalizes_to_zero_var",
+"code": 5,
+"words": 6,
+"first": [
+[
+"src/field_5x52_impl.h",
+"secp256k1_fe_impl_normalize_var",
+0.0
+],
+[
+"src/field_5x52_impl.h",
+"secp256k1_fe_impl_normalize",
+0.0
+],
+[
+"src/field_5x52_impl.h",
+"secp256k1_fe_impl_normalizes_to_zero",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/nanomsg__nng",
+"file": "src/sp/transport/inproc/inproc.c",
+"name": "inproc_ep_connect",
+"code": 0,
+"words": 1,
+"first": [
+[
+"src/platform/posix/posix_atomic.c",
+"nni_atomic_add",
+0.0
+],
+[
+"src/platform/posix/posix_atomic.c",
+"nni_atomic_flag_reset",
+0.0
+],
+[
+"src/platform/posix/posix_atomic.c",
+"nni_atomic_add64",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c",
+"repo": "c/pellepl__spiffs",
+"file": "src/spiffs_nucleus.c",
+"name": "spiffs_page_index_check",
+"code": 7,
+"words": 1,
+"first": [
+[
+"src/spiffs_nucleus.c",
+"spiffs_page_data_check",
+0.0
+],
+[
+"src/spiffs_check.c",
+"spiffs_object_index_consistency_check_v",
+0.0
+],
+[
+"src/spiffs_check.c",
+"spiffs_lookup_check_validate",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/ZerBea__hcxdumptool",
+"file": "hcxnmealog.c",
+"name": "get_wpacs",
+"code": 2,
+"words": 0,
+"first": [
+[
+"hcxnmealog.c",
+"usage_additional",
+0.0
+],
+[
+"hcxnmealog.c",
+"get_wpacs",
+0.0
+],
+[
+"hcxnmealog.c",
+"get_rsncs",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/attractivechaos__klib",
+"file": "kstring.h",
+"name": "kputw",
+"code": 2,
+"words": 0,
+"first": [
+[
+"kstring.h",
+"kputl",
+0.01
+],
+[
+"kstring.h",
+"kputw",
+0.01
+],
+[
+"kstring.h",
+"kputuw",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "c",
+"repo": "c/fossasia__badgemagic-firmware",
+"file": "src/xbm.c",
+"name": "xbm2fb",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/xbm.c",
+"xbm2fb",
+0.0
+],
+[
+"src/xbm.c",
+"xbm2fb_dirty",
+0.0
+],
+[
+"src/util.c",
+"fb_displaychar",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/raspberrypi__pico-playground",
+"file": "scanvideo/demo2/demo2.c",
+"name": "draw_single",
+"code": 1,
+"words": 0,
+"first": [
+[
+"scanvideo/demo2/demo2.c",
+"draw_single",
+0.0
+],
+[
+"scanvideo/render/spans.c",
+"__time_critical_func",
+0.0
+],
+[
+"scanvideo/demo2/demo2.c",
+"draw_double",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/ZerBea__hcxdumptool",
+"file": "hcxdumptool.c",
+"name": "send_80211_associationrequest2bc",
+"code": 3,
+"words": 0,
+"first": [
+[
+"hcxnmealog.c",
+"cstou8",
+0.0
+],
+[
+"hcxdumptool.c",
+"init_values",
+0.0
+],
+[
+"hcxdumptool.c",
+"send_80211_associationrequest2bc",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/attractivechaos__klib",
+"file": "khmm.c",
+"name": "hmm_backward",
+"code": 1,
+"words": 0,
+"first": [
+[
+"khmm.c",
+"hmm_backward",
+0.01
+],
+[
+"khmm.c",
+"hmm_forward",
+0.0
+],
+[
+"keigen.c",
+"ke_core_sstq",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "c",
+"repo": "c/ZerBea__hcxdumptool",
+"file": "hcxnmealog.c",
+"name": "freq_to_channel",
+"code": 2,
+"words": 0,
+"first": [
+[
+"hcxdumptool.c",
+"frequency_to_channel",
+0.01
+],
+[
+"hcxnmealog.c",
+"freq_to_channel",
+0.0
+],
+[
+"hcxdumptool.c",
+"channel_to_frequency",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/bitcoin-core__secp256k1",
+"file": "src/testrand_impl.h",
+"name": "testrand256",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/util.h",
+"secp256k1_ctz64_var_debruijn",
+0.0
+],
+[
+"src/testrand_impl.h",
+"testrand256",
+0.01
+],
+[
+"src/field_5x52_impl.h",
+"secp256k1_fe_impl_set_b32_mod",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "c",
+"repo": "c/fossasia__badgemagic-firmware",
+"file": "src/ble/profile/ng.c",
+"name": "ng_notify",
+"code": 1,
+"words": 9,
+"first": [
+[
+"src/ble/profile/ng.c",
+"ng_notify",
+0.0
+],
+[
+"src/legacyctrl.c",
+"legacy_usb_rx",
+0.0
+],
+[
+"src/legacyctrl.c",
+"legacy_ble_rx",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/ZerBea__hcxdumptool",
+"file": "include/byteorder.h",
+"name": "__hcxbswab64",
+"code": 1,
+"words": 0,
+"first": [
+[
+"include/byteorder.h",
+"__hcxbswab64",
+0.01
+],
+[
+"hcxnmealog.c",
+"get_radiotapfield",
+0.0
+],
+[
+"hcxdumptool.c",
+"get_radiotapfield",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "c",
+"repo": "c/awslabs__aws-c-common",
+"file": "source/array_list.c",
+"name": "aws_array_list_copy",
+"code": 3,
+"words": 9,
+"first": [
+[
+"source/bignum.c",
+"s_big_integer_itoa",
+0.0
+],
+[
+"verification/cbmc/stubs/memcpy_override.c",
+"memcpy_impl",
+0.0
+],
+[
+"source/array_list.c",
+"aws_array_list_copy",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "c",
+"repo": "c/kovidgoyal__html5-parser",
+"file": "gumbo/tokenizer.c",
+"name": "handle_rawtext_end_tag_name_state",
+"code": 0,
+"words": 8,
+"first": [
+[
+"gumbo/tag.c",
+"gumbo_tag_from_original_text",
+0.0
+],
+[
+"gumbo/parser.c",
+"get_appropriate_insertion_location",
+0.0
+],
+[
+"gumbo/char_ref.c",
+"maybe_add_invalid_named_reference",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "c",
+"repo": "c/nanomsg__nng",
+"file": "src/core/tcp.c",
+"name": "tcp_dial_res_cb",
+"code": 0,
+"words": 7,
+"first": [
+[
+"src/platform/posix/posix_atomic.c",
+"nni_atomic_cas",
+0.0
+],
+[
+"src/platform/posix/posix_rand_urandom.c",
+"nni_random",
+0.0
+],
+[
+"src/platform/posix/posix_atomic.c",
+"nni_atomic_cas64",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/GothenburgBitFactory__taskwarrior",
+"file": "src/feedback.cpp",
+"name": "renderAttribute",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/feedback.cpp",
+"renderAttribute",
+0.0
+],
+[
+"src/columns/ColTypeDate.cpp",
+"ColumnTypeDate.modify",
+0.0
+],
+[
+"src/Context.cpp",
+"Context.getHeight",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/google__benchmark",
+"file": "src/benchmark_runner.cc",
+"name": "DoNIterations",
+"code": 0,
+"words": 4,
+"first": [
+[
+"test/benchmark_test.cc",
+"BM_ManualTiming",
+0.0
+],
+[
+"test/benchmark_gtest.cc",
+"TEST(BarrierTest,MultiThreadedRemoveThreadAndTeardown)",
+0.0
+],
+[
+"test/benchmark_gtest.cc",
+"TEST(BarrierTest,MultiThreadedWaitAndTeardown)",
+0.01
+]
+],
+"chance": null
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/jbeder__yaml-cpp",
+"file": "src/binary.cpp",
+"name": "DecodeBase64",
+"code": 2,
+"words": 0,
+"first": [
+[
+"test/googletest-1.16.0/googlemock/test/gmock-matchers-arithmetic_test.cc",
+"TEST(AnyOfTest,VariadicMatchesWhenAnyMatches)",
+0.0
+],
+[
+"src/binary.cpp",
+"DecodeBase64",
+0.0
+],
+[
+"test/googletest-1.16.0/googlemock/src/gmock-internal-utils.cc",
+"Base64Unescape",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/primihub__primihub",
+"file": "src/primihub/kernel/pir-acc/SIGMA/src/util/uintarith.h",
+"name": "and_uint",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/primihub/kernel/pir-acc/SIGMA/src/util/uintarith.h",
+"half_round_up_uint",
+0.0
+],
+[
+"src/primihub/kernel/pir-acc/SIGMA/src/util/uintarith.h",
+"right_shift_uint",
+0.0
+],
+[
+"src/primihub/kernel/pir-acc/SIGMA/src/util/numth.cpp",
+"conjugate_classes",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/Fields2Cover__Fields2Cover",
+"file": "src/fields2cover/headland_generator/constant_headland.cpp",
+"name": "generateHeadlandSwaths",
+"code": 3,
+"words": 0,
+"first": [
+[
+"src/fields2cover/types/Graph.cpp",
+"Graph.getPaths",
+0.0
+],
+[
+"src/fields2cover/types/Graph.cpp",
+"Graph.reconstructPath",
+0.0
+],
+[
+"src/fields2cover/headland_generator/constant_headland.cpp",
+"ConstHL.generateHeadlandSwaths",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/GothenburgBitFactory__taskwarrior",
+"file": "src/CLI2.cpp",
+"name": "demotion",
+"code": 0,
+"words": 2,
+"first": [
+[
+"src/CLI2.cpp",
+"CLI2.findIDs",
+0.0
+],
+[
+"src/Task.cpp",
+"Task.substitute",
+0.0
+],
+[
+"src/commands/CmdConfig.cpp",
+"CmdConfig.setConfigVariable",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/TriAxis-Games__RealtimeMeshComponent",
+"file": "Source/RealtimeMeshComponent/Private/Core/RealtimeMeshDataStream.cpp",
+"name": "ConformStream",
+"code": 1,
+"words": 6,
+"first": [
+[
+"Source/RealtimeMeshComponent/Private/Core/RealtimeMeshDataStream.cpp",
+"RealtimeMesh.FRealtimeMeshStreamLinkage.ConformStream",
+0.0
+],
+[
+"Source/RealtimeMeshComponent/Private/Core/RealtimeMeshDataStream.cpp",
+"GetRowAsString",
+0.0
+],
+[
+"Source/RealtimeMeshComponent/Private/Mesh/RealtimeMeshPolyGroupUtils.cpp",
+"ApplyRemapTableToStream",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/collin80__SavvyCAN",
+"file": "dbc/dbc_encode.cpp",
+"name": "place",
+"code": 0,
+"words": 6,
+"first": [
+[
+"bus_protocols/obd2_pids.cpp",
+"extractBits",
+0.0
+],
+[
+"dbc/dbc_encode.cpp",
+"writeBits",
+0.0
+],
+[
+"utility.h",
+"processIntegerSignal",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/ChampSim__ChampSim",
+"file": "src/ptw.cc",
+"name": "step_translation",
+"code": 1,
+"words": 10,
+"first": [
+[
+"src/ptw.cc",
+"PageTableWalker.step_translation",
+0.0
+],
+[
+"inc/msl/lru_table.h",
+"invalidate",
+0.0
+],
+[
+"inc/msl/lru_table.h",
+"check_hit",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/GothenburgBitFactory__taskwarrior",
+"file": "src/Eval.cpp",
+"name": "evaluateInfixExpression",
+"code": 0,
+"words": 1,
+"first": [
+[
+"src/Eval.cpp",
+"Eval.infixToPostfix",
+0.0
+],
+[
+"src/Eval.cpp",
+"Eval.evaluatePostfixStack",
+0.0
+],
+[
+"src/CLI2.cpp",
+"CLI2.insertJunctions",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/collin80__SavvyCAN",
+"file": "bus_protocols/dtc_decode.cpp",
+"name": "decodeKwp",
+"code": 1,
+"words": 0,
+"first": [
+[
+"bus_protocols/dtc_decode.cpp",
+"decodeKwp",
+0.0
+],
+[
+"bus_protocols/dtc_decode.cpp",
+"decodeUds",
+0.0
+],
+[
+"bus_protocols/dtc_decode.cpp",
+"decodeJ1939",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/google__benchmark",
+"file": "src/json_reporter.cc",
+"name": "ReportRuns",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/json_reporter.cc",
+"JSONReporter.ReportRuns",
+0.0
+],
+[
+"src/csv_reporter.cc",
+"CSVReporter.ReportRuns",
+0.0
+],
+[
+"src/csv_reporter.cc",
+"CSVReporter.PrintRunData",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/jbeder__yaml-cpp",
+"file": "src/scanner.cpp",
+"name": "PopIndentToHere",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/scanner.cpp",
+"Scanner.PopIndentToHere",
+0.0
+],
+[
+"src/scanner.cpp",
+"Scanner.PopAllIndents",
+0.0
+],
+[
+"src/nodebuilder.cpp",
+"NodeBuilder.Pop",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/ChampSim__ChampSim",
+"file": "src/cache.cc",
+"name": "try_hit",
+"code": 0,
+"words": 9,
+"first": [
+[
+"prefetcher/spp_dev/spp_dev.cc",
+"spp_dev.SIGNATURE_TABLE.read_and_update_sig",
+0.0
+],
+[
+"replacement/ship/ship.cc",
+"ship.update_replacement_state",
+0.0
+],
+[
+"prefetcher/spp_dev/spp_dev.cc",
+"spp_dev.PATTERN_TABLE.update_pattern",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/GothenburgBitFactory__taskwarrior",
+"file": "src/columns/ColTypeString.cpp",
+"name": "modify",
+"code": 6,
+"words": 0,
+"first": [
+[
+"src/commands/CmdGet.cpp",
+"CmdGet.execute",
+0.0
+],
+[
+"src/Eval.cpp",
+"domSource",
+0.0
+],
+[
+"src/columns/ColRecur.cpp",
+"ColumnRecur.modify",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/acidanthera__MacHyperVSupport",
+"file": "MacHyperVSupport/VMBusDevice/HyperVVMBusDevice.cpp",
+"name": "wakeTransaction",
+"code": 7,
+"words": 3,
+"first": [
+[
+"MacHyperVSupport/VMBusDevice/HyperVVMBusDevice.cpp",
+"HyperVVMBusDevice.getPendingTransaction",
+0.0
+],
+[
+"MacHyperVSupport/Network/HyperVNetworkRNDIS.cpp",
+"HyperVNetwork.processRNDISPacket",
+0.0
+],
+[
+"MacHyperVSupport/VMBusDevice/HyperVVMBusDevicePrivate.cpp",
+"HyperVVMBusDevice.writePacketInternal",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/collin80__SavvyCAN",
+"file": "frameplaybackwindow.cpp",
+"name": "btnLoadLive",
+"code": 1,
+"words": 0,
+"first": [
+[
+"frameplaybackwindow.cpp",
+"FramePlaybackWindow.btnLoadLive",
+0.0
+],
+[
+"frameplaybackwindow.cpp",
+"FramePlaybackWindow.EndOfFrameCache",
+0.0
+],
+[
+"frameplaybackwindow.cpp",
+"FramePlaybackWindow.btnLoadFile",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/google__benchmark",
+"file": "src/sysinfo.cc",
+"name": "GetLoadAvg",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/sysinfo.cc",
+"GetLoadAvg",
+0.0
+],
+[
+"src/benchmark.cc",
+"GetBenchmarkVersion",
+0.0
+],
+[
+"src/sysinfo.cc",
+"GetCacheSizes",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/primihub__primihub",
+"file": "src/primihub/kernel/psi/operator/kkrt_psi.cc",
+"name": "OnExecute",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/primihub/kernel/pir-acc/SIGMA/src/util/numth.cpp",
+"multiplicative_orders",
+0.0
+],
+[
+"src/primihub/task/semantic/mpc_task.cc",
+"MPCTask.ExecuteTask",
+0.0
+],
+[
+"src/primihub/kernel/pir/operator/keyword_pir_impl/keyword_pir_server.cc",
+"KeywordPirOperatorServer.ProcessQuery",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/ChampSim__ChampSim",
+"file": "src/cache_stats.cc",
+"name": "operator-",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/cache_stats.cc",
+"operator-",
+0.03
+],
+[
+"replacement/drrip/drrip.cc",
+"drrip.update_replacement_state",
+0.0
+],
+[
+"src/cache.cc",
+"do_handle_miss",
+0.0
+]
+],
+"chance": 0.03
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/Fields2Cover__Fields2Cover",
+"file": "src/fields2cover/types/Graph.cpp",
+"name": "DFS",
+"code": 3,
+"words": 0,
+"first": [
+[
+"src/fields2cover/types/Graph.cpp",
+"Graph.reconstructPath",
+0.0
+],
+[
+"src/fields2cover/types/Graph.cpp",
+"Graph.getPaths",
+0.0
+],
+[
+"src/fields2cover/types/Graph.cpp",
+"Graph.DFS",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/TriAxis-Games__RealtimeMeshComponent",
+"file": "Source/RealtimeMeshComponent/Private/RealtimeMeshManaged.cpp",
+"name": "CreateOrUpdateStream",
+"code": 2,
+"words": 0,
+"first": [
+[
+"Source/RealtimeMeshComponent/Private/RealtimeMeshManaged.cpp",
+"MoveOutPositionsForPrevious",
+0.0
+],
+[
+"Source/RealtimeMeshComponent/Private/RealtimeMeshManaged.cpp",
+"FRealtimeMeshBufferSetManaged.CreateOrUpdateStream",
+0.0
+],
+[
+"Source/RealtimeMeshComponent/Private/RealtimeMeshManaged.cpp",
+"FRealtimeMeshBufferSetManaged.TakePreviousPositions",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/collin80__SavvyCAN",
+"file": "lognotes.cpp",
+"name": "writeToNativeCSV",
+"code": 2,
+"words": 0,
+"first": [
+[
+"lognotes.cpp",
+"LogNotes.readFromNativeCSV",
+0.0
+],
+[
+"lognotes.cpp",
+"LogNotes.writeToNativeCSV",
+0.0
+],
+[
+"lognotes.cpp",
+"LogNotes.readNativeCSVBlock",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/google__benchmark",
+"file": "src/csv_reporter.cc",
+"name": "PrintRunData",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/csv_reporter.cc",
+"CSVReporter.PrintRunData",
+0.0
+],
+[
+"src/json_reporter.cc",
+"JSONReporter.PrintRunData",
+0.0
+],
+[
+"src/reporter.cc",
+"BenchmarkReporter.PrintBasicContext",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/jbeder__yaml-cpp",
+"file": "src/emitterutils.cpp",
+"name": "WriteComment",
+"code": 1,
+"words": 7,
+"first": [
+[
+"src/emitterutils.cpp",
+"WriteComment",
+0.0
+],
+[
+"src/emitterutils.cpp",
+"WriteSingleQuotedString",
+0.0
+],
+[
+"src/emitterutils.cpp",
+"WriteLiteralString",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp-short",
+"repo": "cpp/lkimuk__ReArk",
+"file": "src/model/AgentMessageModel.cpp",
+"name": "data",
+"code": 0,
+"words": 3,
+"first": [
+[
+"src/model/SourceTreeModel.cpp",
+"SourceTreeModel.prioritizedPreloadNodeIndices",
+0.0
+],
+[
+"src/model/SourceTreeModel.cpp",
+"addTreeEntry",
+0.0
+],
+[
+"src/model/SourceTreeModel.cpp",
+"addMetadataEntry",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "cpp",
+"repo": "cpp/jbeder__yaml-cpp",
+"file": "src/binary.cpp",
+"name": "DecodeBase64",
+"code": 3,
+"words": 10,
+"first": [
+[
+"test/googletest-1.16.0/googlemock/test/gmock-matchers-arithmetic_test.cc",
+"TEST(AnyOfTest,VariadicMatchesWhenAnyMatches)",
+0.0
+],
+[
+"test/googletest-1.16.0/googlemock/src/gmock-internal-utils.cc",
+"Base64Unescape",
+0.0
+],
+[
+"src/binary.cpp",
+"DecodeBase64",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp",
+"repo": "cpp/primihub__primihub",
+"file": "src/primihub/kernel/pir-acc/SIGMA/src/util/uintarith.h",
+"name": "and_uint",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/primihub/kernel/pir-acc/SIGMA/src/util/uintarith.h",
+"and_uint",
+0.02
+],
+[
+"src/primihub/kernel/pir-acc/SIGMA/src/util/uintarith.h",
+"not_uint",
+0.01
+],
+[
+"src/primihub/kernel/pir-acc/SIGMA/src/util/uintarith.h",
+"or_uint",
+0.01
+]
+],
+"chance": 0.02
+},
+{
+"bench": "cpp",
+"repo": "cpp/Fields2Cover__Fields2Cover",
+"file": "src/fields2cover/headland_generator/constant_headland.cpp",
+"name": "generateHeadlandSwaths",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/fields2cover/types/Graph.cpp",
+"Graph.getPaths",
+0.0
+],
+[
+"src/fields2cover/headland_generator/constant_headland.cpp",
+"ConstHL.generateHeadlandSwaths",
+0.0
+],
+[
+"src/fields2cover/headland_generator/required_headland.cpp",
+"ReqHL.generateHeadlandSwaths",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "cpp",
+"repo": "cpp/collin80__SavvyCAN",
+"file": "dbc/dbc_encode.cpp",
+"name": "place",
+"code": 0,
+"words": 1,
+"first": [
+[
+"dbc/dbc_encode.cpp",
+"writeBits",
+0.0
+],
+[
+"utility.h",
+"processIntegerSignal",
+0.0
+],
+[
+"bus_protocols/obd2_pids.cpp",
+"extractBits",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "cpp",
+"repo": "cpp/google__benchmark",
+"file": "src/sysinfo.cc",
+"name": "GetLoadAvg",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/sysinfo.cc",
+"GetLoadAvg",
+0.07
+],
+[
+"src/sysinfo.cc",
+"GetCacheSizes",
+0.0
+],
+[
+"src/sysinfo.cc",
+"GetSystemName",
+0.0
+]
+],
+"chance": 0.07
+},
+{
+"bench": "cpp",
+"repo": "cpp/Fields2Cover__Fields2Cover",
+"file": "src/fields2cover/types/Graph.cpp",
+"name": "DFS",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/fields2cover/types/Graph.cpp",
+"Graph.DFS",
+0.04
+],
+[
+"src/fields2cover/types/Graph.cpp",
+"Graph.reconstructPath",
+0.0
+],
+[
+"src/fields2cover/types/Graph.cpp",
+"Graph.getPaths",
+0.0
+]
+],
+"chance": 0.04
+},
+{
+"bench": "cpp",
+"repo": "cpp/jbeder__yaml-cpp",
+"file": "src/emitterutils.cpp",
+"name": "WriteComment",
+"code": 1,
+"words": 7,
+"first": [
+[
+"src/emitterutils.cpp",
+"WriteComment",
+0.0
+],
+[
+"src/emitterutils.cpp",
+"WriteLiteralBinary",
+0.0
+],
+[
+"src/indentation.h",
+"operator<<",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/bensadeh__tailspin",
+"file": "src/io/routing.rs",
+"name": "get_source",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/io/setup.rs",
+"get_reader",
+0.0
+],
+[
+"src/io/routing.rs",
+"get_source",
+0.0
+],
+[
+"src/cli/resolution.rs",
+"resolve",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/erg-lang__erg",
+"file": "crates/erg_compiler/codegen.rs",
+"name": "emit_while_instr",
+"code": 3,
+"words": 0,
+"first": [
+[
+"crates/erg_compiler/codegen.rs",
+"emit_match_pattern",
+0.0
+],
+[
+"crates/erg_common/io.rs",
+"resolve_local",
+0.0
+],
+[
+"crates/erg_compiler/codegen.rs",
+"emit_while_instr",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/zkat__miette",
+"file": "src/source_impls.rs",
+"name": "multiline_with_context",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/source_impls.rs",
+"context_info",
+0.0
+],
+[
+"src/source_impls.rs",
+"multiline_with_context_line_start",
+0.0
+],
+[
+"src/source_impls.rs",
+"read_span",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust-short",
+"repo": "rust/WecomTeam__wecom-cli",
+"file": "crates/wecom/src/service/command/json_repair/mod.rs",
+"name": "repair_json_repairs_array_items_and_map_values",
+"code": 0,
+"words": 2,
+"first": [
+[
+"crates/wecom/src/telemetry/serde_fallback.rs",
+"deserialize_as",
+0.0
+],
+[
+"crates/wecom/src/json_path.rs",
+"get_value_deep",
+0.0
+],
+[
+"crates/wecom/src/service/command/json_repair/scoring.rs",
+"walk_keys",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust-short",
+"repo": "rust/bensadeh__tailspin",
+"file": "src/core/span_pipeline/mod.rs",
+"name": "three_finders_overlapping_same_region",
+"code": 0,
+"words": 3,
+"first": [
+[
+"src/core/span_pipeline/finders/jvm_stack.rs",
+"more_frames_truncation_marker",
+0.0
+],
+[
+"src/core/span_pipeline/finders/jvm_stack.rs",
+"frame_with_file_and_line",
+0.0
+],
+[
+"src/core/span_pipeline/finders/jvm_stack.rs",
+"message_after_exception_is_not_highlighted",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust-short",
+"repo": "rust/cloudflare__boringtun",
+"file": "boringtun/src/device/allowed_ips.rs",
+"name": "test_allowed_ips_insert_find",
+"code": 2,
+"words": 7,
+"first": [
+[
+"boringtun/src/device/allowed_ips.rs",
+"test_allowed_ips_v4_kernel_compatibility",
+0.0
+],
+[
+"boringtun/src/device/allowed_ips.rs",
+"test_allowed_ips_insert_find",
+0.0
+],
+[
+"boringtun/src/device/allowed_ips.rs",
+"test_allowed_ips_v6_kernel_compatibility",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/erg-lang__erg",
+"file": "crates/erg_common/traits.rs",
+"name": "impl_try_from_trait_for_enum",
+"code": 0,
+"words": 0,
+"first": [
+[
+"crates/erg_compiler/context/compare.rs",
+"fields",
+0.0
+],
+[
+"crates/erg_proc_macros/src/lib.rs",
+"to_owned",
+0.0
+],
+[
+"crates/erg_compiler/ty/value.rs",
+"try_map_t",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust-short",
+"repo": "rust/WecomTeam__wecom-cli",
+"file": "crates/wecom/src/service/command/assemble.rs",
+"name": "assemble_payload",
+"code": 0,
+"words": 0,
+"first": [
+[
+"crates/wecom/src/json_path.rs",
+"set_value_deep",
+0.0
+],
+[
+"crates/wecom/src/json_path.rs",
+"upsert_value_deep",
+0.0
+],
+[
+"crates/wecom/src/telemetry/serde_fallback.rs",
+"deserialize_as",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust-short",
+"repo": "rust/bensadeh__tailspin",
+"file": "src/core/span_pipeline/precolored.rs",
+"name": "apply",
+"code": 0,
+"words": 4,
+"first": [
+[
+"src/cli/resolution.rs",
+"resolve",
+0.0
+],
+[
+"src/core/span_pipeline/precolored.rs",
+"at",
+0.0
+],
+[
+"src/core/span_pipeline/finders/email.rs",
+"find_spans",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust-short",
+"repo": "rust/cloudflare__boringtun",
+"file": "boringtun/src/device/api.rs",
+"name": "api_get",
+"code": 1,
+"words": 0,
+"first": [
+[
+"boringtun/src/device/api.rs",
+"api_get",
+0.0
+],
+[
+"boringtun/src/device/integration_tests/mod.rs",
+"wg_set_peer",
+0.0
+],
+[
+"boringtun/src/device/integration_tests/mod.rs",
+"test_wireguard_set",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/erg-lang__erg",
+"file": "crates/erg_compiler/codegen.rs",
+"name": "gen_param_names",
+"code": 2,
+"words": 0,
+"first": [
+[
+"crates/erg_compiler/ty/mod.rs",
+"inner_ts",
+0.0
+],
+[
+"crates/erg_compiler/codegen.rs",
+"gen_param_names",
+0.0
+],
+[
+"crates/erg_compiler/ty/mod.rs",
+"typarams",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/gluesql__gluesql",
+"file": "core/src/query_builder/select/join/inner_hash_join.rs",
+"name": "build_hash_join_input_plan",
+"code": 9,
+"words": 1,
+"first": [
+[
+"core/src/executor/evaluate.rs",
+"evaluate_inner",
+0.0
+],
+[
+"core/src/query_builder/expr.rs",
+"build_expr_plan",
+0.0
+],
+[
+"core/src/query_builder/expr.rs",
+"build_expr",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/mozilla__sccache",
+"file": "src/compiler/gcc.rs",
+"name": "without_output_files",
+"code": 2,
+"words": 0,
+"first": [
+[
+"src/compiler/c.rs",
+"process_preprocessed_file",
+0.0
+],
+[
+"src/compiler/gcc.rs",
+"without_output_files",
+0.0
+],
+[
+"src/compiler/rust.rs",
+"generate_hash_key",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/bensadeh__tailspin",
+"file": "src/core/span_pipeline/finders/uuid.rs",
+"name": "find_spans",
+"code": 0,
+"words": 0,
+"first": [
+[
+"tests/invariants.rs",
+"strip_ansi",
+0.01
+],
+[
+"src/core/span_pipeline/render.rs",
+"render",
+0.0
+],
+[
+"src/core/span_pipeline/finders/date_time.rs",
+"find_spans",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust-short",
+"repo": "rust/erg-lang__erg",
+"file": "crates/erg_parser/convert.rs",
+"name": "convert_type_args_to_bounds",
+"code": 1,
+"words": 0,
+"first": [
+[
+"crates/erg_parser/convert.rs",
+"convert_type_args_to_bounds",
+0.0
+],
+[
+"crates/erg_compiler/ty/mod.rs",
+"lower_bounded",
+0.0
+],
+[
+"crates/erg_compiler/ty/mod.rs",
+"upper_bounded",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/gluesql__gluesql",
+"file": "core/src/query_builder/select/join/inner_nested_loop_join.rs",
+"name": "plan",
+"code": 0,
+"words": 0,
+"first": [
+[
+"storages/slatedb-storage/tests/storage.rs",
+"dropping_table_clears_only_its_own_prefix",
+0.0
+],
+[
+"macros/tests/e2e_memory_storage.rs",
+"end_to_end_with_memory_storage",
+0.0
+],
+[
+"storages/redb-storage/tests/alter_table.rs",
+"cascade_metadata_and_child_rows_survive_reopening",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust-short",
+"repo": "rust/zkat__miette",
+"file": "src/handlers/narratable.rs",
+"name": "get_lines",
+"code": 4,
+"words": 0,
+"first": [
+[
+"src/handlers/graphical.rs",
+"wrap",
+0.0
+],
+[
+"src/handlers/graphical.rs",
+"get_lines",
+0.0
+],
+[
+"src/protocol.rs",
+"from_location",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/WecomTeam__wecom-cli",
+"file": "crates/wecom-transport/src/transport.rs",
+"name": "transport_headers_http",
+"code": 0,
+"words": 2,
+"first": [
+[
+"crates/wecom/src/builtins/upload_media.rs",
+"upload_media",
+0.0
+],
+[
+"crates/wecom-cli/src/auth/bootstrap.rs",
+"fetch_auth",
+0.0
+],
+[
+"crates/wecom-cli/src/transport/envelope.rs",
+"decode",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust-short",
+"repo": "rust/erebe__wstunnel",
+"file": "wstunnel/src/tunnel/downstream_listeners/unix_sock.rs",
+"name": "poll_next",
+"code": 0,
+"words": 0,
+"first": [
+[
+"wstunnel/src/protocols/socks5/tcp_server.rs",
+"on_tunnel_ready",
+0.0
+],
+[
+"wstunnel/src/protocols/http_proxy/server.rs",
+"run_server",
+0.0
+],
+[
+"wstunnel/src/protocols/socks5/tcp_server.rs",
+"run_server",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust-short",
+"repo": "rust/erg-lang__erg",
+"file": "crates/erg_compiler/ty/value.rs",
+"name": "try_div",
+"code": 1,
+"words": 0,
+"first": [
+[
+"crates/erg_compiler/ty/value.rs",
+"try_div",
+0.0
+],
+[
+"crates/erg_compiler/ty/value.rs",
+"try_floordiv",
+0.0
+],
+[
+"crates/erg_compiler/ty/value.rs",
+"as_float",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/gluesql__gluesql",
+"file": "storages/redis-storage/src/lib.rs",
+"name": "scan_data",
+"code": 4,
+"words": 0,
+"first": [
+[
+"storages/redis-storage/src/lib.rs",
+"fetch_schema",
+0.0
+],
+[
+"storages/redis-storage/src/lib.rs",
+"fetch_all_schemas",
+0.0
+],
+[
+"storages/redis-storage/src/alter_table.rs",
+"add_column",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust-short",
+"repo": "rust/mozilla__sccache",
+"file": "src/compiler/gcc.rs",
+"name": "test_preprocess_passes_per_arch",
+"code": 0,
+"words": 0,
+"first": [
+[
+"src/compiler/rust.rs",
+"test_rustlib_dir",
+0.0
+],
+[
+"src/compiler/rust.rs",
+"test_needed_rustlib_entries",
+0.0
+],
+[
+"src/compiler/msvc.rs",
+"test_compile_strips_cl_env",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust",
+"repo": "rust/zkat__miette",
+"file": "src/source_impls.rs",
+"name": "multiline_with_context",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/source_impls.rs",
+"multiline_with_context",
+0.0
+],
+[
+"src/source_impls.rs",
+"multiline_with_context_line_start",
+0.0
+],
+[
+"src/source_impls.rs",
+"with_context",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust",
+"repo": "rust/WecomTeam__wecom-cli",
+"file": "crates/wecom/src/service/command/json_repair/mod.rs",
+"name": "repair_json_repairs_array_items_and_map_values",
+"code": 0,
+"words": 4,
+"first": [
+[
+"crates/wecom/src/service/command/schema_clap.rs",
+"parse_scalar",
+0.0
+],
+[
+"crates/wecom/src/service/command/assemble.rs",
+"resolve_set_value",
+0.0
+],
+[
+"crates/wecom-cli/src/transport/envelope.rs",
+"decode",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust",
+"repo": "rust/bensadeh__tailspin",
+"file": "src/core/span_pipeline/mod.rs",
+"name": "three_finders_overlapping_same_region",
+"code": 6,
+"words": 1,
+"first": [
+[
+"src/core/span_pipeline/finders/jvm_stack.rs",
+"frame_with_cglib_generated_proxy",
+0.0
+],
+[
+"src/core/span_pipeline/finders/jvm_stack.rs",
+"suppressed_marker_matches",
+0.0
+],
+[
+"src/core/span_pipeline/finders/jvm_stack.rs",
+"message_after_exception_is_not_highlighted",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust",
+"repo": "rust/cloudflare__boringtun",
+"file": "boringtun/src/device/allowed_ips.rs",
+"name": "test_allowed_ips_insert_find",
+"code": 1,
+"words": 0,
+"first": [
+[
+"boringtun/src/device/allowed_ips.rs",
+"test_allowed_ips_insert_find",
+0.0
+],
+[
+"boringtun/src/device/allowed_ips.rs",
+"test_allowed_ips_v4_kernel_compatibility",
+0.0
+],
+[
+"boringtun/src/device/allowed_ips.rs",
+"test_allowed_ips_v6_kernel_compatibility",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust",
+"repo": "rust/erg-lang__erg",
+"file": "crates/erg_common/traits.rs",
+"name": "impl_try_from_trait_for_enum",
+"code": 1,
+"words": 7,
+"first": [
+[
+"crates/erg_common/traits.rs",
+"impl_try_from_trait_for_enum",
+0.59
+],
+[
+"crates/erg_common/macros.rs",
+"impl_u8_enum",
+0.0
+],
+[
+"crates/erg_common/traits.rs",
+"impl_traversable_for_enum",
+0.0
+]
+],
+"chance": 0.59
+},
+{
+"bench": "rust",
+"repo": "rust/WecomTeam__wecom-cli",
+"file": "crates/wecom/src/service/command/assemble.rs",
+"name": "assemble_payload",
+"code": 1,
+"words": 7,
+"first": [
+[
+"crates/wecom/src/service/command/assemble.rs",
+"assemble_payload",
+0.0
+],
+[
+"crates/wecom/src/service/command/assemble.rs",
+"resolve_set_value",
+0.0
+],
+[
+"crates/wecom/src/schema/directive.rs",
+"$name",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust",
+"repo": "rust/bensadeh__tailspin",
+"file": "src/core/span_pipeline/precolored.rs",
+"name": "apply",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/core/span_pipeline/precolored.rs",
+"apply",
+0.0
+],
+[
+"src/core/span_pipeline/precolored.rs",
+"skip_color",
+0.0
+],
+[
+"src/cli/resolution.rs",
+"resolve",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust",
+"repo": "rust/erg-lang__erg",
+"file": "crates/erg_compiler/codegen.rs",
+"name": "gen_param_names",
+"code": 0,
+"words": 0,
+"first": [
+[
+"crates/erg_compiler/context/eval.rs",
+"eval_const_lambda",
+0.0
+],
+[
+"crates/erg_compiler/transpile.rs",
+"transpile_block",
+0.0
+],
+[
+"crates/erg_compiler/transpile.rs",
+"transpile_args",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust",
+"repo": "rust/gluesql__gluesql",
+"file": "core/src/query_builder/select/join/inner_hash_join.rs",
+"name": "build_hash_join_input_plan",
+"code": 7,
+"words": 4,
+"first": [
+[
+"core/src/query_builder/select/join/inner_join_condition.rs",
+"build_inner_join_plan",
+0.0
+],
+[
+"core/src/query_builder/select/join/inner_join_condition.rs",
+"build_select",
+0.0
+],
+[
+"core/src/query_builder/select/join/left_outer_join_condition.rs",
+"build_select",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust",
+"repo": "rust/mozilla__sccache",
+"file": "src/compiler/gcc.rs",
+"name": "without_output_files",
+"code": 1,
+"words": 6,
+"first": [
+[
+"src/compiler/gcc.rs",
+"without_output_files",
+0.0
+],
+[
+"src/compiler/c.rs",
+"process_preprocessed_file",
+0.0
+],
+[
+"src/compiler/tasking_vx.rs",
+"is_abbreviated_long_option",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust",
+"repo": "rust/bensadeh__tailspin",
+"file": "src/core/span_pipeline/finders/uuid.rs",
+"name": "find_spans",
+"code": 1,
+"words": 0,
+"first": [
+[
+"src/core/span_pipeline/finders/uuid.rs",
+"find_spans",
+0.0
+],
+[
+"src/core/span_pipeline/finders/date_time.rs",
+"find_spans",
+0.0
+],
+[
+"src/core/span_pipeline/finders/key_value.rs",
+"find_spans",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust",
+"repo": "rust/gluesql__gluesql",
+"file": "core/src/query_builder/select/join/inner_nested_loop_join.rs",
+"name": "plan",
+"code": 7,
+"words": 0,
+"first": [
+[
+"core/src/query_builder/select/join/left_outer_hash_join.rs",
+"join_successors",
+0.0
+],
+[
+"core/src/query_builder/select/join/inner_hash_join.rs",
+"join_successors",
+0.0
+],
+[
+"core/src/query_builder/select/join/left_outer_nested_loop_join.rs",
+"completed_join_predecessors",
+0.0
+]
+],
+"chance": 0.01
+},
+{
+"bench": "rust",
+"repo": "rust/zkat__miette",
+"file": "src/handlers/narratable.rs",
+"name": "get_lines",
+"code": 2,
+"words": 6,
+"first": [
+[
+"src/handlers/graphical.rs",
+"get_lines",
+0.0
+],
+[
+"src/handlers/narratable.rs",
+"get_lines",
+0.0
+],
+[
+"src/source_impls.rs",
+"context_info",
+0.0
+]
+],
+"chance": 0.0
+},
+{
+"bench": "rust",
+"repo": "rust/erg-lang__erg",
+"file": "crates/erg_compiler/ty/value.rs",
+"name": "try_div",
+"code": 1,
+"words": 0,
+"first": [
+[
+"crates/erg_compiler/ty/value.rs",
+"try_div",
+0.03
+],
+[
+"crates/erg_compiler/ty/value.rs",
+"try_floordiv",
+0.01
+],
+[
+"crates/erg_compiler/ty/value.rs",
+"try_mod",
+0.01
+]
+],
+"chance": 0.03
+},
+{
+"bench": "rust",
+"repo": "rust/gluesql__gluesql",
+"file": "storages/redis-storage/src/lib.rs",
+"name": "scan_data",
+"code": 7,
+"words": 1,
+"first": [
+[
+"core/src/executor/query/order_by/select.rs",
+"sort",
+0.0
+],
+[
+"storages/json-storage/src/lib.rs",
+"rows",
+0.0
+],
+[
+"storages/redb-storage/src/core/index/sync.rs",
+"insert_indexed_data",
+0.0
+]
+],
+"chance": null
+},
+{
+"bench": "rust",
+"repo": "rust/orhun__ratty",
+"file": "src/rendering.rs",
+"name": "draw_rect_outline",
+"code": 2,
+"words": 10,
+"first": [
+[
+"src/mouse.rs",
+"position_to_cell",
+0.0
+],
+[
+"src/rendering.rs",
+"draw_rect_outline",
+0.0
+],
+[
+"src/rendering.rs",
+"render",
+0.0
+]
+],
+"chance": 0.0
+}
+]

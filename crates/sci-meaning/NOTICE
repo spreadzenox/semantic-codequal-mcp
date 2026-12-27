@@ -1,0 +1,47 @@
+src/meaning.bin, src/reader.bin and src/both.bin were trained for this project.
+
+The table starts from blink-code-16M (https://huggingface.co/minishlab/blink-code-16M):
+31,500 of its pieces, widened to 512 numbers, taught again, 4 bits a number. The
+reader starts from nothing. What they were taught:
+
+- To rank the functions of a repository as CodeRankEmbed does
+  (https://huggingface.co/nomic-ai/CodeRankEmbed, MIT), beside our own terms.
+- Functions and their documentation of 1,936 public repositories under MIT,
+  Apache-2.0 or BSD-3-Clause, none of them in our benchmarks. No text of theirs
+  is in the files.
+- 48,000 sentences and 30,000 rewrites of functions written by
+  granite-4.1-3b (https://huggingface.co/ibm-granite/granite-4.1-3b, Apache-2.0).
+
+blink-code-16M is released under the MIT licence:
+
+MIT License
+
+Copyright (c) 2024 Thomas van Dongen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----
+
+src/both.bin starts from ettin-reranker-17m-v1
+(https://huggingface.co/cross-encoder/ettin-reranker-17m-v1, Apache License 2.0,
+http://www.apache.org/licenses/LICENSE-2.0), made from ettin-encoder-17m
+(https://huggingface.co/jhu-clsp/ettin-encoder-17m, MIT License as above,
+Copyright (c) 2025 Johns Hopkins University Center for Language and Speech
+Processing). Changed here: 16,000 of its 50,368 pieces kept, other last layers,
+taught again, 8 bits a number. No text it was taught on is in the file.

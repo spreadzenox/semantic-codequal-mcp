@@ -1,1 +1,0 @@
-Payment import database helpers.

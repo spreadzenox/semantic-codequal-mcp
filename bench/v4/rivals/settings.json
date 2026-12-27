@@ -1,0 +1,377 @@
+{
+ "chosen": {
+  "sci": "default",
+  "jscpd": "all-50",
+  "jscpd --semantic": "threshold-75",
+  "PMD CPD": "renamed-50",
+  "dupehound": "tokens-25",
+  "fossil": "default",
+  "codebase-memory": "related-90",
+  "jscpd, as shipped": "default",
+  "jscpd, copies and renamed": "exact+renamed-50"
+ },
+ "pairs": 1468,
+ "duplicates": 205,
+ "tried": [
+  {
+   "tool": "sci",
+   "setting": "default",
+   "found": 95,
+   "others": 13,
+   "f1": 0.607,
+   "blind_f1": 0.4046
+  },
+  {
+   "tool": "jscpd",
+   "setting": "default",
+   "found": 56,
+   "others": 10,
+   "f1": 0.4133,
+   "blind_f1": 0.3333
+  },
+  {
+   "tool": "jscpd",
+   "setting": "tokens-70",
+   "found": 35,
+   "others": 8,
+   "f1": 0.2823,
+   "blind_f1": 0.2087
+  },
+  {
+   "tool": "jscpd",
+   "setting": "tokens-100",
+   "found": 24,
+   "others": 4,
+   "f1": 0.206,
+   "blind_f1": 0.1099
+  },
+  {
+   "tool": "jscpd",
+   "setting": "all-30",
+   "found": 139,
+   "others": 99,
+   "f1": 0.6275,
+   "blind_f1": 0.3599
+  },
+  {
+   "tool": "jscpd",
+   "setting": "all-50",
+   "found": 130,
+   "others": 76,
+   "f1": 0.6326,
+   "blind_f1": 0.3817
+  },
+  {
+   "tool": "jscpd",
+   "setting": "all-70",
+   "found": 118,
+   "others": 68,
+   "f1": 0.6036,
+   "blind_f1": 0.362
+  },
+  {
+   "tool": "jscpd",
+   "setting": "all-100",
+   "found": 113,
+   "others": 61,
+   "f1": 0.5963,
+   "blind_f1": 0.3265
+  },
+  {
+   "tool": "jscpd",
+   "setting": "exact+renamed-30",
+   "found": 93,
+   "others": 55,
+   "f1": 0.5269,
+   "blind_f1": 0.2696
+  },
+  {
+   "tool": "jscpd",
+   "setting": "exact+renamed-50",
+   "found": 82,
+   "others": 36,
+   "f1": 0.5077,
+   "blind_f1": 0.3429
+  },
+  {
+   "tool": "jscpd",
+   "setting": "exact+renamed-70",
+   "found": 68,
+   "others": 29,
+   "f1": 0.4503,
+   "blind_f1": 0.3012
+  },
+  {
+   "tool": "jscpd",
+   "setting": "exact+renamed-100",
+   "found": 61,
+   "others": 22,
+   "f1": 0.4236,
+   "blind_f1": 0.2556
+  },
+  {
+   "tool": "jscpd",
+   "setting": "tokens+similarity-80-30",
+   "found": 137,
+   "others": 84,
+   "f1": 0.6432,
+   "blind_f1": 0.3466
+  },
+  {
+   "tool": "jscpd",
+   "setting": "tokens+similarity-80-50",
+   "found": 120,
+   "others": 60,
+   "f1": 0.6234,
+   "blind_f1": 0.3629
+  },
+  {
+   "tool": "jscpd",
+   "setting": "tokens+similarity-80-70",
+   "found": 108,
+   "others": 45,
+   "f1": 0.6034,
+   "blind_f1": 0.3301
+  },
+  {
+   "tool": "jscpd",
+   "setting": "tokens+similarity-80-100",
+   "found": 100,
+   "others": 37,
+   "f1": 0.5848,
+   "blind_f1": 0.2778
+  },
+  {
+   "tool": "jscpd",
+   "setting": "similarity-70",
+   "found": 41,
+   "others": 33,
+   "f1": 0.2939,
+   "blind_f1": 0.2833
+  },
+  {
+   "tool": "jscpd",
+   "setting": "similarity-80",
+   "found": 24,
+   "others": 9,
+   "f1": 0.2017,
+   "blind_f1": 0.2
+  },
+  {
+   "tool": "jscpd",
+   "setting": "similarity-90",
+   "found": 16,
+   "others": 4,
+   "f1": 0.1422,
+   "blind_f1": 0.122
+  },
+  {
+   "tool": "jscpd --semantic",
+   "setting": "default",
+   "found": 33,
+   "others": 80,
+   "f1": 0.2075,
+   "blind_f1": 0.1974
+  },
+  {
+   "tool": "jscpd --semantic",
+   "setting": "threshold-70",
+   "found": 33,
+   "others": 71,
+   "f1": 0.2136,
+   "blind_f1": 0.2
+  },
+  {
+   "tool": "jscpd --semantic",
+   "setting": "threshold-75",
+   "found": 33,
+   "others": 63,
+   "f1": 0.2193,
+   "blind_f1": 0.2074
+  },
+  {
+   "tool": "jscpd --semantic",
+   "setting": "threshold-80",
+   "found": 32,
+   "others": 53,
+   "f1": 0.2207,
+   "blind_f1": 0.15
+  },
+  {
+   "tool": "jscpd --semantic",
+   "setting": "threshold-85",
+   "found": 29,
+   "others": 37,
+   "f1": 0.214,
+   "blind_f1": 0.1143
+  },
+  {
+   "tool": "jscpd --semantic",
+   "setting": "threshold-90",
+   "found": 23,
+   "others": 19,
+   "f1": 0.1862,
+   "blind_f1": 0.1111
+  },
+  {
+   "tool": "PMD CPD",
+   "setting": "tokens-50",
+   "found": 53,
+   "others": 9,
+   "f1": 0.397,
+   "blind_f1": 0.3576
+  },
+  {
+   "tool": "PMD CPD",
+   "setting": "tokens-75",
+   "found": 28,
+   "others": 4,
+   "f1": 0.2363,
+   "blind_f1": 0.2474
+  },
+  {
+   "tool": "PMD CPD",
+   "setting": "tokens-100",
+   "found": 22,
+   "others": 2,
+   "f1": 0.1921,
+   "blind_f1": 0.0732
+  },
+  {
+   "tool": "PMD CPD",
+   "setting": "renamed-50",
+   "found": 58,
+   "others": 15,
+   "f1": 0.4173,
+   "blind_f1": 0.3392
+  },
+  {
+   "tool": "PMD CPD",
+   "setting": "renamed-75",
+   "found": 32,
+   "others": 7,
+   "f1": 0.2623,
+   "blind_f1": 0.2281
+  },
+  {
+   "tool": "PMD CPD",
+   "setting": "renamed-100",
+   "found": 25,
+   "others": 3,
+   "f1": 0.2146,
+   "blind_f1": 0.1429
+  },
+  {
+   "tool": "dupehound",
+   "setting": "default",
+   "found": 65,
+   "others": 36,
+   "f1": 0.4248,
+   "blind_f1": 0.2636
+  },
+  {
+   "tool": "dupehound",
+   "setting": "threshold-60",
+   "found": 89,
+   "others": 78,
+   "f1": 0.4785,
+   "blind_f1": 0.2949
+  },
+  {
+   "tool": "dupehound",
+   "setting": "threshold-90",
+   "found": 56,
+   "others": 27,
+   "f1": 0.3889,
+   "blind_f1": 0.1754
+  },
+  {
+   "tool": "dupehound",
+   "setting": "tokens-25",
+   "found": 95,
+   "others": 48,
+   "f1": 0.546,
+   "blind_f1": 0.2649
+  },
+  {
+   "tool": "dupehound",
+   "setting": "tokens-70",
+   "found": 33,
+   "others": 18,
+   "f1": 0.2578,
+   "blind_f1": 0.2574
+  },
+  {
+   "tool": "fossil",
+   "setting": "default",
+   "found": 85,
+   "others": 40,
+   "f1": 0.5152,
+   "blind_f1": 0.2581
+  },
+  {
+   "tool": "fossil",
+   "setting": "similarity-90",
+   "found": 71,
+   "others": 26,
+   "f1": 0.4702,
+   "blind_f1": 0.2481
+  },
+  {
+   "tool": "fossil",
+   "setting": "similarity-95",
+   "found": 53,
+   "others": 16,
+   "f1": 0.3869,
+   "blind_f1": 0.1754
+  },
+  {
+   "tool": "fossil",
+   "setting": "lines-10",
+   "found": 62,
+   "others": 29,
+   "f1": 0.4189,
+   "blind_f1": 0.2656
+  },
+  {
+   "tool": "fossil",
+   "setting": "copies",
+   "found": 0,
+   "others": 0,
+   "f1": 0.0,
+   "blind_f1": 0.0
+  },
+  {
+   "tool": "codebase-memory",
+   "setting": "default",
+   "found": 82,
+   "others": 126,
+   "f1": 0.3971,
+   "blind_f1": 0.339
+  },
+  {
+   "tool": "codebase-memory",
+   "setting": "similar",
+   "found": 58,
+   "others": 27,
+   "f1": 0.4,
+   "blind_f1": 0.2957
+  },
+  {
+   "tool": "codebase-memory",
+   "setting": "related",
+   "found": 24,
+   "others": 99,
+   "f1": 0.1463,
+   "blind_f1": 0.2047
+  },
+  {
+   "tool": "codebase-memory",
+   "setting": "related-90",
+   "found": 72,
+   "others": 42,
+   "f1": 0.4514,
+   "blind_f1": 0.3308
+  }
+ ]
+}

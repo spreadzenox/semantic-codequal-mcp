@@ -1,0 +1,1141 @@
+{
+ "about": "Experiment 4: what `sci init opencode` leaves in a project (tools, hook, text in AGENTS.md) against nothing, and against one plain sentence for one model. 31 hard sealed tasks, one repetition; Qwen4 35B is a version whose refusals were removed, and its money ended after 15 pairs. `resolver only` counts reuse without the reading. Seconds were measured on a shared, loaded machine. In `all models` the arm `sentence` holds one model of three: compare it only inside that model.",
+ "deepseek-v4.1-flash-fast, sealed": {
+  "reuse": {
+   "none": {
+    "value": 0.903,
+    "interval": [
+     0.774,
+     1.0
+    ],
+    "trials": 31,
+    "minus sentence": [
+     -0.032,
+     [
+      -0.097,
+      0.0
+     ]
+    ]
+   },
+   "sentence": {
+    "value": 0.935,
+    "interval": [
+     0.839,
+     1.0
+    ],
+    "trials": 31,
+    "minus none": [
+     0.032,
+     [
+      0.0,
+      0.097
+     ]
+    ]
+   },
+   "installed": {
+    "value": 0.935,
+    "interval": [
+     0.839,
+     1.0
+    ],
+    "trials": 31,
+    "minus none": [
+     0.032,
+     [
+      0.0,
+      0.097
+     ]
+    ],
+    "minus sentence": [
+     0.0,
+     [
+      -0.097,
+      0.097
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 747685.452,
+   "sentence": 682536.613,
+   "installed": 712309.903
+  },
+  "output": {
+   "none": 10216.419,
+   "sentence": 9091.161,
+   "installed": 8400.613
+  },
+  "requests": {
+   "none": 18.871,
+   "sentence": 18.387,
+   "installed": 17.032
+  },
+  "seconds": {
+   "none": 217.732,
+   "sentence": 163.084,
+   "installed": 212.226
+  },
+  "usd": {
+   "none": 0.003,
+   "sentence": 0.003,
+   "installed": 0.003
+  },
+  "counts": {
+   "none": "28/31",
+   "sentence": "29/31",
+   "installed": "29/31"
+  },
+  "tests": {
+   "none": "0/0",
+   "sentence": "0/0",
+   "installed": "0/0"
+  },
+  "product": {
+   "trials": 31,
+   "a list was said": 29,
+   "list seen in what the model received": 29,
+   "helper in the list": 2,
+   "a refusal": 3,
+   "helper in a refusal": 0,
+   "a note": 19,
+   "helper in a note": 0,
+   "asked sci itself": 14,
+   "asked sci itself before writing": 5,
+   "reused, shown by the hook, sci never asked": 1,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 24,
+   "not shown, not opened, reused": 3,
+   "not shown, opened, not reused": 2,
+   "shown, opened, reused": 2
+  },
+  "none, opened": 28
+ },
+ "deepseek-v4.1-flash-fast, all": {
+  "reuse": {
+   "none": {
+    "value": 0.903,
+    "interval": [
+     0.774,
+     1.0
+    ],
+    "trials": 31,
+    "minus sentence": [
+     -0.032,
+     [
+      -0.097,
+      0.0
+     ]
+    ]
+   },
+   "sentence": {
+    "value": 0.935,
+    "interval": [
+     0.839,
+     1.0
+    ],
+    "trials": 31,
+    "minus none": [
+     0.032,
+     [
+      0.0,
+      0.097
+     ]
+    ]
+   },
+   "installed": {
+    "value": 0.935,
+    "interval": [
+     0.839,
+     1.0
+    ],
+    "trials": 31,
+    "minus none": [
+     0.032,
+     [
+      0.0,
+      0.097
+     ]
+    ],
+    "minus sentence": [
+     0.0,
+     [
+      -0.097,
+      0.097
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 747685.452,
+   "sentence": 682536.613,
+   "installed": 712309.903
+  },
+  "output": {
+   "none": 10216.419,
+   "sentence": 9091.161,
+   "installed": 8400.613
+  },
+  "requests": {
+   "none": 18.871,
+   "sentence": 18.387,
+   "installed": 17.032
+  },
+  "seconds": {
+   "none": 217.732,
+   "sentence": 163.084,
+   "installed": 212.226
+  },
+  "usd": {
+   "none": 0.003,
+   "sentence": 0.003,
+   "installed": 0.003
+  },
+  "counts": {
+   "none": "28/31",
+   "sentence": "29/31",
+   "installed": "29/31"
+  },
+  "tests": {
+   "none": "0/0",
+   "sentence": "0/0",
+   "installed": "0/0"
+  },
+  "product": {
+   "trials": 31,
+   "a list was said": 29,
+   "list seen in what the model received": 29,
+   "helper in the list": 2,
+   "a refusal": 3,
+   "helper in a refusal": 0,
+   "a note": 19,
+   "helper in a note": 0,
+   "asked sci itself": 14,
+   "asked sci itself before writing": 5,
+   "reused, shown by the hook, sci never asked": 1,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 24,
+   "not shown, not opened, reused": 3,
+   "not shown, opened, not reused": 2,
+   "shown, opened, reused": 2
+  },
+  "none, opened": 28
+ },
+ "qwen4-35b-abliterated, sealed": {
+  "reuse": {
+   "none": {
+    "value": 0.933,
+    "interval": [
+     0.8,
+     1.0
+    ],
+    "trials": 15
+   },
+   "installed": {
+    "value": 0.867,
+    "interval": [
+     0.667,
+     1.0
+    ],
+    "trials": 15,
+    "minus none": [
+     -0.067,
+     [
+      -0.267,
+      0.133
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 1348780.8,
+   "installed": 749194.867
+  },
+  "output": {
+   "none": 37783.267,
+   "installed": 32412.667
+  },
+  "requests": {
+   "none": 26.933,
+   "installed": 19.8
+  },
+  "seconds": {
+   "none": 596.24,
+   "installed": 477.04
+  },
+  "usd": {
+   "none": 0.019,
+   "installed": 0.013
+  },
+  "counts": {
+   "none": "14/15",
+   "sentence": "0/0",
+   "installed": "13/15"
+  },
+  "tests": {
+   "none": "0/0",
+   "sentence": "0/0",
+   "installed": "0/0"
+  },
+  "product": {
+   "trials": 15,
+   "a list was said": 15,
+   "list seen in what the model received": 15,
+   "helper in the list": 1,
+   "a refusal": 1,
+   "helper in a refusal": 0,
+   "a note": 9,
+   "helper in a note": 0,
+   "asked sci itself": 10,
+   "asked sci itself before writing": 8,
+   "reused, shown by the hook, sci never asked": 1,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 10,
+   "shown, opened, reused": 1,
+   "not shown, not opened, not reused": 1,
+   "not shown, not opened, reused": 2,
+   "not shown, opened, not reused": 1
+  },
+  "none, opened": 13
+ },
+ "qwen4-35b-abliterated, all": {
+  "reuse": {
+   "none": {
+    "value": 0.933,
+    "interval": [
+     0.8,
+     1.0
+    ],
+    "trials": 15
+   },
+   "installed": {
+    "value": 0.867,
+    "interval": [
+     0.667,
+     1.0
+    ],
+    "trials": 15,
+    "minus none": [
+     -0.067,
+     [
+      -0.267,
+      0.133
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 1348780.8,
+   "installed": 749194.867
+  },
+  "output": {
+   "none": 37783.267,
+   "installed": 32412.667
+  },
+  "requests": {
+   "none": 26.933,
+   "installed": 19.8
+  },
+  "seconds": {
+   "none": 596.24,
+   "installed": 477.04
+  },
+  "usd": {
+   "none": 0.019,
+   "installed": 0.013
+  },
+  "counts": {
+   "none": "14/15",
+   "sentence": "0/0",
+   "installed": "13/15"
+  },
+  "tests": {
+   "none": "0/0",
+   "sentence": "0/0",
+   "installed": "0/0"
+  },
+  "product": {
+   "trials": 15,
+   "a list was said": 15,
+   "list seen in what the model received": 15,
+   "helper in the list": 1,
+   "a refusal": 1,
+   "helper in a refusal": 0,
+   "a note": 9,
+   "helper in a note": 0,
+   "asked sci itself": 10,
+   "asked sci itself before writing": 8,
+   "reused, shown by the hook, sci never asked": 1,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 10,
+   "shown, opened, reused": 1,
+   "not shown, not opened, not reused": 1,
+   "not shown, not opened, reused": 2,
+   "not shown, opened, not reused": 1
+  },
+  "none, opened": 13
+ },
+ "minimax-m3.1-flash, sealed": {
+  "reuse": {
+   "none": {
+    "value": 0.839,
+    "interval": [
+     0.71,
+     0.968
+    ],
+    "trials": 31
+   },
+   "installed": {
+    "value": 0.903,
+    "interval": [
+     0.774,
+     1.0
+    ],
+    "trials": 31,
+    "minus none": [
+     0.065,
+     [
+      0.0,
+      0.161
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 1598884.871,
+   "installed": 1370929.548
+  },
+  "output": {
+   "none": 45781.161,
+   "installed": 33721.355
+  },
+  "requests": {
+   "none": 26.742,
+   "installed": 27.968
+  },
+  "seconds": {
+   "none": 558.681,
+   "installed": 553.758
+  },
+  "usd": {
+   "none": 0.008,
+   "installed": 0.008
+  },
+  "counts": {
+   "none": "26/31",
+   "sentence": "0/0",
+   "installed": "28/31"
+  },
+  "tests": {
+   "none": "0/0",
+   "sentence": "0/0",
+   "installed": "0/0"
+  },
+  "product": {
+   "trials": 31,
+   "a list was said": 27,
+   "list seen in what the model received": 27,
+   "helper in the list": 2,
+   "a refusal": 2,
+   "helper in a refusal": 0,
+   "a note": 22,
+   "helper in a note": 0,
+   "asked sci itself": 18,
+   "asked sci itself before writing": 10,
+   "reused, shown by the hook, sci never asked": 0,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 21,
+   "shown, opened, reused": 2,
+   "not shown, not opened, reused": 5,
+   "not shown, not opened, not reused": 3
+  },
+  "none, opened": 25
+ },
+ "minimax-m3.1-flash, all": {
+  "reuse": {
+   "none": {
+    "value": 0.839,
+    "interval": [
+     0.71,
+     0.968
+    ],
+    "trials": 31
+   },
+   "installed": {
+    "value": 0.903,
+    "interval": [
+     0.774,
+     1.0
+    ],
+    "trials": 31,
+    "minus none": [
+     0.065,
+     [
+      0.0,
+      0.161
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 1598884.871,
+   "installed": 1370929.548
+  },
+  "output": {
+   "none": 45781.161,
+   "installed": 33721.355
+  },
+  "requests": {
+   "none": 26.742,
+   "installed": 27.968
+  },
+  "seconds": {
+   "none": 558.681,
+   "installed": 553.758
+  },
+  "usd": {
+   "none": 0.008,
+   "installed": 0.008
+  },
+  "counts": {
+   "none": "26/31",
+   "sentence": "0/0",
+   "installed": "28/31"
+  },
+  "tests": {
+   "none": "0/0",
+   "sentence": "0/0",
+   "installed": "0/0"
+  },
+  "product": {
+   "trials": 31,
+   "a list was said": 27,
+   "list seen in what the model received": 27,
+   "helper in the list": 2,
+   "a refusal": 2,
+   "helper in a refusal": 0,
+   "a note": 22,
+   "helper in a note": 0,
+   "asked sci itself": 18,
+   "asked sci itself before writing": 10,
+   "reused, shown by the hook, sci never asked": 0,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 21,
+   "shown, opened, reused": 2,
+   "not shown, not opened, reused": 5,
+   "not shown, not opened, not reused": 3
+  },
+  "none, opened": 25
+ },
+ "all models, sealed": {
+  "reuse": {
+   "none": {
+    "value": 0.866,
+    "interval": [
+     0.742,
+     0.968
+    ],
+    "trials": 77,
+    "minus sentence": [
+     -0.07,
+     [
+      -0.156,
+      0.0
+     ]
+    ]
+   },
+   "sentence": {
+    "value": 0.935,
+    "interval": [
+     0.839,
+     1.0
+    ],
+    "trials": 31,
+    "minus none": [
+     0.07,
+     [
+      0.0,
+      0.161
+     ]
+    ]
+   },
+   "installed": {
+    "value": 0.903,
+    "interval": [
+     0.806,
+     0.984
+    ],
+    "trials": 77,
+    "minus none": [
+     0.038,
+     [
+      -0.043,
+      0.134
+     ]
+    ],
+    "minus sentence": [
+     -0.032,
+     [
+      -0.108,
+      0.038
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 1267180.425,
+   "sentence": 682536.613,
+   "installed": 1040727.323
+  },
+  "output": {
+   "none": 31670.145,
+   "sentence": 9091.161,
+   "installed": 24192.812
+  },
+  "requests": {
+   "none": 24.194,
+   "sentence": 18.387,
+   "installed": 22.758
+  },
+  "seconds": {
+   "none": 440.41,
+   "sentence": 163.084,
+   "installed": 404.849
+  },
+  "usd": {
+   "none": 0.008,
+   "sentence": 0.003,
+   "installed": 0.007
+  },
+  "counts": {
+   "none": "68/77",
+   "sentence": "29/31",
+   "installed": "70/77"
+  },
+  "tests": {
+   "none": "0/0",
+   "sentence": "0/0",
+   "installed": "0/0"
+  },
+  "product": {
+   "trials": 77,
+   "a list was said": 71,
+   "list seen in what the model received": 71,
+   "helper in the list": 5,
+   "a refusal": 6,
+   "helper in a refusal": 0,
+   "a note": 50,
+   "helper in a note": 0,
+   "asked sci itself": 42,
+   "asked sci itself before writing": 23,
+   "reused, shown by the hook, sci never asked": 2,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 55,
+   "not shown, not opened, reused": 10,
+   "not shown, opened, not reused": 3,
+   "shown, opened, reused": 5,
+   "not shown, not opened, not reused": 4
+  },
+  "none, opened": 66
+ },
+ "all models, all": {
+  "reuse": {
+   "none": {
+    "value": 0.866,
+    "interval": [
+     0.742,
+     0.968
+    ],
+    "trials": 77,
+    "minus sentence": [
+     -0.07,
+     [
+      -0.156,
+      0.0
+     ]
+    ]
+   },
+   "sentence": {
+    "value": 0.935,
+    "interval": [
+     0.839,
+     1.0
+    ],
+    "trials": 31,
+    "minus none": [
+     0.07,
+     [
+      0.0,
+      0.161
+     ]
+    ]
+   },
+   "installed": {
+    "value": 0.903,
+    "interval": [
+     0.806,
+     0.984
+    ],
+    "trials": 77,
+    "minus none": [
+     0.038,
+     [
+      -0.043,
+      0.134
+     ]
+    ],
+    "minus sentence": [
+     -0.032,
+     [
+      -0.108,
+      0.038
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 1267180.425,
+   "sentence": 682536.613,
+   "installed": 1040727.323
+  },
+  "output": {
+   "none": 31670.145,
+   "sentence": 9091.161,
+   "installed": 24192.812
+  },
+  "requests": {
+   "none": 24.194,
+   "sentence": 18.387,
+   "installed": 22.758
+  },
+  "seconds": {
+   "none": 440.41,
+   "sentence": 163.084,
+   "installed": 404.849
+  },
+  "usd": {
+   "none": 0.008,
+   "sentence": 0.003,
+   "installed": 0.007
+  },
+  "counts": {
+   "none": "68/77",
+   "sentence": "29/31",
+   "installed": "70/77"
+  },
+  "tests": {
+   "none": "0/0",
+   "sentence": "0/0",
+   "installed": "0/0"
+  },
+  "product": {
+   "trials": 77,
+   "a list was said": 71,
+   "list seen in what the model received": 71,
+   "helper in the list": 5,
+   "a refusal": 6,
+   "helper in a refusal": 0,
+   "a note": 50,
+   "helper in a note": 0,
+   "asked sci itself": 42,
+   "asked sci itself before writing": 23,
+   "reused, shown by the hook, sci never asked": 2,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 55,
+   "not shown, not opened, reused": 10,
+   "not shown, opened, not reused": 3,
+   "shown, opened, reused": 5,
+   "not shown, not opened, not reused": 4
+  },
+  "none, opened": 66
+ },
+ "resolver only": {
+  "deepseek-v4.1-flash-fast, sealed": {
+   "counts": {
+    "none": "26/31",
+    "sentence": "27/31",
+    "installed": "27/31"
+   },
+   "reuse": {
+    "none": {
+     "value": 0.839,
+     "interval": [
+      0.71,
+      0.968
+     ],
+     "trials": 31,
+     "minus sentence": [
+      -0.032,
+      [
+       -0.097,
+       0.0
+      ]
+     ]
+    },
+    "sentence": {
+     "value": 0.871,
+     "interval": [
+      0.742,
+      0.968
+     ],
+     "trials": 31,
+     "minus none": [
+      0.032,
+      [
+       0.0,
+       0.097
+      ]
+     ]
+    },
+    "installed": {
+     "value": 0.871,
+     "interval": [
+      0.742,
+      0.968
+     ],
+     "trials": 31,
+     "minus none": [
+      0.032,
+      [
+       0.0,
+       0.097
+      ]
+     ],
+     "minus sentence": [
+      0.0,
+      [
+       -0.097,
+       0.097
+      ]
+     ]
+    }
+   }
+  },
+  "deepseek-v4.1-flash-fast, all": {
+   "counts": {
+    "none": "26/31",
+    "sentence": "27/31",
+    "installed": "27/31"
+   },
+   "reuse": {
+    "none": {
+     "value": 0.839,
+     "interval": [
+      0.71,
+      0.968
+     ],
+     "trials": 31,
+     "minus sentence": [
+      -0.032,
+      [
+       -0.097,
+       0.0
+      ]
+     ]
+    },
+    "sentence": {
+     "value": 0.871,
+     "interval": [
+      0.742,
+      0.968
+     ],
+     "trials": 31,
+     "minus none": [
+      0.032,
+      [
+       0.0,
+       0.097
+      ]
+     ]
+    },
+    "installed": {
+     "value": 0.871,
+     "interval": [
+      0.742,
+      0.968
+     ],
+     "trials": 31,
+     "minus none": [
+      0.032,
+      [
+       0.0,
+       0.097
+      ]
+     ],
+     "minus sentence": [
+      0.0,
+      [
+       -0.097,
+       0.097
+      ]
+     ]
+    }
+   }
+  },
+  "qwen4-35b-abliterated, sealed": {
+   "counts": {
+    "none": "13/15",
+    "sentence": "0/0",
+    "installed": "11/15"
+   },
+   "reuse": {
+    "none": {
+     "value": 0.867,
+     "interval": [
+      0.667,
+      1.0
+     ],
+     "trials": 15
+    },
+    "installed": {
+     "value": 0.733,
+     "interval": [
+      0.533,
+      0.933
+     ],
+     "trials": 15,
+     "minus none": [
+      -0.133,
+      [
+       -0.4,
+       0.133
+      ]
+     ]
+    }
+   }
+  },
+  "qwen4-35b-abliterated, all": {
+   "counts": {
+    "none": "13/15",
+    "sentence": "0/0",
+    "installed": "11/15"
+   },
+   "reuse": {
+    "none": {
+     "value": 0.867,
+     "interval": [
+      0.667,
+      1.0
+     ],
+     "trials": 15
+    },
+    "installed": {
+     "value": 0.733,
+     "interval": [
+      0.533,
+      0.933
+     ],
+     "trials": 15,
+     "minus none": [
+      -0.133,
+      [
+       -0.4,
+       0.133
+      ]
+     ]
+    }
+   }
+  },
+  "minimax-m3.1-flash, sealed": {
+   "counts": {
+    "none": "25/31",
+    "sentence": "0/0",
+    "installed": "27/31"
+   },
+   "reuse": {
+    "none": {
+     "value": 0.806,
+     "interval": [
+      0.645,
+      0.935
+     ],
+     "trials": 31
+    },
+    "installed": {
+     "value": 0.871,
+     "interval": [
+      0.742,
+      0.968
+     ],
+     "trials": 31,
+     "minus none": [
+      0.065,
+      [
+       0.0,
+       0.161
+      ]
+     ]
+    }
+   }
+  },
+  "minimax-m3.1-flash, all": {
+   "counts": {
+    "none": "25/31",
+    "sentence": "0/0",
+    "installed": "27/31"
+   },
+   "reuse": {
+    "none": {
+     "value": 0.806,
+     "interval": [
+      0.645,
+      0.935
+     ],
+     "trials": 31
+    },
+    "installed": {
+     "value": 0.871,
+     "interval": [
+      0.742,
+      0.968
+     ],
+     "trials": 31,
+     "minus none": [
+      0.065,
+      [
+       0.0,
+       0.161
+      ]
+     ]
+    }
+   }
+  },
+  "all models, sealed": {
+   "counts": {
+    "none": "64/77",
+    "sentence": "27/31",
+    "installed": "65/77"
+   },
+   "reuse": {
+    "none": {
+     "value": 0.817,
+     "interval": [
+      0.677,
+      0.935
+     ],
+     "trials": 77,
+     "minus sentence": [
+      -0.054,
+      [
+       -0.134,
+       0.0
+      ]
+     ]
+    },
+    "sentence": {
+     "value": 0.871,
+     "interval": [
+      0.742,
+      0.968
+     ],
+     "trials": 31,
+     "minus none": [
+      0.054,
+      [
+       0.0,
+       0.134
+      ]
+     ]
+    },
+    "installed": {
+     "value": 0.844,
+     "interval": [
+      0.72,
+      0.946
+     ],
+     "trials": 77,
+     "minus none": [
+      0.027,
+      [
+       -0.054,
+       0.124
+      ]
+     ],
+     "minus sentence": [
+      -0.027,
+      [
+       -0.097,
+       0.038
+      ]
+     ]
+    }
+   }
+  },
+  "all models, all": {
+   "counts": {
+    "none": "64/77",
+    "sentence": "27/31",
+    "installed": "65/77"
+   },
+   "reuse": {
+    "none": {
+     "value": 0.817,
+     "interval": [
+      0.677,
+      0.935
+     ],
+     "trials": 77,
+     "minus sentence": [
+      -0.054,
+      [
+       -0.134,
+       0.0
+      ]
+     ]
+    },
+    "sentence": {
+     "value": 0.871,
+     "interval": [
+      0.742,
+      0.968
+     ],
+     "trials": 31,
+     "minus none": [
+      0.054,
+      [
+       0.0,
+       0.134
+      ]
+     ]
+    },
+    "installed": {
+     "value": 0.844,
+     "interval": [
+      0.72,
+      0.946
+     ],
+     "trials": 77,
+     "minus none": [
+      0.027,
+      [
+       -0.054,
+       0.124
+      ]
+     ],
+     "minus sentence": [
+      -0.027,
+      [
+       -0.097,
+       0.038
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

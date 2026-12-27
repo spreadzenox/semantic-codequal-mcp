@@ -1,1 +1,0 @@
-Pricing rule intersection helpers.

@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Every figure shown to a reader, once, with where it was read: writes numbers.json.
+
+    python3 site-next/numbers.py
+
+Numbers are written the English way here; the French form is derived.
+"""
+import json
+import pathlib
+import re
+
+NEW = "bench/v4/rivals/results/unseen.md, 241 rewrites in 19 repositories nobody had looked at"
+NEAR = "bench/v4/rivals/results/unseen.md, the 11 repositories of these 19 where every tool was asked"
+CLEAN = "bench/v4/rivals/results/clean.md, the same 19 repositories"
+SEARCH = "bench/v4/rivals/results/rewrites.md, 683 rewrites of the search bench"
+CALLS = "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
+AGAIN = "bench/v4/train_rewrite.py, the 695 rewrites never learnt from"
+TOLD = "bench/v4/results/chances-and-proofs.json, 140 alerts of `check` on repositories kept closed until then"
+FIX = "bench/v4/repair, fourth wave, 27 repositories never seen, writer frozen before"
+LIVE = "bench/v4/run.py and report.py"
+FIGURES = {
+    "version": ("4.0.0", "Cargo.toml"),
+    "size.binary": ("75 MB", "release build, Linux x86-64"), "size.archive": ("46 MB", "release files"),
+    "find.long.sci": ("325", SEARCH), "find.long.n": ("342", SEARCH), "find.short.sci": ("302", SEARCH), "find.short.n": ("341", SEARCH),
+    "find.long.semble": ("265", SEARCH), "find.short.semble": ("202", SEARCH), "find.long.jscpd": ("238", SEARCH), "find.short.jscpd": ("149", SEARCH),
+    "find.words.long.sci": ("322", SEARCH), "find.words.short.sci": ("300", SEARCH), "find.words.long.semble": ("258", SEARCH), "find.words.short.semble": ("194", SEARCH),
+    "new.n": ("241", NEW), "new.first.sci": ("222", NEW), "new.five.sci": ("233", NEW), "new.first.semble": ("102", NEW), "new.five.semble": ("195", NEW),
+    "new.first.cbm": ("68", NEW), "new.five.cbm": ("110", NEW),
+    "new.words.first.sci": ("201", NEW), "new.words.five.sci": ("232", NEW), "new.words.first.semble": ("99", NEW), "new.words.five.semble": ("167", NEW),
+    "new.words.first.cbm": ("55", NEW), "new.words.five.cbm": ("115", NEW),
+    "near.n": ("143", NEAR), "near.first.sci": ("131", NEAR), "near.five.sci": ("138", NEAR), "near.first.jscpd": ("109", NEAR), "near.five.jscpd": ("115", NEAR),
+    "near.first.semble": ("60", NEAR), "near.five.semble": ("113", NEAR), "near.first.cbm": ("42", NEAR), "near.five.cbm": ("63", NEAR),
+    "find.pct": ("92 %", NEW),
+    "again.before": ("0.21", AGAIN), "again.now": ("0.73", AGAIN), "told.45": ("46 %", TOLD), "told.55": ("54 %", TOLD),
+    "pair.model": ("0.869", "bench/v4/train_pair.py, repositories held out"), "pair.rules": ("0.673", "same"), "pair.unseen": ("0.863", "same, language held out"),
+    **{f"calls.{k}": (v, CALLS) for k, v in {"c": "99.3 %", "php": "97.4 %", "go": "96.5 %", "rust": "96.3 %", "csharp": "95.2 %", "cpp": "93.4 %",
+                                             "python": "89.6 %", "ruby": "88.7 %", "typescript": "89.8 %", "typescript.all": "76.3 %", "javascript": "72.5 %"}.items()},
+    "dup.sci": ("54 %", CLEAN), "dup.cbm": ("58 %", CLEAN), "dup.pmd": ("46 %", CLEAN), "dup.jscpd": ("13 %", CLEAN),
+    "dup.told.sci": ("251", CLEAN), "dup.told.cbm": ("145", CLEAN), "dup.told.pmd": ("301", CLEAN), "dup.told.jscpd": ("971", CLEAN),
+    "dup.found.sci": ("140", CLEAN), "dup.found.cbm": ("78", CLEAN), "dup.found.pmd": ("120", CLEAN), "dup.found.jscpd": ("122", CLEAN),
+    "libs.top5": ("75 %", "crates/sci-libs/examples/eval.rs"), "libs.packages": ("1,856", "packs and crates/sci-libs/examples/packages.rs"),
+    "meaning.size": ("8.7 MB", "crates/sci-meaning/src"),
+    "slow.useful": ("one in four", "blind reading, 18 alerts of the last round"),
+    "hook.time": ("0.15 s", "sci hook, index warm, this repository"),
+    "fix.passed": ("196", FIX), "fix.covered": ("212", FIX), "fix.pct": ("92 %", FIX),
+    "live.none": ("68 of 77", LIVE), "live.sci": ("70 of 77", LIVE),
+}
+WORDS = {"one in four": "sur quatre"}
+
+
+def french(text):
+    if text in WORDS:
+        return WORDS[text]
+    text = re.sub(r"(\d),(\d{3})", "\\1\u202f\\2", text)
+    text = re.sub(r"(\d)\.(\d+)(?!\.)(?<!\d\.\d\.\d)", r"\1,\2", text) if text.count(".") == 1 else text
+    return text.replace(" of ", " sur ").replace(" MB", "\u00a0Mo").replace(" %", "\u00a0%").replace(" s", "\u00a0s") if " sur " not in text else text
+
+
+def main():
+    out = {key: {"en": value, "fr": french(value), "source": source} for key, (value, source) in FIGURES.items()}
+    path = pathlib.Path(__file__).with_name("numbers.json")
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
+    print(len(out), "figures")
+
+
+if __name__ == "__main__":
+    main()

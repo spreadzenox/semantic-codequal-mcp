@@ -1,0 +1,421 @@
+{
+ "lines": 100333,
+ "files": 536,
+ "original": "BlinkDL__ChatRWKV/rwkv_pip_package/src/rwkv/model.py",
+ "runs": {
+  "sci": [
+   {
+    "code": 0,
+    "wall": 14.39,
+    "user": 6.085,
+    "system": 0.713,
+    "megabytes": 42,
+    "round": 0,
+    "moment": "first",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 2.081,
+    "user": 0.329,
+    "system": 0.283,
+    "megabytes": 28,
+    "round": 0,
+    "moment": "again",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 1.983,
+    "user": 0.59,
+    "system": 0.227,
+    "megabytes": 32,
+    "round": 0,
+    "moment": "edited",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 20.989,
+    "user": 5.948,
+    "system": 0.77,
+    "megabytes": 42,
+    "round": 1,
+    "moment": "first",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 2.497,
+    "user": 0.36,
+    "system": 0.144,
+    "megabytes": 28,
+    "round": 1,
+    "moment": "again",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 2.989,
+    "user": 0.643,
+    "system": 0.179,
+    "megabytes": 35,
+    "round": 1,
+    "moment": "edited",
+    "answered": true,
+    "found": true
+   }
+  ],
+  "semble": [
+   {
+    "code": 0,
+    "wall": 105.124,
+    "user": 26.197,
+    "system": 5.227,
+    "megabytes": 260,
+    "round": 0,
+    "moment": "first",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 40.274,
+    "user": 8.151,
+    "system": 2.359,
+    "megabytes": 244,
+    "round": 0,
+    "moment": "again",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 71.492,
+    "user": 9.259,
+    "system": 2.8,
+    "megabytes": 248,
+    "round": 0,
+    "moment": "edited",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 118.718,
+    "user": 26.853,
+    "system": 5.806,
+    "megabytes": 255,
+    "round": 1,
+    "moment": "first",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 49.308,
+    "user": 9.373,
+    "system": 2.34,
+    "megabytes": 250,
+    "round": 1,
+    "moment": "again",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 51.196,
+    "user": 9.004,
+    "system": 2.838,
+    "megabytes": 247,
+    "round": 1,
+    "moment": "edited",
+    "answered": true,
+    "found": true
+   }
+  ],
+  "jscpd": [
+   {
+    "code": 0,
+    "wall": 32.984,
+    "user": 9.652,
+    "system": 2.164,
+    "megabytes": 166,
+    "round": 0,
+    "moment": "first",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 34.044,
+    "user": 9.273,
+    "system": 1.689,
+    "megabytes": 165,
+    "round": 0,
+    "moment": "again",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 34.41,
+    "user": 9.265,
+    "system": 1.247,
+    "megabytes": 164,
+    "round": 0,
+    "moment": "edited",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 29.509,
+    "user": 8.45,
+    "system": 1.909,
+    "megabytes": 165,
+    "round": 1,
+    "moment": "first",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 26.003,
+    "user": 8.695,
+    "system": 1.508,
+    "megabytes": 165,
+    "round": 1,
+    "moment": "again",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 17.473,
+    "user": 8.743,
+    "system": 1.488,
+    "megabytes": 164,
+    "round": 1,
+    "moment": "edited",
+    "answered": true,
+    "found": false
+   }
+  ],
+  "PMD CPD": [
+   {
+    "code": 0,
+    "wall": 125.996,
+    "user": 21.169,
+    "system": 4.219,
+    "megabytes": 324,
+    "round": 0,
+    "moment": "first",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 87.31,
+    "user": 19.627,
+    "system": 3.796,
+    "megabytes": 361,
+    "round": 0,
+    "moment": "again",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 80.481,
+    "user": 18.351,
+    "system": 3.742,
+    "megabytes": 339,
+    "round": 0,
+    "moment": "edited",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 115.368,
+    "user": 20.729,
+    "system": 4.013,
+    "megabytes": 343,
+    "round": 1,
+    "moment": "first",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 85.28,
+    "user": 18.053,
+    "system": 2.924,
+    "megabytes": 321,
+    "round": 1,
+    "moment": "again",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 65.206,
+    "user": 16.261,
+    "system": 2.874,
+    "megabytes": 344,
+    "round": 1,
+    "moment": "edited",
+    "answered": true,
+    "found": false
+   }
+  ],
+  "dupehound": [
+   {
+    "code": 0,
+    "wall": 23.203,
+    "user": 4.826,
+    "system": 1.359,
+    "megabytes": 21,
+    "round": 0,
+    "moment": "first",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 14.201,
+    "user": 4.922,
+    "system": 1.022,
+    "megabytes": 23,
+    "round": 0,
+    "moment": "again",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 21.611,
+    "user": 5.21,
+    "system": 1.169,
+    "megabytes": 21,
+    "round": 0,
+    "moment": "edited",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 22.227,
+    "user": 4.616,
+    "system": 1.043,
+    "megabytes": 22,
+    "round": 1,
+    "moment": "first",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 20.501,
+    "user": 5.296,
+    "system": 1.036,
+    "megabytes": 21,
+    "round": 1,
+    "moment": "again",
+    "answered": true,
+    "found": false
+   },
+   {
+    "code": 0,
+    "wall": 15.296,
+    "user": 4.892,
+    "system": 0.934,
+    "megabytes": 23,
+    "round": 1,
+    "moment": "edited",
+    "answered": true,
+    "found": false
+   }
+  ],
+  "codebase-memory": [
+   {
+    "code": 0,
+    "wall": 279.298,
+    "user": 49.623,
+    "system": 12.536,
+    "megabytes": 155,
+    "retries": 2,
+    "round": 0,
+    "moment": "first",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 81.891,
+    "user": 7.731,
+    "system": 6.0,
+    "megabytes": 36,
+    "retries": 0,
+    "round": 0,
+    "moment": "again",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 316.294,
+    "user": 51.939,
+    "system": 19.695,
+    "megabytes": 153,
+    "retries": 0,
+    "round": 0,
+    "moment": "edited",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 310.001,
+    "user": 50.074,
+    "system": 18.564,
+    "megabytes": 150,
+    "retries": 0,
+    "round": 1,
+    "moment": "first",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 48.504,
+    "user": 7.122,
+    "system": 4.814,
+    "megabytes": 34,
+    "retries": 0,
+    "round": 1,
+    "moment": "again",
+    "answered": true,
+    "found": true
+   },
+   {
+    "code": 0,
+    "wall": 270.059,
+    "user": 53.464,
+    "system": 16.462,
+    "megabytes": 149,
+    "retries": 0,
+    "round": 1,
+    "moment": "edited",
+    "answered": true,
+    "found": true
+   }
+  ]
+ }
+}

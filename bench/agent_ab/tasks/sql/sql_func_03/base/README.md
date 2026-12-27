@@ -1,1 +1,0 @@
-Invoice currency database package.

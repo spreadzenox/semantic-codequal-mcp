@@ -1,0 +1,244 @@
+{
+ "0.25": {
+  "unseen": {
+   "families": 251,
+   "merge": 37,
+   "read": 69,
+   "false": 1,
+   "low": 0.389,
+   "high": 0.681
+  },
+  "fresh": {
+   "families": 194,
+   "merge": 27,
+   "read": 36,
+   "false": 1,
+   "low": 0.525,
+   "high": 0.944
+  },
+  "fresh, known before held": 31,
+  "fresh held": 85,
+  "dev held": 59
+ },
+ "0.35": {
+  "unseen": {
+   "families": 251,
+   "merge": 37,
+   "read": 69,
+   "false": 1,
+   "low": 0.389,
+   "high": 0.681
+  },
+  "fresh": {
+   "families": 194,
+   "merge": 27,
+   "read": 36,
+   "false": 1,
+   "low": 0.525,
+   "high": 0.944
+  },
+  "fresh, known before held": 31,
+  "fresh held": 85,
+  "dev held": 59
+ },
+ "0.40": {
+  "unseen": {
+   "families": 251,
+   "merge": 37,
+   "read": 69,
+   "false": 1,
+   "low": 0.389,
+   "high": 0.681
+  },
+  "fresh": {
+   "families": 194,
+   "merge": 27,
+   "read": 36,
+   "false": 1,
+   "low": 0.525,
+   "high": 0.944
+  },
+  "fresh, known before held": 31,
+  "fresh held": 85,
+  "dev held": 59
+ },
+ "0.50": {
+  "unseen": {
+   "families": 251,
+   "merge": 37,
+   "read": 69,
+   "false": 1,
+   "low": 0.389,
+   "high": 0.681
+  },
+  "fresh": {
+   "families": 194,
+   "merge": 27,
+   "read": 36,
+   "false": 1,
+   "low": 0.525,
+   "high": 0.944
+  },
+  "fresh, known before held": 31,
+  "fresh held": 85,
+  "dev held": 59
+ },
+ "0.60": {
+  "unseen": {
+   "families": 174,
+   "merge": 27,
+   "read": 44,
+   "false": 1,
+   "low": 0.442,
+   "high": 0.775
+  },
+  "fresh": {
+   "families": 140,
+   "merge": 21,
+   "read": 26,
+   "false": 1,
+   "low": 0.6,
+   "high": 1.0
+  },
+  "fresh, known before held": 27,
+  "fresh held": 77,
+  "dev held": 44
+ },
+ "0.25, over 5 lines": {
+  "unseen": {
+   "families": 227,
+   "merge": 36,
+   "read": 60,
+   "false": 1,
+   "low": 0.435,
+   "high": 0.75
+  },
+  "fresh": {
+   "families": 178,
+   "merge": 25,
+   "read": 33,
+   "false": 1,
+   "low": 0.528,
+   "high": 0.943
+  },
+  "fresh, known before held": 30,
+  "fresh held": 81,
+  "dev held": 57
+ },
+ "0.35, over 5 lines": {
+  "unseen": {
+   "families": 227,
+   "merge": 36,
+   "read": 60,
+   "false": 1,
+   "low": 0.435,
+   "high": 0.75
+  },
+  "fresh": {
+   "families": 178,
+   "merge": 25,
+   "read": 33,
+   "false": 1,
+   "low": 0.528,
+   "high": 0.943
+  },
+  "fresh, known before held": 30,
+  "fresh held": 81,
+  "dev held": 57
+ },
+ "0.40, over 5 lines": {
+  "unseen": {
+   "families": 227,
+   "merge": 36,
+   "read": 60,
+   "false": 1,
+   "low": 0.435,
+   "high": 0.75
+  },
+  "fresh": {
+   "families": 178,
+   "merge": 25,
+   "read": 33,
+   "false": 1,
+   "low": 0.528,
+   "high": 0.943
+  },
+  "fresh, known before held": 30,
+  "fresh held": 81,
+  "dev held": 57
+ },
+ "0.50, over 5 lines": {
+  "unseen": {
+   "families": 227,
+   "merge": 36,
+   "read": 60,
+   "false": 1,
+   "low": 0.435,
+   "high": 0.75
+  },
+  "fresh": {
+   "families": 178,
+   "merge": 25,
+   "read": 33,
+   "false": 1,
+   "low": 0.528,
+   "high": 0.943
+  },
+  "fresh, known before held": 30,
+  "fresh held": 81,
+  "dev held": 57
+ },
+ "0.60, over 5 lines": {
+  "unseen": {
+   "families": 160,
+   "merge": 27,
+   "read": 40,
+   "false": 1,
+   "low": 0.5,
+   "high": 0.833
+  },
+  "fresh": {
+   "families": 130,
+   "merge": 19,
+   "read": 24,
+   "false": 1,
+   "low": 0.586,
+   "high": 1.0
+  },
+  "fresh, known before held": 26,
+  "fresh held": 73,
+  "dev held": 42
+ },
+ "chance 0.25, unseen": [
+  0,
+  0
+ ],
+ "chance 0.25, fresh": [
+  0,
+  0
+ ],
+ "chance 0.5, unseen": [
+  25,
+  57
+ ],
+ "chance 0.5, fresh": [
+  19,
+  28
+ ],
+ "chance 0.7, unseen": [
+  34,
+  46
+ ],
+ "chance 0.7, fresh": [
+  41,
+  56
+ ],
+ "chance 0.85, unseen": [
+  17,
+  20
+ ],
+ "chance 0.85, fresh": [
+  10,
+  11
+ ]
+}

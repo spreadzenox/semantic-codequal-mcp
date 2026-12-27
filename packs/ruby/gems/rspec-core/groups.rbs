@@ -1,0 +1,78 @@
+# What `RSpec::Core::ExampleGroup` builds by metaprogramming.
+class RSpec::Core::ExampleGroup
+  include RSpec::Matchers
+  include RSpec::Mocks::ExampleMethods
+  extend RSpec::Core::Hooks
+  extend RSpec::Core::MemoizedHelpers::ClassMethods
+  extend RSpec::Core::SharedExampleGroup
+
+  def self.example: (*untyped, **untyped) ?{ (RSpec::Core::Example) [self: instance] -> untyped } -> RSpec::Core::Example
+  alias self.it self.example
+  alias self.specify self.example
+  alias self.focus self.example
+  alias self.fexample self.example
+  alias self.fit self.example
+  alias self.fspecify self.example
+  alias self.xexample self.example
+  alias self.xit self.example
+  alias self.xspecify self.example
+  alias self.skip self.example
+  alias self.pending self.example
+
+  def self.example_group: (*untyped, **untyped) ?{ (singleton(RSpec::Core::ExampleGroup)) [self: self] -> untyped } -> singleton(RSpec::Core::ExampleGroup)
+  alias self.describe self.example_group
+  alias self.context self.example_group
+  alias self.xdescribe self.example_group
+  alias self.xcontext self.example_group
+  alias self.fdescribe self.example_group
+  alias self.fcontext self.example_group
+
+  def self.it_behaves_like: (*untyped, **untyped) ?{ (?) [self: self] -> untyped } -> untyped
+  alias self.it_should_behave_like self.it_behaves_like
+  def self.include_context: (untyped, *untyped, **untyped) ?{ (?) [self: self] -> untyped } -> untyped
+  def self.include_examples: (untyped, *untyped, **untyped) ?{ (?) [self: self] -> untyped } -> untyped
+  def self.metadata: () -> Hash[Symbol, untyped]
+end
+
+module RSpec::Core::Hooks
+  def before: (*untyped, **untyped) { (RSpec::Core::Example) [self: instance] -> untyped } -> untyped
+  alias append_before before
+  def prepend_before: (*untyped, **untyped) { (RSpec::Core::Example) [self: instance] -> untyped } -> untyped
+  def after: (*untyped, **untyped) { (RSpec::Core::Example) [self: instance] -> untyped } -> untyped
+  alias prepend_after after
+  def append_after: (*untyped, **untyped) { (RSpec::Core::Example) [self: instance] -> untyped } -> untyped
+  def around: (*untyped, **untyped) { (RSpec::Core::Example::Procsy) [self: instance] -> untyped } -> untyped
+end
+
+module RSpec::Core::MemoizedHelpers::ClassMethods
+  def let: (Symbol | String) { () [self: instance] -> untyped } -> untyped
+  def let!: (Symbol | String) { () [self: instance] -> untyped } -> untyped
+  def subject: (?(Symbol | String)) ?{ () [self: instance] -> untyped } -> untyped
+  def subject!: (?(Symbol | String)) ?{ () [self: instance] -> untyped } -> untyped
+end
+
+module RSpec::Core::SharedExampleGroup
+  def shared_examples: (untyped, *untyped, **untyped) { (?) [self: self] -> untyped } -> untyped
+  alias shared_context shared_examples
+  alias shared_examples_for shared_examples
+end
+
+module RSpec
+  def self.configure: () { (RSpec::Core::Configuration) -> untyped } -> untyped
+  def self.describe: (*untyped, **untyped) ?{ (singleton(RSpec::Core::ExampleGroup)) [self: singleton(RSpec::Core::ExampleGroup)] -> untyped } -> singleton(RSpec::Core::ExampleGroup)
+  def self.context: (*untyped, **untyped) ?{ (singleton(RSpec::Core::ExampleGroup)) [self: singleton(RSpec::Core::ExampleGroup)] -> untyped } -> singleton(RSpec::Core::ExampleGroup)
+  def self.shared_examples: (untyped, *untyped, **untyped) { (?) [self: singleton(RSpec::Core::ExampleGroup)] -> untyped } -> untyped
+  alias self.shared_context self.shared_examples
+  alias self.shared_examples_for self.shared_examples
+end
+
+# `expose_dsl_globally`: the default of RSpec 3.
+class Object
+  def describe: (*untyped, **untyped) ?{ (singleton(RSpec::Core::ExampleGroup)) [self: singleton(RSpec::Core::ExampleGroup)] -> untyped } -> singleton(RSpec::Core::ExampleGroup)
+  alias context describe
+  alias xdescribe describe
+  alias fdescribe describe
+  def shared_examples: (untyped, *untyped, **untyped) { (?) [self: singleton(RSpec::Core::ExampleGroup)] -> untyped } -> untyped
+  alias shared_context shared_examples
+  alias shared_examples_for shared_examples
+end

@@ -1,0 +1,20 @@
+[package]
+name = "sci-dup"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Every duplicate family of a repository, in ten languages, without a budget"
+
+[dependencies]
+sci-uast.workspace = true
+blake3.workspace = true
+similar.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+# Pick languages on the command line, one broken adapter must not block the rest:
+# cargo run -p sci-dup -p sci-langs --features sci-langs/python --example dup_bench
+sci-langs.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true

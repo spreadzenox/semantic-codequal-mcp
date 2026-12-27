@@ -1,7 +1,7 @@
 name: sci check
 description: >
-  Check a pull request with sci: duplicated code the repository already has, costly
-  loops and N+1 queries, with a job summary. Local analysis, no code leaves the runner.
+  Check a pull request with sci: what the change repeats of the code the repository
+  already has, in ten languages, with a job summary. No code leaves the runner.
 branding:
   icon: layers
   color: blue
@@ -10,30 +10,24 @@ inputs:
   version:
     description: sci release to install, without the leading v.
     required: false
-    default: "3.2.0"
+    default: "4.0.0"
   base:
     description: Commit the change is compared to. Defaults to the pull request base.
     required: false
     default: ""
-  depth:
-    description: >
-      0 deterministic only; 1 adds the small learned models (a few MB, milliseconds per
-      function); 2 adds the code encoder (about 510 MB, cached between runs).
+  fail:
+    description: Whether the job fails when the change repeats existing code. Half of the alerts are worth acting on by the votes of two models, one in six for a stricter reader.
     required: false
-    default: "0"
-  fail-on:
-    description: Verdict that fails the job. FAIL, WARN or never.
-    required: false
-    default: "FAIL"
+    default: "false"
   repository:
     description: GitHub repository that publishes the sci releases.
     required: false
     default: "spreadzenox/semantic-codequal-mcp"
 
 outputs:
-  verdict:
-    description: PASS, WARN, FAIL or UNKNOWN.
-    value: ${{ steps.check.outputs.verdict }}
+  alerts:
+    description: Number of functions of the change that repeat existing code.
+    value: ${{ steps.check.outputs.alerts }}
   report:
     description: Path of the JSON answer of check_diff.
     value: ${{ steps.check.outputs.report }}
@@ -71,38 +65,12 @@ runs:
         tar -xzf "$dir/sci.tar.gz" -C "$dir"
         echo "$dir" >> "$GITHUB_PATH"
 
-    - name: Cache the learned models
-      if: inputs.depth != '0'
-      uses: actions/cache@v4
-      with:
-        path: ~/.local/share/sci/models
-        key: sci-models-${{ inputs.version }}-depth${{ inputs.depth }}
-
-    - name: Install the learned models
-      if: inputs.depth != '0'
-      shell: bash
-      env:
-        SCI_DEPTH_INPUT: ${{ inputs.depth }}
-      run: |
-        set -euo pipefail
-        sci models status >/dev/null 2>&1 || sci models install --depth "$SCI_DEPTH_INPUT"
-        sci models status
-
-    - name: Cache the code vectors
-      if: inputs.depth == '2'
-      uses: actions/cache@v4
-      with:
-        path: .git/sci-v1/vectors-*.bin
-        key: sci-vectors-${{ inputs.version }}-${{ github.sha }}
-        restore-keys: sci-vectors-${{ inputs.version }}-
-
     - name: Check the change
       id: check
       shell: bash
       env:
         SCI_BASE: ${{ inputs.base || github.event.pull_request.base.sha || github.event.before }}
-        SCI_DEPTH_INPUT: ${{ inputs.depth }}
-        SCI_FAIL_ON: ${{ inputs.fail-on }}
+        SCI_FAIL: ${{ inputs.fail }}
       run: |
         set -euo pipefail
         if [ -z "$SCI_BASE" ] || ! git cat-file -e "${SCI_BASE}^{commit}" 2>/dev/null; then
@@ -110,43 +78,11 @@ runs:
           exit 2
         fi
         report="${RUNNER_TEMP}/sci-check-diff.json"
-        field() { python3 -c 'import json,sys
-        try: value=json.load(open(sys.argv[1]))
-        except (OSError, ValueError): value=None
-        for key in sys.argv[2:]: value=value.get(key) if isinstance(value, dict) else None
-        print(value or "")' "$@"; }
-        # The checkout is indexed first with the terminal command: it has ten minutes where a
-        # tool call has one, and a tool call that runs out of time keeps nothing of its work.
-        # At depth 2 it also encodes the functions, and says where it is every minute.
-        sci --repo-root . index --depth "$SCI_DEPTH_INPUT" || echo "sci: the index of the checkout is not complete" >&2
-        # Then the two commits of the change, which start from that index and read only
-        # what differs: the check answers within an interactive budget and would stop
-        # short on a commit it has never read.
-        for side in "$SCI_BASE" HEAD; do
-          printf '{"repo":".","head":"%s","depth":%s,"timeout_ms":600000}\n' "$side" "$SCI_DEPTH_INPUT" \
-            | sci --repo-root . index-repository --input - --json > "${RUNNER_TEMP}/sci-index.json" || true
-          echo "sci: index of ${side}: $(field "${RUNNER_TEMP}/sci-index.json" verdict) $(field "${RUNNER_TEMP}/sci-index.json" reason code)"
-        done
-        # A check that ran out of its few seconds on a busy runner is asked again.
-        for attempt in 1 2 3; do
-          printf '{"repo":".","base":"%s","head":"HEAD","depth":%s,"timeout_ms":600000}\n' "$SCI_BASE" "$SCI_DEPTH_INPUT" \
-            | sci --repo-root . check-diff --input - --json > "$report" || true
-          [ "$(field "$report" reason code)" = TIMEOUT ] || break
-        done
-        verdict="$(field "$report" verdict)"
-        verdict="${verdict:-UNKNOWN}"
-        coverage="${RUNNER_TEMP}/sci-coverage.json"
-        if [ "$verdict" = UNKNOWN ]; then
-          # Which files could not be read: the summary names them and says how to get a verdict.
-          snapshot="$(field "$report" snapshot_id)"
-          if [ -n "$snapshot" ]; then
-            printf '{"repo":".","snapshot_id":"%s","timeout_ms":600000}\n' "$snapshot" \
-              | sci --repo-root . get-analysis-coverage --input - --json > "$coverage" || true
-          fi
-        fi
-        python3 "${GITHUB_ACTION_PATH}/action/summarize.py" "$report" "$coverage" >> "$GITHUB_STEP_SUMMARY"
-        echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
+        code=0
+        sci check --base "$SCI_BASE" --json > "$report" || code=$?
+        # 1 says that something was found; anything above is a failure of sci.
+        [ "$code" -le 1 ] || exit "$code"
+        python3 "${GITHUB_ACTION_PATH}/action/summarize.py" "$report" >> "$GITHUB_STEP_SUMMARY"
         echo "report=$report" >> "$GITHUB_OUTPUT"
-        case "$SCI_FAIL_ON:$verdict" in
-          FAIL:FAIL|WARN:FAIL|WARN:WARN) echo "sci: verdict $verdict" >&2; exit 1 ;;
-        esac
+        python3 -c 'import json,sys; print("alerts=%d" % len(json.load(open(sys.argv[1]))["alerts"]))' "$report" >> "$GITHUB_OUTPUT"
+        if [ "$SCI_FAIL" = true ]; then exit "$code"; fi

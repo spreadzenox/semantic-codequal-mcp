@@ -1,0 +1,16 @@
+[package]
+name = "sci-run"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Do two functions behave the same? An interpreter of the universal tree in an invented world"
+
+[dependencies]
+sci-uast.workspace = true
+serde.workspace = true
+stacker = "0.1"
+
+[dev-dependencies]
+sci-langs = { workspace = true, features = ["python", "typescript", "go", "rust", "c", "csharp", "ruby", "php"] }
+serde_json.workspace = true

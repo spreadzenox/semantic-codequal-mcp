@@ -1,0 +1,452 @@
+[
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/2881099__csredis",
+  "file": "src/Microsoft.Extensions.Caching.CSRedis/CSRedisCache.cs",
+  "name": "GetAndRefreshAsync",
+  "ext": "cs",
+  "code": "public async Task<string?> GetAndRefreshAsync(string key, TimeSpan slidingExpiration)\n{\n    var value = await _cache.StringGetAsync(key);\n    if (value.HasValue)\n    {\n        await _cache.KeyExpireAsync(key, slidingExpiration);\n        return value.ToString();\n    }\n    return null;\n}\n",
+  "description": "It fetches a cached value from Redis and refreshes its expiration time in the process."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/HMBSbige__NatTypeTester",
+  "file": "src/NatTypeTester.Views/App.axaml.cs",
+  "name": "OnFrameworkInitializationCompleted",
+  "ext": "cs",
+  "code": "public void ConfigureMainWindow(IPlatformLifetime lifetime, IShell shell, IMainViewModel viewModel)\n{\n    lifetime.OnActivated += () =>\n    {\n        var window = shell.CreateMainWindow();\n        window.DataContext = viewModel;\n        shell.RegisterWindow(window);\n        viewModel.Attach(window);\n        window.Show();\n    };\n\n    lifetime.OnDeactivated += () =>\n    {\n        shell.UnregisterWindow();\n        viewModel.Detach();\n    };\n\n    if (lifetime.IsActive)\n    {\n        var window = shell.CreateMainWindow();\n        window.DataContext = viewModel;\n        shell.RegisterWindow(window);\n        viewModel.Attach(window);\n        window.Show();\n    }\n}\n",
+  "description": "It sets up the app's main window or view based on the platform's lifetime, registering it with the shell and view model."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/IvanMurzak__Godot-MCP",
+  "file": "addons/godot_mcp/Runtime/Connection/GodotMcpConnection.cs",
+  "name": "ReapplyFeatureStates",
+  "ext": "cs",
+  "code": "public void ReloadAndApplyFeatureVisibility(FeatureManager manager, ProjectContext project, PluginHost host)\n{\n    var savedSettings = manager.LoadSavedFeatureSettings();\n    var liveSettings = manager.GetLiveFeatureSettings(host);\n    var projectSettings = project.GetFeatureVisibilityOverrides();\n\n    foreach (var saved in savedSettings)\n    {\n        var featureName = saved.FeatureName;\n        var mergedVisible = saved.IsVisible;\n\n        if (liveSettings.TryGetValue(featureName, out var live))\n        {\n            mergedVisible = live.IsVisible;\n        }\n\n        if (projectSettings.TryGetValue(featureName, out var projectOverride))\n        {\n            mergedVisible = projectOverride;\n        }\n\n        var feature = manager.GetFeature(featureName);\n        if (feature == null)\n        {\n            continue;\n        }\n\n        feature.SetVisibility(mergedVisible);\n        host.LogFeatureState(featureName, mergedVisible);\n\n        if (feature.SupportsReload)\n        {\n            feature.Reload(saved.Configuration);\n        }\n    }\n}\n",
+  "description": "It reloads saved feature settings and reapplies each feature's visibility for the plugin, merging them with live and project state."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/Jeric-X__SyncClipboard",
+  "file": "src/SyncClipboard.Core/Utilities/History/HistoryManager.cs",
+  "name": "UpdateHistoryProperty",
+  "ext": "cs",
+  "code": "public void UpdateHistoryEntryAndNotify(int entryId, string description, string actor, DateTime timestamp)\n{\n    lock (_databaseLock)\n    {\n        var entry = _database.HistoryEntries.FirstOrDefault(e => e.Id == entryId);\n        if (entry == null)\n            throw new InvalidOperationException($\"History entry {entryId} not found.\");\n\n        entry.Description = description;\n        entry.Actor = actor;\n        entry.Timestamp = timestamp;\n        entry.Version++;\n\n        _database.SaveChanges();\n\n        HistoryEntryUpdated?.Invoke(this, new HistoryEntryUpdatedEventArgs(entry));\n    }\n}\n",
+  "description": "It locks the database, finds the matching history entry, updates its fields and version, saves it, and raises an event."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/KirillOsenkov__XmlParser",
+  "file": "src/Microsoft.Language.Xml/Syntax/SyntaxReplacer.cs",
+  "name": "VisitList",
+  "ext": "cs",
+  "code": "public void ApplyNodeEdits(IEnumerable<SyntaxNode> nodes, NodeEdit edit)\n{\n    if (nodes == null || edit == null) return;\n    var targets = nodes.Where(n => edit.Matches(n)).ToList();\n    foreach (var node in targets)\n    {\n        var replacement = edit.CreateReplacement(node);\n        switch (edit.Kind)\n        {\n            case EditKind.Replace:\n                node.ReplaceWith(replacement);\n                break;\n            case EditKind.InsertBefore:\n                node.InsertBeforeSelf(replacement);\n                break;\n            case EditKind.InsertAfter:\n                node.InsertAfterSelf(replacement);\n                break;\n        }\n    }\n    edit.Commit();\n}\n",
+  "description": "It visits a list of syntax nodes and applies a replace, insert-before, or insert-after edit around a matching original node."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/PowerShell__PSScriptAnalyzer",
+  "file": "Engine/Position.cs",
+  "name": "Normalize",
+  "ext": "cs",
+  "code": "public static Position ShiftPast(Position first, Position second)\n{\n    if (second.Row < first.Row)\n        return new Position(first.Row + 1, second.Column);\n    return new Position(second.Row, first.Column + 1);\n}\n",
+  "description": "It takes two positions and returns the second shifted one row down or one column right past the first."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/bbepis__XUnity.AutoTranslator",
+  "file": "src/Translators/PapagoTranslate/PapagoTranslateEndpoint.cs",
+  "name": "OnCreateRequest",
+  "ext": "cs",
+  "code": "async Task<TranslationResult> TranslateAsync(IEnumerable<string> texts, CancellationToken cancellationToken = default)\n{\n    if (texts == null) throw new ArgumentNullException(nameof(texts));\n\n    var payload = new TranslationRequest\n    {\n        SourceLanguage = _settings.SourceLanguage,\n        TargetLanguage = _settings.TargetLanguage,\n        Texts = texts.ToArray()\n    };\n\n    var body = JsonSerializer.Serialize(payload, _jsonOptions);\n    var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);\n    var requestId = Guid.NewGuid().ToString(\"N\");\n\n    var signedString = $\"{_settings.ApiKey}\\n{timestamp}\\n{requestId}\\n{body}\";\n    using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_settings.ApiSecret));\n    var signature = Convert.ToBase64String(hmac.ComputeHash(Encoding.UTF8.GetBytes(signedString)));\n\n    using var request = new HttpRequestMessage(HttpMethod.Post, _settings.Endpoint);\n    request.Content = new StringContent(body, Encoding.UTF8, \"application/json\");\n    request.Headers.Add(\"X-Api-Key\", _settings.ApiKey);\n    request.Headers.Add(\"X-Timestamp\", timestamp);\n    request.Headers.Add(\"X-Request-Id\", requestId);\n    request.Headers.Add(\"X-Signature\", signature);\n    request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(\"application/json\"));\n\n    using var response = await _httpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);\n    response.EnsureSuccessStatusCode();\n\n    await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);\n    var result = await JsonSerializer.DeserializeAsync<TranslationResult>(stream, _jsonOptions, cancellationToken).ConfigureAwait(false);\n    return result ?? throw new InvalidOperationException(\"Empty translation response.\");\n}\n",
+  "description": "It builds a signed POST web request sending the texts to a translation service and attaches the auth headers."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/daem0nc0re__AtomicSyscall",
+  "file": "SyscallResolvers/InitialProcessResolver/Handler/CommandLineParser.cs",
+  "name": "ListOptions",
+  "ext": "cs",
+  "code": "public static void PrintOptions(IEnumerable<CliOption> options)\n{\n    var list = options.ToList();\n    if (list.Count == 0) return;\n    int width = list.Max(o => o.Name.Length);\n    foreach (var option in list)\n        Console.WriteLine($\"{option.Name.PadRight(width)}  {option.Description}\");\n}\n",
+  "description": "It prints each CLI option's name, aligned in a column, followed by its description, padding to the longest name."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/dotnetcore__CAP",
+  "file": "src/DotNetCore.CAP.PostgreSql/IDataStorage.PostgreSql.cs",
+  "name": "ChangeMessageStateAsync",
+  "ext": "cs",
+  "code": "public async Task<bool> UpdateMessageAsync(Message message, IDbTransaction? transaction = null)\n{\n    if (message == null) throw new ArgumentNullException(nameof(message));\n\n    const string sql = @\"\n        UPDATE Messages\n        SET Content = @Content,\n              RetryCount = @RetryCount,\n              Expiry = @Expiry,\n              Status = @Status\n        WHERE Id = @Id\";\n\n    var parameters = new\n    {\n        message.Id,\n        message.Content,\n        message.RetryCount,\n        message.Expiry,\n        Status = (int)message.Status\n    };\n\n    if (transaction != null)\n    {\n        var affected = await _connection.ExecuteAsync(sql, parameters, transaction);\n        return affected > 0;\n    }\n\n    using var ownTransaction = _connection.BeginTransaction();\n    try\n    {\n        var affected = await _connection.ExecuteAsync(sql, parameters, ownTransaction);\n        ownTransaction.Commit();\n        return affected > 0;\n    }\n    catch\n    {\n        ownTransaction.Rollback();\n        throw;\n    }\n}\n",
+  "description": "It updates a database row with the message's content, retry count, expiry, and new status, inside an optional transaction."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/ookii-dialogs__ookii-dialogs-winforms",
+  "file": "src/Ookii.Dialogs.WinForms/ComCtlv6ActivationContext.cs",
+  "name": "EnsureActivateContextCreated",
+  "ext": "cs",
+  "code": "private static bool ApplyModernThemingToLegacyDialogs()\n{\n    try\n    {\n        string tempDir = Path.Combine(Path.GetTempPath(), \"ThemingCtx_\" + Guid.NewGuid().ToString(\"N\"));\n        Directory.CreateDirectory(tempDir);\n        string manifestPath = Path.Combine(tempDir, \"app.manifest\");\n\n        using (Stream resourceStream = typeof(Program).Assembly.GetManifestResourceStream(\"Theming.App.manifest\"))\n        {\n            if (resourceStream == null)\n            {\n                return false;\n            }\n\n            using (FileStream fileStream = File.Create(manifestPath))\n            {\n                resourceStream.CopyTo(fileStream);\n            }\n        }\n\n        ACTCTX actCtx = new ACTCTX();\n        actCtx.cbSize = Marshal.SizeOf(typeof(ACTCTX));\n        actCtx.lpSource = manifestPath;\n        actCtx.dwFlags = ACTCTX_FLAG_SET_PROCESS_DEFAULT;\n\n        IntPtr hActCtx = CreateActCtx(ref actCtx);\n        if (hActCtx == IntPtr.Zero)\n        {\n            return false;\n        }\n\n        IntPtr cookie;\n        return ActivateActCtx(hActCtx, out cookie);\n    }\n    catch\n    {\n        return false;\n    }\n}\n",
+  "description": "It extracts an embedded manifest to a temp file and creates an activation context so older Windows dialogs get modern theming, returning whether that succeeded."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/2881099__csredis",
+  "file": "src/CSRedisCore/CSRedisClient.cs",
+  "name": "SMove",
+  "ext": "cs",
+  "code": "public bool TryMoveSetMember(string sourceKey, string destinationKey, string member, TimeSpan? lockTimeout = null)\n{\n    if (string.IsNullOrWhiteSpace(sourceKey)) throw new ArgumentException(\"Source key is required.\", nameof(sourceKey));\n    if (string.IsNullOrWhiteSpace(destinationKey)) throw new ArgumentException(\"Destination key is required.\", nameof(destinationKey));\n    if (member is null) throw new ArgumentNullException(nameof(member));\n\n    var sourceRule = _ruleRegistry.GetRule(sourceKey);\n    var destinationRule = _ruleRegistry.GetRule(destinationKey);\n\n    if (sourceRule is null || destinationRule is null)\n        return false;\n\n    if (!sourceRule.AllowsRemoval || !destinationRule.AllowsAddition)\n        return false;\n\n    if (!_setRules.CanMove(sourceRule, destinationRule, member))\n        return false;\n\n    var sourcePool = _shardPoolResolver.Resolve(sourceKey);\n    var destinationPool = _shardPoolResolver.Resolve(destinationKey);\n\n    if (sourcePool is null || destinationPool is null)\n        return false;\n\n    var sourceShard = sourcePool.GetShard(member);\n    var destinationShard = destinationPool.GetShard(member);\n\n    if (sourceShard is null || destinationShard is null)\n        return false;\n\n    using var sourceLease = sourceShard.AcquireWriteLease(lockTimeout ?? TimeSpan.FromSeconds(30));\n    using var destinationLease = destinationShard.AcquireWriteLease(lockTimeout ?? TimeSpan.FromSeconds(30));\n\n    if (sourceLease is null || destinationLease is null)\n        return false;\n\n    var sourceSet = sourceShard.GetSetStore(sourceKey);\n    var destinationSet = destinationShard.GetSetStore(destinationKey);\n\n    if (sourceSet is null || destinationSet is null)\n        return false;\n\n    if (!sourceSet.Contains(member))\n        return false;\n\n    if (!destinationRule.CanAccept(member, destinationSet))\n        return false;\n\n    if (destinationSet.Contains(member))\n        return false;\n\n    using var transaction = _transactionFactory.Begin();\n    try\n    {\n        if (!sourceSet.Remove(member, transaction))\n            return false;\n\n        if (!destinationSet.Add(member, transaction))\n        {\n            sourceSet.Add(member, transaction);\n            transaction.Rollback();\n            return false;\n        }\n\n        transaction.Commit();\n        _metrics.RecordSetMemberMoved(sourceKey, destinationKey);\n        _eventPublisher.Publish(new SetMemberMovedEvent(sourceKey, destinationKey, member));\n        return true;\n    }\n    catch\n    {\n        transaction.Rollback();\n        return false;\n    }\n}\n",
+  "description": "It atomically moves a set member between two sets, handling rules and shard pools, and returns whether the move succeeded."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/HMBSbige__NatTypeTester",
+  "file": "src/NatTypeTester.ViewModels/Settings/StunServerSettingsViewModel.cs",
+  "name": "RegisterPersistence",
+  "ext": "cs",
+  "code": "public void WatchAndPersistSettings(ISettingsStorage storage, ISettings settings)\n{\n    void Save<T>(string key, T value) => storage.Save(key, value);\n\n    settings.ServerListChanged += (s, e) =>\n    {\n        var snapshot = settings.ServerList?.ToArray() ?? Array.Empty<ServerInfo>();\n        Save(\"ServerList\", snapshot);\n    };\n\n    settings.AutoRefreshChanged += (s, e) =>\n    {\n        Save(\"AutoRefresh\", settings.AutoRefresh);\n    };\n\n    settings.RefreshIntervalChanged += (s, e) =>\n    {\n        Save(\"RefreshInterval\", settings.RefreshInterval);\n    };\n}\n",
+  "description": "It watches three settings and saves each change back to storage, snapshotting server lists so background saves stay safe."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/IvanMurzak__Godot-MCP",
+  "file": "addons/godot_mcp/Runtime/Connection/GodotMcpEnvFile.cs",
+  "name": "Parse",
+  "ext": "cs",
+  "code": "private Dictionary<string, string> ParseKeyValueLines(IEnumerable<string> lines, IReadOnlyCollection<string> allowedKeys)\n{\n    var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);\n    if (lines == null || allowedKeys == null) return result;\n\n    var allowed = new HashSet<string>(allowedKeys, StringComparer.OrdinalIgnoreCase);\n\n    foreach (var raw in lines)\n    {\n        if (raw == null) continue;\n\n        var line = raw.Trim();\n        if (line.Length == 0) continue;\n        if (line.StartsWith(\"#\") || line.StartsWith(\"//\") || line.StartsWith(\";\")) continue;\n\n        int sep = line.IndexOf('=');\n        if (sep <= 0) continue;\n\n        var key = line.Substring(0, sep).Trim();\n        var value = line.Substring(sep + 1).Trim();\n\n        if (key.Length == 0) continue;\n        if (!allowed.Contains(key)) continue;\n\n        if (value.Length >= 2 &&\n            ((value[0] == '\"' && value[value.Length - 1] == '\"') ||\n             (value[0] == '\\'' && value[value.Length - 1] == '\\'')))\n        {\n            value = value.Substring(1, value.Length - 2);\n        }\n\n        value = value.Replace(\"\\\\n\", \"\\n\").Replace(\"\\\\t\", \"\\t\").Replace(\"\\\\r\", \"\\r\");\n\n        result[key] = value;\n    }\n\n    return result;\n}\n",
+  "description": "It reads key-value lines, skipping comments and invalid entries, keeping only recognized keys with cleaned values."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/Jeric-X__SyncClipboard",
+  "file": "src/SyncClipboard.Core/Utilities/History/HistoryManager.cs",
+  "name": "GetRecordsByKeysAsync",
+  "ext": "cs",
+  "code": "public async Task<List<Record>> FetchMatchingRecordsAsync(IEnumerable<TypeHashPair> typeAndHashPairs, int batchSize = 100)\n{\n    var results = new List<Record>();\n    var pairs = typeAndHashPairs.ToList();\n    if (pairs.Count == 0) return results;\n\n    using var connection = _database.CreateConnection();\n    await connection.OpenAsync();\n\n    foreach (var batch in pairs.Chunk(batchSize))\n    {\n        var typeParameters = new List<string>();\n        var hashParameters = new List<string>();\n        var command = connection.CreateCommand();\n\n        for (int i = 0; i < batch.Length; i++)\n        {\n            var typeParam = $\"@type{i}\";\n            var hashParam = $\"@hash{i}\";\n            typeParameters.Add(typeParam);\n            hashParameters.Add(hashParam);\n\n            var typeP = command.CreateParameter();\n            typeP.ParameterName = typeParam;\n            typeP.Value = batch[i].Type;\n            command.Parameters.Add(typeP);\n\n            var hashP = command.CreateParameter();\n            hashP.ParameterName = hashParam;\n            hashP.Value = batch[i].Hash;\n            command.Parameters.Add(hashP);\n        }\n\n        var clauses = new List<string>();\n        for (int i = 0; i < batch.Length; i++)\n        {\n            clauses.Add($\"(Type = @type{i} AND Hash = @hash{i})\");\n        }\n\n        command.CommandText =\n            $\"SELECT Id, Type, Hash, Name, Data, IsDeleted FROM Records \" +\n            $\"WHERE IsDeleted = 0 AND ({string.Join(\" OR \", clauses)})\";\n\n        using var reader = await command.ExecuteReaderAsync();\n        while (await reader.ReadAsync())\n        {\n            results.Add(new Record\n            {\n                Id = reader.GetInt64(0),\n                Type = reader.GetString(1),\n                Hash = reader.GetString(2),\n                Name = reader.IsDBNull(3) ? null : reader.GetString(3),\n                Data = reader.IsDBNull(4) ? null : (byte[])reader.GetValue(4),\n                IsDeleted = reader.GetBoolean(5)\n            });\n        }\n    }\n\n    return results;\n}\n",
+  "description": "It fetches the records matching any of the given type-and-hash pairs, skipping deleted ones and querying in batches."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/KirillOsenkov__XmlParser",
+  "file": "src/Microsoft.Language.Xml/Scanner.cs",
+  "name": "UTF16ToUnicode",
+  "ext": "cs",
+  "code": "static int ToCodePoint(char first, char second = '\\0')\n{\n    if (char.IsHighSurrogate(first) && char.IsLowSurrogate(second))\n        return char.ConvertToUtf32(first, second);\n    if (char.IsSurrogate(first))\n        throw new ArgumentException(\"Unpaired surrogate code unit.\", nameof(first));\n    return first;\n}\n",
+  "description": "It converts one or two UTF-16 code units into a single Unicode code point, handling surrogate pairs."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/PowerShell__PSScriptAnalyzer",
+  "file": "Rules/CompatibilityRules/CompatibilityRule.cs",
+  "name": "NormalizeProfileNameToAbsolutePath",
+  "ext": "cs",
+  "code": "public string ResolveProfilePath(string profileName)\n{\n    if (string.IsNullOrWhiteSpace(profileName))\n        throw new ArgumentException(\"Profile name must not be empty.\", nameof(profileName));\n\n    if (Path.IsPathRooted(profileName))\n        throw new ArgumentException(\"Profile name must be relative, not absolute.\", nameof(profileName));\n\n    var profilesRoot = Path.GetFullPath(_configuration.ProfilesDirectory);\n\n    var candidate = Path.GetFullPath(Path.Combine(profilesRoot, profileName));\n\n    var rootWithSeparator = profilesRoot.EndsWith(Path.DirectorySeparatorChar)\n        ? profilesRoot\n        : profilesRoot + Path.DirectorySeparatorChar;\n\n    if (!candidate.StartsWith(rootWithSeparator, StringComparison.Ordinal) &&\n        !string.Equals(candidate, profilesRoot, StringComparison.Ordinal))\n    {\n        throw new ArgumentException(\"Profile path escapes the profiles directory.\", nameof(profileName));\n    }\n\n    return candidate;\n}\n",
+  "description": "It turns a plain profile name into a full path in the profiles folder, rejecting empty or relative paths."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/bbepis__XUnity.AutoTranslator",
+  "file": "src/XUnity.AutoTranslator.Setup/Program.cs",
+  "name": "CreateShortcut",
+  "ext": "cs",
+  "code": "public static void CreateShortcut(string shortcutPath, string targetPath, string arguments, string iconPath)\n{\n    Type shellType = Type.GetTypeFromProgID(\"WScript.Shell\");\n    object shell = Activator.CreateInstance(shellType);\n    object shortcut = shellType.InvokeMember(\"CreateShortcut\", System.Reflection.BindingFlags.InvokeMethod, null, shell, new object[] { shortcutPath });\n    Type shortcutType = shortcut.GetType();\n    shortcutType.InvokeMember(\"TargetPath\", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { targetPath });\n    shortcutType.InvokeMember(\"Arguments\", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { arguments });\n    shortcutType.InvokeMember(\"IconLocation\", System.Reflection.BindingFlags.SetProperty, null, shortcut, new object[] { iconPath });\n    shortcutType.InvokeMember(\"Save\", System.Reflection.BindingFlags.InvokeMethod, null, shortcut, null);\n    System.Runtime.InteropServices.Marshal.ReleaseComObject(shortcut);\n    System.Runtime.InteropServices.Marshal.ReleaseComObject(shell);\n}\n",
+  "description": "It creates a Windows shortcut pointing to a program with an arguments string and custom icon."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/daem0nc0re__AtomicSyscall",
+  "file": "HeavensGate/HeavensGatePoC/HeavensGatePoC/Library/Utilities.cs",
+  "name": "ReadUnicodeString64",
+  "ext": "cs",
+  "code": "public string ReadUnicodeStringFromProcess(int processId, IntPtr address, int maxLength = 4096)\n{\n    if (maxLength <= 0) throw new ArgumentOutOfRangeException(nameof(maxLength));\n\n    using var process = Process.GetProcessById(processId);\n    IntPtr handle = NativeMethods.OpenProcess(\n        NativeMethods.ProcessAccessFlags.VmRead | NativeMethods.ProcessAccessFlags.QueryInformation,\n        false, processId);\n    if (handle == IntPtr.Zero)\n        throw new InvalidOperationException(\"Failed to open process.\");\n\n    try\n    {\n        var buffer = new byte[maxLength * 2];\n        if (!NativeMethods.ReadProcessMemory(handle, address, buffer, buffer.Length, out IntPtr bytesRead))\n            throw new InvalidOperationException(\"ReadProcessMemory failed.\");\n\n        int actualBytes = (int)bytesRead;\n        int charCount = 0;\n        while (charCount * 2 + 1 < actualBytes)\n        {\n            char c = (char)(buffer[charCount * 2] | (buffer[charCount * 2 + 1] << 8));\n            if (c == '\\0') break;\n            charCount++;\n        }\n\n        return Encoding.Unicode.GetString(buffer, 0, charCount * 2);\n    }\n    finally\n    {\n        NativeMethods.CloseHandle(handle);\n    }\n}\n",
+  "description": "It reads a Unicode string from another process's memory into a buffer and returns it as a managed string."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/dotnetcore__CAP",
+  "file": "src/DotNetCore.CAP.SqlServer/IDataStorage.SqlServer.cs",
+  "name": "GetMessagesOfNeedRetryAsync",
+  "ext": "cs",
+  "code": "public async Task<List<OutboxMessage>> FetchRetryableMessagesAsync(CancellationToken cancellationToken = default)\n{\n    const int batchSize = 200;\n    var now = DateTime.UtcNow;\n\n    return await _dbContext.OutboxMessages\n        .Where(m =>\n            (m.Status == OutboxStatus.Failed || m.Status == OutboxStatus.Scheduled) &&\n            m.RetryCount < m.MaxRetries &&\n            (m.NextAttemptAt == null || m.NextAttemptAt <= now))\n        .OrderBy(m => m.NextAttemptAt ?? m.CreatedAt)\n        .Take(batchSize)\n        .ToListAsync(cancellationToken);\n}\n",
+  "description": "It fetches up to 200 old failed or scheduled messages from a table that are still eligible for another retry attempt."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/ookii-dialogs__ookii-dialogs-winforms",
+  "file": "src/Ookii.Dialogs.WinForms/CredentialDialog.cs",
+  "name": "PromptForCredentialsCredUI",
+  "ext": "cs",
+  "code": "public bool PromptAndSaveCredential(string target, string message, string caption)\n{\n    const int CREDUI_MAX_MESSAGE_LENGTH = 1024;\n    const int CREDUI_MAX_CAPTION_LENGTH = 128;\n    const int CREDUI_MAX_USERNAME_LENGTH = 513;\n    const int CREDUI_MAX_PASSWORD_LENGTH = 256;\n\n    if (target == null) throw new ArgumentNullException(nameof(target));\n    if (target.Length > CREDUI_MAX_MESSAGE_LENGTH - 1) throw new ArgumentException(\"Target too long.\", nameof(target));\n    if (message != null && message.Length > CREDUI_MAX_MESSAGE_LENGTH - 1) throw new ArgumentException(\"Message too long.\", nameof(message));\n    if (caption != null && caption.Length > CREDUI_MAX_CAPTION_LENGTH - 1) throw new ArgumentException(\"Caption too long.\", nameof(caption));\n\n    IntPtr usernamePtr = IntPtr.Zero;\n    IntPtr passwordPtr = IntPtr.Zero;\n\n    try\n    {\n        var info = new CREDUI_INFO\n        {\n            cbSize = Marshal.SizeOf(typeof(CREDUI_INFO)),\n            hwndParent = IntPtr.Zero,\n            pszMessageText = message,\n            pszCaptionText = caption,\n            hbmBanner = IntPtr.Zero\n        };\n\n        uint authPackage = 0;\n        uint save = 0;\n        int size = 0;\n\n        int flags = CREDUI_FLAGS_GENERIC_CREDENTIALS |\n                    CREDUI_FLAGS_KEEP_USERNAME |\n                    CREDUI_FLAGS_ALWAYS_SHOW_UI |\n                    CREDUI_FLAGS_SHOW_SAVE_CHECK_BOX |\n                    CREDUI_FLAGS_DO_NOT_PERSIST;\n\n        int result = CredUIPromptForWindowsCredentials(\n            ref info,\n            0,\n            ref authPackage,\n            IntPtr.Zero,\n            0,\n            out IntPtr outBuffer,\n            out uint outBufferSize,\n            ref save,\n            flags);\n\n        if (result != ERROR_SUCCESS)\n        {\n            return false;\n        }\n\n        try\n        {\n            int userLen = CREDUI_MAX_USERNAME_LENGTH;\n            int passLen = CREDUI_MAX_PASSWORD_LENGTH;\n            int domainLen = 0;\n\n            var userBuilder = new StringBuilder(CREDUI_MAX_USERNAME_LENGTH);\n            var passBuilder = new StringBuilder(CREDUI_MAX_PASSWORD_LENGTH);\n            var domainBuilder = new StringBuilder(0);\n\n            bool converted = CredUnPackAuthenticationBuffer(\n                0,\n                outBuffer,\n                outBufferSize,\n                userBuilder,\n                ref userLen,\n                domainBuilder,\n                ref domainLen,\n                passBuilder,\n                ref passLen);\n\n            if (!converted)\n            {\n                return false;\n            }\n\n            string username = userBuilder.ToString();\n            string password = passBuilder.ToString();\n            string domain = domainLen > 0 ? domainBuilder.ToString() : null;\n\n            string qualifiedUsername = string.IsNullOrEmpty(domain)\n                ? username\n                : domain + \"\\\\\" + username;\n\n            if (save == 1)\n            {\n                SaveCredential(target, qualifiedUsername, password);\n            }\n            else\n            {\n                DeleteCredential(target);\n            }\n\n            return true;\n        }\n        finally\n        {\n            if (outBuffer != IntPtr.Zero)\n            {\n                Marshal.ZeroFreeCoTaskMemUnicode(outBuffer);\n            }\n        }\n    }\n    finally\n    {\n        if (usernamePtr != IntPtr.Zero) Marshal.ZeroFreeCoTaskMemUnicode(usernamePtr);\n        if (passwordPtr != IntPtr.Zero) Marshal.ZeroFreeCoTaskMemUnicode(passwordPtr);\n    }\n}\n",
+  "description": "It pops up the Windows credential prompt so the user can enter a username and password, and saves or deletes them based on whether they check the save box."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/2881099__csredis",
+  "file": "src/CSRedisCore/CSRedisClient.cs",
+  "name": "GetRedirectPool",
+  "ext": "cs",
+  "code": "public static ConnectionPool ResolveRedirectPool(\n    SlotRoutingTable routing,\n    RedirectTable redirects,\n    ConnectionPoolFactory poolFactory,\n    ConnectionPoolRegistry poolRegistry,\n    string sourceSlot,\n    int targetNodeId,\n    RedirectKind kind)\n{\n    if (targetNodeId <= 0)\n        throw new ArgumentOutOfRangeException(nameof(targetNodeId));\n\n    var cacheKey = new PoolCacheKey(targetNodeId, targetNodeId.ToString(CultureInfo.InvariantCulture));\n    var pool = poolRegistry.TryGet(cacheKey);\n\n    if (pool == null)\n    {\n        var endpoint = redirects.GetEndpoint(targetNodeId);\n        if (endpoint == null)\n            throw new InvalidOperationException($\"No endpoint registered for node {targetNodeId}.\");\n\n        pool = poolFactory.Create(endpoint, maxConnections: 16);\n        poolRegistry.AddOrUpdate(cacheKey, pool);\n    }\n\n    if (kind == RedirectKind.Permanent)\n    {\n        routing.MapSlot(sourceSlot, targetNodeId);\n        redirects.Remove(sourceSlot);\n    }\n    else if (kind == RedirectKind.Temporary)\n    {\n        routing.MapSlotTemporarily(sourceSlot, targetNodeId);\n    }\n\n    return pool;\n}\n",
+  "description": "It returns the connection pool for a redirect target, creating and caching one if needed, and updates slot routing for permanent moves."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/HMBSbige__NatTypeTester",
+  "file": "src/STUN.Protocol/Client/StunClientAuthentication.cs",
+  "name": "Check",
+  "ext": "cs",
+  "code": "public async Task<AuthenticationResult> HandleAuthenticationResponseAsync(\n    AuthenticationResponse response,\n    AuthenticationContext context,\n    CancellationToken cancellationToken = default)\n{\n    const int maxRetries = 3;\n    var attempt = 0;\n    var currentResponse = response ?? throw new ArgumentNullException(nameof(response));\n\n    while (attempt < maxRetries)\n    {\n        cancellationToken.ThrowIfCancellationRequested();\n\n        if (currentResponse.IsChallenge && currentResponse.Challenge != null)\n        {\n            attempt++;\n            if (attempt >= maxRetries)\n            {\n                return AuthenticationResult.Failed(\n                    AuthenticationFailureReason.ChallengeRetriesExceeded,\n                    currentResponse.ErrorDescription ?? \"Challenge retry limit reached.\");\n            }\n\n            context.AddChallenge(currentResponse.Challenge);\n            currentResponse = await context.AuthenticationClient\n                .RespondToChallengeAsync(currentResponse.Challenge, context, cancellationToken)\n                .ConfigureAwait(false);\n\n            if (currentResponse == null)\n            {\n                return AuthenticationResult.Failed(\n                    AuthenticationFailureReason.NoResponse,\n                    \"Authentication client returned no response to challenge.\");\n            }\n\n            continue;\n        }\n\n        if (currentResponse.IsError)\n        {\n            if (currentResponse.IsIgnorable)\n            {\n                break;\n            }\n\n            if (currentResponse.IsRetryable && attempt < maxRetries - 1)\n            {\n                attempt++;\n                await Task.Delay(\n                    TimeSpan.FromMilliseconds(100 * Math.Pow(2, attempt)),\n                    cancellationToken).ConfigureAwait(false);\n                currentResponse = await context.AuthenticationClient\n                    .RetryAsync(context, cancellationToken)\n                    .ConfigureAwait(false);\n                continue;\n            }\n\n            return AuthenticationResult.Failed(\n                AuthenticationFailureReason.ServerError,\n                currentResponse.ErrorDescription ?? \"Authentication failed.\");\n        }\n\n        if (!currentResponse.IsSuccess)\n        {\n            return AuthenticationResult.Failed(\n                AuthenticationFailureReason.Unknown,\n                \"Authentication response was neither success nor error.\");\n        }\n\n        break;\n    }\n\n    if (!currentResponse.IsSuccess && !currentResponse.IsIgnorable)\n    {\n        return AuthenticationResult.Failed(\n            AuthenticationFailureReason.Unknown,\n            \"Authentication did not succeed.\");\n    }\n\n    if (currentResponse.IntegrityToken != null)\n    {\n        var integrityValid = await context.IntegrityVerifier\n            .VerifyAsync(currentResponse.IntegrityToken, context.SessionBinding, cancellationToken)\n            .ConfigureAwait(false);\n\n        if (!integrityValid)\n        {\n            return AuthenticationResult.Failed(\n                AuthenticationFailureReason.IntegrityCheckFailed,\n                \"Integrity verification failed.\");\n        }\n    }\n    else if (context.IntegrityRequirement == IntegrityRequirement.Required)\n    {\n        var upgraded = await context.AuthenticationClient\n            .UpgradeIntegrityAsync(currentResponse, context, cancellationToken)\n            .ConfigureAwait(false);\n\n        if (upgraded == null || !upgraded.IsSuccess || upgraded.IntegrityToken == null)\n        {\n            return AuthenticationResult.Failed(\n                AuthenticationFailureReason.IntegrityUpgradeFailed,\n                \"Integrity upgrade failed.\");\n        }\n\n        var upgradedValid = await context.IntegrityVerifier\n            .VerifyAsync(upgraded.IntegrityToken, context.SessionBinding, cancellationToken)\n            .ConfigureAwait(false);\n\n        if (!upgradedValid)\n        {\n            return AuthenticationResult.Failed(\n                AuthenticationFailureReason.IntegrityCheckFailed,\n                \"Integrity verification failed after upgrade.\");\n        }\n\n        currentResponse = upgraded;\n    }\n\n    context.UpdateSession(currentResponse);\n    return AuthenticationResult.Succeeded(currentResponse);\n}\n",
+  "description": "It handles the authentication response, retrying on challenges, ignoring ignorable errors, verifying integrity, and upgrading integrity when needed."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/IvanMurzak__Godot-MCP",
+  "file": "addons/godot_mcp/Editor/UI/FeatureListWindow.cs",
+  "name": "AddArgumentFoldout",
+  "ext": "cs",
+  "code": "public void RenderArgumentsSection(IMarkdownWriter writer, IReadOnlyList<IArgumentInfo> arguments)\n{\n    if (arguments == null || arguments.Count == 0)\n    {\n        return;\n    }\n\n    writer.BeginCollapsibleSection(\"Arguments\", expanded: false);\n    foreach (var argument in arguments)\n    {\n        writer.WriteHeading(argument.Name, level: 3);\n        writer.WriteParagraph(argument.Description ?? string.Empty);\n    }\n    writer.EndCollapsibleSection();\n}\n",
+  "description": "It adds a collapsible section listing each argument's name and description, but only if there are any arguments."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/Jeric-X__SyncClipboard",
+  "file": "src/SyncClipboard.Core/RemoteServer/StorageBasedServerHelper.cs",
+  "name": "UploadProfileDataAsync",
+  "ext": "cs",
+  "code": "public async Task<bool> PrepareAndUploadProfileCacheAsync(string profileId, CancellationToken cancellationToken = default)\n{\n    if (string.IsNullOrWhiteSpace(profileId))\n        throw new ArgumentException(\"Profile ID is required.\", nameof(profileId));\n\n    var cacheService = new ProfileCacheService();\n    var uploadResult = await cacheService.PrepareCachedProfileAsync(profileId, cancellationToken).ConfigureAwait(false);\n\n    if (uploadResult == null || string.IsNullOrWhiteSpace(uploadResult.FilePath))\n        throw new InvalidOperationException($\"Failed to prepare cached profile data for '{profileId}'.\");\n\n    var serverClient = new ProfileServerClient();\n    var uploadResponse = await serverClient.UploadProfileFileAsync(uploadResult.FilePath, uploadResult.ContentType, cancellationToken).ConfigureAwait(false);\n\n    if (uploadResponse == null || !uploadResponse.Success)\n    {\n        var reason = uploadResponse?.ErrorMessage ?? \"Unknown upload error\";\n        _logger?.LogError(\"Profile cache upload failed for {ProfileId}: {Reason}\", profileId, reason);\n        throw new IOException($\"Failed to upload profile cache for '{profileId}': {reason}\");\n    }\n\n    _logger?.LogInformation(\"Profile cache uploaded successfully for {ProfileId}. RemoteId: {RemoteId}\", profileId, uploadResponse.RemoteId);\n    return true;\n}\n",
+  "description": "It prepares cached profile data, then uploads the file to the server, logging success and throwing on failure."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/KirillOsenkov__XmlParser",
+  "file": "src/Microsoft.Language.Xml/Syntax/SyntaxNode.Enumerators.cs",
+  "name": "DescendantTriviaOnly",
+  "ext": "cs",
+  "code": "IEnumerable<SyntaxTrivia> GetTriviaInSpan(SyntaxNode root, TextSpan span, Func<SyntaxNode, bool> skipNode)\n{\n    var stack = new Stack<SyntaxNode>();\n    stack.Push(root);\n    while (stack.Count > 0)\n    {\n        var node = stack.Pop();\n        if (!node.FullSpan.IntersectsWith(span))\n            continue;\n        if (skipNode(node))\n            continue;\n\n        foreach (var trivia in node.GetLeadingTrivia())\n            if (trivia.FullSpan.IntersectsWith(span))\n                yield return trivia;\n\n        if (!node.IsLeaf)\n        {\n            foreach (var child in node.ChildNodes().Reverse())\n                stack.Push(child);\n        }\n\n        foreach (var trivia in node.GetTrailingTrivia())\n            if (trivia.FullSpan.IntersectsWith(span))\n                yield return trivia;\n    }\n}\n",
+  "description": "It walks the syntax tree to yield only the trivia pieces within a span, skipping nodes you choose not to descend into."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/PowerShell__PSScriptAnalyzer",
+  "file": "Rules/CompatibilityRules/UseCompatibleTypes.cs",
+  "name": "IsTypeUnsupportedByTarget",
+  "ext": "cs",
+  "code": "public static IReadOnlyList<string> FindPlatformsMissingType(string fullTypeName, IProject project)\n{\n    if (string.IsNullOrWhiteSpace(fullTypeName))\n        throw new ArgumentException(\"Type name is required.\", nameof(fullTypeName));\n    if (project == null)\n        throw new ArgumentNullException(nameof(project));\n\n    if (!project.MainProfile.Assembly.ContainsType(fullTypeName))\n        return Array.Empty<string>();\n\n    var missing = new List<string>();\n    foreach (var platform in project.TargetPlatforms)\n    {\n        if (!platform.Assembly.ContainsType(fullTypeName))\n            missing.Add(platform.Name);\n    }\n\n    return missing;\n}\n",
+  "description": "It checks whether a type exists in the main profile but is missing from some target platforms, returning those platforms."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/bbepis__XUnity.AutoTranslator",
+  "file": "src/XUnity.AutoTranslator.Plugin.Core/AutoTranslationPlugin.cs",
+  "name": "Hook_TextChanged_WithResult",
+  "ext": "cs",
+  "code": "public string TryTranslateChangedText(string changedText, bool checkSpritesEnabled, ILogger logger, ITranslationService translator, ISpriteChecker spriteChecker)\n{\n    try\n    {\n        var translated = translator.Translate(changedText);\n        if (!string.IsNullOrEmpty(translated))\n            return translated;\n    }\n    catch (Exception ex)\n    {\n        logger.LogError(ex, \"Translation failed for text: {Text}\", changedText);\n    }\n\n    if (checkSpritesEnabled)\n    {\n        try\n        {\n            var sprites = spriteChecker.Check(changedText);\n            return sprites;\n        }\n        catch (Exception ex)\n        {\n            logger.LogError(ex, \"Sprite check failed for text: {Text}\", changedText);\n        }\n    }\n\n    return changedText;\n}\n",
+  "description": "It tries to translate the changed text and return the result, falling back to logging errors and checking sprites when enabled."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/daem0nc0re__AtomicSyscall",
+  "file": "HeavensGate/HeavensGatePoC/HeavensGatePoC/Library/Utilities.cs",
+  "name": "GetPeb64",
+  "ext": "cs",
+  "code": "public static ulong ReadPeb()\n{\n    byte[] snippet = new byte[]\n    {\n        0x48, 0x8B, 0x04, 0x25, 0x60, 0x00, 0x00, 0x00, // mov rax, [0x60]\n        0x48, 0x8B, 0x40, 0x18,                           // mov rax, [rax+0x18]\n        0xC3                                              // ret\n    };\n\n    using var proc = System.Diagnostics.Process.GetCurrentProcess();\n    using var region = new ProcessMemoryRegion(proc, snippet);\n    return region.ExecuteAndReadUInt64();\n}\n",
+  "description": "It runs a small 64-bit snippet that reads the PEB pointer and returns it as a number."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/dotnetcore__CAP",
+  "file": "src/DotNetCore.CAP/Internal/ScheduledMediumMessageQueue.cs",
+  "name": "GetConsumingEnumerable",
+  "ext": "cs",
+  "code": "public async Task<List<QueuedItem>> DequeueDueItemsAsync(\n    IItemQueue queue,\n    Func<DateTime> clock,\n    TimeSpan pollInterval,\n    int maxItems,\n    CancellationToken cancellationToken = default)\n{\n    var due = new List<QueuedItem>();\n\n    while (due.Count < maxItems && !cancellationToken.IsCancellationRequested)\n    {\n        var now = clock();\n        var peeked = await queue.PeekAsync(maxItems - due.Count, cancellationToken).ConfigureAwait(false);\n\n        if (peeked == null || peeked.Count == 0)\n            break;\n\n        bool foundReady = false;\n        foreach (var candidate in peeked)\n        {\n            if (candidate.ScheduledTimeUtc <= now)\n            {\n                foundReady = true;\n                break;\n            }\n        }\n\n        if (!foundReady)\n        {\n            await Task.Delay(pollInterval, cancellationToken).ConfigureAwait(false);\n            continue;\n        }\n\n        var popped = await queue.DequeueDueAsync(now, maxItems - due.Count, cancellationToken).ConfigureAwait(false);\n        if (popped == null || popped.Count == 0)\n        {\n            await Task.Delay(pollInterval, cancellationToken).ConfigureAwait(false);\n            continue;\n        }\n\n        due.AddRange(popped);\n    }\n\n    return due;\n}\n",
+  "description": "It keeps handing you queued items whose scheduled time is due, waiting briefly and retrying when none are ready yet."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/ookii-dialogs__ookii-dialogs-winforms",
+  "file": "src/Ookii.Dialogs.WinForms/VistaFolderBrowserDialog.cs",
+  "name": "RunDialog",
+  "ext": "cs",
+  "code": "public bool ShowOpenFileDialog()\n{\n    using (var dialog = new OpenFileDialog())\n    {\n        dialog.Filter = \"All Files (*.*)|*.*\";\n        dialog.Title = \"Select a File\";\n        dialog.CheckFileExists = true;\n        dialog.CheckPathExists = true;\n        return dialog.ShowDialog() == DialogResult.OK;\n    }\n}\n",
+  "description": "It shows a file open dialog to the user, returning true if they pick a file and confirmed, or false if they cancelled."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/2881099__csredis",
+  "file": "src/CSRedisCore/Internal/RedisCommand.cs",
+  "name": "CfInsert",
+  "ext": "cs",
+  "code": "public async Task<bool> InsertIntoFilterAsync(string key, IEnumerable<string> items, long? capacity = null)\n{\n    if (string.IsNullOrWhiteSpace(key))\n        throw new ArgumentException(\"Key is required.\", nameof(key));\n    if (items == null)\n        throw new ArgumentNullException(nameof(items));\n\n    var itemList = items.Where(i => i != null).ToList();\n    if (itemList.Count == 0)\n        return true;\n\n    if (capacity.HasValue)\n    {\n        if (capacity.Value <= 0)\n            throw new ArgumentOutOfRangeException(nameof(capacity), \"Capacity must be greater than zero.\");\n\n        var database = _redis.GetDatabase();\n        var created = await _cuckooFilterFactory.TryCreateAsync(database, key, capacity.Value, CuckooFilterOptions.Default);\n        if (!created && !await _cuckooFilterFactory.ExistsAsync(database, key))\n            throw new InvalidOperationException($\"Unable to create cuckoo filter '{key}'.\");\n    }\n\n    var filter = await _cuckooFilterFactory.GetAsync(_redis.GetDatabase(), key);\n    if (filter == null)\n        throw new InvalidOperationException($\"Cuckoo filter '{key}' does not exist.\");\n\n    var allInserted = true;\n    foreach (var item in itemList)\n    {\n        var inserted = await filter.TryInsertAsync(item);\n        if (!inserted)\n            allInserted = false;\n    }\n\n    return allInserted;\n}\n",
+  "description": "Inserts items into a Redis cuckoo filter, optionally creating it with a capacity."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/HMBSbige__NatTypeTester",
+  "file": "src/NatTypeTester.Domain/Network/HostEndpoint.cs",
+  "name": "TryParse",
+  "ext": "cs",
+  "code": "public static bool TryParseHostPort(string input, out string host, out int port, int defaultPort = 80)\n{\n    host = null;\n    port = defaultPort;\n\n    if (string.IsNullOrWhiteSpace(input))\n        return false;\n\n    input = input.Trim();\n\n    string hostPart;\n    string portPart = null;\n\n    if (input.StartsWith(\"[\", StringComparison.Ordinal))\n    {\n        int close = input.IndexOf(']');\n        if (close < 0)\n            return false;\n\n        hostPart = input.Substring(1, close - 1);\n\n        if (close + 1 < input.Length)\n        {\n            if (input[close + 1] != ':')\n                return false;\n            portPart = input.Substring(close + 2);\n        }\n    }\n    else\n    {\n        int colon = input.LastIndexOf(':');\n        if (colon >= 0 && input.IndexOf(':') == colon)\n        {\n            hostPart = input.Substring(0, colon);\n            portPart = input.Substring(colon + 1);\n        }\n        else\n        {\n            hostPart = input;\n        }\n    }\n\n    if (string.IsNullOrWhiteSpace(hostPart))\n        return false;\n\n    if (hostPart.Contains(' '))\n        return false;\n\n    if (portPart != null)\n    {\n        if (portPart.Length == 0)\n            return false;\n        if (!int.TryParse(portPart, NumberStyles.None, CultureInfo.InvariantCulture, out port))\n            return false;\n        if (port < 1 || port > 65535)\n            return false;\n    }\n\n    host = hostPart;\n    return true;\n}\n",
+  "description": "It tries to parse a string like \"host:port\" into a host and port, defaulting the port and rejecting invalid hosts."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/IvanMurzak__Godot-MCP",
+  "file": "addons/godot_mcp/Editor/Rql/EditorApi/RqlEditorApi.Resources.cs",
+  "name": "DeletableFolder",
+  "ext": "cs",
+  "code": "public string ValidateAndGetEmptyFolderPath(string path)\n{\n    if (string.IsNullOrWhiteSpace(path))\n        throw new ArgumentException(\"Path is required.\", nameof(path));\n\n    string fullPath;\n    try\n    {\n        fullPath = Path.GetFullPath(path);\n    }\n    catch (Exception ex)\n    {\n        throw new ArgumentException(\"Path is invalid.\", nameof(path), ex);\n    }\n\n    if (!Directory.Exists(fullPath))\n        throw new DirectoryNotFoundException($\"Folder does not exist: {fullPath}\");\n\n    string root = Path.GetPathRoot(fullPath)?.TrimEnd(\n        Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) ?? string.Empty;\n    string current = fullPath.TrimEnd(\n        Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);\n\n    if (string.Equals(current, root, StringComparison.OrdinalIgnoreCase))\n        throw new InvalidOperationException(\"Refusing to delete a drive root.\");\n\n    string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);\n    string windowsDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);\n    string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);\n    string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);\n    string system = Environment.GetFolderPath(Environment.SpecialFolder.System);\n\n    foreach (var protectedPath in new[] { userProfile, windowsDir, programFiles, programFilesX86, system })\n    {\n        if (string.IsNullOrEmpty(protectedPath))\n            continue;\n\n        string protectedFull = Path.GetFullPath(protectedPath).TrimEnd(\n            Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);\n\n        if (string.Equals(current, protectedFull, StringComparison.OrdinalIgnoreCase) ||\n            IsAncestorOf(protectedFull, current))\n        {\n            throw new InvalidOperationException($\"Refusing to delete protected folder: {current}\");\n        }\n    }\n\n    if (Directory.EnumerateFileSystemEntries(fullPath).Any())\n        throw new InvalidOperationException($\"Folder is not empty: {fullPath}\");\n\n    return fullPath;\n}\n\nprivate static bool IsAncestorOf(string ancestor, string descendant)\n{\n    if (string.IsNullOrEmpty(ancestor))\n        return false;\n\n    string trimmed = ancestor.TrimEnd(\n        Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)\n        + Path.DirectorySeparatorChar;\n\n    return descendant.StartsWith(trimmed, StringComparison.OrdinalIgnoreCase);\n}\n",
+  "description": "It checks a folder is safe to delete, exists, and is empty, then returns its normalized path."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/Jeric-X__SyncClipboard",
+  "file": "src/SyncClipboard.Core/Utilities/History/HistoryTransferQueue.cs",
+  "name": "ExecuteUploadAsync",
+  "ext": "cs",
+  "code": "public async Task UploadHistoryRecordAsync(ProfileHistoryRecord record)\n{\n    var remote = await _historyRecordService.GetRemoteAsync(record.ProfileId, record.RecordId);\n\n    if (remote != null && !remote.IsDeleted)\n        return;\n\n    if (record.IsDeleted && remote == null)\n        return;\n\n    await _historyRecordService.UploadAsync(record);\n}\n",
+  "description": "It uploads a profile's history record to the server, skipping the transfer if the remote copy already exists and isn't deleted."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/KirillOsenkov__XmlParser",
+  "file": "src/Microsoft.Language.Xml/Parser.cs",
+  "name": "ParseXmlMisc",
+  "ext": "cs",
+  "code": "public IEnumerable<XNode> ReadNodes(XmlReader reader, bool includeComments = true, bool includeProcessingInstructions = true)\n{\n    if (reader == null) throw new ArgumentNullException(nameof(reader));\n\n    var results = new List<XNode>();\n    var settings = new XmlReaderSettings\n    {\n        DtdProcessing = DtdProcessing.Ignore,\n        IgnoreComments = false,\n        IgnoreProcessingInstructions = false,\n        IgnoreWhitespace = false,\n        CheckCharacters = false\n    };\n\n    while (reader.Read())\n    {\n        switch (reader.NodeType)\n        {\n            case XmlNodeType.Comment:\n                if (includeComments)\n                    results.Add(new XComment(reader.Value));\n                break;\n\n            case XmlNodeType.ProcessingInstruction:\n                if (includeProcessingInstructions)\n                    results.Add(new XProcessingInstruction(reader.Name, reader.Value));\n                break;\n\n            case XmlNodeType.DocumentType:\n                break;\n\n            case XmlNodeType.Element:\n                using (var subtree = reader.ReadSubtree())\n                {\n                    results.Add(XNode.ReadFrom(subtree));\n                }\n                reader.Skip();\n                break;\n\n            case XmlNodeType.Text:\n            case XmlNodeType.CDATA:\n            case XmlNodeType.Whitespace:\n            case XmlNodeType.SignificantWhitespace:\n                results.Add(new XText(reader.Value ?? string.Empty));\n                break;\n        }\n    }\n\n    return results;\n}\n",
+  "description": "It reads XML comments and processing instructions, plus bad tokens, and skips any DTD it encounters, returning the found nodes."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/PowerShell__PSScriptAnalyzer",
+  "file": "Engine/ScriptAnalyzer.cs",
+  "name": "ParseProfile",
+  "ext": "cs",
+  "code": "public static bool TryParseRuleSettings(IDictionary source, out RuleSettings result, out string error)\n{\n    result = new RuleSettings();\n    error = null;\n    if (source == null)\n    {\n        error = \"Settings source is null.\";\n        return false;\n    }\n    try\n    {\n        var included = new List<string>();\n        var excluded = new List<string>();\n        var severities = new Dictionary<string, Severity>(StringComparer.OrdinalIgnoreCase);\n\n        if (source.Contains(\"Include\") && source[\"Include\"] != null)\n        {\n            foreach (var raw in SplitValues(source[\"Include\"]))\n            {\n                var rule = raw.Trim();\n                if (rule.Length == 0)\n                {\n                    error = \"Empty rule name in Include list.\";\n                    return false;\n                }\n                included.Add(rule);\n            }\n        }\n\n        if (source.Contains(\"Exclude\") && source[\"Exclude\"] != null)\n        {\n            foreach (var raw in SplitValues(source[\"Exclude\"]))\n            {\n                var rule = raw.Trim();\n                if (rule.Length == 0)\n                {\n                    error = \"Empty rule name in Exclude list.\";\n                    return false;\n                }\n                excluded.Add(rule);\n            }\n        }\n\n        if (source.Contains(\"Severity\") && source[\"Severity\"] != null)\n        {\n            var entries = source[\"Severity\"] as IDictionary;\n            if (entries != null)\n            {\n                foreach (DictionaryEntry entry in entries)\n                {\n                    var rule = entry.Key?.ToString();\n                    var value = entry.Value?.ToString();\n                    Severity severity;\n                    if (string.IsNullOrWhiteSpace(rule) || !Enum.TryParse(value, true, out severity))\n                    {\n                        error = $\"Invalid severity entry '{rule}={value}'.\";\n                        return false;\n                    }\n                    severities[rule.Trim()] = severity;\n                }\n            }\n            else\n            {\n                foreach (var raw in SplitValues(source[\"Severity\"]))\n                {\n                    var pair = raw.Trim();\n                    if (pair.Length == 0)\n                    {\n                        error = \"Empty severity entry.\";\n                        return false;\n                    }\n                    var idx = pair.IndexOf('=');\n                    if (idx <= 0 || idx == pair.Length - 1)\n                    {\n                        error = $\"Malformed severity entry '{pair}'.\";\n                        return false;\n                    }\n                    var rule = pair.Substring(0, idx).Trim();\n                    var value = pair.Substring(idx + 1).Trim();\n                    Severity severity;\n                    if (rule.Length == 0 || !Enum.TryParse(value, true, out severity))\n                    {\n                        error = $\"Invalid severity entry '{pair}'.\";\n                        return false;\n                    }\n                    severities[rule] = severity;\n                }\n            }\n        }\n\n        var overlap = included.FirstOrDefault(r => excluded.Contains(r, StringComparer.OrdinalIgnoreCase));\n        if (overlap != null)\n        {\n            error = $\"Rule '{overlap}' appears in both Include and Exclude.\";\n            return false;\n        }\n\n        result.IncludedRules = included;\n        result.ExcludedRules = excluded;\n        result.Severities = severities;\n        return true;\n    }\n    catch (Exception ex)\n    {\n        error = ex.Message;\n        result = new RuleSettings();\n        return false;\n    }\n}\n\nprivate static IEnumerable<string> SplitValues(object value)\n{\n    if (value is IEnumerable<string> strings)\n        return strings;\n    if (value is string s)\n        return s.Split(new[] { ',', ';', '\\n', '\\r' }, StringSplitOptions.RemoveEmptyEntries);\n    if (value is IEnumerable enumerable)\n    {\n        var list = new List<string>();\n        foreach (var item in enumerable)\n        {\n            if (item != null)\n                list.Add(item.ToString());\n        }\n        return list;\n    }\n    return new[] { value?.ToString() ?? string.Empty };\n}\n",
+  "description": "It reads settings from a hashtable or file, collects included and excluded rules and severities, and reports whether parsing succeeded."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/bbepis__XUnity.AutoTranslator",
+  "file": "src/Translators/Lec.ExtProtocol/LecTranslationLibrary.cs",
+  "name": "Translate",
+  "ext": "cs",
+  "code": "public string TranslateToJapaneseFitting(string input, int maxLength)\n{\n    if (string.IsNullOrEmpty(input)) return null;\n    var preprocessed = input.Trim().Replace(\"\\r\\n\", \"\\n\").Replace('\\t', ' ');\n    if (preprocessed.Length == 0) return null;\n\n    var buffer = new System.Text.StringBuilder();\n    foreach (var segment in preprocessed.Split(' '))\n    {\n        var trial = buffer.Length == 0 ? segment : buffer + \" \" + segment;\n        var translated = _translator.Translate(trial);\n        if (translated == null) return null;\n        if (translated.Length > maxLength) return null;\n        buffer.Clear();\n        buffer.Append(translated);\n    }\n\n    var result = buffer.ToString();\n    return result.Length > maxLength ? null : result;\n}\n",
+  "description": "It preprocesses the input, then translates it into Japanese text using a growing buffer until it fits, returning the result or null if too large."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/daem0nc0re__AtomicSyscall",
+  "file": "SyscallDumper/SyscallDumper/SyscallDumper.cs",
+  "name": "Main",
+  "ext": "cs",
+  "code": "public static int RunTool(string[] args)\n{\n    if (args == null || args.Length == 0)\n    {\n        Console.Error.WriteLine(\"Usage: sysdump [dump|diff|lookup|search] [options]\");\n        return 1;\n    }\n\n    var action = args[0].ToLowerInvariant();\n    var options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);\n    var positional = new List<string>();\n\n    for (int i = 1; i < args.Length; i++)\n    {\n        var a = args[i];\n        if (a.StartsWith(\"--\"))\n        {\n            var key = a.Substring(2);\n            string value = \"true\";\n            int eq = key.IndexOf('=');\n            if (eq >= 0)\n            {\n                value = key.Substring(eq + 1);\n                key = key.Substring(0, eq);\n            }\n            else if (i + 1 < args.Length && !args[i + 1].StartsWith(\"--\"))\n            {\n                value = args[++i];\n            }\n            options[key] = value;\n        }\n        else if (a.StartsWith(\"-\") && a.Length > 1)\n        {\n            var key = a.Substring(1);\n            string value = \"true\";\n            if (i + 1 < args.Length && !args[i + 1].StartsWith(\"-\"))\n            {\n                value = args[++i];\n            }\n            options[key] = value;\n        }\n        else\n        {\n            positional.Add(a);\n        }\n    }\n\n    var config = new ToolConfig\n    {\n        KernelPath = options.TryGetValue(\"kernel\", out var k) ? k : options.TryGetValue(\"k\", out var k2) ? k2 : \"vmlinux\",\n        SymbolsPath = options.TryGetValue(\"symbols\", out var s) ? s : options.TryGetValue(\"S\", out var s2) ? s2 : null,\n        Architecture = options.TryGetValue(\"arch\", out var arch) ? arch : \"x86_64\",\n        Verbose = options.ContainsKey(\"verbose\") || options.ContainsKey(\"v\"),\n        OutputPath = options.TryGetValue(\"output\", out var o) ? o : options.TryGetValue(\"o\", out var o2) ? o2 : null,\n        Format = options.TryGetValue(\"format\", out var f) ? f : \"text\",\n        Filter = options.TryGetValue(\"filter\", out var flt) ? flt : null,\n        Limit = options.TryGetValue(\"limit\", out var lim) && int.TryParse(lim, out var l) ? l : 0,\n        TimeoutMs = options.TryGetValue(\"timeout\", out var to) && int.TryParse(to, out var t) ? t : 30000\n    };\n\n    if (config.Architecture == null || !SyscallDatabase.IsSupportedArchitecture(config.Architecture))\n    {\n        Console.Error.WriteLine($\"Unsupported architecture: {config.Architecture}\");\n        return 2;\n    }\n\n    try\n    {\n        switch (action)\n        {\n            case \"dump\":\n                {\n                    var dumpOptions = new DumpOptions\n                    {\n                        KernelPath = config.KernelPath,\n                        SymbolsPath = config.SymbolsPath,\n                        Architecture = config.Architecture,\n                        Verbose = config.Verbose,\n                        Filter = config.Filter\n                    };\n                    var result = DumpRunner.Run(dumpOptions);\n                    if (config.OutputPath != null)\n                    {\n                        result.WriteTo(config.OutputPath, config.Format);\n                    }\n                    else\n                    {\n                        result.WriteFormatted(config.Format, Console.Out);\n                    }\n                    return result.EntryCount > 0 ? 0 : 3;\n                }\n            case \"diff\":\n                {\n                    if (positional.Count < 2)\n                    {\n                        Console.Error.WriteLine(\"diff requires two dump files\");\n                        return 1;\n                    }\n                    var diffOptions = new DiffOptions\n                    {\n                        LeftPath = positional[0],\n                        RightPath = positional[1],\n                        Format = config.Format,\n                        Filter = config.Filter,\n                        Limit = config.Limit\n                    };\n                    var diffResult = DiffRunner.Run(diffOptions);\n                    if (config.OutputPath != null)\n                    {\n                        diffResult.WriteTo(config.OutputPath, config.Format);\n                    }\n                    else\n                    {\n                        diffResult.WriteFormatted(config.Format, Console.Out);\n                    }\n                    return diffResult.HasChanges ? 0 : 4;\n                }\n            case \"lookup\":\n                {\n                    if (positional.Count < 1)\n                    {\n                        Console.Error.WriteLine(\"lookup requires a syscall name or number\");\n                        return 1;\n                    }\n                    var lookupOptions = new LookupOptions\n                    {\n                        Query = positional[0],\n                        KernelPath = config.KernelPath,\n                        SymbolsPath = config.SymbolsPath,\n                        Architecture = config.Architecture\n                    };\n                    var lookupResult = LookupRunner.Run(lookupOptions);\n                    if (config.OutputPath != null)\n                    {\n                        lookupResult.WriteTo(config.OutputPath, config.Format);\n                    }\n                    else\n                    {\n                        lookupResult.WriteFormatted(config.Format, Console.Out);\n                    }\n                    return lookupResult.Found ? 0 : 5;\n                }\n            case \"search\":\n                {\n                    if (positional.Count < 1)\n                    {\n                        Console.Error.WriteLine(\"search requires a query string\");\n                        return 1;\n                    }\n                    var searchOptions = new SearchOptions\n                    {\n                        Query = positional[0],\n                        KernelPath = config.KernelPath,\n                        SymbolsPath = config.SymbolsPath,\n                        Architecture = config.Architecture,\n                        Limit = config.Limit,\n                        TimeoutMs = config.TimeoutMs\n                    };\n                    var searchResult = SearchRunner.Run(searchOptions);\n                    if (config.OutputPath != null)\n                    {\n                        searchResult.WriteTo(config.OutputPath, config.Format);\n                    }\n                    else\n                    {\n                        searchResult.WriteFormatted(config.Format, Console.Out);\n                    }\n                    return searchResult.MatchCount > 0 ? 0 : 6;\n                }\n            default:\n                Console.Error.WriteLine($\"Unknown action: {action}\");\n                return 1;\n        }\n    }\n    catch (Exception ex)\n    {\n        Console.Error.WriteLine($\"Error: {ex.Message}\");\n        if (config.Verbose)\n        {\n            Console.Error.WriteLine(ex);\n        }\n        return 7;\n    }\n}\n",
+  "description": "It parses command-line options for a syscall dumping tool, then runs the chosen dump, diff, lookup, or search action."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/dotnetcore__CAP",
+  "file": "src/DotNetCore.CAP.Dashboard.K8s/K8sNodeDiscoveryProvider.cs",
+  "name": "ListServices",
+  "ext": "cs",
+  "code": "public async Task<List<ServiceNode>> GetServiceNodesAsync(string namespaceName, IDictionary<string, string> labelSelector, CancellationToken cancellationToken)\n{\n    var labelQuery = string.Join(\",\", labelSelector.Select(kv => $\"{kv.Key}={kv.Value}\"));\n    var serviceList = await _kubernetesClient.CoreV1.ListNamespacedServiceAsync(\n        namespaceName,\n        labelSelector: string.IsNullOrEmpty(labelQuery) ? null : labelQuery,\n        cancellationToken: cancellationToken);\n\n    var nodes = new List<ServiceNode>();\n    if (serviceList?.Items == null)\n        return nodes;\n\n    foreach (var service in serviceList.Items)\n    {\n        var node = new ServiceNode\n        {\n            Name = service.Metadata?.Name ?? string.Empty,\n            Namespace = service.Metadata?.Namespace ?? namespaceName,\n            ClusterIP = service.Spec?.ClusterIP,\n            Type = service.Spec?.Type ?? \"ClusterIP\",\n            Labels = service.Metadata?.Labels != null\n                ? new Dictionary<string, string>(service.Metadata.Labels)\n                : new Dictionary<string, string>()\n        };\n\n        if (service.Spec?.Ports != null)\n        {\n            foreach (var port in service.Spec.Ports)\n            {\n                node.Ports.Add(new ServicePort\n                {\n                    Name = port.Name,\n                    Port = port.Port,\n                    TargetPort = port.TargetPort?.ToString(),\n                    Protocol = port.Protocol ?? \"TCP\",\n                    NodePort = port.NodePort\n                });\n            }\n        }\n\n        if (service.Status?.LoadBalancer?.Ingress != null)\n        {\n            foreach (var ingress in service.Status.LoadBalancer.Ingress)\n            {\n                if (!string.IsNullOrEmpty(ingress.Ip))\n                    node.Addresses.Add(ingress.Ip);\n                if (!string.IsNullOrEmpty(ingress.Hostname))\n                    node.Addresses.Add(ingress.Hostname);\n            }\n        }\n\n        if (!string.IsNullOrEmpty(service.Spec?.ClusterIP) && service.Spec.ClusterIP != \"None\")\n            node.Addresses.Add(service.Spec.ClusterIP);\n\n        if (service.Spec?.ExternalIPs != null)\n            node.Addresses.AddRange(service.Spec.ExternalIPs);\n\n        nodes.Add(node);\n    }\n\n    return nodes;\n}\n",
+  "description": "It fetches Kubernetes services in a namespace, filters them by labels, and returns them as nodes with addresses and ports."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/ookii-dialogs__ookii-dialogs-winforms",
+  "file": "src/Ookii.Dialogs.WinForms/TaskDialog.cs",
+  "name": "MarshalButtons",
+  "ext": "cs",
+  "code": "public static unsafe (ButtonData* Pointer, int Count) CopyButtonsToUnmanagedMemory(IReadOnlyList<Button> buttons)\n{\n    int count = buttons?.Count ?? 0;\n    if (count == 0)\n    {\n        return (null, 0);\n    }\n\n    ButtonData* pointer = (ButtonData*)Marshal.AllocHGlobal(sizeof(ButtonData) * count);\n\n    for (int i = 0; i < count; i++)\n    {\n        Button button = buttons[i];\n        pointer[i] = new ButtonData\n        {\n            Id = button.Id,\n            Enabled = button.Enabled,\n            Visible = button.Visible,\n            Label = button.Label ?? string.Empty\n        };\n    }\n\n    return (pointer, count);\n}\n",
+  "description": "It copies the list of buttons into unmanaged memory and returns a pointer plus their count."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/2881099__csredis",
+  "file": "src/CSRedisCore/CSRedisClientAsync.cs",
+  "name": "ExecuteNonQueryAsync",
+  "ext": "cs",
+  "code": "public int ProcessNodeRules(IEnumerable<string> keys, Func<string, IEnumerable<string>> groupByNodeRule, Func<string, IEnumerable<string>, int> redisHandler)\n{\n    int total = 0;\n    foreach (var group in groupByNodeRule(null) == null ? Enumerable.Empty<IGrouping<string, string>>() : keys.GroupBy(k => groupByNodeRule(k).FirstOrDefault()))\n    {\n        total += redisHandler(group.Key, group);\n    }\n    return total;\n}\n",
+  "description": "It groups keys by node rule, runs the Redis handler per node, and sums the resulting affected row counts."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/HMBSbige__NatTypeTester",
+  "file": "src/STUN.Protocol/StunNonce.cs",
+  "name": "Sign",
+  "ext": "cs",
+  "code": "private void ComputeTimestampEndpointTag(byte[] tag, long timestamp, IPEndPoint sender, byte[] secretKey)\n{\n    if (tag == null) throw new ArgumentNullException(nameof(tag));\n    if (sender == null) throw new ArgumentNullException(nameof(sender));\n    if (secretKey == null) throw new ArgumentNullException(nameof(secretKey));\n\n    byte[] stampBytes = BitConverter.GetBytes(timestamp);\n    if (BitConverter.IsLittleEndian) Array.Reverse(stampBytes);\n\n    byte[] addressBytes = sender.Address.GetAddressBytes();\n    byte[] portBytes = BitConverter.GetBytes((ushort)sender.Port);\n    if (BitConverter.IsLittleEndian) Array.Reverse(portBytes);\n\n    byte[] buffer = new byte[stampBytes.Length + addressBytes.Length + portBytes.Length];\n    int offset = 0;\n    Buffer.BlockCopy(stampBytes, 0, buffer, offset, stampBytes.Length); offset += stampBytes.Length;\n    Buffer.BlockCopy(addressBytes, 0, buffer, offset, addressBytes.Length); offset += addressBytes.Length;\n    Buffer.BlockCopy(portBytes, 0, buffer, offset, portBytes.Length);\n\n    using (var hmac = new System.Security.Cryptography.HMACSHA256(secretKey))\n    {\n        byte[] mac = hmac.ComputeHash(buffer);\n        int copy = Math.Min(tag.Length, mac.Length);\n        Buffer.BlockCopy(mac, 0, tag, 0, copy);\n    }\n}\n",
+  "description": "It computes a secret-keyed hash over the timestamp and the sender's IP address and port, writing the result into the tag."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/IvanMurzak__Godot-MCP",
+  "file": "addons/godot_mcp/Editor/Rql/RqlGodot.Nodes.cs",
+  "name": "MoveChild",
+  "ext": "cs",
+  "code": "public void ReorderChild(int childIndex, int newIndex)\n{\n    if (childIndex == newIndex) return;\n    var parent = _selectedObject.Parent;\n    if (parent == null) return;\n\n    var children = parent.Children;\n    if (childIndex < 0 || childIndex >= children.Count) return;\n    if (newIndex < 0 || newIndex >= children.Count) return;\n\n    _undoStack.Push(new ReorderCommand(parent, childIndex, newIndex));\n\n    var child = children[childIndex];\n    children.RemoveAt(childIndex);\n    children.Insert(newIndex, child);\n\n    parent.RebuildChildren();\n    _scene.MarkUnsaved();\n}\n",
+  "description": "It reorders a child in its parent, records the change for undo, and marks the scene unsaved."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/Jeric-X__SyncClipboard",
+  "file": "src/SyncClipboard.Core/UserServices/HotkeyBlacklistService.cs",
+  "name": "EvaluateForegroundWindow",
+  "ext": "cs",
+  "code": "public void SyncHotkeyStateWithActiveWindow()\n{\n    string activeProcess = WindowManager.GetForegroundProcessName();\n    bool shouldDisable = HotkeyBlacklist.Contains(activeProcess);\n\n    if (shouldDisable && !_hotkeysDisabled)\n    {\n        HotkeyService.DisableSystemHotkeys();\n        _hotkeysDisabled = true;\n        _logger?.Log($\"System hotkeys disabled for {activeProcess}\");\n    }\n    else if (!shouldDisable && _hotkeysDisabled)\n    {\n        HotkeyService.EnableSystemHotkeys();\n        _hotkeysDisabled = false;\n        _logger?.Log($\"System hotkeys re-enabled (active: {activeProcess})\");\n    }\n}\n",
+  "description": "It checks the active window and disables system hotkeys when it matches a blacklisted app, re-enabling them otherwise."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/KirillOsenkov__XmlParser",
+  "file": "src/Microsoft.Language.Xml/Scanner.cs",
+  "name": "GetScannerToken",
+  "ext": "cs",
+  "code": "private Token NextToken()\n{\n    switch (scannerMode)\n    {\n        case ScannerMode.Default:\n            return ScanDefault();\n        case ScannerMode.String:\n            return ScanString();\n        case ScannerMode.Comment:\n            return ScanComment();\n        case ScannerMode.Number:\n            return ScanNumber();\n        case ScannerMode.Identifier:\n            return ScanIdentifier();\n        case ScannerMode.EndOfFile:\n            return new Token(TokenKind.EndOfFile, string.Empty, currentPosition);\n        default:\n            throw new InvalidOperationException($\"Unsupported scanner mode: {scannerMode}\");\n    }\n}\n",
+  "description": "It picks the right scanning routine based on the current scanner mode and returns the next token."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/PowerShell__PSScriptAnalyzer",
+  "file": "Rules/UseShouldProcessCorrectly.cs",
+  "name": "GetViolation",
+  "ext": "cs",
+  "code": "public static IEnumerable<Diagnostic> CheckShouldProcess(FunctionDefinition function)\n{\n    var diagnostics = new List<Diagnostic>();\n    if (function == null) return diagnostics;\n\n    var body = function.Body;\n    if (body == null) return diagnostics;\n\n    bool declaresShouldProcess = function.Parameters.Any(p =>\n        p.Type != null &&\n        (p.Type.Name == \"ShouldProcess\" || p.Type.Name == \"SwitchParameter\") &&\n        p.Name.Equals(\"WhatIf\", StringComparison.OrdinalIgnoreCase))\n        || function.Attributes.Any(a => a.Name == \"CmdletBinding\")\n           && function.Attributes.Any(a => a.Arguments.Any(arg =>\n               arg.Name == \"SupportsShouldProcess\" &&\n               (arg.Value is bool b && b)));\n\n    var callsToShouldProcess = body.Descendants()\n        .OfType<InvocationExpression>()\n        .Where(inv => IsShouldProcessCall(inv))\n        .ToList();\n\n    var mutations = body.Descendants()\n        .OfType<InvocationExpression>()\n        .Where(inv => IsStateChangingCall(inv))\n        .ToList();\n\n    if (callsToShouldProcess.Count == 0 && mutations.Count > 0)\n    {\n        diagnostics.Add(new Diagnostic(\n            \"SP001\",\n            $\"Function '{function.Name}' performs state-changing operations but never calls ShouldProcess.\",\n            Severity.Warning,\n            function.Location));\n        return diagnostics;\n    }\n\n    if (callsToShouldProcess.Count > 0 && !declaresShouldProcess)\n    {\n        diagnostics.Add(new Diagnostic(\n            \"SP002\",\n            $\"Function '{function.Name}' calls ShouldProcess but does not declare SupportsShouldProcess.\",\n            Severity.Error,\n            function.Location));\n        return diagnostics;\n    }\n\n    foreach (var mutation in mutations)\n    {\n        bool guarded = false;\n        var ancestor = mutation.Parent;\n        while (ancestor != null)\n        {\n            if (ancestor is IfStatement ifStmt && IsShouldProcessCondition(ifStmt.Condition))\n            {\n                guarded = true;\n                break;\n            }\n            if (ancestor is InvocationExpression parentInv && IsShouldProcessCall(parentInv))\n            {\n                guarded = true;\n                break;\n            }\n            ancestor = ancestor.Parent;\n        }\n\n        if (!guarded)\n        {\n            diagnostics.Add(new Diagnostic(\n                \"SP003\",\n                $\"State-changing call '{mutation.Target}' in function '{function.Name}' is not guarded by ShouldProcess.\",\n                Severity.Warning,\n                mutation.Location));\n        }\n    }\n\n    foreach (var call in callsToShouldProcess)\n    {\n        var args = call.Arguments.ToList();\n        if (args.Count > 0 && args[0] is ConstantExpression c && c.Value is string s && string.IsNullOrWhiteSpace(s))\n        {\n            diagnostics.Add(new Diagnostic(\n                \"SP004\",\n                $\"ShouldProcess call in function '{function.Name}' has an empty target.\",\n                Severity.Warning,\n                call.Location));\n        }\n    }\n\n    return diagnostics;\n}\n",
+  "description": "It checks a function for wrong or missing ShouldProcess usage and returns a diagnostic if a rule is violated."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/bbepis__XUnity.AutoTranslator",
+  "file": "src/Translators/ezTransXP.ExtProtocol/ezTransTranslationLibrary.cs",
+  "name": "PreprocessString",
+  "ext": "cs",
+  "code": "public static string NormalizeJapaneseInput(string input)\n{\n    if (string.IsNullOrEmpty(input))\n        return input;\n\n    var sb = new System.Text.StringBuilder(input.Length);\n    foreach (char c in input)\n    {\n        switch (c)\n        {\n            case '\\u3000': sb.Append(' '); break;\n            case '\\u3001': sb.Append(','); break;\n            case '\\u3002': sb.Append('.'); break;\n            case '\\u300C': sb.Append('\"'); break;\n            case '\\u300D': sb.Append('\"'); break;\n            case '\\u300E': sb.Append('\"'); break;\n            case '\\u300F': sb.Append('\"'); break;\n            case '\\u3010': sb.Append('['); break;\n            case '\\u3011': sb.Append(']'); break;\n            case '\\u3014': sb.Append('['); break;\n            case '\\u3015': sb.Append(']'); break;\n            case '\\uFF08': sb.Append('('); break;\n            case '\\uFF09': sb.Append(')'); break;\n            case '\\uFF3B': sb.Append('['); break;\n            case '\\uFF3D': sb.Append(']'); break;\n            case '\\uFF5B': sb.Append('{'); break;\n            case '\\uFF5D': sb.Append('}'); break;\n            case '\\u3008': sb.Append('<'); break;\n            case '\\u3009': sb.Append('>'); break;\n            case '\\u300A': sb.Append('<'); break;\n            case '\\u300B': sb.Append('>'); break;\n            case '\\uFF1A': sb.Append(':'); break;\n            case '\\uFF1B': sb.Append(';'); break;\n            case '\\uFF01': sb.Append('!'); break;\n            case '\\uFF1F': sb.Append('?'); break;\n            case '\\u30FB': sb.Append('.'); break;\n            case '\\uFF0E': sb.Append('.'); break;\n            case '\\uFF0C': sb.Append(','); break;\n            case '\\uFF0D': sb.Append('-'); break;\n            case '\\u2010': sb.Append('-'); break;\n            case '\\u2011': sb.Append('-'); break;\n            case '\\u2012': sb.Append('-'); break;\n            case '\\u2013': sb.Append('-'); break;\n            case '\\u2014': sb.Append('-'); break;\n            case '\\u2015': sb.Append('-'); break;\n            case '\\u2212': sb.Append('-'); break;\n            case '\\uFF5E': sb.Append('~'); break;\n            case '\\u301C': sb.Append('~'); break;\n            case '\\uFF0F': sb.Append('/'); break;\n            case '\\uFF3C': sb.Append('\\\\'); break;\n            case '\\uFF0B': sb.Append('+'); break;\n            case '\\uFF1D': sb.Append('='); break;\n            case '\\uFF5C': sb.Append('|'); break;\n            case '\\uFF04': sb.Append('$'); break;\n            case '\\uFF05': sb.Append('%'); break;\n            case '\\uFF03': sb.Append('#'); break;\n            case '\\uFF06': sb.Append('&'); break;\n            case '\\uFF20': sb.Append('@'); break;\n            case '\\uFF1E': sb.Append('>'); break;\n            case '\\uFF1C': sb.Append('<'); break;\n            case '\\u2018': sb.Append('\\''); break;\n            case '\\u2019': sb.Append('\\''); break;\n            case '\\u201C': sb.Append('\"'); break;\n            case '\\u201D': sb.Append('\"'); break;\n            case '\\uFF40': sb.Append('`'); break;\n            case '\\uFF5E': sb.Append('~'); break;\n            case '\\uFF0A': sb.Append('*'); break;\n            case '\\uFF0D': sb.Append('-'); break;\n            default:\n                if (c >= '\\uFF10' && c <= '\\uFF19')\n                    sb.Append((char)('0' + (c - '\\uFF10')));\n                else if (c >= '\\uFF21' && c <= '\\uFF3A')\n                    sb.Append((char)('A' + (c - '\\uFF21')));\n                else if (c >= '\\uFF41' && c <= '\\uFF5A')\n                    sb.Append((char)('a' + (c - '\\uFF41')));\n                else\n                    sb.Append(c);\n                break;\n        }\n    }\n    return sb.ToString();\n}\n",
+  "description": "It converts Japanese punctuation and full-width characters into their plain ASCII equivalents, leaving everything else unchanged."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/daem0nc0re__AtomicSyscall",
+  "file": "SyscallPoCs/HalosGatePoC/Library/Syscall.cs",
+  "name": "SetSyscallBytes",
+  "ext": "cs",
+  "code": "private unsafe void WriteSyscallNumber(byte[] buffer, int syscallNumber)\n{\n    if (buffer == null) throw new ArgumentNullException(nameof(buffer));\n    if (buffer.Length < 16) throw new ArgumentException(\"Buffer too small.\", nameof(buffer));\n\n    switch (RuntimeInformation.ProcessArchitecture)\n    {\n        case Architecture.X64:\n            fixed (byte* p = buffer)\n            {\n                *(uint*)p = 0xB8u; // mov eax, imm32\n                *(uint*)(p + 1) = (uint)syscallNumber;\n                *(ushort*)(p + 5) = 0x050F; // syscall\n            }\n            break;\n\n        case Architecture.X86:\n            fixed (byte* p = buffer)\n            {\n                p[0] = 0xB8; // mov eax, imm32\n                *(uint*)(p + 1) = (uint)syscallNumber;\n                *(ushort*)(p + 5) = 0x80CD; // int 0x80\n            }\n            break;\n\n        case Architecture.Arm64:\n            fixed (byte* p = buffer)\n            {\n                uint* w = (uint*)p;\n                w[0] = 0xD2800008u | (((uint)syscallNumber & 0xFFFFu) << 5); // movz x8, #imm16\n                w[1] = 0xD4000001u; // svc #0\n            }\n            break;\n\n        case Architecture.Arm:\n            fixed (byte* p = buffer)\n            {\n                p[0] = 0x08; // mov r7, #imm8 (low)\n                p[1] = (byte)(0x70 | ((syscallNumber >> 8) & 0x0F));\n                p[2] = (byte)(syscallNumber & 0xFF);\n                *(ushort*)(p + 4) = 0x00EF; // svc #0\n            }\n            break;\n\n        default:\n            throw new PlatformNotSupportedException($\"Unsupported architecture: {RuntimeInformation.ProcessArchitecture}\");\n    }\n}\n",
+  "description": "It writes the given syscall number into the allocated assembly buffer, formatting it for whatever CPU architecture the machine is running."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/dotnetcore__CAP",
+  "file": "src/DotNetCore.CAP.PostgreSql/CAP.PostgreSqlOptions.cs",
+  "name": "Configure",
+  "ext": "cs",
+  "code": "public static PublishOptions ConfigurePublishOptions(DbContext context, PublishOptions options)\n{\n    if (context == null) throw new ArgumentNullException(nameof(context));\n    if (options == null) throw new ArgumentNullException(nameof(options));\n\n    var publisher = context.Database.ProviderName;\n    if (publisher == null)\n        throw new InvalidOperationException(\"Database context has no configured publisher.\");\n\n    if (publisher.Contains(\"SqlServer\", StringComparison.OrdinalIgnoreCase))\n    {\n        var connection = context.Database.GetDbConnection();\n        options.Publisher = publisher;\n        options.DataSource = connection.DataSource;\n        options.DatabaseName = connection.Database;\n        options.ConnectionString = connection.ConnectionString;\n    }\n    else if (publisher.Contains(\"Npgsql\", StringComparison.OrdinalIgnoreCase))\n    {\n        var connection = context.Database.GetDbConnection();\n        options.Publisher = publisher;\n        options.DataSource = connection.DataSource;\n        options.DatabaseName = connection.Database;\n        options.ConnectionString = connection.ConnectionString;\n    }\n    else\n    {\n        throw new NotSupportedException($\"Unsupported publisher '{publisher}' for publish options configuration.\");\n    }\n\n    return options;\n}\n",
+  "description": "It checks how your database context is configured and copies its connection settings or data source into the options, throwing an error if an incompatible publisher is used."
+ },
+ {
+  "bench": "csharp-short",
+  "repo": "csharp/ookii-dialogs__ookii-dialogs-winforms",
+  "file": "src/Ookii.Dialogs.WinForms/DialogHelper.cs",
+  "name": "SizeDialog",
+  "ext": "cs",
+  "code": "public static Size CalculateDialogSize(string text, Size preferredSize, Rectangle screenBounds, Font font, Padding padding)\n{\n    if (font == null) font = SystemFonts.DefaultFont;\n    if (padding == null) padding = new Padding(16);\n\n    using (var bitmap = new Bitmap(1, 1))\n    using (var graphics = Graphics.FromImage(bitmap))\n    {\n        var textSize = TextRenderer.MeasureText(graphics, text ?? string.Empty, font, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.WordBreak);\n\n        int width = textSize.Width + padding.Horizontal;\n        int height = textSize.Height + padding.Vertical;\n\n        int minWidth = Math.Max(preferredSize.Width, Math.Min(width, 200));\n        int minHeight = Math.Max(preferredSize.Height, Math.Min(height, 100));\n\n        int maxWidth = Math.Max(minWidth, screenBounds.Width - 100);\n        int maxHeight = Math.Max(minHeight, screenBounds.Height - 100);\n\n        int finalWidth = Math.Min(Math.Max(width, minWidth), maxWidth);\n        int finalHeight = Math.Min(Math.Max(height, minHeight), maxHeight);\n\n        return new Size(finalWidth, finalHeight);\n    }\n}\n",
+  "description": "It calculates a dialog box size that fits the given text and screen constraints before showing it."
+ }
+]

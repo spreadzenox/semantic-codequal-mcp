@@ -1,0 +1,34 @@
+[package]
+name = "sci-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "What sci answers: its tools, the same from a terminal and over MCP"
+
+[dependencies]
+sci-engine = { workspace = true }
+sci-run.workspace = true
+sci-dup.workspace = true
+sci-find.workspace = true
+sci-fix = { workspace = true }
+sci-libs = { workspace = true }
+sci-langs.workspace = true
+sci-mcp = { workspace = true }
+sci-slow.workspace = true
+sci-uast.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[features]
+default = ["all-languages"]
+all-languages = ["sci-engine/all-languages", "sci-fix/all-languages", "sci-libs/all-languages"]
+python = ["sci-engine/python", "sci-fix/python", "sci-libs/python"]
+
+[[bin]]
+name = "sci"
+path = "src/main.rs"

@@ -1,0 +1,136 @@
+{
+ "python": [
+  {
+   "repo": "rentruewang/bocoel",
+   "commit": "d53fa25db2887c630d6b82e488446b2a240b6aa0",
+   "license": "BSD-3-Clause",
+   "lines": 7372
+  },
+  {
+   "repo": "batiste/django-page-cms",
+   "commit": "bc4cbe6c187d2d4573289c5695ce8dec0556994d",
+   "license": "BSD-3-Clause",
+   "lines": 5716
+  }
+ ],
+ "typescript": [
+  {
+   "repo": "nivandres/intl-t",
+   "commit": "c437bac1eb6fc59ea78f326fabb4abbb41ffcd0c",
+   "license": "MIT",
+   "lines": 4336
+  },
+  {
+   "repo": "Bluefissure/pal-conf",
+   "commit": "a0f75513a99684922b0ad58692304f8ddfcc06d3",
+   "license": "MIT",
+   "lines": 10905
+  }
+ ],
+ "javascript": [
+  {
+   "repo": "svgdotjs/svgdom",
+   "commit": "026175da2970a83a9189d7693c5cbbae5ce8d0b5",
+   "license": "MIT",
+   "lines": 6179
+  }
+ ],
+ "go": [
+  {
+   "repo": "samber/hot",
+   "commit": "0058f60945388b0be08e63fbc5660f8675d33bbf",
+   "license": "MIT",
+   "lines": 9039
+  },
+  {
+   "repo": "drone/drone-go",
+   "commit": "f9e4fe31c2af2461f73672d33c6fb0316b0b17a1",
+   "license": "Apache-2.0",
+   "lines": 3374
+  }
+ ],
+ "rust": [
+  {
+   "repo": "adriangb/pgpq",
+   "commit": "e247457fad8b6ea089bc783e4ca752e246aaedc4",
+   "license": "MIT",
+   "lines": 7115
+  },
+  {
+   "repo": "kairyou/jenkins-cli",
+   "commit": "7690d690c22b87edc8f8cfec05314c0dc55af777",
+   "license": "MIT",
+   "lines": 7372
+  }
+ ],
+ "c": [
+  {
+   "repo": "NabuCasa/silabs-firmware-builder",
+   "commit": "dc4bdba54a8ed1bdcb255e0e19dd7577a12317c7",
+   "license": "Apache-2.0",
+   "lines": 6749
+  },
+  {
+   "repo": "tair-opensource/TairHash",
+   "commit": "9d38e6347f6624e58c72f1b1a9e33439f216156e",
+   "license": "Apache-2.0",
+   "lines": 10229
+  }
+ ],
+ "cpp": [
+  {
+   "repo": "ml-explore/mlx-c",
+   "commit": "3a6834635226a4c3d72135ade8a5cbc8fd2cfd76",
+   "license": "MIT",
+   "lines": 4468
+  },
+  {
+   "repo": "faaxm/spix",
+   "commit": "57cf7105e1250b999104d6439df7f449ba1afe93",
+   "license": "MIT",
+   "lines": 7384
+  }
+ ],
+ "csharp": [
+  {
+   "repo": "Loopayeh/pkg-sender",
+   "commit": "babd0ee2aa1b3b91ae2a35685894cae31c4d337b",
+   "license": "MIT",
+   "lines": 10837
+  },
+  {
+   "repo": "container-desktop/container-desktop",
+   "commit": "9737c3afd682645059c6c2f73d6d4dc0721e9b87",
+   "license": "MIT",
+   "lines": 7821
+  }
+ ],
+ "ruby": [
+  {
+   "repo": "nats-io/nats-pure.rb",
+   "commit": "9fc211bfe00d66d12aa662f4e81568937eb7b257",
+   "license": "Apache-2.0",
+   "lines": 8214
+  },
+  {
+   "repo": "chef/supermarket",
+   "commit": "9a87758bd75d3695c6773bbbcd4ad266a345843c",
+   "license": "Apache-2.0",
+   "lines": 10205
+  }
+ ],
+ "php": [
+  {
+   "repo": "AfipSDK/afip.php",
+   "commit": "2ad4e6b14f1c90706457cfb4b4255772cb1c1acd",
+   "license": "MIT",
+   "lines": 9466
+  },
+  {
+   "repo": "travisghansen/kubernetes-pfsense-controller",
+   "commit": "dd14a7879aa31c78ab14a7f71703ee11cdee3ab6",
+   "license": "Apache-2.0",
+   "lines": 3344
+  }
+ ]
+}

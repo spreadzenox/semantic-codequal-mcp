@@ -1,0 +1,10 @@
+class ActiveSupport::TestCase
+  extend Shoulda::Matchers::Independent
+  include Shoulda::Matchers::Independent
+  extend Shoulda::Matchers::ActiveModel
+  include Shoulda::Matchers::ActiveModel
+  extend Shoulda::Matchers::ActiveRecord
+  include Shoulda::Matchers::ActiveRecord
+  extend Shoulda::Matchers::ActionController
+  include Shoulda::Matchers::ActionController
+end

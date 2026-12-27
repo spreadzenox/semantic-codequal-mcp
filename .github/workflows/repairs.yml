@@ -1,0 +1,84 @@
+# Do the corrections of `sci fix` pass the tests of real repositories? Only on
+# demand: a commit of ci/repair whose message says [measure].
+name: repairs
+
+on:
+  push:
+    branches: [ci/repair]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repairs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, '[measure]')
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    outputs:
+      wave: ${{ steps.wave.outputs.wave }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Which repositories, and at most how many corrections of each (0: only its own tests).
+      - id: wave
+        run: |
+          echo "wave=$(python3 -c 'import json; print(json.dumps([{"repo": r, "most": m} for r, m in json.load(open("bench/v4/repair/wave.json")).items()]))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: check-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: check-${{ hashFiles('Cargo.lock') }}-
+      - run: |
+          find crates packs -type f -exec touch {} +
+          cargo build --locked --profile bench-fast -p sci-fix --example fix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fix
+          path: target/bench-fast/examples/fix
+          retention-days: 3
+
+  measure:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include: ${{ fromJSON(needs.build.outputs.wave) }}
+    env:
+      REPAIR_ENV: /home/runner/env
+      MOST: ${{ matrix.most }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: fix
+          path: /home/runner/bin
+      # The tests of the repository run in a container without network (measure.py).
+      - run: |
+          chmod +x /home/runner/bin/fix
+          timeout 1320 python3 bench/v4/repair/setup.py ${{ matrix.repo }} /home/runner/bin/fix
+      - if: always()
+        run: |
+          cd $REPAIR_ENV; mkdir -p /home/runner/out/logs
+          python3 $GITHUB_WORKSPACE/bench/v4/repair/measure.py again ${{ matrix.repo }} | tee /home/runner/out/${{ matrix.repo }}.txt || true
+          cp res/${{ matrix.repo }}.json /home/runner/out/ || true
+          cp res/${{ matrix.repo }}/results /home/runner/out/ || true
+          for f in res/${{ matrix.repo }}/*.log; do tail -c 20000 "$f" > "/home/runner/out/logs/$(basename "$f")" || true; done
+          cp -r fix/${{ matrix.repo }}/each /home/runner/out/each || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.repo }}
+          path: /home/runner/out
+          retention-days: 3

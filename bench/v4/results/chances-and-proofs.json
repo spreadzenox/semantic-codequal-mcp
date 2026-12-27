@@ -1,0 +1,1099 @@
+{
+ "about": "Commit aa5a956, the same 100 sealed repositories (99 for `check`: one history cannot be fetched). No pair of an earlier sheet, verdict and chance hidden from the reader, an AI model, who answered before any vote. Rules, and what was added to them after the draw and after the first votes, in PROTOCOL.md, \"Second reading, after the reader of both functions\". The share is that of `reuse` in the question of `jury.py --ask reuse`; ranges redraw repositories.",
+ "announced": {
+  "check, alerts in all": 1991,
+  "check": {
+   "0.4-0.5": {
+    "announced in all": 704,
+    "voted on": 70,
+    "repositories": 43,
+    "mean announced": 0.447,
+    "DeepSeek V4.1 Flash": 0.43,
+    "MiniMax M3.1 Flash": 0.49,
+    "average of the two votes": 0.46,
+    "average, 95 % range": [
+     0.37,
+     0.55
+    ],
+    "both models": 0.37,
+    "verdict": "inside the range",
+    "read": {
+     "pairs": 30,
+     "mean announced": 0.452,
+     "reader": {
+      "reuse": 4,
+      "apart": 26,
+      "no": 0
+     },
+     "reader, 95 % range": [
+      0.03,
+      0.29
+     ],
+     "average of the two votes": 0.47
+    }
+   },
+   "0.5-0.7": {
+    "announced in all": 1272,
+    "voted on": 70,
+    "repositories": 40,
+    "mean announced": 0.565,
+    "DeepSeek V4.1 Flash": 0.59,
+    "MiniMax M3.1 Flash": 0.49,
+    "average of the two votes": 0.54,
+    "average, 95 % range": [
+     0.43,
+     0.65
+    ],
+    "both models": 0.44,
+    "verdict": "inside the range",
+    "read": {
+     "pairs": 30,
+     "mean announced": 0.574,
+     "reader": {
+      "reuse": 6,
+      "apart": 23,
+      "no": 1
+     },
+     "reader, 95 % range": [
+      0.07,
+      0.36
+     ],
+     "average of the two votes": 0.55
+    }
+   },
+   "0.7 or more": {
+    "announced in all": 15,
+    "voted on": 0,
+    "note": "all 15 were read before; see \"every pair at 0.7 or more\""
+   }
+  },
+  "find": {
+   "0.25-0.4": {
+    "announced in all": 189,
+    "voted on": 70,
+    "repositories": 42,
+    "mean announced": 0.314,
+    "DeepSeek V4.1 Flash": 0.31,
+    "MiniMax M3.1 Flash": 0.39,
+    "average of the two votes": 0.35,
+    "average, 95 % range": [
+     0.26,
+     0.45
+    ],
+    "both models": 0.23,
+    "verdict": "inside the range",
+    "read": {
+     "pairs": 30,
+     "mean announced": 0.321,
+     "reader": {
+      "reuse": 3,
+      "apart": 26,
+      "no": 1
+     },
+     "reader, 95 % range": [
+      0.0,
+      0.21
+     ],
+     "average of the two votes": 0.37
+    }
+   },
+   "0.4-0.5": {
+    "announced in all": 128,
+    "voted on": 32,
+    "repositories": 22,
+    "mean announced": 0.439,
+    "DeepSeek V4.1 Flash": 0.47,
+    "MiniMax M3.1 Flash": 0.47,
+    "average of the two votes": 0.47,
+    "average, 95 % range": [
+     0.28,
+     0.63
+    ],
+    "both models": 0.34,
+    "verdict": "inside the range",
+    "read": {
+     "pairs": 30,
+     "mean announced": 0.44,
+     "reader": {
+      "reuse": 7,
+      "apart": 17,
+      "no": 6
+     },
+     "reader, 95 % range": [
+      0.06,
+      0.4
+     ],
+     "average of the two votes": 0.48
+    }
+   },
+   "0.5-0.7": {
+    "announced in all": 143,
+    "voted on": 37,
+    "repositories": 18,
+    "mean announced": 0.612,
+    "DeepSeek V4.1 Flash": 0.57,
+    "MiniMax M3.1 Flash": 0.7,
+    "average of the two votes": 0.64,
+    "average, 95 % range": [
+     0.48,
+     0.87
+    ],
+    "both models": 0.51,
+    "verdict": "inside the range",
+    "read": {
+     "pairs": 30,
+     "mean announced": 0.608,
+     "reader": {
+      "reuse": 12,
+      "apart": 18,
+      "no": 0
+     },
+     "reader, 95 % range": [
+      0.11,
+      0.69
+     ],
+     "average of the two votes": 0.62
+    }
+   },
+   "0.7 or more": {
+    "announced in all": 40,
+    "voted on": 7,
+    "repositories": 4,
+    "mean announced": 0.754,
+    "DeepSeek V4.1 Flash": 0.57,
+    "MiniMax M3.1 Flash": 0.57,
+    "average of the two votes": 0.57,
+    "average, 95 % range": [
+     0.0,
+     1.0
+    ],
+    "both models": 0.57,
+    "verdict": "not judged: fewer than 20 pairs",
+    "read": {
+     "pairs": 7,
+     "mean announced": 0.754,
+     "reader": {
+      "reuse": 4,
+      "apart": 3,
+      "no": 0
+     },
+     "reader, 95 % range": [
+      0.0,
+      1.0
+     ],
+     "average of the two votes": 0.57
+    }
+   }
+  },
+  "find, whether `check` tells the pair or not, votes only": {
+   "0.25-0.4": {
+    "voted on": 70,
+    "repositories": 40,
+    "mean announced": 0.319,
+    "DeepSeek V4.1 Flash": 0.33,
+    "MiniMax M3.1 Flash": 0.36,
+    "average of the two votes": 0.34,
+    "average, 95 % range": [
+     0.25,
+     0.44
+    ],
+    "both models": 0.24,
+    "verdict": "inside the range"
+   },
+   "0.4-0.5": {
+    "voted on": 70,
+    "repositories": 43,
+    "mean announced": 0.444,
+    "DeepSeek V4.1 Flash": 0.46,
+    "MiniMax M3.1 Flash": 0.37,
+    "average of the two votes": 0.41,
+    "average, 95 % range": [
+     0.3,
+     0.54
+    ],
+    "both models": 0.31,
+    "verdict": "inside the range"
+   },
+   "0.5-0.7": {
+    "voted on": 70,
+    "repositories": 39,
+    "mean announced": 0.589,
+    "DeepSeek V4.1 Flash": 0.66,
+    "MiniMax M3.1 Flash": 0.61,
+    "average of the two votes": 0.64,
+    "average, 95 % range": [
+     0.53,
+     0.74
+    ],
+    "both models": 0.53,
+    "verdict": "inside the range"
+   },
+   "0.7 or more": {
+    "voted on": 32,
+    "repositories": 16,
+    "mean announced": 0.753,
+    "DeepSeek V4.1 Flash": 0.78,
+    "MiniMax M3.1 Flash": 0.62,
+    "average of the two votes": 0.7,
+    "average, 95 % range": [
+     0.5,
+     0.87
+    ],
+    "both models": 0.62,
+    "verdict": "inside the range"
+   }
+  },
+  "every pair at 0.7 or more, read before or not, votes only": {
+   "check": {
+    "voted on": 15,
+    "repositories": 13,
+    "mean announced": 0.71,
+    "DeepSeek V4.1 Flash": 0.73,
+    "MiniMax M3.1 Flash": 0.6,
+    "average of the two votes": 0.67,
+    "average, 95 % range": [
+     0.39,
+     0.88
+    ],
+    "both models": 0.6,
+    "verdict": "not judged: fewer than 20 pairs"
+   },
+   "find": {
+    "voted on": 38,
+    "repositories": 21,
+    "mean announced": 0.751,
+    "DeepSeek V4.1 Flash": 0.82,
+    "MiniMax M3.1 Flash": 0.66,
+    "average of the two votes": 0.74,
+    "average, 95 % range": [
+     0.58,
+     0.88
+    ],
+    "both models": 0.66,
+    "verdict": "inside the range"
+   },
+   "check, 10 steps": {
+    "voted on": 11,
+    "repositories": 8,
+    "mean announced": 0.748,
+    "DeepSeek V4.1 Flash": 0.73,
+    "MiniMax M3.1 Flash": 0.73,
+    "average of the two votes": 0.73,
+    "average, 95 % range": [
+     0.33,
+     0.93
+    ],
+    "both models": 0.73,
+    "verdict": "not judged: fewer than 20 pairs"
+   }
+  },
+  "check against 10 steps, votes only": {
+   "0.4-0.5": {
+    "voted on": 40,
+    "repositories": 26,
+    "mean announced": 0.452,
+    "DeepSeek V4.1 Flash": 0.55,
+    "MiniMax M3.1 Flash": 0.42,
+    "average of the two votes": 0.49,
+    "average, 95 % range": [
+     0.36,
+     0.62
+    ],
+    "both models": 0.35,
+    "verdict": "inside the range"
+   },
+   "0.5-0.7": {
+    "voted on": 40,
+    "repositories": 24,
+    "mean announced": 0.544,
+    "DeepSeek V4.1 Flash": 0.6,
+    "MiniMax M3.1 Flash": 0.58,
+    "average of the two votes": 0.59,
+    "average, 95 % range": [
+     0.44,
+     0.73
+    ],
+    "both models": 0.45,
+    "verdict": "inside the range"
+   },
+   "0.7 or more": {
+    "voted on": 7,
+    "repositories": 5,
+    "mean announced": 0.773,
+    "DeepSeek V4.1 Flash": 0.71,
+    "MiniMax M3.1 Flash": 0.71,
+    "average of the two votes": 0.71,
+    "average, 95 % range": [
+     0.2,
+     1.0
+    ],
+    "both models": 0.71,
+    "verdict": "not judged: fewer than 20 pairs"
+   }
+  },
+  "check against 2, 5 or 10 steps, chance other than that of 160fb1b or told by this version only, votes only": {
+   "alerts told and concerned": {
+    "2 steps": [
+     88,
+     37
+    ],
+    "5 steps": [
+     207,
+     52
+    ],
+    "10 steps": [
+     530,
+     78
+    ]
+   },
+   "0.4-0.5": {
+    "voted on": 25,
+    "repositories": 15,
+    "mean announced": 0.452,
+    "DeepSeek V4.1 Flash": 0.4,
+    "MiniMax M3.1 Flash": 0.32,
+    "average of the two votes": 0.36,
+    "average, 95 % range": [
+     0.21,
+     0.53
+    ],
+    "both models": 0.28,
+    "verdict": "inside the range"
+   },
+   "0.5-0.7": {
+    "voted on": 30,
+    "repositories": 23,
+    "mean announced": 0.559,
+    "DeepSeek V4.1 Flash": 0.57,
+    "MiniMax M3.1 Flash": 0.5,
+    "average of the two votes": 0.53,
+    "average, 95 % range": [
+     0.38,
+     0.69
+    ],
+    "both models": 0.37,
+    "verdict": "inside the range"
+   },
+   "0.7 or more": {
+    "voted on": 3,
+    "repositories": 2,
+    "mean announced": 0.717,
+    "DeepSeek V4.1 Flash": 0.67,
+    "MiniMax M3.1 Flash": 0.67,
+    "average of the two votes": 0.67,
+    "average, 95 % range": [
+     0.5,
+     1.0
+    ],
+    "both models": 0.67,
+    "verdict": "not judged: fewer than 20 pairs"
+   }
+  },
+  "the pairs voted on whose chance differs from that of 160fb1b": {
+   "about": "All the sheets of this reading together; drawn among what this version tells, which favours it a little. Mean squared error against the average of the two votes.",
+   "check": {
+    "pairs": 65,
+    "repositories": 33,
+    "error, this version": 0.15,
+    "error, 160fb1b": 0.174,
+    "difference, 95 % range": [
+     -0.047,
+     -0.003
+    ],
+    "raised": {
+     "pairs": 37,
+     "160fb1b": 0.507,
+     "this version": 0.609,
+     "votes": 0.676
+    },
+    "lowered": {
+     "pairs": 28,
+     "160fb1b": 0.546,
+     "this version": 0.487,
+     "votes": 0.411
+    }
+   },
+   "find": {
+    "pairs": 146,
+    "repositories": 54,
+    "error, this version": 0.173,
+    "error, 160fb1b": 0.232,
+    "difference, 95 % range": [
+     -0.089,
+     -0.033
+    ],
+    "raised": {
+     "pairs": 111,
+     "160fb1b": 0.344,
+     "this version": 0.498,
+     "votes": 0.644
+    },
+    "lowered": {
+     "pairs": 35,
+     "160fb1b": 0.462,
+     "this version": 0.387,
+     "votes": 0.4
+    }
+   }
+  }
+ },
+ "proofs": {
+  "families told from 0.25": {
+   "all": 15856,
+   "same results": 2694,
+   "of which the text differs": 199,
+   "with a parameter": 3197,
+   "same code": 919,
+   "shown different": 5407,
+   "not run": 3639
+  },
+  "families told from 0.5": {
+   "all": 7256,
+   "same results": 1683,
+   "of which the text differs": 112,
+   "with a parameter": 1427,
+   "same code": 416,
+   "shown different": 2027,
+   "not run": 1703
+  },
+  "real duplicates": {
+   "labelled": 69,
+   "told from 0.25": 68,
+   "of which proven": 41,
+   "of which same code": 10,
+   "told from 0.5": 32,
+   "of which proven from 0.5": 20,
+   "of which same code from 0.5": 3
+  },
+  "not real but proven": {
+   "from 0.25": 14,
+   "from 0.5": 8
+  },
+  "not real but same code": {
+   "from 0.25": 2,
+   "from 0.5": 0
+  }
+ },
+ "read blind": {
+  "same results, the text differs": {
+   "never read before": 42,
+   "read": 40,
+   "repositories": 10,
+   "languages": {
+    "rust": 21,
+    "cpp": 8,
+    "go": 4,
+    "csharp": 4,
+    "c": 3
+   },
+   "equal": 29,
+   "equal if what is said to be granted is": 2,
+   "different": 9,
+   "different, 95 % range": [
+    0.0,
+    0.33
+   ],
+   "without a branch": {
+    "read": 22,
+    "different": 8
+   },
+   "with a branch": {
+    "read": 18,
+    "different": 1
+   },
+   "of the different": {
+    "an assertion that a release build keeps against one that it drops, one Rust repository": 7,
+    "the same words, but `Self` is another type with another check, same repository": 1,
+    "a parameter passed by value against by reference, when the result is written over it, C#": 1
+   }
+  },
+  "all pairs said to give the same results whose text differs, every reading together": {
+   "said": 199,
+   "read": 197,
+   "different and nothing granted is said": 13,
+   "of which the assertions": 9
+  },
+  "with a parameter": {
+   "read": 15,
+   "different as they are": 15,
+   "wrong once the parameter is shown": 0
+  },
+  "shown different": {
+   "read": 10,
+   "different": 10
+  }
+ },
+ "recount of the proofs, commit 5a77cfb": {
+  "about": "Commit 5a77cfb, the same 100 repositories and labelled families; no vote, no new sheet. The answers of the earlier readings are matched by repository, files and lines. The corrections were made after these very errors were reported: this checks them, it does not measure other code. Rule and outcome in PROTOCOL.md, \"Recount on the final candidate\".",
+  "proofs": {
+   "families told from 0.25": {
+    "all": 15854,
+    "same results": 2683,
+    "of which the text differs": 191,
+    "with a parameter": 3196,
+    "same code": 920,
+    "shown different": 5411,
+    "not run": 3644
+   },
+   "families told from 0.5": {
+    "all": 7250,
+    "same results": 1674,
+    "of which the text differs": 104,
+    "with a parameter": 1426,
+    "same code": 416,
+    "shown different": 2030,
+    "not run": 1704
+   },
+   "real duplicates": {
+    "labelled": 69,
+    "told from 0.25": 68,
+    "of which proven": 41,
+    "of which same code": 10,
+    "told from 0.5": 32,
+    "of which proven from 0.5": 20,
+    "of which same code from 0.5": 3
+   },
+   "not real but proven": {
+    "from 0.25": 14,
+    "from 0.5": 8
+   },
+   "not real but same code": {
+    "from 0.25": 2,
+    "from 0.5": 0
+   }
+  },
+  "same results, the text differs": {
+   "said": 191,
+   "read": 191,
+   "of which read now, by a reader who knew the verdict": 3,
+   "equal": 176,
+   "of which with a condition": 10,
+   "equal if something is granted": 4,
+   "of which nothing granted is said": 3,
+   "unsure": 2,
+   "different": 9,
+   "of which nothing granted is said: plain errors": 3,
+   "of which with a condition that is the reason of the difference": 3,
+   "of which the evidence is about a callback inside the lines, the condition says only part": 3
+  },
+  "the 13 plain errors of aa5a956": {
+   "an assertion against one that a release build drops": {
+    "pairs": 9,
+    "now shown different, or in a group shown different": 8,
+    "now in no group told": 1
+   },
+   "`Self` of two types": {
+    "pairs": 1,
+    "now said as a condition": 1
+   },
+   "by value against by reference (`in`), the result written over it, C#": {
+    "pairs": 1,
+    "still said": 1
+   },
+   "an array against an object that the caller sees changed, PHP": {
+    "pairs": 1,
+    "still said": 1
+   },
+   "`===` against `==`, PHP": {
+    "pairs": 1,
+    "still said": 1
+   }
+  },
+  "pairs read as equal": {
+   "no longer said so": 0,
+   "with a new condition": 1
+  }
+ },
+ "earlier versions": {
+  "160fb1b": {
+   "about": "Commit 160fb1b, 100 sealed repositories (99 for `check`: one history cannot be fetched). Pairs never read before, verdict and chance hidden from the reader, an AI model, who answered before any vote. Rules written beforehand in PROTOCOL.md, \"Last reading of the chances and of \"same results\"\". The share is that of `reuse` in the question of `jury.py --ask reuse`; ranges redraw repositories.",
+   "announced": {
+    "check, alerts in all": 2019,
+    "check": {
+     "0.4-0.5": {
+      "announced in all": 690,
+      "read": 35,
+      "repositories": 25,
+      "mean announced": 0.448,
+      "reader": {
+       "reuse": 6,
+       "apart": 29,
+       "no": 0
+      },
+      "reader, 95 % range": [
+       0.06,
+       0.32
+      ],
+      "DeepSeek V4.1 Flash": 16,
+      "MiniMax M3.1 Flash": 11,
+      "average of the two votes": 0.386,
+      "average, 95 % range": [
+       0.24,
+       0.55
+      ],
+      "both models": 10,
+      "verdict": "inside the range"
+     },
+     "0.5-0.7": {
+      "announced in all": 1208,
+      "read": 35,
+      "repositories": 25,
+      "mean announced": 0.553,
+      "reader": {
+       "reuse": 12,
+       "apart": 23,
+       "no": 0
+      },
+      "reader, 95 % range": [
+       0.19,
+       0.51
+      ],
+      "DeepSeek V4.1 Flash": 16,
+      "MiniMax M3.1 Flash": 14,
+      "average of the two votes": 0.429,
+      "average, 95 % range": [
+       0.29,
+       0.57
+      ],
+      "both models": 8,
+      "verdict": "inside the range"
+     },
+     "0.7 or more": {
+      "announced in all": 14,
+      "read": 14,
+      "repositories": 13,
+      "mean announced": 0.711,
+      "reader": {
+       "reuse": 7,
+       "apart": 7,
+       "no": 0
+      },
+      "reader, 95 % range": [
+       0.23,
+       0.78
+      ],
+      "DeepSeek V4.1 Flash": 10,
+      "MiniMax M3.1 Flash": 9,
+      "average of the two votes": 0.679,
+      "average, 95 % range": [
+       0.46,
+       0.87
+      ],
+      "both models": 7,
+      "verdict": "not judged: fewer than 20 pairs"
+     }
+    },
+    "find": {
+     "0.25-0.4": {
+      "announced in all": 90,
+      "read": 35,
+      "repositories": 26,
+      "mean announced": 0.295,
+      "reader": {
+       "reuse": 8,
+       "apart": 26,
+       "no": 1
+      },
+      "reader, 95 % range": [
+       0.09,
+       0.4
+      ],
+      "DeepSeek V4.1 Flash": 11,
+      "MiniMax M3.1 Flash": 13,
+      "average of the two votes": 0.343,
+      "average, 95 % range": [
+       0.2,
+       0.5
+      ],
+      "both models": 9,
+      "verdict": "inside the range"
+     },
+     "0.4-0.5": {
+      "announced in all": 21,
+      "read": 21,
+      "repositories": 13,
+      "mean announced": 0.438,
+      "reader": {
+       "reuse": 7,
+       "apart": 14,
+       "no": 0
+      },
+      "reader, 95 % range": [
+       0.14,
+       0.55
+      ],
+      "DeepSeek V4.1 Flash": 11,
+      "MiniMax M3.1 Flash": 14,
+      "average of the two votes": 0.595,
+      "average, 95 % range": [
+       0.47,
+       0.71
+      ],
+      "both models": 9,
+      "verdict": "outside: announced too low"
+     },
+     "0.5-0.7": {
+      "announced in all": 50,
+      "read": 35,
+      "repositories": 11,
+      "mean announced": 0.567,
+      "reader": {
+       "reuse": 18,
+       "apart": 16,
+       "no": 1
+      },
+      "reader, 95 % range": [
+       0.05,
+       0.83
+      ],
+      "DeepSeek V4.1 Flash": 21,
+      "MiniMax M3.1 Flash": 23,
+      "average of the two votes": 0.629,
+      "average, 95 % range": [
+       0.28,
+       0.86
+      ],
+      "both models": 19,
+      "verdict": "inside the range"
+     },
+     "0.7 or more": {
+      "announced in all": 1,
+      "read": 1,
+      "repositories": 1,
+      "mean announced": 0.7,
+      "reader": {
+       "reuse": 0,
+       "apart": 1,
+       "no": 0
+      },
+      "reader, 95 % range": [
+       0.0,
+       0.0
+      ],
+      "DeepSeek V4.1 Flash": 0,
+      "MiniMax M3.1 Flash": 1,
+      "average of the two votes": 0.5,
+      "average, 95 % range": [
+       0.5,
+       0.5
+      ],
+      "both models": 0,
+      "verdict": "not judged: fewer than 20 pairs"
+     }
+    },
+    "whole copies of 7 lines or more announced at exactly 0.50": {
+     "check": {
+      "read": 6,
+      "repositories": 5,
+      "mean announced": 0.5,
+      "reader": {
+       "reuse": 1,
+       "apart": 5,
+       "no": 0
+      },
+      "reader, 95 % range": [
+       0.0,
+       0.6
+      ],
+      "DeepSeek V4.1 Flash": 2,
+      "MiniMax M3.1 Flash": 3,
+      "average of the two votes": 0.417,
+      "average, 95 % range": [
+       0.1,
+       0.7
+      ],
+      "both models": 1
+     },
+     "find": {
+      "read": 11,
+      "repositories": 3,
+      "mean announced": 0.5,
+      "reader": {
+       "reuse": 9,
+       "apart": 2,
+       "no": 0
+      },
+      "reader, 95 % range": [
+       0.0,
+       1.0
+      ],
+      "DeepSeek V4.1 Flash": 7,
+      "MiniMax M3.1 Flash": 9,
+      "average of the two votes": 0.727,
+      "average, 95 % range": [
+       0.0,
+       1.0
+      ],
+      "both models": 7
+     },
+     "together": {
+      "read": 17,
+      "repositories": 7,
+      "mean announced": 0.5,
+      "reader": {
+       "reuse": 10,
+       "apart": 7,
+       "no": 0
+      },
+      "reader, 95 % range": [
+       0.0,
+       0.88
+      ],
+      "DeepSeek V4.1 Flash": 9,
+      "MiniMax M3.1 Flash": 12,
+      "average of the two votes": 0.618,
+      "average, 95 % range": [
+       0.12,
+       0.82
+      ],
+      "both models": 8
+     }
+    }
+   },
+   "proofs": {
+    "families told from 0.25": {
+     "all": 15925,
+     "same results": 2624,
+     "of which the text differs": 181,
+     "with a parameter": 2597,
+     "same code": 919,
+     "shown different": 5603,
+     "not run": 4182
+    },
+    "families told from 0.5": {
+     "all": 7307,
+     "same results": 1642,
+     "of which the text differs": 103,
+     "with a parameter": 1291,
+     "same code": 416,
+     "shown different": 2133,
+     "not run": 1825
+    },
+    "real duplicates": {
+     "labelled": 69,
+     "told from 0.25": 69,
+     "of which proven": 35,
+     "of which same code": 10,
+     "told from 0.5": 32,
+     "of which proven from 0.5": 19,
+     "of which same code from 0.5": 3
+    },
+    "not real but proven": {
+     "from 0.25": 11,
+     "from 0.5": 6
+    },
+    "not real but same code": {
+     "from 0.25": 3,
+     "from 0.5": 1
+    }
+   },
+   "read blind": {
+    "same results, the text differs": {
+     "read": 40,
+     "repositories": 14,
+     "languages": {
+      "cpp": 19,
+      "rust": 7,
+      "csharp": 6,
+      "c": 4,
+      "python": 4
+     },
+     "equal": 37,
+     "equal if something is granted": 1,
+     "different": 2,
+     "different, 95 % range": [
+      0.0,
+      0.15
+     ],
+     "of the different": "one pattern in one repository: an assertion that a release build keeps against one that it drops"
+    },
+    "with a parameter": {
+     "read": 10,
+     "different as they are": 10
+    },
+    "shown different": {
+     "read": 10,
+     "different": 10
+    },
+    "the 5 plain errors of commit 9b5ca01": {
+     "still said to give the same results": 0
+    }
+   }
+  },
+  "9b5ca01": {
+   "about": "Commit 9b5ca01, 100 sealed repositories (99 for `announced`: one history cannot be fetched). New pairs, none read before, verdict and chance hidden from the reader, an AI model. `announced`: 70 alerts of `check`, the question of `jury.py --ask reuse`, asked also to two open models. The share is that of `reuse`.",
+   "announced": {
+    "alerts": 2481,
+    "highest": 0.89,
+    "0.5-0.7": {
+     "alerts": 1367,
+     "read": 35,
+     "mean announced": 0.598,
+     "reader": {
+      "reuse": 6,
+      "apart": 26,
+      "no": 3
+     },
+     "DeepSeek V4.1 Flash": 6,
+     "MiniMax M3.1 Flash": 10,
+     "both models": 5,
+     "one at least": 11
+    },
+    "0.7-0.9": {
+     "alerts": 1059,
+     "read": 35,
+     "mean announced": 0.77,
+     "reader": {
+      "reuse": 17,
+      "apart": 16,
+      "no": 2
+     },
+     "DeepSeek V4.1 Flash": 23,
+     "MiniMax M3.1 Flash": 20,
+     "both models": 16,
+     "one at least": 27
+    }
+   },
+   "proofs": {
+    "families told from 0.25": {
+     "all": 15906,
+     "same results": 2644,
+     "of which the text differs": 190,
+     "with a parameter": 2634,
+     "same code": 919,
+     "shown different": 5578,
+     "not run": 4131
+    },
+    "families told from 0.5": {
+     "all": 7289,
+     "same results": 1654,
+     "of which the text differs": 106,
+     "with a parameter": 1312,
+     "same code": 416,
+     "shown different": 2115,
+     "not run": 1792
+    },
+    "real duplicates": {
+     "labelled": 69,
+     "told from 0.25": 69,
+     "of which proven": 35,
+     "of which same code": 10,
+     "told from 0.5": 32,
+     "of which proven from 0.5": 19,
+     "of which same code from 0.5": 3
+    },
+    "not real but proven": {
+     "from 0.25": 11,
+     "from 0.5": 6
+    },
+    "not real but same code": {
+     "from 0.25": 3,
+     "from 0.5": 1
+    }
+   },
+   "read blind": {
+    "same results, the text differs": {
+     "read": 80,
+     "equal": 66,
+     "equal if something is granted": 6,
+     "different": 8,
+     "of the different: nothing granted is said and the results do differ": 5,
+     "of the different: what is granted is said": 1,
+     "of the different: the evidence is about a callback inside the lines shown": 2
+    },
+    "same code": {
+     "read": 20,
+     "equal": 20
+    },
+    "with a parameter": {
+     "read": 20,
+     "different as they are": 20
+    },
+    "shown different": {
+     "read": 20,
+     "different": 18,
+     "equal": 2
+    }
+   }
+  },
+  "181a369 and 05a39f9": {
+   "about": "Sealed repositories, one reader. Announced chances: binary e20a0f936600 (commit 181a369), 147 pairs. Proofs: commit 05a39f9, 100 repositories, 140 families labelled before this version ran. `said equal` was drawn when 98 of them were done: 120 pairs read for equality, 80 of them said equal with a text that differs. The reader of the 120 could guess the verdict from a trace left in the sheet: that reading was not blind.",
+   "announced": {
+    "check": {
+     "0.5-0.7": {
+      "yes": 6,
+      "partly": 14,
+      "no": 10
+     },
+     "0.7-0.9": {
+      "yes": 7,
+      "partly": 11,
+      "no": 12
+     },
+     "0.9-1.0": {
+      "yes": 18,
+      "partly": 6,
+      "no": 5,
+      "unreadable": 1
+     }
+    },
+    "find": {
+     "0.5-0.7": {
+      "yes": 3,
+      "partly": 6,
+      "no": 19
+     },
+     "0.7-0.9": {
+      "yes": 6,
+      "partly": 4,
+      "no": 10
+     },
+     "0.9-1.0": {
+      "yes": 5,
+      "partly": 3,
+      "no": 1
+     }
+    }
+   },
+   "proofs": {
+    "families told from 0.25": {
+     "proven": 3655,
+     "proven with a parameter": 3576,
+     "shown different": 5322,
+     "not run": 3345
+    },
+    "families told from 0.5": {
+     "proven": 2093,
+     "proven with a parameter": 1590,
+     "shown different": 2058,
+     "not run": 1547
+    },
+    "real duplicates": {
+     "labelled": 69,
+     "told from 0.25": 69,
+     "of which proven": 57,
+     "told from 0.5": 32,
+     "of which proven from 0.5": 24
+    },
+    "proven but not real": {
+     "from 0.25": 23,
+     "from 0.5": 11
+    }
+   },
+   "said equal": {
+    "all": 3352,
+    "same text up to a renaming, not read": 3079,
+    "text differs": 273,
+    "read": 80,
+    "equal": 59,
+    "plainly not equal": 13,
+    "slightly different": 3,
+    "cannot say": 5,
+    "one outcome in every situation": {
+     "from 0.25": 1700,
+     "from 0.5": 893
+    }
+   }
+  }
+ }
+}

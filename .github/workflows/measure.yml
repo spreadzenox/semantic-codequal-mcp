@@ -1,0 +1,102 @@
+# The measures of a release, on machines that do nothing else: the ten languages
+# point by point, speed and memory up to four million lines, kills. Pushed by hand
+# to `ci/final`; the repositories are those of bench/v4/corpus.json.
+name: measure
+
+on:
+  push:
+    branches: ["ci/final"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: measure
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: measure-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: measure-${{ hashFiles('Cargo.lock') }}-
+      - name: Build
+        run: |
+          find crates packs -type f -exec touch {} +
+          cargo build --locked --release -p sci-app
+          cargo build --locked --profile bench-fast -p sci-langs --example uast
+          cargo build --locked --profile bench-fast -p sci-run --example runs
+          cargo build --locked --profile bench-fast -p sci-libs --example names
+          cargo build --locked --profile bench-fast -p sci-engine --example fuzz --example resolve_bench --example search_bench
+          mkdir bins && cp target/release/sci target/bench-fast/examples/{uast,runs,names,fuzz,resolve_bench,search_bench} bins/
+          sha256sum bins/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bins
+          path: bins
+          retention-days: 7
+  languages:
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bins
+          path: bins
+      - run: chmod +x bins/*
+      - name: Repositories
+        run: python3 bench/v4/dev_half.py ~/corpus
+      - name: Measure
+        run: python3 bench/v4/contract.py ~/corpus/dev bins ~/contract
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract
+          path: |
+            ~/contract/*.json
+            ~/contract/*.txt
+            ~/contract/*.jsonl
+            bench/v4/results/contract.md
+          retention-days: 7
+  scale:
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bins
+          path: bins
+      - run: chmod +x bins/*
+      - name: Repositories
+        run: python3 bench/v4/dev_half.py ~/corpus
+      - name: Speed and memory
+        run: |
+          for size in 100k 1m; do python3 bench/v4/scale.py bins/sci ~/corpus/dev ~/w $size | tee -a scale.jsonl; done
+      - name: Kills
+        run: |
+          for i in 1 2 3 4 5; do python3 bench/v4/kills.py bins/sci ~/w/1m | tee -a kills.txt; done
+      - name: Four million lines
+        run: python3 bench/v4/scale.py bins/sci ~/corpus/dev ~/w all | tee -a scale.jsonl
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scale
+          path: |
+            scale.jsonl
+            kills.txt
+          retention-days: 7

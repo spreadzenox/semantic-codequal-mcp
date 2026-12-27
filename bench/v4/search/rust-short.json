@@ -1,0 +1,452 @@
+[
+ {
+  "bench": "rust-short",
+  "repo": "rust/WecomTeam__wecom-cli",
+  "file": "crates/wecom-transport/src/builder.rs",
+  "name": "unbox_preserves_configured_options",
+  "ext": "rs",
+  "code": "fn check_builder_box_roundtrip_preserves_settings() {\n    let mut original = RequestBuilder::new()\n        .with_header(\"X-Test\", \"value\")\n        .with_timeout(Duration::from_secs(30))\n        .with_extension(ExtensionA { id: 7 })\n        .with_extension(ExtensionB { name: \"ext\".into() });\n\n    let boxed: Box<RequestBuilder> = Box::new(original);\n    let unboxed: RequestBuilder = *boxed;\n\n    assert_eq!(unboxed.header(\"X-Test\"), Some(\"value\"));\n    assert_eq!(unboxed.timeout(), Some(Duration::from_secs(30)));\n    assert_eq!(unboxed.extension::<ExtensionA>().map(|e| e.id), Some(7));\n    assert_eq!(unboxed.extension::<ExtensionB>().map(|e| e.name.clone()), Some(\"ext\".to_string()));\n}\n",
+  "description": "It checks that boxing and then unboxing a builder keeps its header, timeout, and extension settings."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/bensadeh__tailspin",
+  "file": "src/io/routing.rs",
+  "name": "get_source",
+  "ext": "rs",
+  "code": "fn resolve_input_source(\n    file: Option<&Path>,\n    command: Option<&str>,\n) -> Result<InputSource, InputError> {\n    match (file, command) {\n        (Some(_), Some(_)) => Err(InputError::AmbiguousSource),\n        (Some(path), None) => Ok(InputSource::File(path.to_path_buf())),\n        (None, Some(cmd)) => Ok(InputSource::Command(cmd.to_string())),\n        (None, None) => Ok(InputSource::Stdin),\n    }\n}\n",
+  "description": "It works out where the input comes from—a file, a command, or stdin—and errors if both a file and command are given."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/cloudflare__boringtun",
+  "file": "boringtun/benches/crypto_benches/blake2s_benching.rs",
+  "name": "bench_blake2s_keyed",
+  "ext": "rs",
+  "code": "fn bench_keyed_blake2s_mac() {\n    use std::time::Instant;\n    use rand::RngCore;\n\n    let mut rng = rand::thread_rng();\n    for &len in &[128usize, 1024usize] {\n        let msg: Vec<u8> = (0..len).map(|_| rng.next_u32() as u8).collect();\n        let iters = 10_000u32;\n        let start = Instant::now();\n        for _ in 0..iters {\n            let mut key = [0u8; 16];\n            rng.fill_bytes(&mut key);\n            let mut mac = blake2s_simd::Params::new()\n                .hash_length(32)\n                .key(&key)\n                .to_state();\n            mac.update(&msg);\n            let _ = mac.finalize();\n        }\n        let elapsed = start.elapsed();\n        println!(\n            \"keyed BLAKE2s MAC, {} bytes: {:?} total, {:?}/iter\",\n            len,\n            elapsed,\n            elapsed / iters\n        );\n    }\n}\n",
+  "description": "It benchmarks keyed BLAKE2s MAC performance on 128- and 1024-byte inputs, using random 16-byte keys for each iteration."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/erebe__wstunnel",
+  "file": "wstunnel/src/tunnel/transport/webtransport/utils.rs",
+  "name": "mk_transport_config",
+  "ext": "rs",
+  "code": "fn build_quic_transport(keepalive: Option<Duration>) -> Result<quic::TransportConfig, TransportError> {\n    let mut config = quic::TransportConfig::default();\n    config.datagram_receive_buffer_size(Some(1 << 20));\n    config.datagram_send_buffer_size(1 << 20);\n    config.max_idle_timeout(Some(IdleTimeout::try_from(Duration::from_secs(30))?));\n    if let Some(interval) = keepalive {\n        config.keep_alive_interval(Some(interval));\n        config.max_idle_timeout(Some(IdleTimeout::try_from(interval * 3)?));\n    }\n    Ok(config)\n}\n",
+  "description": "It builds a QUIC transport configuration with large datagram buffers and, if given a keepalive interval, sets keepalive and a triple-length idle timeout."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/erg-lang__erg",
+  "file": "crates/erg_compiler/codegen.rs",
+  "name": "emit_while_instr",
+  "ext": "rs",
+  "code": "fn compile_while_loop(&mut self, condition: &Expr, body: &Stmt) -> Result<(), CompileError> {\n    let loop_start = self.current_offset();\n    let cond_reg = self.compile_expr(condition)?;\n    let jump_to_end = self.emit_jump_if_false(cond_reg);\n    self.loops.push(LoopContext {\n        start: loop_start,\n        breaks: Vec::new(),\n    });\n    self.compile_stmt(body)?;\n    let ctx = self.loops.pop().unwrap();\n    self.emit_jump_back(loop_start);\n    let end_offset = self.current_offset();\n    self.patch_jump(jump_to_end, end_offset);\n    for br in ctx.breaks {\n        self.patch_jump(br, end_offset);\n    }\n    Ok(())\n}\n",
+  "description": "It compiles a while loop instruction by emitting the condition check and body with proper jump instructions."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/gluesql__gluesql",
+  "file": "core/src/executor/evaluate/function.rs",
+  "name": "ascii",
+  "ext": "rs",
+  "code": "fn single_ascii_byte(s: &str) -> Result<u8, String> {\n    let bytes = s.as_bytes();\n    if bytes.len() != 1 || !bytes[0].is_ascii() {\n        return Err(format!(\"expected exactly one ASCII character, got {:?}\", s));\n    }\n    Ok(bytes[0])\n}\n",
+  "description": "It takes a string, requires exactly one ASCII character, and returns that character as a byte, otherwise erroring."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/mozilla__sccache",
+  "file": "src/cache/azure.rs",
+  "name": "build",
+  "ext": "rs",
+  "code": "pub fn build_blob_operator(\n    connection_string: Option<String>,\n    account_name: Option<String>,\n    use_entra_id: bool,\n    credential: Option<Arc<dyn TokenCredential>>,\n) -> Result<BlobOperator, OperatorError> {\n    let connection_string = connection_string.filter(|s| !s.trim().is_empty());\n    let account_name = account_name.filter(|s| !s.trim().is_empty());\n\n    if use_entra_id {\n        if connection_string.is_some() {\n            return Err(OperatorError::InvalidConfiguration(\n                \"connection string cannot be combined with Entra ID authentication\".into(),\n            ));\n        }\n        let account = account_name.ok_or_else(|| {\n            OperatorError::InvalidConfiguration(\n                \"account name is required for Entra ID authentication\".into(),\n            )\n        })?;\n        let cred = credential.ok_or_else(|| {\n            OperatorError::InvalidConfiguration(\n                \"credential is required for Entra ID authentication\".into(),\n            )\n        })?;\n        let service_url = format!(\"https://{}.blob.core.windows.net\", account);\n        let client = BlobServiceClient::new(service_url, cred)?;\n        return Ok(BlobOperator::new(client));\n    }\n\n    match (connection_string, account_name, credential) {\n        (Some(cs), None, None) => {\n            let client = BlobServiceClient::from_connection_string(&cs)?;\n            Ok(BlobOperator::new(client))\n        }\n        (None, _, _) => Err(OperatorError::InvalidConfiguration(\n            \"either a connection string or Entra ID authentication must be provided\".into(),\n        )),\n        (Some(_), _, _) => Err(OperatorError::InvalidConfiguration(\n            \"connection string cannot be combined with account name or credential\".into(),\n        )),\n    }\n}\n",
+  "description": "It builds an Azure blob storage operator using either a credentialed connection string or passwordless Entra ID, rejecting invalid mixes."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/orhun__ratty",
+  "file": "src/control.rs",
+  "name": "commands_round_trip_as_tagged_json",
+  "ext": "rs",
+  "code": "fn check_control_and_request_json_roundtrip() {\n    let control = ControlCommand {\n        id: 42,\n        action: ControlAction::StartRecording,\n        payload: Some(serde_json::json!({\"quality\": \"high\"})),\n    };\n    let control_serialized = serde_json::to_string(&control).expect(\"control serialization failed\");\n    let control_value: serde_json::Value =\n        serde_json::from_str(&control_serialized).expect(\"control value parsing failed\");\n    assert!(control_value.get(\"type\").is_some(), \"control JSON must be tagged with a type field\");\n    assert_eq!(control_value[\"type\"], \"ControlCommand\");\n    let control_deserialized: ControlCommand =\n        serde_json::from_str(&control_serialized).expect(\"control deserialization failed\");\n    assert_eq!(control_deserialized, control);\n\n    let request = Request {\n        request_id: \"req-7f3a\".to_string(),\n        method: RequestMethod::GetStatus,\n        params: Some(serde_json::json!({\"verbose\": true})),\n    };\n    let request_serialized = serde_json::to_string(&request).expect(\"request serialization failed\");\n    let request_value: serde_json::Value =\n        serde_json::from_str(&request_serialized).expect(\"request value parsing failed\");\n    assert!(request_value.get(\"type\").is_some(), \"request JSON must be tagged with a type field\");\n    assert_eq!(request_value[\"type\"], \"Request\");\n    let request_deserialized: Request =\n        serde_json::from_str(&request_serialized).expect(\"request deserialization failed\");\n    assert_eq!(request_deserialized, request);\n}\n",
+  "description": "It checks that control commands and a request serialise to tagged JSON and can be parsed back correctly."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/wasm-bindgen__wasm-pack",
+  "file": "src/manifest/mod.rs",
+  "name": "write_package_json",
+  "ext": "rs",
+  "code": "fn write_package_json(target: &Target, dir: &Path) -> std::io::Result<()> {\n    if matches!(target.runtime, Runtime::Deno) {\n        return Ok(());\n    }\n    let path = dir.join(\"package.json\");\n    let mut root: serde_json::Value = if path.exists() {\n        let raw = std::fs::read_to_string(&path)?;\n        serde_json::from_str(&raw).unwrap_or_else(|_| serde_json::json!({}))\n    } else {\n        serde_json::json!({})\n    };\n    let obj = root.as_object_mut().ok_or_else(|| {\n        std::io::Error::new(std::io::ErrorKind::InvalidData, \"package.json is not an object\")\n    })?;\n    if !obj.contains_key(\"name\") {\n        obj.insert(\"name\".into(), serde_json::Value::String(target.name.clone()));\n    }\n    if !obj.contains_key(\"version\") {\n        obj.insert(\"version\".into(), serde_json::Value::String(target.version.clone()));\n    }\n    let deps = obj\n        .entry(\"dependencies\")\n        .or_insert_with(|| serde_json::json!({}));\n    if let Some(deps_obj) = deps.as_object_mut() {\n        for (name, version) in &target.dependencies {\n            deps_obj\n                .entry(name.clone())\n                .or_insert_with(|| serde_json::Value::String(version.clone()));\n        }\n    }\n    let output = serde_json::to_string_pretty(&root)?;\n    std::fs::write(&path, output)\n}\n",
+  "description": "It writes a package.json for the chosen target, merging any existing NPM dependencies, and skips it for Deno."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/zkat__miette",
+  "file": "src/source_impls.rs",
+  "name": "multiline_with_context",
+  "ext": "rs",
+  "code": "fn check_span_with_surrounding_context(src: &SourceFile, span: Span, expected_before: &str, expected_after: &str, expected_line: u32, expected_col: u32) {\n    let result = src.read_span_with_context(span, 1, 1).expect(\"read_span_with_context failed\");\n    assert_eq!(result.before, expected_before, \"unexpected line before span\");\n    assert_eq!(result.after, expected_after, \"unexpected line after span\");\n    assert_eq!(result.start_line, expected_line, \"unexpected start line\");\n    assert_eq!(result.start_column, expected_col, \"unexpected start column\");\n    assert_eq!(result.span, span, \"span mismatch\");\n}\n",
+  "description": "It checks that reading a span with one line of context before and after returns the surrounding lines and correct position."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/WecomTeam__wecom-cli",
+  "file": "crates/wecom/src/service/command/json_repair/mod.rs",
+  "name": "repair_json_repairs_array_items_and_map_values",
+  "ext": "rs",
+  "code": "fn repair_schema_quotes(value: &mut JsonValue, schema: &Schema) -> Result<(), SchemaError> {\n    match (value, schema) {\n        (JsonValue::Array(items), Schema::Array(item_schema)) => {\n            for item in items.iter_mut() {\n                match item {\n                    JsonValue::String(s) if s.starts_with('\"') || s.ends_with('\"') => {\n                        *s = repair_quote_string(s);\n                    }\n                    other => repair_schema_quotes(other, item_schema)?,\n                }\n            }\n        }\n        (JsonValue::Object(map), Schema::Object(properties)) => {\n            for (key, val) in map.iter_mut() {\n                let Some(prop_schema) = properties.get(key) else {\n                    continue;\n                };\n                match val {\n                    JsonValue::String(s) if s.starts_with('\"') || s.ends_with('\"') => {\n                        *s = repair_quote_string(s);\n                    }\n                    other => repair_schema_quotes(other, prop_schema)?,\n                }\n            }\n        }\n        _ => {}\n    }\n    Ok(())\n}\n\nfn repair_quote_string(s: &str) -> String {\n    s.trim_matches('\"').replace(\"\\\\\\\"\", \"\\\"\").replace(\"\\\"\\\"\", \"\\\"\")\n}\n",
+  "description": "It checks that broken quotes inside array items and object values get fixed based on a schema."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/bensadeh__tailspin",
+  "file": "src/core/span_pipeline/mod.rs",
+  "name": "three_finders_overlapping_same_region",
+  "ext": "rs",
+  "code": "fn highest_priority_highlighter_wins() {\n    let text = \"let x = 42;\";\n\n    let low = Highlighter::new(\"keyword\", 1, |t: &str| {\n        t.find(\"let\").map(|i| Span::new(i, i + 3))\n    });\n    let mid = Highlighter::new(\"keyword2\", 5, |t: &str| {\n        t.find(\"let\").map(|i| Span::new(i, i + 3))\n    });\n    let high = Highlighter::new(\"statement\", 10, |t: &str| {\n        t.find(\"let\").map(|i| Span::new(i, i + 3))\n    });\n\n    let registry = HighlighterRegistry::new(vec![low, mid, high]);\n    let spans = registry.highlight(text);\n\n    assert_eq!(spans.len(), 1);\n    assert_eq!(spans[0].name, \"statement\");\n    assert_eq!(spans[0].span, Span::new(0, 3));\n}\n",
+  "description": "It tests that when several highlighters match the same text, the one with the highest priority wins."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/cloudflare__boringtun",
+  "file": "boringtun/src/device/allowed_ips.rs",
+  "name": "test_allowed_ips_insert_find",
+  "ext": "rs",
+  "code": "fn test_ip_lookup() {\n    let mut map = IpMap::new();\n    map.insert(\"192.168.1.1\".parse().unwrap(), \"router\".to_string());\n    map.insert(\"10.0.0.5\".parse().unwrap(), \"server\".to_string());\n    map.insert(\"2001:db8::1\".parse().unwrap(), \"v6host\".to_string());\n\n    assert_eq!(\n        map.lookup(&\"192.168.1.1\".parse().unwrap()),\n        Some(&\"router\".to_string())\n    );\n    assert_eq!(\n        map.lookup(&\"10.0.0.5\".parse().unwrap()),\n        Some(&\"server\".to_string())\n    );\n    assert_eq!(\n        map.lookup(&\"2001:db8::1\".parse().unwrap()),\n        Some(&\"v6host\".to_string())\n    );\n\n    assert_eq!(map.lookup(&\"192.168.1.2\".parse().unwrap()), None);\n    assert_eq!(map.lookup(&\"10.0.0.6\".parse().unwrap()), None);\n    assert_eq!(map.lookup(&\"2001:db8::2\".parse().unwrap()), None);\n    assert_eq!(map.lookup(&\"8.8.8.8\".parse().unwrap()), None);\n}\n",
+  "description": "It tests that looking up IP addresses in a built map returns the correct expected values and misses."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/erebe__wstunnel",
+  "file": "wstunnel/src/config.rs",
+  "name": "parse_http_headers",
+  "ext": "rs",
+  "code": "fn parse_header(header: &str) -> Result<(String, String), String> {\n    let (name, value) = header\n        .split_once(':')\n        .ok_or_else(|| format!(\"Invalid header: missing colon in '{}'\", header))?;\n\n    let name = name.trim();\n    if name.is_empty() {\n        return Err(\"Invalid header: empty name\".to_string());\n    }\n\n    if !name\n        .chars()\n        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')\n    {\n        return Err(format!(\"Invalid header: illegal character in name '{}'\", name));\n    }\n\n    let value = value.trim();\n    if value.is_empty() {\n        return Err(format!(\"Invalid header: empty value for '{}'\", name));\n    }\n\n    if value.chars().any(|c| c.is_control()) {\n        return Err(format!(\"Invalid header: control character in value for '{}'\", name));\n    }\n\n    Ok((name.to_string(), value.to_string()))\n}\n",
+  "description": "It splits a header string on the colon, trims and validates the value, and returns the parsed name and value or an error."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/erg-lang__erg",
+  "file": "crates/erg_common/traits.rs",
+  "name": "impl_try_from_trait_for_enum",
+  "ext": "rs",
+  "code": "pub fn try_into_variant(input: TokenStream) -> TokenStream {\n    let input = parse_macro_input!(input as DeriveInput);\n    let enum_ident = &input.ident;\n    let (impl_generics, ty_generics, where_clause) = input.generics.split_for_impl();\n    let variants = match &input.data {\n        Data::Enum(data) => &data.variants,\n        _ => panic!(\"TryIntoVariant only supports enums\"),\n    };\n\n    let mut impls = Vec::new();\n    for variant in variants {\n        let variant_ident = &variant.ident;\n        let variant_name = variant_ident.to_string();\n\n        let style = match &variant.fields {\n            Fields::Unit => VariantStyle::Unit,\n            Fields::Unnamed(f) if f.unnamed.len() == 1 => {\n                VariantStyle::Tuple(f.unnamed[0].ty.clone())\n            }\n            Fields::Named(f) => {\n                let fields = f\n                    .named\n                    .iter()\n                    .map(|field| {\n                        let name = field.ident.as_ref().unwrap();\n                        let ty = &field.ty;\n                        quote! { #name: #ty }\n                    })\n                    .collect::<Vec<_>>();\n                VariantStyle::Named(fields)\n            }\n            _ => continue,\n        };\n\n        let body = match style {\n            VariantStyle::Unit => quote! {\n                match self {\n                    Self::#variant_ident => Ok(()),\n                    _ => Err(self),\n                }\n            },\n            VariantStyle::Tuple(ty) => quote! {\n                match self {\n                    Self::#variant_ident(v) => Ok(v),\n                    _ => Err(self),\n                }\n            },\n            VariantStyle::Named(fields) => {\n                let field_names: Vec<_> = fields\n                    .iter()\n                    .map(|(name, _)| name.clone())\n                    .collect();\n                quote! {\n                    match self {\n                        Self::#variant_ident { #(#field_names,)* } => Ok((#(#field_names,)*)),\n                        _ => Err(self),\n                    }\n                }\n            }\n        };\n\n        let trait_ident = format_ident!(\"TryInto{}\", variant_name);\n        let method_name = format_ident!(\"try_into_{}\", to_snake_case(&variant_name));\n\n        let return_ty = match &style {\n            VariantStyle::Unit => quote! { () },\n            VariantStyle::Tuple(ty) => quote! { #ty },\n            VariantStyle::Named(fields) => {\n                let types: Vec<_> = fields.iter().map(|(_, t)| t).collect();\n                quote! { (#(#types,)*) }\n            }\n        };\n\n        impls.push(quote! {\n            #[allow(dead_code)]\n            pub trait #trait_ident {\n                fn #method_name(self) -> ::core::result::Result<#return_ty, Self>;\n            }\n\n            impl #impl_generics #trait_ident for #enum_ident #ty_generics #where_clause {\n                #[allow(dead_code)]\n                fn #method_name(self) -> ::core::result::Result<#return_ty, Self> {\n                    #body\n                }\n            }\n        });\n    }\n\n    TokenStream::from(quote! { #(#impls)* })\n}\n\nenum VariantStyle {\n    Unit,\n    Tuple(syn::Type),\n    Named(Vec<(syn::Ident, syn::Type)>),\n}\n\nfn to_snake_case(s: &str) -> String {\n    let mut out = String::new();\n    for (i, c) in s.chars().enumerate() {\n        if c.is_uppercase() {\n            if i != 0 {\n                out.push('_');\n            }\n            out.extend(c.to_lowercase());\n        } else {\n            out.push(c);\n        }\n    }\n    out\n}\n",
+  "description": "It generates conversion implementations so you can try to pull a specific variant out of an enum, returning the original if it's the wrong one."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/mozilla__sccache",
+  "file": "src/monitor.rs",
+  "name": "counted_table",
+  "ext": "rs",
+  "code": "fn build_reason_table(counts: &BTreeMap<String, u64>, term_width: usize) -> String {\n    let total: u64 = counts.values().sum();\n    if total == 0 {\n        return format!(\"{}\\n\", \"No data available.\".dimmed());\n    }\n    let reason_w = counts.keys().map(|k| k.len()).max().unwrap_or(6).max(6);\n    let count_w = total.to_string().len().max(5);\n    let bar_w = term_width.saturating_sub(reason_w + count_w * 2 + 12).max(10);\n\n    let mut out = String::new();\n    out.push_str(&format!(\n        \"{:<reason_w$}  {:>count_w$}  {:>7}  {}\\n\",\n        \"Reason\".bold(),\n        \"Count\".bold(),\n        \"Pct\".bold(),\n        \"Chart\".bold(),\n        reason_w = reason_w,\n        count_w = count_w,\n    ));\n    out.push_str(&format!(\"{}\\n\", \"─\".repeat(reason_w + count_w * 2 + bar_w + 14).dimmed()));\n\n    let mut entries: Vec<_> = counts.iter().collect();\n    entries.sort_by(|a, b| b.1.cmp(a.1).then_with(|| a.0.cmp(b.0)));\n\n    for (reason, &count) in entries {\n        let pct = count as f64 / total as f64 * 100.0;\n        let filled = ((count as f64 / total as f64) * bar_w as f64).round() as usize;\n        let bar = format!(\"{}{}\", \"█\".repeat(filled).green(), \"░\".repeat(bar_w - filled).dimmed());\n        out.push_str(&format!(\n            \"{:<reason_w$}  {:>count_w$}  {:>6.2}%  {}\\n\",\n            reason,\n            count,\n            pct,\n            bar,\n            reason_w = reason_w,\n            count_w = count_w,\n        ));\n    }\n\n    out.push_str(&format!(\"{}\\n\", \"─\".repeat(reason_w + count_w * 2 + bar_w + 14).dimmed()));\n    out.push_str(&format!(\n        \"{:<reason_w$}  {:>count_w$}  {:>7}\\n\",\n        \"Total\".bold(),\n        total.to_string().bold(),\n        \"100.00%\".bold(),\n        reason_w = reason_w,\n        count_w = count_w,\n    ));\n    out\n}\n",
+  "description": "It builds a table of counts sorted by reason, showing totals, percentages, and colored bar charts, or a placeholder when empty."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/orhun__ratty",
+  "file": "src/systems.rs",
+  "name": "ensure_kitty_plane_assets",
+  "ext": "rs",
+  "code": "fn sync_layout_mesh(\n    layout: &Layout,\n    cache: &mut MeshCache,\n    renderer: &mut Renderer,\n) -> (MeshHandle, MaterialHandle) {\n    let segs_x = layout.segment_count_x();\n    let segs_y = layout.segment_count_y();\n    if cache.segs_x != segs_x || cache.segs_y != segs_y {\n        let mesh = Mesh::grid(segs_x, segs_y);\n        cache.mesh_handle = renderer.upload_mesh(mesh);\n        let material = Material::from_texture(layout.texture());\n        cache.material_handle = renderer.upload_material(material);\n        cache.segs_x = segs_x;\n        cache.segs_y = segs_y;\n    } else {\n        let positions = layout.sample_positions(segs_x, segs_y);\n        renderer.update_mesh_positions(cache.mesh_handle, &positions);\n        renderer.update_material_texture(cache.material_handle, layout.texture());\n    }\n    (cache.mesh_handle, cache.material_handle)\n}\n",
+  "description": "It rebuilds the cached mesh and material when the layout's segment counts change, otherwise just updates existing mesh positions and texture, returning both handles."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/wasm-bindgen__wasm-pack",
+  "file": "src/command/build.rs",
+  "name": "read_cargo_build_target_prefers_crate_over_workspace",
+  "ext": "rs",
+  "code": "#[test]\nfn crate_target_overrides_workspace_target() {\n    let temp = tempfile::tempdir().unwrap();\n    let root = temp.path();\n\n    std::fs::write(\n        root.join(\"Cargo.toml\"),\n        r#\"\n[workspace]\nmembers = [\"member\"]\n\"#,\n    )\n    .unwrap();\n\n    std::fs::create_dir_all(root.join(\".cargo\")).unwrap();\n    std::fs::write(\n        root.join(\".cargo/config.toml\"),\n        r#\"\n[build]\ntarget = \"x86_64-unknown-linux-gnu\"\n\"#,\n    )\n    .unwrap();\n\n    let member_dir = root.join(\"member\");\n    std::fs::create_dir_all(&member_dir).unwrap();\n    std::fs::write(\n        member_dir.join(\"Cargo.toml\"),\n        r#\"\n[package]\nname = \"member\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\"#,\n    )\n    .unwrap();\n    std::fs::create_dir_all(member_dir.join(\"src\")).unwrap();\n    std::fs::write(member_dir.join(\"src/lib.rs\"), \"\").unwrap();\n\n    std::fs::create_dir_all(member_dir.join(\".cargo\")).unwrap();\n    std::fs::write(\n        member_dir.join(\".cargo/config.toml\"),\n        r#\"\n[build]\ntarget = \"wasm32-unknown-unknown\"\n\"#,\n    )\n    .unwrap();\n\n    let ws_config = cargo::util::Config::default().unwrap();\n    let member_config = ws_config\n        .configure(0, false, None, false, false, false, &member_dir, &[])\n        .unwrap();\n\n    let ws_target = ws_config.build_config().unwrap().target();\n    let member_target = member_config.build_config().unwrap().target();\n\n    assert_eq!(ws_target.as_deref(), Some(\"x86_64-unknown-linux-gnu\"));\n    assert_eq!(member_target.as_deref(), Some(\"wasm32-unknown-unknown\"));\n}\n",
+  "description": "It tests that a crate-level Cargo config's build target overrides the workspace-level one."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/zkat__miette",
+  "file": "miette-derive/src/fmt.rs",
+  "name": "explicit_named_args",
+  "ext": "rs",
+  "code": "fn scan_identifier_assignments(input: &str) -> std::collections::HashSet<String> {\n    let mut result = std::collections::HashSet::new();\n    for part in input.split(',') {\n        let trimmed = part.trim();\n        if let Some(eq_pos) = trimmed.find('=') {\n            let identifier = trimmed[..eq_pos].trim();\n            if !identifier.is_empty() {\n                result.insert(identifier.to_string());\n            }\n        }\n    }\n    result\n}\n",
+  "description": "It scans the input for comma-separated identifier-equals pairs and returns the set of identifiers found before those equals signs."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/WecomTeam__wecom-cli",
+  "file": "crates/wecom/src/service/command/assemble.rs",
+  "name": "assemble_payload",
+  "ext": "rs",
+  "code": "fn build_final_request_body(\n    json_input: Option<serde_json::Value>,\n    schema_defaults: Option<serde_json::Value>,\n    cli_flags: &BTreeMap<String, serde_json::Value>,\n    deep_overrides: &BTreeMap<String, serde_json::Value>,\n) -> Result<serde_json::Value, RequestBuildError> {\n    fn merge(dst: &mut serde_json::Value, src: &serde_json::Value) {\n        match (dst, src) {\n            (serde_json::Value::Object(dst_map), serde_json::Value::Object(src_map)) => {\n                for (k, v) in src_map {\n                    match dst_map.get_mut(k) {\n                        Some(existing) => merge(existing, v),\n                        None => {\n                            dst_map.insert(k.clone(), v.clone());\n                        }\n                    }\n                }\n            }\n            (dst_val, src_val) => {\n                *dst_val = src_val.clone();\n            }\n        }\n    }\n\n    fn set_path(root: &mut serde_json::Value, path: &str, value: serde_json::Value) {\n        let mut current = root;\n        let segments: Vec<&str> = path.split('.').filter(|s| !s.is_empty()).collect();\n        if segments.is_empty() {\n            *root = value;\n            return;\n        }\n        for (i, seg) in segments.iter().enumerate() {\n            let last = i == segments.len() - 1;\n            if !current.is_object() {\n                *current = serde_json::Value::Object(serde_json::Map::new());\n            }\n            let map = current.as_object_mut().unwrap();\n            if last {\n                map.insert(seg.to_string(), value);\n                return;\n            }\n            current = map\n                .entry(seg.to_string())\n                .or_insert_with(|| serde_json::Value::Object(serde_json::Map::new()));\n        }\n    }\n\n    let mut body = serde_json::Value::Object(serde_json::Map::new());\n\n    if let Some(defaults) = schema_defaults {\n        merge(&mut body, &defaults);\n    }\n\n    if let Some(input) = json_input {\n        if !input.is_object() && !input.is_null() {\n            return Err(RequestBuildError::InvalidInput(\n                \"JSON input must be an object\".into(),\n            ));\n        }\n        if input.is_object() {\n            merge(&mut body, &input);\n        }\n    }\n\n    for (key, value) in cli_flags {\n        if key.is_empty() {\n            return Err(RequestBuildError::InvalidFlag(\"empty flag key\".into()));\n        }\n        set_path(&mut body, key, value.clone());\n    }\n\n    for (key, value) in deep_overrides {\n        if key.is_empty() {\n            return Err(RequestBuildError::InvalidOverride(\"empty override path\".into()));\n        }\n        set_path(&mut body, key, value.clone());\n    }\n\n    if !body.is_object() {\n        return Err(RequestBuildError::InvalidInput(\n            \"final body must be a JSON object\".into(),\n        ));\n    }\n\n    Ok(body)\n}\n",
+  "description": "It builds the final request body by merging JSON input, schema defaults, command-line flags, and deep overrides in priority order."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/bensadeh__tailspin",
+  "file": "src/core/span_pipeline/precolored.rs",
+  "name": "apply",
+  "ext": "rs",
+  "code": "fn apply_switch_codes(panel: &mut SwitchPanel, codes: &str) -> Result<(), PanelError> {\n    for code in codes.split(';') {\n        let code = code.trim();\n        if code.is_empty() {\n            continue;\n        }\n        let (enable, num) = match code.as_bytes()[0] {\n            b'+' => (true, &code[1..]),\n            b'-' => (false, &code[1..]),\n            _ => return Err(PanelError::MalformedCode(code.to_string())),\n        };\n        let n: u32 = num.parse().map_err(|_| PanelError::MalformedCode(code.to_string()))?;\n        panel.set_switch(n, enable)?;\n    }\n    Ok(())\n}\n",
+  "description": "It parses semicolon-separated codes and turns on or off specific numbered switches based on each code."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/cloudflare__boringtun",
+  "file": "boringtun/src/device/api.rs",
+  "name": "api_get",
+  "ext": "rs",
+  "code": "fn export_state_to_socket(\n    device: &Device,\n    socket: &mut TcpStream,\n) -> io::Result<()> {\n    let mut buf = Vec::new();\n\n    write!(buf, \"device\\n\")?;\n    write!(buf, \"private_key={}\\n\", hex::encode(&device.keys.private_key))?;\n    write!(buf, \"public_key={}\\n\", hex::encode(&device.keys.public_key))?;\n    write!(buf, \"preshared_key={}\\n\", hex::encode(&device.keys.preshared_key))?;\n    write!(buf, \"listen_port={}\\n\", device.settings.listen_port)?;\n    write!(buf, \"fwmark={}\\n\", device.settings.fwmark)?;\n    write!(buf, \"mtu={}\\n\", device.settings.mtu)?;\n\n    for peer in &device.peers {\n        write!(buf, \"peer\\n\")?;\n        write!(buf, \"public_key={}\\n\", hex::encode(&peer.public_key))?;\n        write!(buf, \"preshared_key={}\\n\", hex::encode(&peer.preshared_key))?;\n        if let Some(ep) = &peer.endpoint {\n            write!(buf, \"endpoint={}\\n\", ep)?;\n        }\n        write!(buf, \"persistent_keepalive={}\\n\", peer.persistent_keepalive)?;\n        for (net, cidr) in &peer.allowed_ips {\n            write!(buf, \"allowed_ip={}/{}\\n\", net, cidr)?;\n        }\n        write!(buf, \"rx_bytes={}\\n\", peer.traffic.rx_bytes)?;\n        write!(buf, \"tx_bytes={}\\n\", peer.traffic.tx_bytes)?;\n        write!(buf, \"last_handshake={}\\n\", peer.traffic.last_handshake)?;\n    }\n\n    socket.write_all(&buf)?;\n    socket.flush()?;\n    Ok(())\n}\n",
+  "description": "It writes the device's keys, settings, and each peer's details and traffic stats to a socket, then returns success."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/erebe__wstunnel",
+  "file": "wstunnel/src/restrictions/types.rs",
+  "name": "deserialize_port_range",
+  "ext": "rs",
+  "code": "fn parse_port_ranges(port_specs: &[String]) -> Result<Vec<(u16, u16)>, String> {\n    let mut ranges = Vec::with_capacity(port_specs.len());\n    for spec in port_specs {\n        if let Some((start_str, end_str)) = spec.split_once(\"..\") {\n            let start: u16 = start_str\n                .parse()\n                .map_err(|_| format!(\"invalid port: {}\", spec))?;\n            let end: u16 = end_str\n                .parse()\n                .map_err(|_| format!(\"invalid port: {}\", spec))?;\n            if start == 0 || end == 0 || start > end {\n                return Err(format!(\"invalid port range: {}\", spec));\n            }\n            ranges.push((start, end));\n        } else {\n            let port: u16 = spec.parse().map_err(|_| format!(\"invalid port: {}\", spec))?;\n            if port == 0 {\n                return Err(format!(\"invalid port: {}\", spec));\n            }\n            ranges.push((port, port));\n        }\n    }\n    Ok(ranges)\n}\n",
+  "description": "It reads a list of port strings like \"80\" or \"8000..9000\" and turns them into inclusive port ranges, failing on invalid ports."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/erg-lang__erg",
+  "file": "crates/erg_compiler/codegen.rs",
+  "name": "gen_param_names",
+  "ext": "rs",
+  "code": "fn build_param_names(params: &[Option<String>]) -> Vec<String> {\n    params\n        .iter()\n        .enumerate()\n        .map(|(i, p)| match p {\n            Some(name) => escape_identifier(name),\n            None => format!(\"_{}\", i),\n        })\n        .collect()\n}\n",
+  "description": "It builds a list of parameter names in order, replacing missing ones with underscore numbers and escaping the rest."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/gluesql__gluesql",
+  "file": "core/src/query_builder/select/join/inner_hash_join.rs",
+  "name": "build_hash_join_input_plan",
+  "ext": "rs",
+  "code": "fn hash_join_input(plan: PlanNode) -> Result<PlanNode, PlanError> {\n    match plan.join_type {\n        JoinType::Inner | JoinType::Left | JoinType::Right | JoinType::Full => {\n            let child = plan.children.into_iter().next().ok_or(PlanError::MissingChild)?;\n            Ok(PlanNode {\n                join_type: plan.join_type,\n                build_side: plan.build_side,\n                children: vec![child],\n                ..plan\n            })\n        }\n        JoinType::Semi | JoinType::Anti => {\n            let child = plan.children.into_iter().next().ok_or(PlanError::MissingChild)?;\n            Ok(PlanNode {\n                join_type: JoinType::Inner,\n                build_side: plan.build_side,\n                children: vec![child],\n                ..plan\n            })\n        }\n        JoinType::Cross => Err(PlanError::UnsupportedJoinType(JoinType::Cross)),\n    }\n}\n",
+  "description": "It turns a query plan node into the correct input plan for a hash join, based on the node's join type."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/mozilla__sccache",
+  "file": "src/compiler/gcc.rs",
+  "name": "without_output_files",
+  "ext": "rs",
+  "code": "fn strip_output_args(args: &[String]) -> Vec<String> {\n    let mut result = Vec::new();\n    let mut skip_next = false;\n    for arg in args {\n        if skip_next {\n            skip_next = false;\n            continue;\n        }\n        if arg == \"--emit\" || arg == \"--out-dir\" || arg == \"--dep-info\" {\n            skip_next = true;\n            continue;\n        }\n        if arg.starts_with(\"--emit=\") || arg.starts_with(\"--out-dir=\") || arg.starts_with(\"--dep-info=\") {\n            continue;\n        }\n        result.push(arg.clone());\n    }\n    result\n}\n",
+  "description": "It strips out compiler arguments that make the compiler write dependency or diagnostics files, returning only the remaining arguments."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/orhun__ratty",
+  "file": "src/systems.rs",
+  "name": "apply_inline_objects",
+  "ext": "rs",
+  "code": "fn update_object_visuals(\n    mode: &ViewMode,\n    inline_visuals_3d: &mut [MeshObject],\n    alternative_visuals_2d: &mut [MeshObject],\n) {\n    let is_3d = matches!(mode, ViewMode::ThreeD);\n    for obj in inline_visuals_3d.iter_mut() {\n        obj.set_visibility(is_3d);\n    }\n    for obj in alternative_visuals_2d.iter_mut() {\n        obj.set_visibility(!is_3d);\n    }\n}\n",
+  "description": "It shows one set of inline object visuals in 3D mode and hides them otherwise, switching to the alternative set in 2D."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/wasm-bindgen__wasm-pack",
+  "file": "src/manifest/mod.rs",
+  "name": "check_optional_fields",
+  "ext": "rs",
+  "code": "fn report_missing_recommended_fields(manifest: &CargoManifest) {\n    let mut missing = Vec::new();\n\n    if manifest.package.description.is_none() {\n        missing.push(\"description\");\n    }\n    if manifest.package.license.is_none() {\n        missing.push(\"license\");\n    }\n    if manifest.package.repository.is_none() {\n        missing.push(\"repository\");\n    }\n    if manifest.package.keywords.is_empty() {\n        missing.push(\"keywords\");\n    }\n    if manifest.package.categories.is_empty() {\n        missing.push(\"categories\");\n    }\n    if manifest.package.documentation.is_none() {\n        missing.push(\"documentation\");\n    }\n    if manifest.package.homepage.is_none() {\n        missing.push(\"homepage\");\n    }\n\n    if !missing.is_empty() {\n        println!(\n            \"info: some recommended Cargo.toml fields are missing: {}\",\n            missing.join(\", \")\n        );\n    }\n}\n",
+  "description": "It checks whether certain recommended Cargo.toml fields are missing and prints a friendly info message listing them."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/zkat__miette",
+  "file": "miette-derive/src/help.rs",
+  "name": "from_fields_vec",
+  "ext": "rs",
+  "code": "fn find_help_field(fields: &[FieldDef]) -> Option<(String, String)> {\n    fields.iter()\n        .find(|f| f.attributes.iter().any(|a| a.name == \"help\"))\n        .map(|f| (f.name.clone(), f.ty.clone()))\n}\n",
+  "description": "It finds the first struct field marked with a help attribute and returns that field's name and type as help info, or nothing if none exists."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/WecomTeam__wecom-cli",
+  "file": "crates/wecom-transport/src/http_client/request.rs",
+  "name": "payload_json_replay_zero_copy",
+  "ext": "rs",
+  "code": "fn json_payload_is_stable_and_shared(value: &serde_json::Value) -> bool {\n    let first = serde_json::to_vec(value).unwrap();\n    let second = serde_json::to_vec(value).unwrap();\n    let a: serde_json::Value = serde_json::from_slice(&first).unwrap();\n    let b: serde_json::Value = serde_json::from_slice(&second).unwrap();\n    let ptr_a = &a as *const serde_json::Value as usize;\n    let ptr_b = &b as *const serde_json::Value as usize;\n    a == b && ptr_a != ptr_b && std::ptr::eq(&a, &a) && Arc::ptr_eq(&Arc::new(a.clone()), &Arc::new(a))\n}\n",
+  "description": "It checks that building the same JSON payload twice returns the exact same underlying value without copying."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/bensadeh__tailspin",
+  "file": "src/core/span_pipeline/finders/uuid.rs",
+  "name": "find_spans",
+  "ext": "rs",
+  "code": "fn highlight_dashed_sequences(input: &str, palette: &Palette) -> String {\n    let mut output = String::with_capacity(input.len());\n    let mut rest = input;\n    while let Some(start) = rest.find(|c: char| c.is_ascii_hexdigit() || c == '-') {\n        let after = &rest[start..];\n        let end = after\n            .find(|c: char| !(c.is_ascii_hexdigit() || c == '-'))\n            .unwrap_or(after.len());\n        let candidate = &after[..end];\n        let dashes = candidate.chars().filter(|&c| c == '-').count();\n        if dashes >= 4 {\n            for ch in candidate.chars() {\n                let color = if ch == '-' {\n                    Some(&palette.dash)\n                } else if ch.is_ascii_digit() {\n                    Some(&palette.digit)\n                } else if ch.is_ascii_hexdigit() {\n                    Some(&palette.hex_letter)\n                } else {\n                    None\n                };\n                if let Some(style) = color {\n                    output.push_str(&style.paint(ch.to_string()));\n                } else {\n                    output.push(ch);\n                }\n            }\n        } else {\n            output.push_str(candidate);\n        }\n        rest = &after[end..];\n    }\n    output.push_str(rest);\n    output\n}\n",
+  "description": "It skips the input unless it has at least four dashes, then colors digits, hex letters, and dashes from each match."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/cloudflare__boringtun",
+  "file": "boringtun/benches/crypto_benches/chacha20poly1305_benching.rs",
+  "name": "bench_chacha20poly1305",
+  "ext": "rs",
+  "code": "fn bench_chacha20poly1305_ring_vs_plain() -> Vec<(usize, f64, f64)> {\n    use chacha20poly1305::{\n        aead::{Aead, KeyInit},\n        ChaCha20Poly1305, Key, Nonce,\n    };\n    use ring::aead::{Aad, LessSafeKey, Nonce as RingNonce, UnboundKey, CHACHA20_POLY1305};\n    use std::time::Instant;\n\n    let sizes = [64usize, 256, 1024, 4096, 16384, 65536, 262144, 1048576, 4194304];\n    let key_bytes = [0x42u8; 32];\n    let nonce_bytes = [0x24u8; 12];\n    let aad = b\"benchmark-aad\";\n    let plaintext: Vec<u8> = (0..*sizes.iter().max().unwrap()).map(|i| (i & 0xff) as u8).collect();\n\n    let cipher = ChaCha20Poly1305::new(Key::from_slice(&key_bytes));\n    let ring_key = LessSafeKey::new(\n        UnboundKey::new(&CHACHA20_POLY1305, &key_bytes).expect(\"ring key\"),\n    );\n    let nonce = Nonce::from_slice(&nonce_bytes);\n    let ring_nonce = RingNonce::assume_unique_for_key(nonce_bytes);\n\n    let iterations = |len: usize| -> u64 { (64 * 1024 * 1024 / len.max(1) as u64).clamp(16, 100_000) };\n\n    let mut results = Vec::with_capacity(sizes.len());\n    for &size in &sizes {\n        let msg = &plaintext[..size];\n        let iters = iterations(size);\n\n        let mut acc_ring = 0u64;\n        let start = Instant::now();\n        for _ in 0..iters {\n            let mut buf = msg.to_vec();\n            buf.extend_from_slice(&[0u8; 16]);\n            ring_key\n                .seal_in_place_separate_tag(\n                    ring_nonce,\n                    Aad::from(aad),\n                    &mut buf[..size],\n                )\n                .expect(\"ring seal\");\n            acc_ring ^= buf.len() as u64;\n        }\n        let ring_elapsed = start.elapsed().as_secs_f64();\n        let ring_ns_per_byte = ring_elapsed * 1e9 / (iters * size) as f64;\n\n        let mut acc_plain = 0u64;\n        let start = Instant::now();\n        for _ in 0..iters {\n            let ct = cipher\n                .encrypt(nonce, chacha20poly1305::aead::Payload { msg, aad })\n                .expect(\"plain encrypt\");\n            acc_plain ^= ct.len() as u64;\n        }\n        let plain_elapsed = start.elapsed().as_secs_f64();\n        let plain_ns_per_byte = plain_elapsed * 1e9 / (iters * size) as f64;\n\n        std::hint::black_box(acc_ring);\n        std::hint::black_box(acc_plain);\n        results.push((size, ring_ns_per_byte, plain_ns_per_byte));\n    }\n    results\n}\n",
+  "description": "It benchmarks ChaCha20-Poly1305 encryption across several buffer sizes, comparing a ring-based implementation against a non-ring one."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/erebe__wstunnel",
+  "file": "wstunnel/src/protocols/http_proxy/server.rs",
+  "name": "handle_http_connect_request",
+  "ext": "rs",
+  "code": "fn handle_connect(req: &ProxyRequest, auth: &AuthStore, allow: &HostValidator, out: &mut TcpStream) -> io::Result<()> {\n    let credentials = req.header(\"proxy-authorization\")\n        .and_then(|v| v.strip_prefix(\"Basic \"))\n        .and_then(|b| base64::decode(b).ok())\n        .and_then(|raw| String::from_utf8(raw).ok());\n\n    let user = match credentials.as_deref().and_then(|c| c.split_once(':')) {\n        Some((u, p)) if auth.verify(u, p) => u,\n        Some(_) => {\n            return write_response(out, 403, &[]);\n        }\n        None => {\n            return write_response(out, 407, &[\n                (\"Proxy-Authenticate\", \"Basic realm=\\\"proxy\\\"\"),\n                (\"Connection\", \"close\"),\n            ]);\n        }\n    };\n\n    let (host, port) = match req.target() {\n        Some(t) if t.contains(':') => {\n            let (h, p) = t.rsplit_once(':').unwrap();\n            (h, p.parse::<u16>().ok())\n        }\n        _ => (req.target().unwrap_or(\"\"), None),\n    };\n\n    let port = match port {\n        Some(p) if !host.is_empty() && allow.is_allowed(user, host, p) => p,\n        _ => {\n            return write_response(out, 403, &[(\"Connection\", \"close\")]);\n        }\n    };\n\n    let _ = port;\n    write_response(out, 200, &[(\"Connection\", \"keep-alive\")])\n}\n",
+  "description": "It handles an HTTP proxy CONNECT request by checking credentials and validating the target host, then replying with success, unauthorized, or proxy-authentication-required."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/erg-lang__erg",
+  "file": "crates/erg_parser/convert.rs",
+  "name": "convert_type_args_to_bounds",
+  "ext": "rs",
+  "code": "fn type_args_to_bounds(args: &[TypeArg]) -> Option<Vec<TypeBound>> {\n    if args.is_empty() {\n        return None;\n    }\n    Some(args.iter().map(|arg| TypeBound::from_arg(arg)).collect())\n}\n",
+  "description": "It turns a list of given type arguments into a list of type bounds, skipping it if there are none."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/gluesql__gluesql",
+  "file": "core/src/query_builder/select/join/inner_nested_loop_join.rs",
+  "name": "plan",
+  "ext": "rs",
+  "code": "fn assert_alias_select_uses_nested_loop_full_scans() {\n    let db = Database::open_in_memory().unwrap();\n    db.execute(\"CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, total INTEGER)\").unwrap();\n    db.execute(\"CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT)\").unwrap();\n\n    let plan = db\n        .prepare(\"SELECT o.id, c.name FROM orders AS o, customers AS c WHERE o.customer_id = c.id\")\n        .unwrap()\n        .explain()\n        .unwrap();\n\n    assert_eq!(plan.node_type(), PlanNodeType::NestedLoopJoin);\n    let children = plan.children();\n    assert_eq!(children.len(), 2);\n\n    for child in children {\n        assert_eq!(child.node_type(), PlanNodeType::SeqScan);\n        assert!(child.full_scan());\n    }\n}\n",
+  "description": "It checks that selecting with an alias from one table produces a nested-loop join plan with full scans on both sides."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/mozilla__sccache",
+  "file": "src/monitor.rs",
+  "name": "draw",
+  "ext": "rs",
+  "code": "pub fn render_screen(&mut self, ctx: &mut Context, tab: &Tab, show_help: bool) {\n    let area = ctx.screen_rect();\n    let mid_x = area.x + area.w / 2;\n    let mid_y = area.y + area.h / 2;\n    let top = Rect { x: area.x, y: area.y, w: area.w, h: mid_y - area.y };\n    let bottom = Rect { x: area.x, y: mid_y, w: area.w, h: area.y + area.h - mid_y };\n    let left = Rect { x: area.x, y: mid_y, w: mid_x - area.x, h: 1 };\n    let right = Rect { x: mid_x, y: mid_y, w: area.x + area.w - mid_x, h: 1 };\n\n    self.theme.draw_header(ctx, top);\n    self.theme.draw_footer(ctx, bottom);\n    self.theme.draw_sidebar(ctx, left);\n    self.theme.draw_status(ctx, right);\n\n    let content_area = Rect { x: area.x + 2, y: mid_y + 1, w: area.w.saturating_sub(4), h: area.h.saturating_sub(3) };\n    match tab {\n        Tab::Home => self.home_view.render(ctx, content_area),\n        Tab::Settings => self.settings_view.render(ctx, content_area),\n        Tab::Profile => self.profile_view.render(ctx, content_area),\n    }\n\n    if show_help {\n        let help_area = content_area.inset(4, 2);\n        self.help.overlay(ctx, help_area);\n    }\n}\n",
+  "description": "It splits the screen into four sections, draws each, and shows the tab-specific content in the middle, with help overlaid when enabled."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/orhun__ratty",
+  "file": "src/keyboard.rs",
+  "name": "from_logical_key",
+  "ext": "rs",
+  "code": "fn map_navigation_key(key: Key) -> Option<NavAction> {\n    match key {\n        Key::ArrowUp => Some(NavAction::MoveUp),\n        Key::ArrowDown => Some(NavAction::MoveDown),\n        Key::ArrowLeft => Some(NavAction::MoveLeft),\n        Key::ArrowRight => Some(NavAction::MoveRight),\n        Key::Home => Some(NavAction::MoveToStart),\n        Key::End => Some(NavAction::MoveToEnd),\n        Key::PageUp => Some(NavAction::PageUp),\n        Key::PageDown => Some(NavAction::PageDown),\n        _ => None,\n    }\n}\n",
+  "description": "It converts logical navigation keys into the matching navigation action, or nothing for other keys."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/wasm-bindgen__wasm-pack",
+  "file": "src/main.rs",
+  "name": "run",
+  "ext": "rs",
+  "code": "pub fn run_cli(\n    args: Vec<String>,\n    config: &Config,\n    updater: &mut UpdateChecker,\n    installer: &SelfInstaller,\n) -> Result<ExitCode, CliError> {\n    if let Some(latest) = updater.check_for_updates()? {\n        if latest.is_newer_than(env!(\"CARGO_PKG_VERSION\")) {\n            eprintln!(\n                \"warning: a newer version {} is available (current {})\",\n                latest,\n                env!(\"CARGO_PKG_VERSION\")\n            );\n        }\n    }\n\n    let parsed = Parser::new(&args).parse()?;\n\n    for cmd in &parsed.commands {\n        if let Some(replacement) = cmd.deprecated_replacement() {\n            eprintln!(\n                \"warning: command `{}` is deprecated, use `{}` instead\",\n                cmd.name(),\n                replacement\n            );\n        }\n    }\n\n    if parsed.install_self {\n        installer.install_self(config)?;\n        return Ok(ExitCode::SUCCESS);\n    }\n\n    let command = parsed\n        .into_command()\n        .ok_or(CliError::NoCommandSpecified)?;\n\n    let status = command.execute(config)?;\n    Ok(ExitCode::from(status))\n}\n",
+  "description": "This is the main entry point that checks for updates, warns about deprecated commands, handles self-installation, parses arguments, and runs the requested command."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/zkat__miette",
+  "file": "src/handlers/narratable.rs",
+  "name": "get_lines",
+  "ext": "rs",
+  "code": "fn report_line_offsets(section: &str) -> Vec<(usize, usize, String)> {\n    let mut result = Vec::new();\n    let mut offset = 0usize;\n    for (index, line) in section.split_inclusive('\\n').enumerate() {\n        let text = line.trim_end_matches(['\\r', '\\n']).to_string();\n        result.push((index + 1, offset, text));\n        offset += line.len();\n    }\n    if section.is_empty() {\n        return result;\n    }\n    result\n}\n",
+  "description": "Reads a section of source code and splits it into lines, reporting each line's number, offset, and text."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/WecomTeam__wecom-cli",
+  "file": "crates/wecom-transport/src/transport.rs",
+  "name": "transport_headers_http",
+  "ext": "rs",
+  "code": "fn verify_transport_headers(\n    client: &HttpClient,\n    request: &HttpRequest,\n    expected: &HashMap<String, String>,\n) -> Result<(), HeaderVerificationError> {\n    let response = client.send(request).map_err(HeaderVerificationError::Transport)?;\n\n    for (name, expected_value) in expected {\n        let actual_value = response\n            .headers()\n            .get(name)\n            .ok_or_else(|| HeaderVerificationError::MissingHeader(name.clone()))?;\n\n        if actual_value != expected_value {\n            return Err(HeaderVerificationError::MismatchedHeader {\n                name: name.clone(),\n                expected: expected_value.clone(),\n                actual: actual_value.clone(),\n            });\n        }\n    }\n\n    Ok(())\n}\n",
+  "description": "It checks that HTTP transport headers you set, like content type, come back correctly."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/bensadeh__tailspin",
+  "file": "src/main.rs",
+  "name": "write_lines",
+  "ext": "rs",
+  "code": "fn highlight_and_write_parallel(lines: Vec<String>, writer: &mut dyn Write) -> io::Result<()> {\n    let highlighted: Vec<String> = lines\n        .par_iter()\n        .map(|line| highlight_line(line))\n        .collect();\n    for line in highlighted {\n        writer.write_all(line.as_bytes())?;\n        writer.write_all(b\"\\n\")?;\n    }\n    Ok(())\n}\n",
+  "description": "It highlights each line in parallel, then writes all the highlighted lines out as one batch."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/cloudflare__boringtun",
+  "file": "boringtun/src/device/kqueue.rs",
+  "name": "wait",
+  "ext": "rs",
+  "code": "fn next_event(kq: &mut Kqueue, timeout: Option<Duration>) -> io::Result<EventOutcome> {\n    let ts = timeout.map(|d| d.as_ts());\n    let n = kq.kevent(&[], &mut [], ts)?;\n    if n == 0 {\n        return Ok(EventOutcome::Timeout);\n    }\n    let events = kq.drain_events();\n    for ev in events {\n        if ev.flags() & EV_EOF != 0 {\n            return Ok(EventOutcome::Eof(ev));\n        }\n        return Ok(EventOutcome::Ready(EventGuard::new(kq, ev)));\n    }\n    Ok(EventOutcome::Timeout)\n}\n",
+  "description": "It waits for the next event from the kqueue and returns either an EOF result or a normal result with a guard."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/erebe__wstunnel",
+  "file": "wstunnel/src/tunnel/downstream_listeners/unix_sock.rs",
+  "name": "poll_next",
+  "ext": "rs",
+  "code": "fn accept_and_split(listener: &TcpListener, host: &str, port: u16) -> std::io::Result<Vec<(TcpStream, String, u16)>> {\n    let mut pairs = Vec::new();\n    for incoming in listener.incoming() {\n        let stream = incoming?;\n        let (read_half, write_half) = (stream.try_clone()?, stream);\n        let _ = (read_half, write_half);\n        pairs.push((stream.try_clone()?, host.to_string(), port));\n    }\n    Ok(pairs)\n}\n",
+  "description": "It accepts incoming connections, splits each into a stream, and pairs it with the configured host and port."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/erg-lang__erg",
+  "file": "crates/erg_compiler/ty/value.rs",
+  "name": "try_div",
+  "ext": "rs",
+  "code": "fn divide_numbers<T, U>(a: T, b: U) -> Option<f64>\nwhere\n    T: IntoNumeric,\n    U: IntoNumeric,\n{\n    let x = a.to_f64()?;\n    let y = b.to_f64()?;\n    if y == 0.0 {\n        return None;\n    }\n    Some(x / y)\n}\n\ntrait IntoNumeric {\n    fn to_f64(&self) -> Option<f64>;\n}\n\nimpl IntoNumeric for i8 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for i16 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for i32 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for i64 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for i128 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for isize { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for u8 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for u16 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for u32 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for u64 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for u128 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for usize { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for f32 { fn to_f64(&self) -> Option<f64> { Some(*self as f64) } }\nimpl IntoNumeric for f64 { fn to_f64(&self) -> Option<f64> { Some(*self) } }\n",
+  "description": "It divides two numbers of mixed integer, natural, or float types, converting to floating point, returning none for unsupported pairs."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/gluesql__gluesql",
+  "file": "storages/redis-storage/src/lib.rs",
+  "name": "scan_data",
+  "ext": "rs",
+  "code": "async fn fetch_sorted_projection(\n    conn: &mut redis::aio::ConnectionManager,\n    table: &str,\n    columns: &[&str],\n) -> redis::RedisResult<Vec<(String, std::collections::HashMap<String, String>)>> {\n    let pattern = format!(\"{}:*\", table);\n    let mut cursor: u64 = 0;\n    let mut keys: Vec<String> = Vec::new();\n    loop {\n        let (next, batch): (u64, Vec<String>) = redis::cmd(\"SCAN\")\n            .arg(cursor)\n            .arg(\"MATCH\")\n            .arg(&pattern)\n            .arg(\"COUNT\")\n            .arg(500)\n            .query_async(conn)\n            .await?;\n        keys.extend(batch);\n        cursor = next;\n        if cursor == 0 {\n            break;\n        }\n    }\n    keys.sort();\n    let mut result = Vec::with_capacity(keys.len());\n    for key in keys {\n        let raw: std::collections::HashMap<String, String> =\n            redis::cmd(\"HGETALL\").arg(&key).query_async(conn).await?;\n        let mut row = std::collections::HashMap::new();\n        for col in columns {\n            if let Some(v) = raw.get(*col) {\n                row.insert(col.to_string(), v.clone());\n            }\n        }\n        result.push((key, row));\n    }\n    Ok(result)\n}\n",
+  "description": "It fetches all rows of a table from Redis, keeps the requested columns, and returns them sorted by key."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/mozilla__sccache",
+  "file": "src/compiler/gcc.rs",
+  "name": "test_preprocess_passes_per_arch",
+  "ext": "rs",
+  "code": "fn check_preprocessor_builds_correct_arguments() {\n    let project = Project::new(\"test\");\n    let build = project.build().with_build_directory(\"build\");\n\n    for (host, target) in [\n        (\"aarch64-apple-darwin\", \"x86_64-unknown-linux-gnu\"),\n        (\"x86_64-unknown-linux-gnu\", \"aarch64-unknown-linux-gnu\"),\n        (\"aarch64-unknown-linux-gnu\", \"aarch64-unknown-linux-gnu\"),\n        (\"x86_64-pc-windows-msvc\", \"x86_64-pc-windows-msvc\"),\n    ] {\n        let args = build\n            .preprocess()\n            .with_host(host)\n            .with_target(target)\n            .with_define(\"FOO\", \"1\")\n            .with_include(\"include\")\n            .arguments();\n\n        assert_eq!(args[0], \"--host\");\n        assert_eq!(args[1], host);\n        assert_eq!(args[2], \"--target\");\n        assert_eq!(args[3], target);\n\n        if host == target {\n            assert!(\n                !args.iter().any(|arg| arg.starts_with(\"--host\") && arg != \"--host\"),\n                \"expected no cross-compilation flags for native target {}\",\n                target\n            );\n        } else {\n            assert!(\n                args.iter().any(|arg| arg == \"-D__CROSS_COMPILING__\"),\n                \"expected cross-compilation define for {} -> {}\",\n                host,\n                target\n            );\n        }\n\n        assert!(args.iter().any(|arg| arg == \"-DFOO=1\"));\n        assert!(args.iter().any(|arg| arg == \"-Iinclude\"));\n        assert!(\n            args.iter().all(|arg| !arg.is_empty()),\n            \"preprocessor arguments must not contain empty strings\"\n        );\n    }\n}\n",
+  "description": "It checks that preprocessing builds the right compiler arguments for each architecture combination."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/orhun__ratty",
+  "file": "src/rendering.rs",
+  "name": "draw_rect_outline",
+  "ext": "rs",
+  "code": "fn draw_rectangle_outline(\n    canvas: &mut Canvas,\n    x: i32,\n    y: i32,\n    width: i32,\n    height: i32,\n    thickness: i32,\n    color: Color,\n) {\n    canvas.fill_rect(x, y, width, thickness, color);\n    canvas.fill_rect(x, y + height - thickness, width, thickness, color);\n    canvas.fill_rect(x, y, thickness, height, color);\n    canvas.fill_rect(x + width - thickness, y, thickness, height, color);\n}\n",
+  "description": "It draws the outline of a rectangle by drawing four thin filled rectangles along its edges."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/zkat__miette",
+  "file": "src/handlers/graphical.rs",
+  "name": "render_header",
+  "ext": "rs",
+  "code": "fn print_diagnostic_header(diag: &Diagnostic, blank_before: bool, blank_after: bool) {\n    if blank_before {\n        println!();\n    }\n    let code = diag.code();\n    let header = if let Some(url) = diag.code_url() {\n        format!(\"\\x1b]8;;{}\\x1b\\\\{}\\x1b]8;;\\x1b\\\\\", url, code)\n    } else {\n        format!(\"\\x1b[1;33m{}\\x1b[0m\", code)\n    };\n    println!(\"{}\", header);\n    if blank_after {\n        println!();\n    }\n}\n",
+  "description": "It prints the diagnostic's code as a colored or hyperlinked header line, with optional blank lines."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/WecomTeam__wecom-cli",
+  "file": "crates/wecom/src/service/output.rs",
+  "name": "handle_json_output",
+  "ext": "rs",
+  "code": "fn finalize_download(\n    output: &mut std::fs::File,\n    result: &DownloadResult,\n    rollback: RollbackGuard,\n    request: &DownloadRequest,\n) -> Result<DownloadDetails, DownloadError> {\n    serde_json::to_writer(&mut *output, result).map_err(DownloadError::Serialize)?;\n    output.sync_all().map_err(DownloadError::Sync)?;\n    rollback.cancel();\n    Ok(DownloadDetails {\n        id: request.id.clone(),\n        path: request.destination.clone(),\n        size: result.size,\n        checksum: result.checksum.clone(),\n        completed_at: chrono::Utc::now(),\n    })\n}\n",
+  "description": "It writes the JSON result to the pre-opened output file, syncs it to disk, cancels the rollback, and returns download details."
+ },
+ {
+  "bench": "rust-short",
+  "repo": "rust/bensadeh__tailspin",
+  "file": "src/cli/default_theme.rs",
+  "name": "generated_theme_parses_and_resolves_to_the_defaults",
+  "ext": "rs",
+  "code": "fn verify_default_theme_text() -> Result<(), ThemeError> {\n    let text = generate_default_theme_text();\n    let parsed: Theme = parse_theme(&text)?;\n    let defaults = Theme::default();\n    if parsed != defaults {\n        return Err(ThemeError::DefaultsMismatch {\n            expected: defaults,\n            actual: parsed,\n        });\n    }\n    Ok(())\n}\n",
+  "description": "It checks that the generated default theme text loads correctly and its settings match the built-in defaults."
+ }
+]

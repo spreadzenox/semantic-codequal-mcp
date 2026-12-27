@@ -1,0 +1,4 @@
+# `rails/test_help`
+class ActiveSupport::TestCase
+  include ActiveRecord::TestFixtures
+end

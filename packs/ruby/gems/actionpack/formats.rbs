@@ -1,0 +1,43 @@
+# `respond_to { |format| format.json { … } }`: one method for each MIME type.
+module AbstractController::Collector
+  def html: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def text: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def js: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def css: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def ics: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def csv: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def vcf: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def vtt: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def png: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def jpeg: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def gif: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def bmp: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def tiff: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def svg: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def webp: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def mpeg: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def mp3: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def ogg: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def m4a: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def webm: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def mp4: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def otf: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def ttf: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def woff: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def woff2: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def xml: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def rss: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def atom: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def yaml: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def multipart_form: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def url_encoded_form: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def json: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def pdf: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def zip: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def gzip: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def turbo_stream: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+  def md: (*untyped, **untyped) ?{ (?) -> untyped } -> untyped
+end
+module ActionController::MimeResponds
+  def respond_to: (*untyped) ?{ (ActionController::MimeResponds::Collector) -> untyped } -> untyped
+end

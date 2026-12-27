@@ -1,0 +1,702 @@
+[
+ {
+  "code": 0,
+  "wall": 9.099,
+  "user": 4.252,
+  "system": 0.499,
+  "megabytes": 42,
+  "tool": "sci",
+  "tree": "canokeys__canokey-core",
+  "lines": 26060
+ },
+ {
+  "code": 0,
+  "wall": 4.305,
+  "user": 3.088,
+  "system": 0.749,
+  "megabytes": 62,
+  "tool": "jscpd",
+  "tree": "canokeys__canokey-core",
+  "lines": 26060
+ },
+ {
+  "code": 0,
+  "wall": 47.309,
+  "user": 18.965,
+  "system": 4.175,
+  "megabytes": 192,
+  "tool": "PMD CPD",
+  "tree": "canokeys__canokey-core",
+  "lines": 26060
+ },
+ {
+  "code": 0,
+  "wall": 1.995,
+  "user": 1.161,
+  "system": 0.241,
+  "megabytes": 16,
+  "tool": "dupehound",
+  "tree": "canokeys__canokey-core",
+  "lines": 26060
+ },
+ {
+  "code": 0,
+  "wall": 8.809,
+  "user": 5.316,
+  "system": 0.327,
+  "megabytes": 12,
+  "tool": "fossil",
+  "tree": "canokeys__canokey-core",
+  "lines": 26060
+ },
+ {
+  "code": 0,
+  "wall": 102.096,
+  "user": 24.771,
+  "system": 13.748,
+  "megabytes": 89,
+  "tool": "codebase-memory",
+  "tree": "canokeys__canokey-core",
+  "lines": 26060
+ },
+ {
+  "code": 0,
+  "wall": 1.47,
+  "user": 0.746,
+  "system": 0.406,
+  "megabytes": 50,
+  "tool": "jscpd, as shipped",
+  "tree": "canokeys__canokey-core",
+  "lines": 26060
+ },
+ {
+  "code": 0,
+  "wall": 3.01,
+  "user": 1.866,
+  "system": 0.366,
+  "megabytes": 48,
+  "tool": "jscpd",
+  "tree": "ChampSim__ChampSim",
+  "lines": 14759
+ },
+ {
+  "code": 0,
+  "wall": 16.996,
+  "user": 11.371,
+  "system": 2.24,
+  "megabytes": 109,
+  "tool": "PMD CPD",
+  "tree": "ChampSim__ChampSim",
+  "lines": 14759
+ },
+ {
+  "code": 0,
+  "wall": 2.195,
+  "user": 2.429,
+  "system": 0.305,
+  "megabytes": 14,
+  "tool": "dupehound",
+  "tree": "ChampSim__ChampSim",
+  "lines": 14759
+ },
+ {
+  "code": 0,
+  "wall": 6.7,
+  "user": 5.205,
+  "system": 0.421,
+  "megabytes": 9,
+  "tool": "fossil",
+  "tree": "ChampSim__ChampSim",
+  "lines": 14759
+ },
+ {
+  "code": 0,
+  "wall": 36.773,
+  "user": 18.643,
+  "system": 8.611,
+  "megabytes": 77,
+  "tool": "codebase-memory",
+  "tree": "ChampSim__ChampSim",
+  "lines": 14759
+ },
+ {
+  "code": 0,
+  "wall": 0.524,
+  "user": 0.296,
+  "system": 0.236,
+  "megabytes": 39,
+  "tool": "jscpd, as shipped",
+  "tree": "ChampSim__ChampSim",
+  "lines": 14759
+ },
+ {
+  "code": 0,
+  "wall": 2.814,
+  "user": 2.775,
+  "system": 0.404,
+  "megabytes": 33,
+  "tool": "sci",
+  "tree": "ChampSim__ChampSim",
+  "lines": 14759
+ },
+ {
+  "code": 0,
+  "wall": 17.111,
+  "user": 8.945,
+  "system": 1.664,
+  "megabytes": 104,
+  "tool": "PMD CPD",
+  "tree": "HMBSbige__NatTypeTester",
+  "lines": 6843
+ },
+ {
+  "code": 0,
+  "wall": 0.793,
+  "user": 0.272,
+  "system": 0.218,
+  "megabytes": 14,
+  "tool": "dupehound",
+  "tree": "HMBSbige__NatTypeTester",
+  "lines": 6843
+ },
+ {
+  "code": 0,
+  "wall": 4.896,
+  "user": 2.844,
+  "system": 0.094,
+  "megabytes": 9,
+  "tool": "fossil",
+  "tree": "HMBSbige__NatTypeTester",
+  "lines": 6843
+ },
+ {
+  "code": 0,
+  "wall": 40.602,
+  "user": 13.987,
+  "system": 7.887,
+  "megabytes": 70,
+  "tool": "codebase-memory",
+  "tree": "HMBSbige__NatTypeTester",
+  "lines": 6843
+ },
+ {
+  "code": 0,
+  "wall": 0.609,
+  "user": 0.039,
+  "system": 0.129,
+  "megabytes": 14,
+  "tool": "jscpd, as shipped",
+  "tree": "HMBSbige__NatTypeTester",
+  "lines": 6843
+ },
+ {
+  "code": 0,
+  "wall": 1.512,
+  "user": 0.89,
+  "system": 0.321,
+  "megabytes": 26,
+  "tool": "sci",
+  "tree": "HMBSbige__NatTypeTester",
+  "lines": 6843
+ },
+ {
+  "code": 0,
+  "wall": 1.894,
+  "user": 0.504,
+  "system": 0.202,
+  "megabytes": 24,
+  "tool": "jscpd",
+  "tree": "HMBSbige__NatTypeTester",
+  "lines": 6843
+ },
+ {
+  "code": 0,
+  "wall": 1.883,
+  "user": 0.837,
+  "system": 0.177,
+  "megabytes": 8,
+  "tool": "dupehound",
+  "tree": "dundee__gdu",
+  "lines": 22016
+ },
+ {
+  "code": 0,
+  "wall": 18.609,
+  "user": 5.852,
+  "system": 0.518,
+  "megabytes": 12,
+  "tool": "fossil",
+  "tree": "dundee__gdu",
+  "lines": 22016
+ },
+ {
+  "code": 0,
+  "wall": 75.097,
+  "user": 18.728,
+  "system": 11.306,
+  "megabytes": 88,
+  "tool": "codebase-memory",
+  "tree": "dundee__gdu",
+  "lines": 22016
+ },
+ {
+  "code": 0,
+  "wall": 0.697,
+  "user": 0.335,
+  "system": 0.332,
+  "megabytes": 29,
+  "tool": "jscpd, as shipped",
+  "tree": "dundee__gdu",
+  "lines": 22016
+ },
+ {
+  "code": 0,
+  "wall": 2.885,
+  "user": 2.434,
+  "system": 0.359,
+  "megabytes": 28,
+  "tool": "sci",
+  "tree": "dundee__gdu",
+  "lines": 22016
+ },
+ {
+  "code": 0,
+  "wall": 2.509,
+  "user": 1.786,
+  "system": 0.32,
+  "megabytes": 36,
+  "tool": "jscpd",
+  "tree": "dundee__gdu",
+  "lines": 22016
+ },
+ {
+  "code": 0,
+  "wall": 24.1,
+  "user": 11.787,
+  "system": 2.32,
+  "megabytes": 129,
+  "tool": "PMD CPD",
+  "tree": "dundee__gdu",
+  "lines": 22016
+ },
+ {
+  "code": 0,
+  "wall": 12.497,
+  "user": 4.008,
+  "system": 0.217,
+  "megabytes": 10,
+  "tool": "fossil",
+  "tree": "BrowserSync__browser-sync",
+  "lines": 16201
+ },
+ {
+  "code": 0,
+  "wall": 64.393,
+  "user": 20.122,
+  "system": 10.711,
+  "megabytes": 77,
+  "tool": "codebase-memory",
+  "tree": "BrowserSync__browser-sync",
+  "lines": 16201
+ },
+ {
+  "code": 0,
+  "wall": 2.084,
+  "user": 0.314,
+  "system": 0.172,
+  "megabytes": 57,
+  "tool": "jscpd, as shipped",
+  "tree": "BrowserSync__browser-sync",
+  "lines": 16201
+ },
+ {
+  "code": 0,
+  "wall": 7.295,
+  "user": 3.213,
+  "system": 0.481,
+  "megabytes": 46,
+  "tool": "sci",
+  "tree": "BrowserSync__browser-sync",
+  "lines": 16201
+ },
+ {
+  "code": 0,
+  "wall": 10.091,
+  "user": 2.682,
+  "system": 0.63,
+  "megabytes": 77,
+  "tool": "jscpd",
+  "tree": "BrowserSync__browser-sync",
+  "lines": 16201
+ },
+ {
+  "code": 0,
+  "wall": 72.591,
+  "user": 14.503,
+  "system": 2.286,
+  "megabytes": 152,
+  "tool": "PMD CPD",
+  "tree": "BrowserSync__browser-sync",
+  "lines": 16201
+ },
+ {
+  "code": 0,
+  "wall": 2.078,
+  "user": 0.456,
+  "system": 0.038,
+  "megabytes": 10,
+  "tool": "dupehound",
+  "tree": "BrowserSync__browser-sync",
+  "lines": 16201
+ },
+ {
+  "code": 0,
+  "wall": 86.799,
+  "user": 12.135,
+  "system": 7.062,
+  "megabytes": 54,
+  "tool": "codebase-memory",
+  "tree": "Ocramius__ProxyManager",
+  "lines": 7578
+ },
+ {
+  "code": 0,
+  "wall": 1.692,
+  "user": 0.148,
+  "system": 0.191,
+  "megabytes": 24,
+  "tool": "jscpd, as shipped",
+  "tree": "Ocramius__ProxyManager",
+  "lines": 7578
+ },
+ {
+  "code": 0,
+  "wall": 3.998,
+  "user": 0.628,
+  "system": 0.21,
+  "megabytes": 21,
+  "tool": "sci",
+  "tree": "Ocramius__ProxyManager",
+  "lines": 7578
+ },
+ {
+  "code": 0,
+  "wall": 1.7,
+  "user": 1.058,
+  "system": 0.16,
+  "megabytes": 27,
+  "tool": "jscpd",
+  "tree": "Ocramius__ProxyManager",
+  "lines": 7578
+ },
+ {
+  "code": 0,
+  "wall": 49.735,
+  "user": 9.555,
+  "system": 1.977,
+  "megabytes": 98,
+  "tool": "PMD CPD",
+  "tree": "Ocramius__ProxyManager",
+  "lines": 7578
+ },
+ {
+  "code": 0,
+  "wall": 1.196,
+  "user": 0.392,
+  "system": 0.088,
+  "megabytes": 7,
+  "tool": "dupehound",
+  "tree": "Ocramius__ProxyManager",
+  "lines": 7578
+ },
+ {
+  "code": 0,
+  "wall": 10.699,
+  "user": 2.188,
+  "system": 0.253,
+  "megabytes": 9,
+  "tool": "fossil",
+  "tree": "Ocramius__ProxyManager",
+  "lines": 7578
+ },
+ {
+  "code": 0,
+  "wall": 2.078,
+  "user": 0.295,
+  "system": 0.228,
+  "megabytes": 28,
+  "tool": "jscpd, as shipped",
+  "tree": "ChiefGyk3D__Clouds-Against-Humanity",
+  "lines": 11626
+ },
+ {
+  "code": 0,
+  "wall": 6.327,
+  "user": 1.73,
+  "system": 0.328,
+  "megabytes": 34,
+  "tool": "sci",
+  "tree": "ChiefGyk3D__Clouds-Against-Humanity",
+  "lines": 11626
+ },
+ {
+  "code": 0,
+  "wall": 4.712,
+  "user": 1.088,
+  "system": 0.292,
+  "megabytes": 34,
+  "tool": "jscpd",
+  "tree": "ChiefGyk3D__Clouds-Against-Humanity",
+  "lines": 11626
+ },
+ {
+  "code": 0,
+  "wall": 46.575,
+  "user": 10.079,
+  "system": 1.704,
+  "megabytes": 109,
+  "tool": "PMD CPD",
+  "tree": "ChiefGyk3D__Clouds-Against-Humanity",
+  "lines": 11626
+ },
+ {
+  "code": 0,
+  "wall": 1.931,
+  "user": 0.638,
+  "system": 0.072,
+  "megabytes": 15,
+  "tool": "dupehound",
+  "tree": "ChiefGyk3D__Clouds-Against-Humanity",
+  "lines": 11626
+ },
+ {
+  "code": 0,
+  "wall": 6.803,
+  "user": 2.32,
+  "system": 0.098,
+  "megabytes": 10,
+  "tool": "fossil",
+  "tree": "ChiefGyk3D__Clouds-Against-Humanity",
+  "lines": 11626
+ },
+ {
+  "code": 0,
+  "wall": 82.893,
+  "user": 16.157,
+  "system": 8.718,
+  "megabytes": 74,
+  "tool": "codebase-memory",
+  "tree": "ChiefGyk3D__Clouds-Against-Humanity",
+  "lines": 11626
+ },
+ {
+  "code": 0,
+  "wall": 3.116,
+  "user": 0.791,
+  "system": 0.132,
+  "megabytes": 23,
+  "tool": "sci",
+  "tree": "binarylogic__authlogic",
+  "lines": 5365
+ },
+ {
+  "code": 0,
+  "wall": 1.911,
+  "user": 0.328,
+  "system": 0.181,
+  "megabytes": 16,
+  "tool": "jscpd",
+  "tree": "binarylogic__authlogic",
+  "lines": 5365
+ },
+ {
+  "code": 0,
+  "wall": 38.512,
+  "user": 7.85,
+  "system": 1.576,
+  "megabytes": 84,
+  "tool": "PMD CPD",
+  "tree": "binarylogic__authlogic",
+  "lines": 5365
+ },
+ {
+  "code": 0,
+  "wall": 0.985,
+  "user": 0.212,
+  "system": 0.056,
+  "megabytes": 10,
+  "tool": "dupehound",
+  "tree": "binarylogic__authlogic",
+  "lines": 5365
+ },
+ {
+  "code": 0,
+  "wall": 3.891,
+  "user": 1.477,
+  "system": 0.121,
+  "megabytes": 9,
+  "tool": "fossil",
+  "tree": "binarylogic__authlogic",
+  "lines": 5365
+ },
+ {
+  "code": 0,
+  "wall": 69.484,
+  "user": 10.924,
+  "system": 6.448,
+  "megabytes": 52,
+  "tool": "codebase-memory",
+  "tree": "binarylogic__authlogic",
+  "lines": 5365
+ },
+ {
+  "code": 0,
+  "wall": 0.692,
+  "user": 0.145,
+  "system": 0.067,
+  "megabytes": 12,
+  "tool": "jscpd, as shipped",
+  "tree": "binarylogic__authlogic",
+  "lines": 5365
+ },
+ {
+  "code": 0,
+  "wall": 2.391,
+  "user": 1.06,
+  "system": 0.277,
+  "megabytes": 27,
+  "tool": "jscpd",
+  "tree": "bensadeh__tailspin",
+  "lines": 8571
+ },
+ {
+  "code": 0,
+  "wall": 88.602,
+  "user": 26.126,
+  "system": 4.04,
+  "megabytes": 314,
+  "tool": "PMD CPD",
+  "tree": "bensadeh__tailspin",
+  "lines": 8571
+ },
+ {
+  "code": 0,
+  "wall": 1.117,
+  "user": 0.372,
+  "system": 0.164,
+  "megabytes": 8,
+  "tool": "dupehound",
+  "tree": "bensadeh__tailspin",
+  "lines": 8571
+ },
+ {
+  "code": 0,
+  "wall": 4.594,
+  "user": 2.253,
+  "system": 0.201,
+  "megabytes": 10,
+  "tool": "fossil",
+  "tree": "bensadeh__tailspin",
+  "lines": 8571
+ },
+ {
+  "code": 0,
+  "wall": 100.091,
+  "user": 14.221,
+  "system": 10.916,
+  "megabytes": 72,
+  "tool": "codebase-memory",
+  "tree": "bensadeh__tailspin",
+  "lines": 8571
+ },
+ {
+  "code": 0,
+  "wall": 0.586,
+  "user": 0.192,
+  "system": 0.205,
+  "megabytes": 18,
+  "tool": "jscpd, as shipped",
+  "tree": "bensadeh__tailspin",
+  "lines": 8571
+ },
+ {
+  "code": 0,
+  "wall": 4.688,
+  "user": 2.166,
+  "system": 0.431,
+  "megabytes": 26,
+  "tool": "sci",
+  "tree": "bensadeh__tailspin",
+  "lines": 8571
+ },
+ {
+  "code": 0,
+  "wall": 109.332,
+  "user": 35.018,
+  "system": 4.734,
+  "megabytes": 282,
+  "tool": "PMD CPD",
+  "tree": "Vanessa219__vditor",
+  "lines": 18801
+ },
+ {
+  "code": 0,
+  "wall": 4.1,
+  "user": 1.382,
+  "system": 0.444,
+  "megabytes": 14,
+  "tool": "dupehound",
+  "tree": "Vanessa219__vditor",
+  "lines": 18801
+ },
+ {
+  "code": 0,
+  "wall": 10.997,
+  "user": 4.004,
+  "system": 0.458,
+  "megabytes": 10,
+  "tool": "fossil",
+  "tree": "Vanessa219__vditor",
+  "lines": 18801
+ },
+ {
+  "code": 0,
+  "wall": 51.185,
+  "user": 16.141,
+  "system": 8.03,
+  "megabytes": 66,
+  "tool": "codebase-memory",
+  "tree": "Vanessa219__vditor",
+  "lines": 18801
+ },
+ {
+  "code": 0,
+  "wall": 1.222,
+  "user": 0.216,
+  "system": 0.182,
+  "megabytes": 33,
+  "tool": "jscpd, as shipped",
+  "tree": "Vanessa219__vditor",
+  "lines": 18801
+ },
+ {
+  "code": 0,
+  "wall": 3.914,
+  "user": 2.045,
+  "system": 0.338,
+  "megabytes": 33,
+  "tool": "sci",
+  "tree": "Vanessa219__vditor",
+  "lines": 18801
+ },
+ {
+  "code": 0,
+  "wall": 3.499,
+  "user": 1.64,
+  "system": 0.295,
+  "megabytes": 40,
+  "tool": "jscpd",
+  "tree": "Vanessa219__vditor",
+  "lines": 18801
+ }
+]

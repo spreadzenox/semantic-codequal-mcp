@@ -1,0 +1,4 @@
+# A lazy value is worked out on the resource.
+class Chef::Resource
+  def self.lazy: () { () [self: instance] -> untyped } -> Chef::DelayedEvaluator
+end

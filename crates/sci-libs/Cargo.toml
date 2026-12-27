@@ -1,0 +1,31 @@
+[package]
+name = "sci-libs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "What the standard library and the installed packages already do"
+
+[dependencies]
+sci-uast.workspace = true
+sci-langs.workspace = true
+sci-find.workspace = true
+sci-meaning.workspace = true
+sci-resolve.workspace = true
+sci-engine.workspace = true
+sci-run.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+blake3.workspace = true
+toml = "0.8"
+postcard = { version = "1", features = ["use-std"] }
+memmap2 = "0.9"
+zstd = { version = "0.13", default-features = false }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[features]
+default = ["all-languages"]
+all-languages = ["sci-engine/all-languages"]
+python = ["sci-engine/python"]

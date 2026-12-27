@@ -1,0 +1,30 @@
+[package]
+name = "sci-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "The v4 engine: one incremental index, ten languages"
+
+[dependencies]
+sci-uast.workspace = true
+sci-langs.workspace = true
+sci-find.workspace = true
+sci-dup.workspace = true
+sci-meaning.workspace = true
+sci-run.workspace = true
+sci-resolve.workspace = true
+serde = { workspace = true, features = ["rc"] }
+blake3.workspace = true
+rustix.workspace = true
+postcard = { version = "1", features = ["use-std"] }
+zstd = { version = "0.13", default-features = false }
+
+[dev-dependencies]
+tempfile.workspace = true
+serde_json.workspace = true
+
+[features]
+default = ["all-languages"]
+all-languages = ["sci-langs/default"]
+python = ["sci-langs/python"]

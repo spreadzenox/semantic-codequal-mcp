@@ -1,0 +1,86 @@
+# The attributes of a gemspec, from its reference: guides.rubygems.org/specification-reference
+class Gem::Specification
+  def initialize: (?untyped, ?untyped) ?{ (Gem::Specification) -> untyped } -> void
+  def self.load: (String) -> Gem::Specification?
+  def activated: () -> bool
+  def activated=: (untyped) -> untyped
+  def author: () -> String
+  def author=: (untyped) -> untyped
+  def autorequire: () -> untyped
+  def autorequire=: (untyped) -> untyped
+  def bindir: () -> String
+  def bindir=: (untyped) -> untyped
+  def cert_chain: () -> Array[String]
+  def cert_chain=: (untyped) -> untyped
+  def date: () -> Time
+  def date=: (untyped) -> untyped
+  def default_executable: () -> untyped
+  def default_executable=: (untyped) -> untyped
+  def description: () -> String
+  def description=: (untyped) -> untyped
+  def email: () -> untyped
+  def email=: (untyped) -> untyped
+  def homepage: () -> String
+  def homepage=: (untyped) -> untyped
+  def license: () -> String
+  def license=: (untyped) -> untyped
+  def loaded_from: () -> String?
+  def loaded_from=: (untyped) -> untyped
+  def metadata: () -> Hash[String, String]
+  def metadata=: (untyped) -> untyped
+  def name: () -> String
+  def name=: (untyped) -> untyped
+  def original_name: () -> String
+  def original_name=: (untyped) -> untyped
+  def platform: () -> untyped
+  def platform=: (untyped) -> untyped
+  def post_install_message: () -> String?
+  def post_install_message=: (untyped) -> untyped
+  def required_ruby_version: () -> Gem::Requirement
+  def required_ruby_version=: (untyped) -> untyped
+  def required_rubygems_version: () -> Gem::Requirement
+  def required_rubygems_version=: (untyped) -> untyped
+  def rubygems_version: () -> String
+  def rubygems_version=: (untyped) -> untyped
+  def signing_key: () -> untyped
+  def signing_key=: (untyped) -> untyped
+  def specification_version: () -> Integer
+  def specification_version=: (untyped) -> untyped
+  def summary: () -> String
+  def summary=: (untyped) -> untyped
+  def version: () -> Gem::Version
+  def version=: (untyped) -> untyped
+  def authors: () -> Array[String]
+  def authors=: (untyped) -> untyped
+  def executables: () -> Array[String]
+  def executables=: (untyped) -> untyped
+  def extensions: () -> Array[String]
+  def extensions=: (untyped) -> untyped
+  def extra_rdoc_files: () -> Array[String]
+  def extra_rdoc_files=: (untyped) -> untyped
+  def files: () -> Array[String]
+  def files=: (untyped) -> untyped
+  def licenses: () -> Array[String]
+  def licenses=: (untyped) -> untyped
+  def rdoc_options: () -> Array[String]
+  def rdoc_options=: (untyped) -> untyped
+  def require_paths: () -> Array[String]
+  def require_paths=: (untyped) -> untyped
+  def test_files: () -> Array[String]
+  def test_files=: (untyped) -> untyped
+  def requirements: () -> Array[String]
+  def requirements=: (untyped) -> untyped
+  def add_dependency: (untyped, *untyped) -> untyped
+  def add_runtime_dependency: (untyped, *untyped) -> untyped
+  def add_development_dependency: (untyped, *untyped) -> untyped
+  def dependencies: () -> Array[Gem::Dependency]
+  def runtime_dependencies: () -> Array[Gem::Dependency]
+  def development_dependencies: () -> Array[Gem::Dependency]
+  def full_name: () -> String
+  def file_name: () -> String
+  def spec_name: () -> String
+  def validate: (?untyped, ?untyped) -> untyped
+  def to_ruby: () -> String
+  def to_yaml: (?untyped) -> String
+  def sort_obj: () -> Array[untyped]
+end

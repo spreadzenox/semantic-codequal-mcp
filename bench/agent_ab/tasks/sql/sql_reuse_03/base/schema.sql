@@ -1,1 +1,0 @@
-CREATE TABLE stock_moves (id INTEGER PRIMARY KEY, sku TEXT NOT NULL, quantity INTEGER NOT NULL, created_at TEXT NOT NULL);

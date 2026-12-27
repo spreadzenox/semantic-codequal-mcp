@@ -1,0 +1,11 @@
+# `webmock/minitest`, `webmock/rspec`, `webmock/test_unit`
+class Minitest::Test
+  include WebMock::API
+end
+class RSpec::Core::ExampleGroup
+  include WebMock::API
+  include WebMock::Matchers
+end
+class Test::Unit::TestCase
+  include WebMock::API
+end

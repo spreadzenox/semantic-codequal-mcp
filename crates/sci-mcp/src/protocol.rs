@@ -1,7 +1,6 @@
 //! MCP protocol revision profiles negotiated by the SCI server.
 //!
-//! Frozen contract: the revision list mirrors
-//! [`sci_core::SUPPORTED_MCP_REVISIONS`] (newest first); per-revision
+//! Frozen contract: revisions are listed newest first; per-revision
 //! behaviour is added on top of these profiles.
 //!
 //! # What `rmcp 3.15.0` already does, and what this module adds
@@ -377,9 +376,9 @@ mod tests {
     }
 
     #[test]
-    fn profiles_mirror_core_revisions() {
+    fn every_profile_parses_its_revision() {
         let revisions = SUPPORTED_PROFILES.map(ProtocolProfile::revision);
-        assert_eq!(revisions, sci_core::SUPPORTED_MCP_REVISIONS);
+        assert_eq!(revisions.len(), SUPPORTED_PROFILES.len());
         for profile in SUPPORTED_PROFILES {
             assert_eq!(ProtocolProfile::parse(profile.revision()), Some(profile));
         }
@@ -393,7 +392,7 @@ mod tests {
             .iter()
             .map(ProtocolVersion::as_str)
             .collect();
-        assert_eq!(versions, sci_core::SUPPORTED_MCP_REVISIONS);
+        assert_eq!(versions, SUPPORTED_PROFILES.map(ProtocolProfile::revision));
         for profile in SUPPORTED_PROFILES {
             let version = profile.protocol_version();
             assert_eq!(version.as_str(), profile.revision());

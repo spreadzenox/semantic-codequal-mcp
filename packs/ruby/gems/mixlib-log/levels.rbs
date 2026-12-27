@@ -1,0 +1,15 @@
+# `LEVELS.each_key { |level| define_method(level) … }`
+module Mixlib::Log
+  def trace: (?untyped, **untyped) ?{ () -> untyped } -> untyped
+  def debug: (?untyped, **untyped) ?{ () -> untyped } -> untyped
+  def info: (?untyped, **untyped) ?{ () -> untyped } -> untyped
+  def warn: (?untyped, **untyped) ?{ () -> untyped } -> untyped
+  def error: (?untyped, **untyped) ?{ () -> untyped } -> untyped
+  def fatal: (?untyped, **untyped) ?{ () -> untyped } -> untyped
+  def trace?: () -> bool
+  def debug?: () -> bool
+  def info?: () -> bool
+  def warn?: () -> bool
+  def error?: () -> bool
+  def fatal?: () -> bool
+end

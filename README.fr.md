@@ -1,194 +1,149 @@
-# sci — votre agent écrit du code ; sci lui dit ce qui existe déjà et ce que ça va coûter
+# sci — ce que votre projet contient déjà, pour l'agent qui écrit son code
 
-[English](README.md) · [Niveaux de profondeur](docs/DEPTH.fr.md) · [Résultats](docs/RESULTS.md) · [Démarrage MCP](docs/MCP-QUICKSTART.md)
+[English](README.md) · [Résultats (en anglais)](docs/RESULTS.md) · [Ajouter un langage (en anglais)](docs/ADDING-A-LANGUAGE.md) · [Site](https://codequal.jpesquet.tech)
 
-`sci` est un moteur local de qualité de code pour les agents de programmation, servi par MCP et en ligne de commande.
+Un agent qui ne connaît pas votre dépôt réécrit ce qui s'y trouve. `sci` le lui dit avant qu'il n'écrive : *cette fonction existe, elle est ici, et cette librairie que vous utilisez déjà fait le reste*.
 
-- **Avant que l'agent écrive une fonction**, sci cherche celle que le dépôt possède déjà.
-- **Après la modification**, sci contrôle le diff : logique dupliquée, boucles coûteuses, requêtes N+1. Il répond par un verdict, les éléments qui le justifient et les lignes à ouvrir.
-- **Là où rien ne peut être prouvé**, de petits modèles appris ajoutent une probabilité calibrée au lieu de « indéterminé » : *ces deux fonctions sont probablement les mêmes, p = 0,99, ici et ici*. L'agent ouvre le code et décide.
+- **Un seul programme**, 75 Mo, rien d'autre à télécharger. Ni service, ni GPU, ni compte ; aucun code ne quitte la machine.
+- **Dix langages, traités de la même façon** : Python, TypeScript, JavaScript, Go, Rust, C, C++, C#, Ruby, PHP.
+- **L'agent n'a rien à retenir.** `sci init` branche Claude Code, Codex, Cursor, opencode ou Antigravity : les réponses arrivent à chaque demande et avant chaque écriture.
 
-Un seul exécutable Rust (50 Mo avec le moteur de modèles, 26 Mo sans). Aucun service, aucun GPU, aucun code ne quitte la machine. MIT ou Apache-2.0.
+```sh
+curl -fsSL https://codequal.jpesquet.tech/install.sh | sh
+cd votre-projet && sci init
+```
+
+MIT ou Apache-2.0.
+
+## Ce que l'agent voit
+
+Vous demandez une fonction qui affiche une taille de fichier. L'agent en écrit une pour [rich](https://github.com/Textualize/rich) :
+
+```python
+def human_size(n):
+    """Size in bytes as text for people, 1 kB is 1000 bytes."""
+    units = ["bytes", "kB", "MB", "GB", "TB", "PB"]
+    i = 0
+    while n >= 1000 and i < len(units) - 1:
+        n /= 1000
+        i += 1
+    return f"{n:.1f} {units[i]}"
+```
 
 ```text
-agent ──MCP──▶ sci ──▶ cœur déterministe    analyse, alignement, preuves bornées, coûts exacts   → peut bloquer
-                  └──▶ modèles appris       probabilité de doublon, ligne coûteuse d'une         → avis seulement
-                       (optionnels, depth)  fonction, recherche par le sens
+$ sci find --code draft.py --path rich/show.py
+`decimal` in rich/filesize.py may serve: read it before writing.
+
+ 38 %  rich/filesize.py:52  decimal
+       not interchangeable: with n=5, one returns "5.0 bytes" and the other returns "5 bytes"; 6 statements differ
 ```
 
-Un score appris ne fait jamais échouer un contrôle. Seul le cœur déterministe, sous la politique versionnée dans votre dépôt, peut répondre `FAIL`.
+Les deux n'ont aucune ligne en commun. sci a lu les noms, les appels et la forme de chacune, puis les a exécutées côte à côte pour dire où elles diffèrent. Quand le projet n'a rien, il répond `Nothing here surely does this job`, et nomme la plus proche.
 
-## Ce que l'agent lit
+## Commandes
 
-Un agent écrit dans [rich](https://github.com/Textualize/rich) une fonction qui existe déjà sous le nom `pick_bool`. `check_diff` au niveau 1 :
+| | |
+|---|---|
+| `sci init [claude\|codex\|cursor\|opencode\|antigravity]` | brancher les agents de ce projet ; `--dry-run` montre ce qui serait écrit |
+| `sci find split a list into chunks` | les fonctions du projet, puis de ses librairies, qui font ce que disent ces mots (en anglais) |
+| `sci find --code draft.ts --path src/new.ts` | la même chose, à partir d'un brouillon |
+| `sci check [--base main]` | ce que vos changements répètent, avec la correction quand elle peut être écrite ; code de sortie 1 si quelque chose est trouvé |
+| `sci duplicates [dossier]` | ce que le projet contient plusieurs fois, les réunions les plus sûres d'abord |
+| `sci fix [dossier] [--apply]` | retirer des doublons : les différences, ou les fichiers modifiés ; avec `--check "<commande>"`, ce que vos tests ou votre compilateur refusent est repris |
+| `sci callers Classe.methode` | qui l'appelle, en suivant types et imports |
+| `sci slow [dossier]` | le travail qui grossit plus vite que les données |
 
-```json
-{
-  "tool": "check_diff",
-  "verdict": "WARN",
-  "recommendation": "Probable duplicate (learned, p = 1.00): `pick_bool` at rich/_pick.py:1 and `resolve_flag` at rich/flag_resolver.py:4. Open both: if they do the same job, keep one. Advisory, the verdict does not depend on it.",
-  "data": {
-    "ml": {
-      "probable_duplicates": [
-        {
-          "names": ["pick_bool", "resolve_flag"],
-          "left":  {"path": "rich/_pick.py", "start_line": 1, "end_line": 14},
-          "right": {"path": "rich/flag_resolver.py", "start_line": 4, "end_line": 10},
-          "p_duplicate": 1.0,
-          "is_duplicate": true,
-          "evidence": "ML_CALIBRATED",
-          "proof_level": "P1_HEURISTIC"
-        }
-      ]
-    }
-  }
-}
-```
+`--json` donne du JSON partout. Par MCP (`sci mcp`), l'agent dispose de `find_existing_implementation`, `check_diff`, `find_duplicates` et `find_callers`, qui ne font que lire. Claude Code demande avant le premier usage de chacun : ajoutez `mcp__sci` aux outils autorisés pour l'éviter.
 
-(Champs abrégés. La réponse complète contient aussi le rapport de contrôle, les identifiants des instantanés et une note de lecture.)
+**Le réflexe** installé par `sci init` répond à trois moments :
 
-## Profondeur : combien de temps l'agent peut attendre
+1. à l'arrivée d'une demande : au plus six fonctions du projet qui peuvent en faire une partie, et au plus trois de ses librairies ;
+2. avant une écriture qui répète une fonction existante : elle est refusée une fois, avec le code de cette fonction. La même écriture renvoyée passe ;
+3. avant une écriture qu'une fonction existante raccourcirait : une note d'une à quatre lignes.
 
-Un seul paramètre, `depth`, sur les huit outils d'analyse. Il fonctionne comme un budget de réflexion : l'appelant dit combien de temps il peut y passer.
+Il répond en 0,15 s environ, et ne retient jamais une écriture plus de 8 s, quoi qu'il arrive. Codex et l'application Antigravity n'utilisent ce qu'un projet apporte qu'une fois ce projet approuvé : ouvrez-le là-bas et acceptez.
 
-| | Niveau 0 | Niveau 1 | Niveau 2 |
-|---|---|---|---|
-| Ce qui tourne | le cœur déterministe | + de petits réseaux qui lisent les mesures du cœur | + un encodeur de code sur votre processeur |
-| À télécharger | rien | 3,4 Mo | 513 Mo |
-| Après une modification (mise à jour, recherche, contrôle) | 473 ms | 609 ms | 1,44 s |
-| Mémoire du serveur en session | 133 Mo | 169 Mo | 1,7 Go |
-| Premier index, pour 100 000 lignes | 11,1 s | 11,1 s | 8 min 07 s sur un serveur partagé à 4 cœurs, 2 min 52 s sur 8 cœurs dédiés |
-| Réécritures d'une fonction existante reconnues comme doublons | 0 sur 45 | 28 sur 45 | 25 sur 45 |
-| Fonction réécrite à l'aveugle, retrouvée dans les 10 premières | 12 sur 50 | 12 sur 50 | 48 sur 50 |
-
-Les temps sont des médianes, serveur MCP déjà lancé, sur une machine partagée à 4 cœurs. Par défaut : niveau 1 si les modèles sont installés, niveau 0 sinon. Le niveau se règle par appel (`"depth": 2`), par machine (`SCI_DEPTH`, ou `sci init --depth 2`), et se plafonne par dépôt (`max_depth` dans `.sci-gate.toml`). Si un niveau n'est pas disponible, sci répond au niveau inférieur et le dit dans `data.ml.depth.note`.
-
-Détail, mesures et comment choisir : [docs/DEPTH.fr.md](docs/DEPTH.fr.md).
-
-## Mesuré
-
-La règle pour livrer un niveau : sur un jeu d'audit tenu à l'écart de l'entraînement, le cœur avec modèles doit battre le cœur seul sur chaque mesure.
-
-| Jeu d'audit (2 532 paires, 1 829 fonctions) | Sans modèle | Niveau 1 | Niveau 2 |
-|---|---|---|---|
-| Doublons, F1 strict | 0,29 | 0,64 | 0,90 |
-| Doublons réécrits (types 3 et 4), F1 | 0,20 | 0,29 | 0,85 |
-| Lignes en double dans une fonction, F1 | 0,57 | 0,96 | 0,97 |
-| Fonction existante retrouvée dans les 10 premières | 0,60 | 1,00 | 1,00 |
-| Fonctions coûteuses signalées, F1 | 0,00 | 0,74 | 0,72 |
-| Ligne coûteuse désignée en premier | 0,05 | 0,96 | 0,96 |
-
-Fausses alertes de coût sur des fonctions déjà optimales : 0 sur 1 120.
-
-Ce jeu est fait de clones de benchmark et de motifs de coût construits. Sur trois dépôts réels (sqlglot, rich, peewee, 290 253 lignes de Python), avec des modifications écrites par des agents :
-
-- **Réécritures d'une fonction existante** (45 modifications) : `compare_chunks` répond « doublon » pour 0 sur 45 au niveau 0, 28 sur 45 au niveau 1 et 25 sur 45 au niveau 2. Sur 23 modifications correctes, il répond « doublon » à tort pour 4 sur 23 au niveau 1 et 3 sur 23 au niveau 2.
-- **Retrouver la fonction à partir d'un brouillon** : dans les 10 premiers résultats pour 11 sur 68 brouillons au niveau 0 et 68 sur 68 au niveau 2. Pour 50 fonctions réécrites par un modèle qui ne les a jamais vues : 12 sur 50 puis 48 sur 50.
-- **Doublons probables relus à la main** (échantillon des 100 premières listées par dépôt, code de production) : au niveau 1, 4 sur 30 vrais doublons, 19 sur 30 proches et 7 sur 30 sans rapport ; 77 % méritent d'être ouverts.
-- **Coût** : sur des modifications réelles, le modèle de coût appris n'ajoute presque rien au cœur (0 sur 5 modifications coûteuses signalées par le modèle, 3 sur 5 par le cœur).
-- **Un vrai agent** (144 essais, douze tâches, deux passages) : quand le dépôt contient déjà la fonction, l'agent la réutilise 13 sur 20 fois avec la version déterministe précédente, 11 sur 20 au niveau 1 et 19 sur 20 au niveau 2, et laisse 7, 9 et 1 doublons. C'est le niveau 2 qui change ce que fait un agent réel ; le niveau 1 n'a pas montré d'effet propre dans ces essais.
-
-Tout cela, avec le protocole, les rapports bruts et ce qui a raté en chemin : [docs/RESULTS.md](docs/RESULTS.md) (en anglais).
-
-## Installation
-
-```sh
-curl -fsSL https://codequal.jpesquet.tech/install.sh | sh              # exécutable + modèles du niveau 1 (3,4 Mo)
-curl -fsSL https://codequal.jpesquet.tech/install.sh | sh -s -- --depth 2   # + l'encodeur de code (513 Mo)
-```
-
-Le script télécharge l'exécutable pour votre machine (Linux et macOS, x86-64 et arm64), le vérifie contre le fichier `SHA256SUMS` de la version, le place dans `~/.local/bin` et lance `sci models install`. Il ne modifie aucun profil de shell.
-
-Puis, dans votre dépôt :
-
-```sh
-sci init --client claude        # ou codex, cursor, opencode ; ajoutez --depth 2 pour en faire le défaut
-sci models status               # quels niveaux sont disponibles
-sci doctor --json               # vérifie l'installation, la politique et un aller-retour
-```
-
-`sci init` écrit la configuration MCP du client (`.mcp.json`, `.cursor/mcp.json`, `.codex/config.toml` ou `opencode.json`) et un `.sci-gate.toml` de départ, puis construit l'index : 15,5 s pour les 170 409 lignes de sqlglot sur notre serveur. `--dry-run` montre ce qui serait écrit. `--hook` ajoute un contrôle des fichiers indexés avant chaque commit. Commitez `.sci-gate.toml` : tant qu'il ne l'est pas, chaque vérification signale que le fichier de règles a changé.
-
-L'index continue ensuite de servir au fil des modifications et des commits : un appel dont l'état exact n'est pas indexé part du dernier index et ne relit que les fichiers qui ont changé. `sci index` le remet à jour après un gros changement (0,7 s sur sqlglot), et `sci index --depth 2` encode chaque fonction une fois pour le niveau 2, en affichant sa progression et en reprenant où il s'est arrêté.
-
-À la connexion, le serveur dit à l'agent quand appeler quel outil. Si votre client ne transmet pas les instructions du serveur au modèle, mettez les deux règles dans son fichier d'instructions (`CLAUDE.md`, `AGENTS.md`, …) :
-
-```text
-Before writing a new function, call sci's find_existing_implementation with your draft.
-Before finishing, call sci's check_diff with base HEAD and head WORKTREE, and read its recommendation.
-```
-
-Suivi pour de vrai sur notre serveur, téléchargements compris, du lancement de la commande d'installation à la première réponse reçue par l'agent : 4,9 s sur rich, 10,9 s sur peewee, 20,1 s sur sqlglot. Le serveur télécharge à la vitesse d'un centre de données ; ailleurs, comptez en plus le temps de recevoir 22 Mo. Détails dans [docs/RESULTS.md](docs/RESULTS.md) (en anglais).
-
-Depuis les sources :
-
-```sh
-cargo build --locked --release -p sci-cli --features ml    # sans --features ml : exécutable déterministe seul
-./target/release/sci models install --depth 2
-```
-
-En intégration continue, l'action GitHub contrôle chaque pull request et écrit un résumé :
+**Dans la CI** :
 
 ```yaml
 - uses: actions/checkout@v4
   with: { fetch-depth: 0 }
-- uses: spreadzenox/semantic-codequal-mcp@v3
-  with: { depth: 1 }
+- uses: spreadzenox/semantic-codequal-mcp@v4
 ```
 
-`v3` est une étiquette mobile : la dernière version 3.x de l'action, qui installe sci 3.2.0. Quand le dépôt contient un fichier que sci ne sait pas lire, le contrôle répond `UNKNOWN` ; le résumé nomme ces fichiers et ce qui a été trouvé malgré tout, et le verdict revient une fois ces fichiers listés sous `exclude` dans `.sci-gate.toml` sur la branche de base.
+Elle écrit dans le résumé de la tâche ce que la pull request répète. Deux modèles qui votent jugent la moitié de ces alertes utiles, un lecteur plus sévère une sur six : la tâche n'échoue donc que si vous le demandez, avec `fail: true`.
 
-## Outils
+## Mesuré
 
-Les seize mêmes outils par MCP (`snake_case`) et en ligne de commande (`sci <outil-en-kebab-case> --input <fichier|-> --json`), avec le même schéma d'entrée et la même enveloppe de réponse.
+Tout est mesuré sur des dépôts publics figés à un commit : [`corpus.json`](bench/v4/corpus.json) et [`unseen.json`](bench/v4/rivals/unseen.json). La méthode, les échecs et les tableaux complets : [docs/RESULTS.md](docs/RESULTS.md).
 
-| Outil | Ce qu'il répond | `depth` |
+**Retrouver une fonction réécrite.** Un modèle a réécrit des fonctions d'après leur description, sans voir leur code, dans 11 dépôts en dix langages que personne n'avait regardés. Rien dans sci n'a été réglé dessus. Où l'outil place-t-il l'originale ?
+
+| 143 réécritures | en premier | dans les cinq premiers |
 |---|---|---|
-| `index_repository` | Indexe un commit. Au niveau 2, encode aussi chaque fonction (en cache, incrémental ensuite). | oui |
-| `update_index` | Met l'index à jour du commit vers le répertoire de travail après une modification. | oui |
-| `find_existing_implementation` | « Ce brouillon existe-t-il déjà ici ? » Prend du texte source ; rien n'est écrit sur disque. | oui |
-| `check_diff` | Le contrôle : applique la politique versionnée à un changement, liste ce qu'il faut relire. | oui |
-| `compare_chunks` | Ces deux plages sont-elles des doublons ? Alignement, preuve s'il en existe une, probabilité sinon. | oui |
-| `find_duplicates` | Plages dupliquées dans tout le dépôt, puis doublons probables. | oui |
-| `scan_repo` | Points chauds de refactorisation et de coût du dépôt. | oui |
-| `estimate_resource_cost` | Bornes CPU et mémoire d'une fonction ; ligne coûteuse quand la borne est opaque. | oui |
-| `compare_resource_cost` | Coût d'une fonction avant et après un changement. | |
-| `find_factorizable_duplicates` | Paires avec une fonction commune synthétisée, rejouée et vérifiée. | |
-| `compare_functions` | Signatures, effets et flot de contrôle de deux fonctions. | |
-| `prove_equivalence` | Preuve bornée que deux fonctions sont équivalentes, ou contre-exemple. | |
-| `inspect_semantic_ir` | La représentation intermédiaire sur laquelle sci raisonne. | |
-| `get_duplication_metrics` | Jetons dupliqués, au total ou pour un changement. | |
-| `get_gate_report` | Un ancien rapport de `check_diff`, par son identifiant. | |
-| `get_analysis_coverage` | Ce qui a été analysé, ce qui a été écarté et pourquoi. | |
+| **sci** | **131** | **138** |
+| jscpd 5.4.4, réglé au plus large | 109 | 115 |
+| semble 0.9.2 | 60 | 113 |
+| codebase-memory | 42 | 63 |
 
-Langages : Python, TypeScript, JavaScript, Go et Rust pour le cœur déterministe. Les modèles appris ont été entraînés et mesurés sur Python.
+**Les doublons d'un dépôt.** Les mêmes et 8 autres, 19 dépôts, lecture à l'aveugle : faut-il réunir ces copies ?
 
-## Comment il décide
+| | signalements | utiles | utiles en tout, estimation |
+|---|---|---|---|
+| **sci** | 251 | **54 %** | **140** |
+| codebase-memory | 145 | 58 % | 78 |
+| PMD CPD | 301 | 46 % | 120 |
+| jscpd, réglé pour tout trouver | 971 | 13 % | 122 |
 
-- **Cœur déterministe.** Frontaux Tree-sitter, représentation intermédiaire SSA, alignement local de suites d'instructions, normalisation et e-graph pour des preuves d'équivalence bornées (Z3 optionnel), bornes de coût rationnelles exactes sur six unités (opérations CPU, mémoire maximale, allocations, allers-retours base de données et HTTP, lignes parcourues), analyse SQL et ORM pour les requêtes N+1.
-- **Niveaux de preuve.** Chaque constat en porte un, de `P1_HEURISTIC` à `P4_DEMONSTRATED`. La politique de `.sci-gate.toml` dit quel niveau peut bloquer. Elle est lue dans le commit de base : un changement ne peut pas affaiblir son propre contrôle.
-- **Modèles appris.** Niveau 1 : deux petits réseaux sur des mesures que le cœur calcule déjà, et un réseau de graphe sur les instructions d'une fonction, qui désigne sa ligne coûteuse. Niveau 2 : les mêmes têtes sur les vecteurs d'un encodeur de code qui tourne sur votre processeur. Chaque lot de modèles est vérifié au chargement (empreintes, liste d'opérateurs autorisés, drapeau d'audit) ; un lot qui n'a pas passé son audit est refusé et la réponse déterministe est renvoyée telle quelle.
-- **Abstention.** Quand un modèle n'est pas sûr, il le dit, avec la raison, au lieu de deviner.
+**Savoir où va un appel.** Part de tous les appels, librairies standard et installées comprises, dont la cible exacte est connue :
+
+| C | PHP | Go | Rust | C# | C++ | TypeScript | Python | Ruby | JavaScript |
+|---|---|---|---|---|---|---|---|---|---|
+| 99,3 % | 97,4 % | 96,5 % | 96,3 % | 95,2 % | 93,4 % | 89,8 % | 89,6 % | 88,7 % | 72,5 % |
+
+Comparées aux compilateurs et à des programmes suivis pendant leur exécution, 99 à 100 % de ces cibles sont justes.
+
+**Vitesse.** Sur quatre cœurs, 1 million de lignes est lu en 8 à 10 s la première fois, et 4 millions en 32 à 41 s. Une modification coûte ensuite 0,2 s, et une demande attend au plus 0,3 s sur 1 million de lignes, 0,9 s sur 4 millions, 95 fois sur 100.
+
+**De vrais agents.** Sur 31 tâches difficiles et trois modèles, la réutilisation de la fonction existante passe de 68 sur 77 essais sans sci à 70 sur 77 avec : aucun effet prouvé. Une phrase dans `AGENTS.md` a fait aussi bien avec le modèle essayé.
+
+## Comment ça marche
+
+```text
+source ─▶ tree-sitter ─▶ un petit traducteur par langage ─▶ un seul arbre, un seul vocabulaire
+                                                             │
+      noms, types, cibles des appels · copies · recherche · chances · exécution · correction
+                     (chacun écrit une seule fois, pour les dix langages)
+```
+
+- **La recherche** réunit les mots du code, ses appels et sa forme, et une table de sens de 8,7 Mo apprise pour cela (aucun réseau à faire tourner : 0,1 s pour 100 000 lignes).
+- **Les chances** viennent de petits arbres de décision, moins de 100 Ko chacun, les mêmes pour tous les langages : un langage jamais vu obtient presque la même justesse. Pour `find --code` et `check`, un réseau de 8,2 Mo lit ensuite les deux fonctions côte à côte, et on fait la moyenne des deux avis.
+- **L'exécution** fait tourner les deux fonctions dans un interpréteur de notre arbre, à l'intérieur de sci : ni processus, ni fichier, ni réseau, aucun de vos programmes confié à la machine. Elle les compare dans des situations fabriquées, et montre la première où elles diffèrent.
+- **Les librairies** : la librairie standard de chaque langage est incluse ; les paquets installés sont lus une fois par version, sur votre machine.
+
+L'index vit dans `.git/sci-v4`. Effacez-le quand vous voulez.
 
 ## Limites
 
-- **La probabilité est optimiste sur du code réel.** Elle a été calibrée sur des clones de benchmark. Dans un vrai dépôt, une paire annoncée à p = 0,99 est le plus souvent « proche », pas « identique » : lisez-la comme « à ouvrir ». Elle ne change jamais un verdict.
-- **Des copies, pas des intentions.** Le modèle de paires reconnaît une fonction recopiée puis modifiée. Deux écritures indépendantes du même besoin lui échappent souvent ; c'est la recherche par le sens du niveau 2 qui les rapproche.
-- **Python seulement pour les modèles appris.** Les autres langages ont le cœur déterministe.
-- **Le niveau 2 se paie une fois.** Le premier index encode les 128 premiers jetons de chaque fonction : 8 min 07 s pour 100 000 lignes sur un serveur partagé à 4 cœurs, 2 min 52 s sur 8 cœurs dédiés. Un code dense prend plus longtemps : 12 min 37 s pour 100 000 lignes pour peewee sur ce serveur partagé. Ensuite seul ce qui change est réencodé. Un appel en ligne de commande au niveau 2 qui a du code nouveau à encoder charge d'abord l'encodeur (4,74 s pour un `update-index`) ; le serveur MCP le charge une seule fois, en arrière-plan, à son démarrage.
-- **Les analyses de dépôt entier consomment de la mémoire** : jusqu'à 2,6 Go au niveau 0 et 4,2 Go au niveau 2 sur 170 409 lignes. `SCI_MODULE_CACHE_MB` échange de la mémoire contre de la couverture.
-- **Les grands dépôts demandent un budget plus large.** Sous le niveau 2, un appel sur le dépôt entier a 60 s. Au-delà de 100 000 lignes de Python environ, une analyse du dépôt entier demande plus (de 61 s à 241 s sur 9 dépôts de 96 210 à 203 756 lignes) et répond partiellement tant que `index_timeout_ms` n'est pas relevé dans `.sci-gate.toml`. Un index arrêté à son budget n'est pas repris. Voir [les niveaux](docs/DEPTH.fr.md).
-- **Les alertes de coût sont le côté faible sur du code réel.** Le modèle de coût appris est fort sur le jeu d'audit et ajoute peu sur des modifications réelles. Les règles du cœur reconnaissent une forme sans connaître la taille des données : sur 102 alertes lues dans 50 petits dépôts, aucune ne méritait d'être signalée à un mainteneur, contre 38 sur 96 pour le code dupliqué. Un agent qui modifie la fonction peut juger une alerte ; dans un rapport de dépôt entier, prenez une alerte de coût comme une piste.
-- **Petits échantillons.** Trois dépôts, quelques dizaines de modifications, étiquettes posées du côté de l'auteur avec un assistant IA, pas par un tiers. Le jeu d'audit a été ouvert trois fois pendant la mise au point ; le jeu de test n'a jamais été ouvert.
+- **Une chance n'est pas une preuve.** « Mêmes résultats dans 120 situations générées » est un indice, pas un théorème.
+- **Près de la moitié du rapport des doublons ne mérite pas d'être réunie** : sur 69 lues, 54 % sont utiles (39 à 68 %). Ce que sci trouve moins probable est compté à la fin, et montré par `--all`.
+- **Librairies** : la bonne fonction est dans les cinq premières réponses 75 % du temps. Celles des librairies standard sont les mieux trouvées ; celles des petits paquets sont rarement assez sûres pour être annoncées.
+- **`sci slow` n'annonce rien de lui-même** : sur des projets jamais vus, un lecteur aurait agi sur une alerte sur quatre. C'est une piste pour qui la demande.
+- **`sci fix`** propose peu de corrections, seulement les sûres ; lancez vos tests. Sur 27 dépôts jamais vus, 196 des 212 corrections couvertes par des tests les ont passés (92 %). Le C++ est à 12 sur 21 : là, `--apply` demande `--check`. Il refuse les fichiers dont les changements ne sont pas enregistrés dans git.
+- **JavaScript et TypeScript sans types** concentrent la plupart des appels inconnus.
+- Jugé du côté de l'auteur : les lecteurs étaient des modèles d'IA qui ignoraient l'outil jugé, pas des personnes.
+- Linux et macOS, x86-64 et arm64. Pas de version Windows.
 
-## Documentation
+## Depuis la version 3
 
-- [docs/DEPTH.fr.md](docs/DEPTH.fr.md) : les trois niveaux de profondeur, ce que chacun coûte et rapporte.
-- [docs/RESULTS.md](docs/RESULTS.md) : audits, mesures sur dépôts réels, relecture à la main, essais avec agents (en anglais).
-- [docs/MCP-QUICKSTART.md](docs/MCP-QUICKSTART.md) : charges utiles exactes de chaque outil, fichier de politique, budgets de temps.
-- [docs/VALIDATION-REPORT-V3.md](docs/VALIDATION-REPORT-V3.md), [docs/AGENT-AB-OSS-BENCHMARK-V3.1.md](docs/AGENT-AB-OSS-BENCHMARK-V3.1.md) : validation antérieure du cœur déterministe.
-- [docs/ADDING-A-LANGUAGE.md](docs/ADDING-A-LANGUAGE.md).
+Un seul programme remplace le binaire, les modèles à télécharger et les niveaux de profondeur. Disparus : `depth`, `.sci-gate.toml`, le transport HTTP, les preuves d'équivalence bornées, et les douze outils en plus des quatre ci-dessus. `sci init` écrit la nouvelle configuration. La version 3.2 reste disponible sous son étiquette.
+
+## Compiler
+
+```sh
+cargo build --locked --release -p sci-app     # target/release/sci
+```
 
 ## Licence
 
-MIT ou Apache-2.0, à votre choix. Les modèles appris sont distribués sous les mêmes termes ; l'encodeur de code est [CodeRankEmbed](https://huggingface.co/nomic-ai/CodeRankEmbed) (MIT), redistribué avec sa notice.
+MIT ou Apache-2.0, au choix. Déclarations des librairies standard et des paquets, et ce qui a servi à entraîner les modèles : [THIRD-PARTY.md](THIRD-PARTY.md).

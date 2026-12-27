@@ -1,0 +1,452 @@
+[
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/search_query_builder.rb",
+  "name": "sort_query",
+  "ext": "rb",
+  "code": "def order_records(records, sort_fields)\n  order_clauses = []\n  joins = []\n\n  sort_fields.each do |field|\n    name, direction = field.to_s.split(\":\")\n    direction = (direction || \"asc\").downcase\n    raise ArgumentError, \"invalid direction: #{direction}\" unless %w[asc desc].include?(direction)\n\n    if name.include?(\".\")\n      assoc, column = name.split(\".\", 2)\n      joins << assoc.to_sym unless joins.include?(assoc.to_sym)\n      table = assoc.tableize\n      order_clauses << \"#{table}.#{column} #{direction}\"\n    else\n      order_clauses << \"#{name} #{direction}\"\n    end\n  end\n\n  scope = records\n  scope = scope.joins(joins) unless joins.empty?\n  order_clauses.empty? ? scope : scope.order(order_clauses.join(\", \"))\nend\n",
+  "description": "It turns the requested sort fields into ordering on the records, also joining related tables when needed."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/template.rb",
+  "name": "render",
+  "ext": "rb",
+  "code": "def render_liquid_template(template_source, assigns = {}, options = {})\n  context = Liquid::Context.new(assigns, options[:static_environments] || {}, options[:registers] || {})\n  (options[:filters] || []).each { |filter_module| context.add_filters(filter_module) }\n  (options[:strict_filters] ? :strict : :lax).then { |mode| context.strict_filters = (mode == :strict) }\n  context.exception_renderer = options[:exception_renderer] if options[:exception_renderer]\n  template = Liquid::Template.parse(template_source, options.slice(:error_mode, :line_numbers))\n  template.render(context)\nend\n",
+  "description": "It builds a liquid rendering context from the given argument, applies options and filters, then renders the template and returns the output string."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/lookups/ipqualityscore.rb",
+  "name": "results",
+  "ext": "rb",
+  "code": "def fetch_query_data(query)\n  raise ArgumentError, \"Query cannot be nil\" if query.nil?\n  raise ArgumentError, \"Query must be a Hash\" unless query.is_a?(Hash)\n\n  api_key = query[:api_key] || query[\"api_key\"]\n  raise AuthError, \"Missing or invalid API key\" if api_key.nil? || api_key.empty?\n\n  client = ApiClient.new(api_key)\n  raise AuthError, \"Invalid API key\" unless client.authenticate\n\n  raise RateLimitError, \"Query limit exceeded\" if client.exceeded_limit?\n  raise InvalidRequestError, \"Malformed query parameters\" unless client.valid_request?(query)\n\n  result = client.execute(query)\n  raise QueryError, \"Query failed: #{result[:error]}\" if result[:error]\n\n  result[:data]\nend\n",
+  "description": "It fetches data for a query, raising errors for bad keys, exceeded limits, or invalid requests, and otherwise returns the result."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/binarylogic__authlogic",
+  "file": "lib/authlogic/session/base.rb",
+  "name": "credentials=",
+  "ext": "rb",
+  "code": "def extract_login_attempt(params)\n  method = params[:method].to_s\n  remember = params[:remember].to_s == \"1\" || params[:remember] == true\n  login = params[:login] || params[:username] || params[:email]\n  password = params[:password]\n  special = Array(params[:special_users] || params[:special])\n  records = special.map do |id|\n    UserRecord.find_by(id: id) || UserRecord.new(id: id, special: true)\n  end\n  OpenStruct.new(\n    method: method,\n    remember_me: remember,\n    login: login,\n    password: password,\n    special_records: records\n  )\nend\n",
+  "description": "It stores who is trying to log in and how, pulling out the remember-me flag, login and password fields, and any special user records."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "plugins/v1.13/logentries/out_logentries.rb",
+  "name": "write",
+  "ext": "rb",
+  "code": "def dispatch_messages(records, token_matcher, logger)\n  records.each do |record|\n    token = token_matcher.match(record.payload)\n    next unless token\n    logger.forward(record.message, token: token, source: record.source_id)\n  end\nend\n",
+  "description": "It reads each record in a chunk, picks a matching token, and forwards the record's message to a logging service."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/formtastic/helpers/input_helper.rb",
+  "name": "default_input_type",
+  "ext": "rb",
+  "code": "def widget_for(field)\n  name = field.name.to_s\n  type = field.column_type.to_sym\n  case type\n  when :boolean then :checkbox\n  when :text then :textarea\n  when :integer, :bigint\n    name.end_with?(\"_id\") ? :select : :number_field\n  when :float, :decimal then :number_field\n  when :date then :date_field\n  when :datetime, :timestamp then :datetime_field\n  when :time then :time_field\n  when :json, :jsonb then :text_area\n  else\n    if name =~ /email/ then :email_field\n    elsif name =~ /password/ then :password_field\n    elsif name =~ /url|website|link/ then :url_field\n    elsif name =~ /phone/ then :telephone_field\n    else :text_field\n    end\n  end\nend\n",
+  "description": "It picks the form input widget type to use for a field based on its database column type and the field's name."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "lib/facter/resolvers/networking.rb",
+  "name": "extract_ip_data",
+  "ext": "rb",
+  "code": "def extract_ip_bindings(raw_output, bindings)\n  raw_output.each_line do |line|\n    ipv4 = line.match(/\\b(\\d{1,3}(?:\\.\\d{1,3}){3})(?:\\/(\\d{1,2}))?\\b/)\n    ipv6 = line.match(/\\b([0-9a-fA-F:]{2,}(?::[0-9a-fA-F]{1,4}){1,})(?:\\/(\\d{1,3}))?\\b/)\n    if ipv4\n      addr, prefix = ipv4[1], ipv4[2]\n      bindings[\"ipv4_#{addr}\"] = { address: addr, prefix: prefix ? prefix.to_i : 32 }\n    end\n    if ipv6\n      addr, prefix = ipv6[1], ipv6[2]\n      bindings[\"ipv6_#{addr}\"] = { address: addr, prefix: prefix ? prefix.to_i : 128 }\n    end\n  end\n  bindings\nend\n",
+  "description": "It pulls IPv4 and IPv6 addresses and their prefixes from raw output and stores them as bindings in the passed hash."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "app/models/pusher.rb",
+  "name": "save",
+  "ext": "rb",
+  "code": "def save_gem_with_cleanup(gem, writer = GemWriter.new)\n  writer.write(gem)\n  gem.mark_saved\n  true\nrescue StandardError => e\n  gem.cleanup\n  FailureReporter.report(gem, e)\n  false\nelse\n  SuccessReporter.confirm(gem)\nend\n",
+  "description": "It saves the gem, cleans up on errors, reports failures, and confirms success after writing it."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/sous-chefs__aws",
+  "file": "libraries/elbv2.rb",
+  "name": "update_elbv2_tags",
+  "ext": "rb",
+  "code": "def add_missing_tags(load_balancer, desired_tags)\n  current = load_balancer.tags.each_with_object({}) { |t, h| h[t[:key]] = t[:value] }\n  to_add = desired_tags.reject { |k, v| current.key?(k) && current[k] == v }\n  to_add.each { |k, v| load_balancer.add_tag(k, v) } unless to_add.empty?\n  to_add\nend\n",
+  "description": "It compares the desired tags against the load balancer's current tags and adds only the ones that differ or are missing."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/ability/permission.rb",
+  "name": "is_chart_authorized?",
+  "ext": "rb",
+  "code": "def chart_view_allowed?(user, chart, request_digest)\n  return false unless user && chart && request_digest\n\n  permissions = user.stored_permissions || []\n  return false if permissions.empty?\n\n  normalized = \"#{chart.id}:#{chart.owner_id}:#{request_digest}\".to_s\n  hashed = Digest::SHA256.hexdigest(normalized)\n\n  permissions.any? { |perm| perm.chart_id == chart.id && perm.digest == hashed && perm.granted? }\nend\n",
+  "description": "It checks whether a user is allowed to view a chart by comparing a hashed version of the request against their stored permissions."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/tags/include.rb",
+  "name": "strict2_parse",
+  "ext": "rb",
+  "code": "def parse_template_tag(source)\n  match = source.match(/\\A\\{\\{\\s*(?<name>[A-Za-z_][\\w-]*)(?:\\s+(?<rest>[^}]*?))?\\s*\\}\\}\\z/m)\n  return nil unless match\n\n  name = match[:name]\n  rest = match[:rest].to_s.strip\n\n  loop_ref = nil\n  variable = nil\n  alias_name = nil\n  attributes = {}\n\n  if (loop_match = rest.match(/\\A(?<loop>[A-Za-z_][\\w-]*)\\s+in\\s+(?<var>[^\\s,]+)(?:\\s+as\\s+(?<alias>[A-Za-z_][\\w-]*))?(?<attrs>(?:,\\s*[^,]+)*)\\z/))\n    loop_ref = loop_match[:loop]\n    variable = loop_match[:var]\n    alias_name = loop_match[:alias]\n    rest = loop_match[:attrs].sub(/\\A,\\s*/, '').strip\n  elsif !rest.empty? && !rest.include?(',') && !rest.include?('=')\n    variable = rest\n    rest = ''\n  end\n\n  unless rest.empty?\n    rest.split(',').each do |pair|\n      key, value = pair.split('=', 2).map(&:strip)\n      next if key.nil? || key.empty?\n      attributes[key] = value.nil? ? true : value.gsub(/\\A[\"']|[\"']\\z/, '')\n    end\n  end\n\n  TemplateTag.new(\n    name: name,\n    loop: loop_ref,\n    variable: variable,\n    alias_name: alias_name,\n    attributes: attributes\n  )\nend\n",
+  "description": "It parses a template tag's name, optional loop or variable, alias, and comma-separated attributes into internal fields."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/maxmind_database.rb",
+  "name": "insert_into_table",
+  "ext": "rb",
+  "code": "def load_csv_into_table(csv_path, model, batch_size: 10_000, skip_headers: true)\n  start = Process.clock_gettime(Process::CLOCK_MONOTONIC)\n  rows = []\n  CSV.foreach(csv_path, headers: skip_headers) do |row|\n    rows << row.to_h\n    if rows.size >= batch_size\n      model.insert_all(rows)\n      rows.clear\n    end\n  end\n  model.insert_all(rows) unless rows.empty?\n  Process.clock_gettime(Process::CLOCK_MONOTONIC) - start\nend\n",
+  "description": "It loads a CSV file into a database table in batches of 10,000 rows, skipping header lines, and reports the elapsed time."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "docker-image/v1.16/debian-logentries/plugins/out_logentries.rb",
+  "name": "send_logentries",
+  "ext": "rb",
+  "code": "def send_log_with_retry(logger, message, max_bytes: 65_536, max_attempts: 8, base_delay: 0.1)\n  raise ArgumentError, \"message must be a String\" unless message.is_a?(String)\n\n  chunks = message.bytesize <= max_bytes ? [message] : message.scan(/.{1,1}/m).each_slice(max_bytes).map(&:join)\n\n  chunks.each do |chunk|\n    attempt = 0\n    begin\n      logger.transmit(chunk)\n    rescue ConnectionError, IOError, Timeout::Error => e\n      attempt += 1\n      raise if attempt >= max_attempts\n      sleep(base_delay * (2 ** (attempt - 1))) + rand * 0.05\n      retry\n    end\n  end\nend\n",
+  "description": "It sends a log message, retrying with backoff on connection errors and splitting messages that are too large."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/generators/formtastic/form/form_generator.rb",
+  "name": "create_or_show",
+  "ext": "rb",
+  "code": "def deploy_form(template:, target: nil, generated_code: nil)\n  if generated_code\n    IO.popen(\"pbcopy\", \"w\") { |io| io.write(generated_code) }\n    \"Form code copied to clipboard\"\n  else\n    raise ArgumentError, \"target view path is required\" unless target\n    raise ArgumentError, \"template is required\" unless template\n    view_dir = Rails.root.join(\"app\", \"views\")\n    path = view_dir.join(target)\n    path.dirname.mkpath\n    File.write(path, template)\n    \"Form template written to #{path}\"\n  end\nend\n",
+  "description": "It either copies generated form code to your clipboard or writes a form template into your views folder."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "lib/facter/util/resolvers/networking/networking.rb",
+  "name": "build_binding",
+  "ext": "rb",
+  "code": "def ip_plan(address, prefix, scope: nil)\n  ip = IPAddr.new(\"#{address}/#{prefix}\")\n  family = ip.ipv4? ? :ipv4 : :ipv6\n  mask = ip.mask(prefix)\n  {\n    address: ip,\n    netmask: mask,\n    network: ip & mask,\n    scope: scope || (ip.ipv6? ? (ip.link_local? ? :link : (ip.private? ? :ula : :global)) : nil),\n    family: family,\n    prefix: prefix\n  }\nend\n",
+  "description": "It turns an IP address and prefix length into a hash of address, netmask, and network, adding an IPv6 scope."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "app/avo/resources/maintenance_tasks_run.rb",
+  "name": "fields",
+  "ext": "rb",
+  "code": "def admin_table_columns\n  [\n    { field: :id,          label: \"ID\",          type: :integer,  sortable: true  },\n    { field: :name,        label: \"Name\",        type: :string,   sortable: true  },\n    { field: :email,       label: \"Email\",       type: :string,   sortable: true  },\n    { field: :status,      label: \"Status\",      type: :enum,     sortable: true  },\n    { field: :active,      label: \"Active\",      type: :boolean,  sortable: true  },\n    { field: :balance,     label: \"Balance\",     type: :currency, sortable: true  },\n    { field: :created_at,  label: \"Created\",     type: :datetime, sortable: true  },\n    { field: :updated_at,  label: \"Updated\",     type: :datetime, sortable: false }\n  ]\nend\n",
+  "description": "It defines which columns and field types show up in the admin table for these records."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/sous-chefs__aws",
+  "file": "libraries/ec2.rb",
+  "name": "find_snapshot_id",
+  "ext": "rb",
+  "code": "def find_snapshot(volume, order: :oldest)\n  snaps = volume.snapshots.select { |s| s.state == :completed }\n  return nil if snaps.empty?\n\n  snaps.min_by { |s| s.start_time } if order == :oldest\n  snaps.max_by { |s| s.start_time } if order == :newest\nend\n",
+  "description": "Looks up completed AWS snapshots for a volume and returns the oldest one, or newest if requested."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/schema_utils.rb",
+  "name": "find_column_schema_by_name",
+  "ext": "rb",
+  "code": "def resolve_field_schema(project, schema_name)\n  head, *tail = schema_name.split(\":\", 2)\n  collection = project.collections.find { |c| c.name == head }\n  return nil unless collection\n\n  field = collection.fields.find { |f| f.name == (tail.first || head) }\n  if tail.first\n    return nil unless field&.related_collection\n    resolve_field_schema(project, \"#{field.related_collection.name}:#{tail.last}\")\n  else\n    field&.schema\n  end\nend\n",
+  "description": "It looks up a field's schema by name, following related collections when the name includes a colon."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/tags/table_row.rb",
+  "name": "render_to_output_buffer",
+  "ext": "rb",
+  "code": "def render_items_table(items, columns: 3, offset: 0, limit: nil, break_every: nil, cell_class: \"cell\", row_class: \"row\")\n  selected = items.drop(offset)\n  selected = selected.first(limit) if limit\n  rows = []\n  current = []\n  break_counter = 0\n  selected.each do |item|\n    if break_every && break_counter >= break_every && !current.empty?\n      rows << current\n      current = []\n      break_counter = 0\n    end\n    label = item.respond_to?(:name) ? item.name : item.to_s\n    href = item.respond_to?(:url) ? item.url : nil\n    content = href ? %(<a href=\"#{ERB::Util.html_escape(href)}\">#{ERB::Util.html_escape(label)}</a>) : ERB::Util.html_escape(label)\n    current << %(<td class=\"#{ERB::Util.html_escape(cell_class)}\">#{content}</td>)\n    break_counter += 1\n    if current.size >= columns\n      rows << current\n      current = []\n    end\n  end\n  rows << current unless current.empty?\n  rows.map do |cells|\n    padded = cells + Array.new([columns - cells.size, 0].max, %(<td class=\"#{ERB::Util.html_escape(cell_class)}\"></td>))\n    %(<tr class=\"#{ERB::Util.html_escape(row_class)}\">#{padded.join}</tr>)\n  end.join\nend\n",
+  "description": "It renders a collection of items into an HTML table row by row, splitting them into columns and respecting offset, limit, and break controls."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/sql.rb",
+  "name": "within_bounding_box",
+  "ext": "rb",
+  "code": "def geo_box_sql(lat_col, lon_col, min_lat, max_lat, min_lon, max_lon)\n  lat_clause = \"(#{lat_col} BETWEEN #{min_lat.to_f} AND #{max_lat.to_f})\"\n  lon_clause =\n    if min_lon <= max_lon\n      \"(#{lon_col} BETWEEN #{min_lon.to_f} AND #{max_lon.to_f})\"\n    else\n      \"(#{lon_col} >= #{min_lon.to_f} OR #{lon_col} <= #{max_lon.to_f})\"\n    end\n  \"#{lat_clause} AND #{lon_clause}\"\nend\n",
+  "description": "It builds a SQL condition checking whether coordinates fall inside a latitude/longitude box, including boxes that wrap across the antimeridian."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "docker-image/v1.16/arm64/debian-logentries/plugins/out_logentries.rb",
+  "name": "send_logentries",
+  "ext": "rb",
+  "code": "def deliver_log_line(socket, line, max_retries: 5, max_bytes: 65_536)\n  payload = line.to_s.dup\n  payload = payload.byteslice(0, max_bytes) if payload.bytesize > max_bytes\n  attempt = 0\n  begin\n    socket.write(payload + \"\\n\")\n    socket.flush\n    true\n  rescue IOError, SystemCallError, SocketError => e\n    attempt += 1\n    raise e if attempt > max_retries\n    if payload.bytesize > 1 && (e.is_a?(Errno::EMSGSIZE) || e.message =~ /too (large|big)/i)\n      payload = payload.byteslice(0, [payload.bytesize / 2, 1].max)\n      sleep(0.1)\n    else\n      sleep(0.1 * (2**(attempt - 1)))\n    end\n    retry\n  end\nend\n",
+  "description": "Sends the log line over the socket, retrying with backoff on connection errors, halving oversized messages, or raising after max retries."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/formtastic/inputs/base/collections.rb",
+  "name": "label_and_value_method_from_collection",
+  "ext": "rb",
+  "code": "def to_label_and_value(item, options = {})\n  case item\n  when String, Symbol\n    [item.to_s, options[:downcase] ? item.to_s.downcase : item.to_s]\n  when Integer, Float\n    [options[:format] ? format(options[:format], item) : item.to_s, item]\n  when TrueClass, FalseClass\n    [item ? (options[:true_label] || \"Yes\") : (options[:false_label] || \"No\"), item]\n  when NilClass\n    [options[:nil_label] || \"—\", nil]\n  when Array\n    [item.map(&:to_s).join(options[:separator] || \", \"), item]\n  when Hash\n    if options[:hash_key]\n      [item[options[:hash_key]].to_s, item[options[:hash_value] || :id]]\n    else\n      [item.inspect, item]\n    end\n  when Time, Date, DateTime\n    [item.strftime(options[:time_format] || \"%Y-%m-%d %H:%M\"), item]\n  else\n    label = if item.respond_to?(:display_label) && !options[:ignore_display_label]\n              item.display_label\n            elsif item.respond_to?(:name)\n              item.name.to_s\n            elsif item.respond_to?(:title)\n              item.title.to_s\n            elsif item.respond_to?(:label)\n              item.label.to_s\n            else\n              item.to_s\n            end\n    value = if options[:value_method] && item.respond_to?(options[:value_method])\n              item.public_send(options[:value_method])\n            elsif item.respond_to?(:id)\n              item.id\n            else\n              item\n            end\n    [label, value]\n  end\nend\n",
+  "description": "It picks how to turn each item into a display label and a value, based on the item's type and configured options."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "lib/facter/resolvers/ssh.rb",
+  "name": "retrieve_info",
+  "ext": "rb",
+  "code": "def ssh_key_fact(fact, home = Dir.home)\n  dirs = [File.join(home, \".ssh\"), \"/etc/ssh\", File.join(home, \".config\", \"ssh\")]\n  keys = dirs.flat_map do |dir|\n    next [] unless File.directory?(dir)\n    Dir.glob(File.join(dir, \"*\")).select do |path|\n      File.file?(path) && File.readable?(path) &&\n        File.basename(path).match?(/\\Aid_(rsa|dsa|ecdsa|ed25519)(\\.pub)?\\z|\\A.*_key(\\.pub)?\\z/)\n    end\n  end\n  entries = keys.map do |path|\n    content = File.read(path).strip\n    if path.end_with?(\".pub\")\n      parts = content.split(/\\s+/)\n      { path: path, pub: true, type: parts[0], blob: parts[1], comment: parts[2] }\n    else\n      OpenStruct.new(path: path, pub: false, content: content)\n    end\n  end\n  case fact\n  when :count\n    entries.size\n  when :paths\n    entries.map { |e| e.is_a?(Hash) ? e[:path] : e.path }\n  when :public_keys\n    entries.select { |e| e.is_a?(Hash) }.map { |e| e[:blob] }\n  when :private_keys\n    entries.reject { |e| e.is_a?(Hash) }.map { |e| e.path }\n  when :types\n    entries.select { |e| e.is_a?(Hash) }.map { |e| e[:type] }.uniq\n  else\n    raise ArgumentError, \"unknown fact: #{fact}\"\n  end\nend\n",
+  "description": "It reads SSH key files from known directories, builds a list of them, and returns a requested fact."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "lib/secret_scanning.rb",
+  "name": "authenticate!",
+  "ext": "rb",
+  "code": "def verify_webhook!(request)\n  provider_name = request.headers[\"X-Webhook-Provider\"]\n  signature    = request.headers[\"X-Webhook-Signature\"]\n  timestamp    = request.headers[\"X-Webhook-Timestamp\"]\n\n  raise WebhookError, \"missing provider\"  if provider_name.nil? || provider_name.empty?\n  raise WebhookError, \"unknown provider\"  unless (provider = WebhookProvider.find_by_name(provider_name))\n  raise WebhookError, \"missing signature\" if signature.nil? || signature.empty?\n  raise WebhookError, \"missing timestamp\" if timestamp.nil? || timestamp.empty?\n\n  body    = request.raw_body.to_s\n  payload = \"#{timestamp}.#{body}\"\n  key     = provider.public_key\n\n  raise WebhookError, \"no public key\" if key.nil?\n\n  valid = case provider.algorithm\n          when \"rsa-sha256\"\n            key.verify(OpenSSL::Digest.new(\"SHA256\"), Base64.strict_decode64(signature), payload)\n          when \"ed25519\"\n            key.verify(signature, payload)\n          else\n            false\n          end\n\n  raise WebhookError, \"invalid signature\" unless valid\n  true\nend\n",
+  "description": "It checks the request's headers to figure out which provider sent it, then verifies the body's signature with that provider's public key and rejects the request if anything is missing or invalid."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/sous-chefs__aws",
+  "file": "libraries/ec2.rb",
+  "name": "create_aws_interface",
+  "ext": "rb",
+  "code": "def build_aws_client(service:, region:, proxy: nil, timeout: 30, retries: 3, fips: false, credentials: nil, assume_role: nil, stub_responses: nil)\n  require \"aws-sdk-core\"\n\n  options = {\n    region: region,\n    retry_limit: retries,\n    http_open_timeout: timeout,\n    http_read_timeout: timeout,\n    use_fips_endpoint: fips\n  }\n\n  options[:http_proxy] = proxy if proxy\n\n  options[:credentials] =\n    if credentials\n      Aws::Credentials.new(credentials[:access_key_id], credentials[:secret_access_key], credentials[:session_token])\n    elsif assume_role\n      Aws::AssumeRoleCredentials.new(\n        client: Aws::STS::Client.new(region: region, http_proxy: proxy),\n        role_arn: assume_role[:role_arn],\n        role_session_name: assume_role[:session_name] || \"ruby-session\",\n        external_id: assume_role[:external_id],\n        duration_seconds: assume_role[:duration_seconds]\n      )\n    end\n\n  if stub_responses\n    options[:stub_responses] = true\n    options[:validate_params] = false\n  end\n\n  client_class = Aws.const_get(service.to_s.camelize + \"::Client\")\n  client = client_class.new(options)\n  stub_responses ? client.stub_responses(:all) : client\nend\n",
+  "description": "It builds an AWS client configured with region, proxy, timeout, retries, FIPS, and credentials or assume-role, or a mocked stub for testing."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/mixpanel_last_events_getter.rb",
+  "name": "perform",
+  "ext": "rb",
+  "code": "def fetch_recent_user_events(mixpanel_client, distinct_id)\n  profile = mixpanel_client.people(distinct_id)\n  return [] unless profile\n\n  from_date = (Time.now - 60 * 86_400).strftime(\"%Y-%m-%d\")\n  to_date = Time.now.strftime(\"%Y-%m-%d\")\n\n  raw = mixpanel_client.export(\n    event: nil,\n    where: %({\"distinct_id\":\"#{distinct_id}\"}),\n    from_date: from_date,\n    to_date: to_date\n  )\n\n  events = raw.each_line.map { |line| JSON.parse(line) rescue nil }.compact\n\n  events.map do |e|\n    {\n      name: e[\"event\"],\n      time: Time.at(e[\"properties\"][\"time\"]),\n      properties: e[\"properties\"].reject { |k, _| k == \"time\" }\n    }\n  end.sort_by { |e| e[:time] }\nend\n",
+  "description": "Looks up a Mixpanel user by the given value, then fetches and processes their events from the last 60 days."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/tags/render.rb",
+  "name": "strict2_parse",
+  "ext": "rb",
+  "code": "def parse_template_header(header)\n  raise ArgumentError, \"header must be a String\" unless header.is_a?(String)\n  header = header.strip\n\n  template_part, attr_part = header.split(/\\s+/, 2)\n  raise ArgumentError, \"missing template expression\" if template_part.nil? || template_part.empty?\n\n  template_expr = begin\n    RubyVM::InstructionSequence.compile(template_part)\n    template_part\n  rescue SyntaxError => e\n    raise ArgumentError, \"invalid template expression: #{e.message}\"\n  end\n\n  attrs = {}\n  unless attr_part.nil? || attr_part.empty?\n    attr_part.split(\",\").each do |pair|\n      pair = pair.strip\n      next if pair.empty?\n      key, value = pair.split(\"=\", 2)\n      raise ArgumentError, \"invalid attribute pair: #{pair.inspect}\" if key.nil? || value.nil?\n      key = key.strip\n      value = value.strip\n      raise ArgumentError, \"invalid attribute name: #{key.inspect}\" unless key =~ /\\A[a-zA-Z_][a-zA-Z0-9_]*\\z/\n      raise ArgumentError, \"missing attribute value for #{key}\" if value.empty?\n      begin\n        RubyVM::InstructionSequence.compile(value)\n      rescue SyntaxError => e\n        raise ArgumentError, \"invalid expression for #{key}: #{e.message}\"\n      end\n      attrs[key] = value\n    end\n  end\n\n  { template: template_expr, attributes: attrs }\nend\n",
+  "description": "It reads a template header plus comma-separated key-value attributes and parses each part into expressions or names, validating syntax."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/stores/base.rb",
+  "name": "do_lookup",
+  "ext": "rb",
+  "code": "def with_location_data(record)\n  location = Location.find_for_record(record)\n  return nil unless location\n  yield(location)\nend\n",
+  "description": "It looks up location data for this record and passes the results to a custom or given block."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "docker-image/v1.15/arm64/debian-logentries/plugins/out_logentries.rb",
+  "name": "write",
+  "ext": "rb",
+  "code": "def forward_tagged_messages(chunk)\n  chunk.tagged_records.each do |record|\n    token = record.tag_token\n    handler = log_entries[token]\n    next unless handler\n    handler.append(record.message)\n  end\nend\n",
+  "description": "It reads each tagged record from a chunk and forwards the message to log entries using the matching token."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/formtastic/inputs/base/validations.rb",
+  "name": "required?",
+  "ext": "rb",
+  "code": "def field_required?(field, form = nil)\n  return field.required unless field.required.nil?\n  return true if field.validations.any? { |v| v[:type] == :presence || v[:type] == :required }\n  return true if field.validations.any? { |v| v[:rule] == :not_blank }\n  return false if field.respond_to?(:optional?) && field.optional?\n  return true if field.default_rule == :required\n  return false if field.default_rule == :optional\n  return true if form&.respond_to?(:required_fields) && form.required_fields.include?(field.name)\n  return false if form&.respond_to?(:optional_fields) && form.optional_fields.include?(field.name)\n  !field.respond_to?(:nullable) || !field.nullable\nend\n",
+  "description": "It checks whether a form field must be filled in, based on its explicit setting, validations, and default rules."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "lib/facter/resolvers/solaris/mountpoints.rb",
+  "name": "read_stats",
+  "ext": "rb",
+  "code": "def disk_usage_report(path)\n  zero = { total_bytes: 0, used_bytes: 0, free_bytes: 0, total: \"0B\", used: \"0B\", free: \"0B\" }\n  return zero unless path && File.exist?(path)\n\n  begin\n    stat = Sys::Filesystem.stat(path)\n    total = stat.blocks.to_i * stat.block_size.to_i\n    free  = stat.blocks_available.to_i * stat.block_size.to_i\n    used  = total - free\n\n    human = lambda do |bytes|\n      units = %w[B KB MB GB TB PB]\n      value = bytes.to_f\n      idx = 0\n      while value >= 1024 && idx < units.length - 1\n        value /= 1024.0\n        idx += 1\n      end\n      idx.zero? ? \"#{bytes.to_i}B\" : format(\"%.2f%s\", value, units[idx])\n    end\n\n    {\n      total_bytes: total,\n      used_bytes: used,\n      free_bytes: free,\n      total: human.call(total),\n      used: human.call(used),\n      free: human.call(free)\n    }\n  rescue StandardError\n    zero\n  end\nend\n",
+  "description": "It reads disk usage numbers for a given path and returns them in bytes plus human-readable sizes, falling back to zeros if reading fails."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "app/views/oidc/providers/show_view.rb",
+  "name": "view_template",
+  "ext": "rb",
+  "code": "def render_provider_settings_page(provider, user, request)\n  settings = provider.supported_settings.map do |setting|\n    {\n      key: setting.key,\n      label: setting.label,\n      type: setting.value_type,\n      default: setting.default_value,\n      required: setting.required?\n    }\n  end\n\n  roles = user.api_key_roles.for_provider(provider.id).map do |role|\n    {\n      role_id: role.id,\n      role_name: role.name,\n      scopes: role.scopes,\n      granted_at: role.granted_at,\n      expires_at: role.expires_at\n    }\n  end\n\n  {\n    status: 200,\n    template: :provider_settings,\n    locals: {\n      provider: {\n        id: provider.id,\n        name: provider.name,\n        slug: provider.slug,\n        description: provider.description\n      },\n      settings: settings,\n      api_key_roles: roles,\n      current_path: request.path,\n      current_user: {\n        id: user.id,\n        email: user.email,\n        display_name: user.display_name\n      }\n    }\n  }\nend\n",
+  "description": "It shows a page with the provider's supported settings and a table of the current user's API key roles."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/sous-chefs__aws",
+  "file": "libraries/agent_packages.rb",
+  "name": "install_agent_package",
+  "ext": "rb",
+  "code": "def install_agent_package(spec, host, downloader, installer, verifier)\n  raise ArgumentError, \"missing agent spec\" unless spec && spec.name\n\n  required = spec.required_version\n  actual = host.agent_version(spec.name)\n  if actual && Gem::Version.new(actual) >= Gem::Version.new(required)\n    return { status: :skipped, reason: :version_satisfied, version: actual }\n  end\n\n  arch = host.architecture\n  os = host.platform\n  format = case os\n           when /linux/i then arch =~ /arm/ ? :tar_gz : :deb\n           when /darwin/i then :pkg\n           when /windows/i then :msi\n           else raise \"unsupported platform: #{os}\"\n           end\n\n  package = spec.package_for(format: format, arch: arch)\n  raise \"no package for #{format}/#{arch}\" unless package\n\n  artifact = downloader.fetch(package.url, checksum: package.checksum, digest: package.digest || :sha256)\n  verifier.verify!(artifact.path, package.checksum, algorithm: package.digest || :sha256)\n  installer.install(artifact.path, format: format)\n\n  { status: :installed, version: spec.required_version, format: format, arch: arch }\nend\n",
+  "description": "It downloads and installs a specified agent package after verifying required version and checksum, choosing correct format and architecture."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/base_getter.rb",
+  "name": "preload_skip_reason",
+  "ext": "rb",
+  "code": "def preload_blocker(associations)\n  associations.each do |path|\n    if path.nil? || !path.respond_to?(:to_s) || path.to_s.strip.empty?\n      return \"invalid association path: #{path.inspect}\"\n    end\n\n    segments = path.to_s.split(\".\")\n    model = segments.shift.constantize rescue return(\"unknown model: #{path}\")\n    next unless model.respond_to?(:reflect_on_association)\n\n    segments.each do |segment|\n      reflection = model.reflect_on_association(segment.to_sym)\n      return \"undefined association #{segment.inspect} on #{model.name}\" unless reflection\n      if reflection.options[:polymorphic]\n        return \"polymorphic association #{segment.inspect} on #{model.name} cannot be preloaded\"\n      end\n      if reflection.through_reflection?\n        return \"through association #{segment.inspect} on #{model.name} cannot be preloaded\"\n      end\n      model = reflection.klass rescue return(\"unknown associated model for #{segment.inspect} on #{model.name}\")\n    end\n  end\n  nil\nend\n",
+  "description": "It checks whether a list of nested associations can be preloaded, returning the reason it can't or nothing if it can."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/standardfilters.rb",
+  "name": "truncatewords",
+  "ext": "rb",
+  "code": "def shorten_text(text, max_words)\n  words = text.to_s.split\n  return text.to_s if words.length <= max_words\n  words.first(max_words).join(\" \") + \"...\"\nend\n",
+  "description": "It shortens a piece of text to a given number of words and adds an ellipsis at the end."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/calculations.rb",
+  "name": "geographic_center",
+  "ext": "rb",
+  "code": "def average_center_point(coordinates)\n  return nil if coordinates.empty?\n\n  x = y = z = 0.0\n  coordinates.each do |coord|\n    lat = coord.latitude * Math::PI / 180.0\n    lon = coord.longitude * Math::PI / 180.0\n    x += Math.cos(lat) * Math.cos(lon)\n    y += Math.cos(lat) * Math.sin(lon)\n    z += Math.sin(lat)\n  end\n\n  n = coordinates.size.to_f\n  x /= n\n  y /= n\n  z /= n\n\n  hyp = Math.sqrt(x * x + y * y)\n  lat = Math.atan2(z, hyp) * 180.0 / Math::PI\n  lon = Math.atan2(y, x) * 180.0 / Math::PI\n\n  GeoCoordinate.new(latitude: lat, longitude: lon)\nend\n",
+  "description": "It calculates the average center point of a set of latitude and longitude coordinates on a sphere."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "archived-image/v1.7/debian-logentries/plugins/out_logentries.rb",
+  "name": "send_logentries",
+  "ext": "rb",
+  "code": "def send_log_entry_to_logentries(entry, client: LogentriesClient.new, max_attempts: 5, max_size: 1024, base_delay: 0.25)\n  chunks = []\n  remaining = entry.to_s\n  while remaining.bytesize > max_size\n    slice = remaining.byteslice(0, max_size)\n    slice = slice.sub(/[^\\x00-\\x7F]\\z/, \"\") if slice.bytesize < max_size && slice.bytesize != 0\n    slice = remaining.byteslice(0, max_size) if slice.empty? || slice.bytesize > max_size\n    chunks << slice\n    remaining = remaining.byteslice(slice.bytesize..-1) || \"\"\n  end\n  chunks << remaining unless remaining.empty?\n  chunks = [\"\"] if chunks.empty?\n\n  chunks.each_with_index do |chunk, index|\n    attempt = 0\n    begin\n      client.send(chunk, sequence: index, total: chunks.length)\n    rescue ConnectionError, TimeoutError => e\n      attempt += 1\n      raise if attempt >= max_attempts\n      sleep(base_delay * (2 ** (attempt - 1)))\n      retry\n    end\n  end\n  true\nend\n",
+  "description": "Sends a log entry to Logentries, retrying with backoff on connection errors and splitting messages that are too long."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/formtastic/localizer.rb",
+  "name": "localize",
+  "ext": "rb",
+  "code": "def field_label(key, locale: I18n.locale, context: nil)\n  cache_key = [\"form_label\", locale, context, key].compact.join(\"/\")\n  Rails.cache.fetch(cache_key, expires_in: 1.hour) do\n    scope = [\"forms\", context, \"fields\"].compact.join(\".\")\n    translation = I18n.t(key, scope: scope, locale: locale, default: nil)\n    if translation.nil? || translation.start_with?(\"translation missing\")\n      default = FieldDefaults.labels[key.to_sym] || key.to_s.tr(\"_\", \" \").capitalize\n      ERB::Util.html_escape(default)\n    else\n      ERB::Util.html_escape(translation)\n    end\n  end\nend\n",
+  "description": "It looks up a translated, HTML-escaped label for a form field, checking the cache first and falling back to defaults."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "lib/facter/resolvers/solaris/disks.rb",
+  "name": "parse",
+  "ext": "rb",
+  "code": "def extract_disks(command_output)\n  disks = []\n  current = nil\n\n  command_output.each_line do |line|\n    case line\n    when /^Disk \\/dev\\/(\\S+):\\s+(\\S+),\\s+(\\S+),\\s+(\\S+)/\n      disks << current if current\n      current = { name: $1, size: $4, product: $2, vendor: $3 }\n    when /^\\s+product:\\s+(.+)$/\n      current[:product] = $1.strip if current\n    when /^\\s+vendor:\\s+(.+)$/\n      current[:vendor] = $1.strip if current\n    end\n  end\n  disks << current if current\n\n  disks.each_with_object({}) { |d, h| h[d[:name]] = d }\nend\n",
+  "description": "It extracts each disk's name, product, vendor, and size from the command output and returns them as a hash."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "lib/gem_cache_purger.rb",
+  "name": "call",
+  "ext": "rb",
+  "code": "def clear_gem_cache_and_purge_cdn(gem_name:, listing_slugs:, cdn: CdnClient.new, cache: Rails.cache)\n  raise ArgumentError, \"gem_name is required\" if gem_name.nil? || gem_name.to_s.strip.empty?\n\n  normalized = gem_name.to_s.strip.downcase\n  cache_keys = [\n    \"gem:#{normalized}\",\n    \"gem:#{normalized}:versions\",\n    \"gem:#{normalized}:metadata\",\n    \"gem:#{normalized}:downloads\"\n  ]\n  cache_keys.each { |key| cache.delete(key) }\n\n  paths = [\"/gems/#{normalized}\"]\n  Array(listing_slugs).each do |slug|\n    next if slug.nil? || slug.to_s.strip.empty?\n    clean_slug = slug.to_s.strip\n    paths << \"/listings/#{clean_slug}\"\n    paths << \"/gems?listing=#{clean_slug}\"\n    cache.delete(\"listing:#{clean_slug}\")\n  end\n\n  cache.delete_matched(\"gem:#{normalized}:*\") if cache.respond_to?(:delete_matched)\n\n  cdn.purge(paths.uniq)\n\n  { gem: normalized, cleared_keys: cache_keys, purged_paths: paths.uniq }\nend\n",
+  "description": "It clears cached data and soft-purges CDN content for a specific gem and related listing pages."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/schema_adapter.rb",
+  "name": "get_type_for",
+  "ext": "rb",
+  "code": "def friendly_column_type_label(column)\n  label = column.type.to_s\n  label = \"enum(#{column.enum_values.join(', ')})\" if column.respond_to?(:enum_values) && column.enum_values&.any?\n  column.array? ? \"[#{label}]\" : label\nend\n",
+  "description": "It maps a database column to a friendly type label, marking enums and wrapping arrays in brackets."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/tokenizer.rb",
+  "name": "next_variable_token",
+  "ext": "rb",
+  "code": "def next_chunk(scanner, lexer)\n  buffer = +\"\"\n  while scanner.has_more?\n    ch = scanner.peek_char\n    if ch == \"}\"\n      scanner.advance\n      lexer.emit(:chunk, buffer) unless buffer.empty?\n      return :closing_brace\n    elsif scanner.starts_with?(\"{{\")\n      scanner.advance(2)\n      lexer.emit(:chunk, buffer) unless buffer.empty?\n      lexer.push_state(:tag)\n      return :opening_tag\n    else\n      buffer << scanner.advance_char\n    end\n  end\n  lexer.emit(:chunk, buffer) unless buffer.empty?\n  :eof\nend\n",
+  "description": "It grabs the next chunk of template text up to a closing curly brace, switching over if an opening tag appears."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/stores/active_record.rb",
+  "name": "near_scope_options",
+  "ext": "rb",
+  "code": "def nearby_query_options(latitude, longitude, radius_km, limit: 20, offset: 0)\n  lat = Float(latitude)\n  lon = Float(longitude)\n  radius = Float(radius_km)\n\n  raise ArgumentError, \"latitude out of range\" unless lat.between?(-90, 90)\n  raise ArgumentError, \"longitude out of range\" unless lon.between?(-180, 180)\n  raise ArgumentError, \"radius must be positive\" unless radius > 0\n\n  lat_rad = lat * Math::PI / 180.0\n  km_per_deg_lat = 111.32\n  km_per_deg_lon = 111.32 * Math.cos(lat_rad).abs\n  km_per_deg_lon = 0.0001 if km_per_deg_lon < 0.0001\n\n  dlat = radius / km_per_deg_lat\n  dlon = radius / km_per_deg_lon\n\n  {\n    where: {\n      latitude: { between: (lat - dlat)..(lat + dlat) },\n      longitude: { between: (lon - dlon)..(lon + dlon) }\n    },\n    order: Arel.sql(\n      \"(6371 * acos(least(1.0, cos(radians(#{lat})) * cos(radians(latitude)) * \" \\\n      \"cos(radians(longitude) - radians(#{lon})) + sin(radians(#{lat})) * \" \\\n      \"sin(radians(latitude))))) ASC\"\n    ),\n    having: Arel.sql(\n      \"(6371 * acos(least(1.0, cos(radians(#{lat})) * cos(radians(latitude)) * \" \\\n      \"cos(radians(longitude) - radians(#{lon})) + sin(radians(#{lat})) * \" \\\n      \"sin(radians(latitude))))) <= #{radius}\"\n    ),\n    limit: limit,\n    offset: offset\n  }\nend\n",
+  "description": "Builds database query options to select and order nearby records by distance within a radius from a point."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "docker-image/v1.14/debian-logentries/plugins/out_logentries.rb",
+  "name": "send_logentries",
+  "ext": "rb",
+  "code": "def send_log_line(client, line, max_bytes: 4096, max_attempts: 5)\n  deliver = lambda do |payload|\n    attempt = 0\n    begin\n      attempt += 1\n      client.write_line(payload)\n    rescue *client.connection_errors => e\n      raise if attempt >= max_attempts\n      sleep(0.1 * (2 ** (attempt - 1)))\n      retry\n    end\n  end\n\n  if line.bytesize <= max_bytes\n    deliver.call(line)\n  else\n    bytes = line.b\n    mid = bytes.bytesize / 2\n    mid -= 1 while mid > 0 && (bytes.getbyte(mid) & 0xC0) == 0x80\n    send_log_line(client, bytes.byteslice(0, mid), max_bytes: max_bytes, max_attempts: max_attempts)\n    send_log_line(client, bytes.byteslice(mid..-1), max_bytes: max_bytes, max_attempts: max_attempts)\n  end\nend\n",
+  "description": "It sends a log line, retrying with backoff on connection errors and splitting oversized messages in half."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/formtastic/inputs/base/collections.rb",
+  "name": "collection_from_association",
+  "ext": "rb",
+  "code": "def build_related_records_query(model, association_name, extra_conditions = {})\n  reflection = model.reflect_on_association(association_name)\n  raise ArgumentError, \"Unknown association: #{association_name}\" unless reflection\n  raise ArgumentError, \"Polymorphic associations are not supported: #{association_name}\" if reflection.polymorphic?\n\n  target = reflection.klass\n  scope = target.all\n  scope = scope.merge(reflection.scope) if reflection.scope\n  scope = scope.where(extra_conditions) unless extra_conditions.empty?\n\n  if reflection.collection?\n    foreign_key = reflection.foreign_key\n    scope.where(foreign_key => model.id)\n  else\n    foreign_key = reflection.foreign_key\n    owner_key = reflection.active_record_primary_key\n    scope.where(owner_key => model.public_send(owner_key))\n  end\nend\n",
+  "description": "It builds a query for the related records, raising an error for polymorphic associations and otherwise applying any configured scopes and conditions."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "acceptance/lib/facter/acceptance/base_fact_utils.rb",
+  "name": "debian_expected_facts",
+  "ext": "rb",
+  "code": "def build_expected_system_facts(machine)\n  os_release = machine.os_release\n  facts = {\n    os_family: os_release[:id],\n    os_version: os_release[:version_id],\n    os_codename: os_release[:version_codename],\n    architecture: machine.architecture,\n    kernel_version: machine.kernel_release,\n    kernel_major: machine.kernel_release.to_s.split(\".\").first,\n    hostname: machine.hostname,\n    timezone: machine.read_file(\"/etc/timezone\")&.strip,\n    init_system: machine.init_system,\n    virtualization: machine.virtualization,\n    cpu_count: machine.cpu_count,\n    memory_mb: machine.memory_mb,\n    disk_gb: machine.disk_gb,\n    package_manager: os_release[:id] == \"debian\" ? \"apt\" : \"unknown\",\n    debian_version: machine.read_file(\"/etc/debian_version\")&.strip\n  }\n  facts\nend\n",
+  "description": "It builds the expected system facts, like Debian version, architecture, and kernel info, to check against a machine's reported data."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "app/controllers/api/v1/api_key_revocations_controller.rb",
+  "name": "revoke",
+  "ext": "rb",
+  "code": "def audit_tokens(tokens, registry, revoker)\n  tokens.map do |token|\n    if registry.known?(token)\n      if registry.leaked?(token)\n        revocation = revoker.revoke(token)\n        { token: token, label: revocation.success? ? :revoked : :revocation_failed }\n      else\n        { token: token, label: :valid }\n      end\n    else\n      { token: token, label: :invalid }\n    end\n  end\nend\n",
+  "description": "It validates submitted tokens, attempts to revoke them as leaked keys, and returns each with its result label."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/related_record_scopes.rb",
+  "name": "visible_condition",
+  "ext": "rb",
+  "code": "def visible_records_scope(user, table = \"records\")\n  return \"#{table}.id IS NULL\" if user.nil? || user.disabled?\n\n  clauses = [\"#{table}.owner_id = #{user.id}\"]\n  clauses << \"#{table}.visibility = 'public'\" if user.active?\n  clauses << \"#{table}.visibility = 'internal'\" if user.role.in?(%w[member manager admin])\n  clauses << \"#{table}.visibility IN ('internal','restricted')\" if user.role.in?(%w[manager admin])\n  clauses << \"#{table}.visibility = 'restricted'\" if user.role == \"admin\"\n  clauses << \"#{table}.department_id = #{user.department_id}\" if user.department_id\n\n  team_ids = user.team_ids\n  clauses << \"#{table}.team_id IN (#{team_ids.join(',')})\" unless team_ids.empty?\n\n  project_ids = user.project_memberships.pluck(:project_id)\n  clauses << \"#{table}.project_id IN (#{project_ids.join(',')})\" unless project_ids.empty?\n\n  \"(#{clauses.join(' OR ')})\"\nend\n",
+  "description": "It builds a SQL condition that limits records to those the user is allowed to see."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/tags/render.rb",
+  "name": "render_tag",
+  "ext": "rb",
+  "code": "def render_view(template_name, locals = {}, collection: nil)\n  template = Template.find_by(name: template_name)\n  raise ArgumentError, \"Unknown template: #{template_name}\" unless template\n\n  if collection\n    collection.map do |item|\n      template.render(locals.merge(item: item, collection: collection))\n    end\n  else\n    template.render(locals)\n  end\nend\n",
+  "description": "It renders a named template once or once per item in a collection, passing along given variables."
+ },
+ {
+  "bench": "ruby-short",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/lookups/pelias.rb",
+  "name": "results",
+  "ext": "rb",
+  "code": "def geocode_results(query)\n  response = GeocoderClient.new.search(query)\n  return [] unless response.success?\n  return [] if response.status == 404\n  raise GeocoderError, \"Geocoding failed with status #{response.status}\" unless response.status.between?(200, 299)\n  response.results || []\nend\n",
+  "description": "It fetches geocoding results for a query, handling API error statuses, and returns an empty list if nothing is found."
+ }
+]

@@ -1,0 +1,20 @@
+class Minitest::Test
+  extend Shoulda::Context::DSL
+  include Shoulda::Context::Assertions
+end
+
+module Shoulda::Context::DSL
+  def context: (String) ?{ () [self: self] -> untyped } -> untyped
+  def should: (untyped, ?untyped) ?{ () [self: instance] -> untyped } -> untyped
+  def should_not: (untyped) -> untyped
+  def should_eventually: (String, ?untyped) ?{ () [self: instance] -> untyped } -> untyped
+end
+
+class Shoulda::Context::Context
+  def setup: (?String) ?{ () [self: instance] -> untyped } -> untyped
+  def teardown: () ?{ () [self: instance] -> untyped } -> untyped
+  def context: (String) ?{ () [self: self] -> untyped } -> untyped
+  def should: (untyped, ?untyped) ?{ () [self: instance] -> untyped } -> untyped
+  def should_not: (untyped) -> untyped
+  def should_eventually: (String, ?untyped) ?{ () [self: instance] -> untyped } -> untyped
+end

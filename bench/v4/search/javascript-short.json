@@ -1,0 +1,452 @@
+[
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/BrowserSync__browser-sync",
+  "file": "packages/browser-sync/lib/async.js",
+  "name": "resolveInlineUserPlugins",
+  "ext": "js",
+  "code": "async function initializePlugins(config, registry, logger) {\n  const results = [];\n  let firstFailure = null;\n  for (const entry of config.plugins || []) {\n    try {\n      const mod = await registry.load(entry.name, entry.options);\n      if (mod && typeof mod.register === 'function') {\n        mod.register(registry);\n        results.push({ name: entry.name, ok: true });\n      } else {\n        throw new Error(`Plugin \"${entry.name}\" has no register function`);\n      }\n    } catch (err) {\n      results.push({ name: entry.name, ok: false, error: err });\n      if (!firstFailure) firstFailure = { name: entry.name, error: err };\n    }\n  }\n  if (firstFailure) {\n    logger.error(\n      `Plugin \"${firstFailure.name}\" failed to load: ${firstFailure.error && firstFailure.error.message ? firstFailure.error.message : firstFailure.error}`\n    );\n  }\n  return results;\n}\n",
+  "description": "It loads the configured plugins, registers each one that has no errors, and logs the first failing one."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/fengyuanchen__viewerjs",
+  "file": "src/js/utilities.js",
+  "name": "getImageNaturalSizes",
+  "ext": "js",
+  "code": "function getImageDimensions(url, callback) {\n  const img = new Image();\n  img.onload = () => callback(img.naturalWidth, img.naturalHeight);\n  img.onerror = () => callback(0, 0);\n  img.src = url;\n\n  if (img.complete && img.naturalWidth) {\n    callback(img.naturalWidth, img.naturalHeight);\n  }\n}\n",
+  "description": "It gets an image's natural width and height, using a temporary hidden copy when the browser needs it, then passes the sizes to your callback."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/i18next__react-i18next",
+  "file": "src/utils.js",
+  "name": "hasLoadedNamespace",
+  "ext": "js",
+  "code": "function areTranslationsReady(namespace, i18n) {\n  const languages = i18n.getConfiguredLanguages();\n  if (!languages || languages.length === 0) {\n    console.warn(`No languages configured for namespace \"${namespace}\".`);\n    return true;\n  }\n  for (const lang of languages) {\n    const bundle = i18n.getTranslationBundle(namespace, lang);\n    if (!bundle || !bundle.isLoaded() || bundle.isStale()) {\n      return false;\n    }\n  }\n  return true;\n}\n",
+  "description": "It checks whether translations for a given namespace are ready to use, warning and returning true if no languages are configured."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/lint-staged__lint-staged",
+  "file": "lib/generateTasks.js",
+  "name": "generateTasks",
+  "ext": "js",
+  "code": "function buildStagedTasks(config, stagedFiles) {\n  const tasks = [];\n  const patterns = config.filePatterns || [];\n  const commands = config.commands || [];\n  const matchedByPattern = new Map();\n\n  for (const pattern of patterns) {\n    const matcher = pattern instanceof RegExp ? pattern : new RegExp(pattern);\n    const matched = stagedFiles.filter((file) => matcher.test(typeof file === 'string' ? file : file.path));\n    if (matched.length > 0) {\n      matchedByPattern.set(pattern, matched);\n    }\n  }\n\n  for (const [pattern, files] of matchedByPattern.entries()) {\n    const applicableCommands = commands.filter((cmd) => {\n      if (!cmd.pattern) return true;\n      const cmdMatcher = cmd.pattern instanceof RegExp ? cmd.pattern : new RegExp(cmd.pattern);\n      return cmdMatcher.test(typeof pattern === 'string' ? pattern : pattern.toString());\n    });\n\n    if (applicableCommands.length === 0) continue;\n\n    tasks.push({\n      name: typeof pattern === 'string' ? `staged:${pattern}` : `staged:${pattern.toString()}`,\n      pattern,\n      files: files.map((f) => (typeof f === 'string' ? f : f.path)),\n      commands: applicableCommands.map((cmd) => ({\n        name: cmd.name,\n        run: cmd.run,\n        args: cmd.args || [],\n        env: cmd.env || {},\n      })),\n    });\n  }\n\n  return tasks;\n}\n",
+  "description": "It builds a task for each configured file pattern, matching the relevant staged files to its commands."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nolanlawson__emoji-picker-element",
+  "file": "src/database/utils/transformEmojiData.js",
+  "name": "transformEmojiData",
+  "ext": "js",
+  "code": "function reshapeEmojiEntry(entry) {\n  const nameTokens = String(entry.name || \"\").toLowerCase().split(/\\s+/).filter(Boolean);\n  const aliasTokens = Array.isArray(entry.aliases)\n    ? entry.aliases.flatMap(a => String(a).toLowerCase().split(/\\s+/)).filter(Boolean)\n    : [];\n  const tagTokens = Array.isArray(entry.tags)\n    ? entry.tags.flatMap(t => String(t).toLowerCase().split(/\\s+/)).filter(Boolean)\n    : [];\n  const keywordTokens = Array.isArray(entry.keywords)\n    ? entry.keywords.flatMap(k => String(k).toLowerCase().split(/\\s+/)).filter(Boolean)\n    : [];\n\n  const tokenSet = new Set([...nameTokens, ...aliasTokens, ...tagTokens, ...keywordTokens]);\n  const searchTokens = Array.from(tokenSet);\n\n  const skinVariations = Array.isArray(entry.skinVariations)\n    ? entry.skinVariations.map(sv => ({\n        skinTone: sv.skinTone ?? sv.tone ?? null,\n        codePoint: sv.codePoint ?? sv.codepoint ?? sv.char ?? null,\n        url: sv.url ?? sv.image ?? null,\n        label: sv.label ?? sv.name ?? null\n      }))\n    : [];\n\n  return {\n    codepoint: entry.codepoint ?? entry.codePoint ?? entry.id ?? null,\n    emoji: entry.emoji ?? entry.char ?? null,\n    name: String(entry.name || \"\").trim(),\n    slug: entry.slug ?? String(entry.name || \"\").toLowerCase().replace(/\\s+/g, \"-\"),\n    category: entry.category ?? entry.group ?? null,\n    subcategory: entry.subcategory ?? entry.subgroup ?? null,\n    aliases: Array.isArray(entry.aliases) ? entry.aliases.slice() : [],\n    tags: Array.isArray(entry.tags) ? entry.tags.slice() : [],\n    keywords: Array.isArray(entry.keywords) ? entry.keywords.slice() : [],\n    searchTokens,\n    searchText: searchTokens.join(\" \"),\n    skins: skinVariations,\n    hasSkins: skinVariations.length > 0,\n    url: entry.url ?? entry.image ?? null,\n    version: entry.version ?? entry.emojiVersion ?? null,\n    unicodeVersion: entry.unicodeVersion ?? null,\n    order: entry.order ?? entry.sortOrder ?? 0\n  };\n}\n",
+  "description": "It reshapes each emoji entry into a cleaned record with combined search tokens and flattened skin data."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nttgin__BGPalerter",
+  "file": "src/connectors/connectorRIS.js",
+  "name": "subscribe",
+  "ext": "js",
+  "code": "async function monitorResources(resources, options = {}) {\n  const {\n    startCanary = false,\n    notifyOnChange = false,\n    onChange = null,\n    signal = null,\n    retries = 2\n  } = options;\n\n  if (!Array.isArray(resources) || resources.length === 0) {\n    throw new TypeError('resources must be a non-empty array');\n  }\n\n  const subscriptions = [];\n  const cleanups = [];\n\n  try {\n    for (const resource of resources) {\n      if (!resource || typeof resource.subscribe !== 'function') {\n        throw new TypeError('each resource must expose a subscribe() method');\n      }\n      const unsubscribe = await resource.subscribe({\n        signal,\n        onUpdate: (update) => {\n          if (notifyOnChange && typeof onChange === 'function') {\n            try {\n              onChange({ resource, update });\n            } catch (err) {\n              console.error('onChange handler failed:', err);\n            }\n          }\n        }\n      });\n      if (typeof unsubscribe !== 'function') {\n        throw new Error('subscribe() must return an unsubscribe function');\n      }\n      subscriptions.push({ resource, unsubscribe });\n    }\n\n    if (startCanary) {\n      const canary = {\n        id: `canary-${Date.now()}-${Math.random().toString(36).slice(2)}`,\n        startedAt: new Date().toISOString(),\n        resources: resources.map((r) => (r && (r.id ?? r.name)) ?? String(r))\n      };\n      for (let attempt = 0; attempt <= retries; attempt++) {\n        try {\n          if (typeof globalThis.canaryMonitor?.start === 'function') {\n            await globalThis.canaryMonitor.start(canary);\n            cleanups.push(() => globalThis.canaryMonitor.stop(canary.id));\n          }\n          break;\n        } catch (err) {\n          if (attempt === retries) {\n            throw new Error(`canary start failed after ${retries} retries: ${err.message}`);\n          }\n          await new Promise((resolve) => setTimeout(resolve, 100 * (attempt + 1)));\n        }\n      }\n    }\n\n    return {\n      success: true,\n      subscribed: subscriptions.length,\n      canaryStarted: startCanary,\n      notifying: notifyOnChange,\n      unsubscribeAll: async () => {\n        const errors = [];\n        for (const { resource, unsubscribe } of subscriptions) {\n          try {\n            await unsubscribe();\n          } catch (err) {\n            errors.push({ resource: resource?.id ?? resource?.name, error: err.message });\n          }\n        }\n        for (const cleanup of cleanups) {\n          try {\n            await cleanup();\n          } catch (err) {\n            errors.push({ cleanup: true, error: err.message });\n          }\n        }\n        return { success: errors.length === 0, errors };\n      }\n    };\n  } catch (err) {\n    const rollbackErrors = [];\n    for (const { unsubscribe } of subscriptions) {\n      try {\n        await unsubscribe();\n      } catch (rollbackErr) {\n        rollbackErrors.push(rollbackErr.message);\n      }\n    }\n    for (const cleanup of cleanups) {\n      try {\n        await cleanup();\n      } catch (rollbackErr) {\n        rollbackErrors.push(rollbackErr.message);\n      }\n    }\n    return {\n      success: false,\n      error: err.message,\n      rollbackErrors\n    };\n  }\n}\n",
+  "description": "It subscribes to the monitored resources, optionally starting canary monitoring and notifying you of changes, and reports success or handles errors."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/plopjs__plop",
+  "file": "packages/plop/src/args.js",
+  "name": "parseArgsAfter",
+  "ext": "js",
+  "code": "function parseFlagsAfter(args, startIndex) {\n  const result = {};\n  let i = startIndex;\n\n  while (i < args.length) {\n    const token = args[i];\n\n    if (typeof token !== 'string' || !token.startsWith('-') || token === '-') {\n      i++;\n      continue;\n    }\n\n    let key = token.replace(/^--?/, '');\n    if (!key) {\n      i++;\n      continue;\n    }\n\n    const eqIndex = key.indexOf('=');\n    if (eqIndex !== -1) {\n      result[key.slice(0, eqIndex)] = key.slice(eqIndex + 1);\n      i++;\n      continue;\n    }\n\n    const next = args[i + 1];\n    if (next !== undefined && (typeof next !== 'string' || !next.startsWith('-') || next === '-')) {\n      result[key] = next;\n      i += 2;\n    } else {\n      result[key] = true;\n      i++;\n    }\n  }\n\n  return result;\n}\n",
+  "description": "It parses the arguments after a given position into an object, treating a value after a flag like a string option."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/release-it__release-it",
+  "file": "lib/plugin/github/GitHub.js",
+  "name": "uploadAsset",
+  "ext": "js",
+  "code": "async function uploadReleaseAsset({ filePath, releaseUrl, token, maxRetries = 3, retryDelay = 1000, httpClient, fs }) {\n  if (!httpClient || !fs) {\n    throw new Error('httpClient and fs dependencies are required');\n  }\n\n  const stats = await fs.stat(filePath);\n  const size = stats.size;\n  const fileName = filePath.split(/[\\\\/]/).pop();\n\n  const mimeTypes = {\n    '.zip': 'application/zip',\n    '.tar': 'application/x-tar',\n    '.gz': 'application/gzip',\n    '.tgz': 'application/gzip',\n    '.js': 'application/javascript',\n    '.json': 'application/json',\n    '.txt': 'text/plain',\n    '.md': 'text/markdown',\n    '.png': 'image/png',\n    '.jpg': 'image/jpeg',\n    '.jpeg': 'image/jpeg',\n    '.gif': 'image/gif',\n    '.svg': 'image/svg+xml',\n    '.pdf': 'application/pdf',\n    '.exe': 'application/vnd.microsoft.portable-executable',\n    '.msi': 'application/x-msi',\n    '.dmg': 'application/x-apple-diskimage',\n    '.deb': 'application/vnd.debian.binary-package',\n    '.rpm': 'application/x-rpm'\n  };\n\n  const ext = fileName.includes('.') ? fileName.slice(fileName.lastIndexOf('.')).toLowerCase() : '';\n  const contentType = mimeTypes[ext] || 'application/octet-stream';\n\n  let lastError;\n  for (let attempt = 0; attempt <= maxRetries; attempt++) {\n    try {\n      const response = await httpClient.request({\n        method: 'POST',\n        url: releaseUrl,\n        headers: {\n          'Content-Type': contentType,\n          'Content-Length': String(size),\n          'Content-Disposition': `attachment; filename=\"${fileName}\"`,\n          ...(token ? { Authorization: `token ${token}` } : {})\n        },\n        body: fs.createReadStream(filePath)\n      });\n      return response.data;\n    } catch (err) {\n      lastError = err;\n      if (attempt < maxRetries) {\n        await new Promise(resolve => setTimeout(resolve, retryDelay * (attempt + 1)));\n      }\n    }\n  }\n  throw lastError;\n}\n",
+  "description": "It uploads a local file to a given release URL, guessing its type, setting its size, retrying on failure, and returning the response data."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/rohitg00__k8sgames",
+  "file": "js/engine/ScoringEngine.js",
+  "name": "checkAchievements",
+  "ext": "js",
+  "code": "function checkAchievements(player, stats, achievementSystem, saveSystem, announcementSystem) {\n  const unlocked = [];\n  for (const achievement of achievementSystem.getLocked(player)) {\n    const meetsAll = achievement.conditions.every(cond => {\n      const value = stats[cond.stat];\n      switch (cond.operator) {\n        case '>=': return value >= cond.value;\n        case '>': return value > cond.value;\n        case '<=': return value <= cond.value;\n        case '<': return value < cond.value;\n        case '==': return value === cond.value;\n        default: return false;\n      }\n    });\n    if (meetsAll) {\n      achievementSystem.unlock(player, achievement.id);\n      player.addXP(achievement.xp);\n      unlocked.push(achievement);\n    }\n  }\n  if (unlocked.length > 0) {\n    for (const achievement of unlocked) {\n      announcementSystem.announce(`${player.name} unlocked \"${achievement.name}\" (+${achievement.xp} XP)`);\n    }\n    saveSystem.save(player);\n  }\n  return unlocked;\n}\n",
+  "description": "Checks player stats against unmet achievement conditions, awards XP and announces newly unlocked ones, then saves if any unlocked."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/BrowserSync__browser-sync",
+  "file": "packages/browser-sync/lib/browser-sync.js",
+  "name": "addMiddleware",
+  "ext": "js",
+  "code": "function registerRequestHandler(app, handler, id) {\n  const existing = app.handlers instanceof Map ? app.handlers : new Map();\n  const handlerId = id != null ? id : app.generateHandlerId();\n  existing.set(handlerId, {\n    id: handlerId,\n    fn: handler,\n    order: app.nextHandlerOrder ? app.nextHandlerOrder() : existing.size,\n    enabled: true,\n  });\n  app.handlers = existing;\n  app.handlerStack = Array.from(existing.values())\n    .filter((entry) => entry.enabled)\n    .sort((a, b) => a.order - b.order)\n    .map((entry) => entry.fn);\n  app.currentHandlerId = handlerId;\n  if (typeof app.rebuildHandlerStack === 'function') {\n    app.rebuildHandlerStack();\n  }\n  return handlerId;\n}\n",
+  "description": "It registers a request handler with the app, assigning it an ID and rebuilding the handler stack."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/fengyuanchen__viewerjs",
+  "file": "src/js/render.js",
+  "name": "renderImage",
+  "ext": "js",
+  "code": "function applyImageAndMagnifier(imageEl, magnifierEl, op, done) {\n  const { size, position, transform, magnifier } = op;\n\n  if (size != null) {\n    imageEl.style.width = size.width + \"px\";\n    imageEl.style.height = size.height + \"px\";\n  }\n  if (position != null) {\n    imageEl.style.left = position.x + \"px\";\n    imageEl.style.top = position.y + \"px\";\n  }\n  if (transform != null) {\n    imageEl.style.transform = transform;\n  }\n\n  if (magnifier != null && magnifierEl) {\n    if (magnifier.visible === false) {\n      magnifierEl.style.display = \"none\";\n    } else {\n      magnifierEl.style.display = \"\";\n      if (magnifier.x != null) magnifierEl.style.left = magnifier.x + \"px\";\n      if (magnifier.y != null) magnifierEl.style.top = magnifier.y + \"px\";\n      if (magnifier.size != null) {\n        magnifierEl.style.width = magnifier.size + \"px\";\n        magnifierEl.style.height = magnifier.size + \"px\";\n      }\n      if (magnifier.radius != null) magnifierEl.style.borderRadius = magnifier.radius + \"px\";\n    }\n  }\n\n  const style = window.getComputedStyle(imageEl);\n  const durationMatch = (style.transitionDuration || \"0s\").split(\",\")[0].trim();\n  const delayMatch = (style.transitionDelay || \"0s\").split(\",\")[0].trim();\n  const toMs = (v) => v.endsWith(\"ms\") ? parseFloat(v) : parseFloat(v) * 1000;\n  const isProp = (v) => v.endsWith(\"ms\") || v.endsWith(\"s\");\n  const duration = isProp(durationMatch) ? toMs(durationMatch) : 0;\n  const delay = isProp(delayMatch) ? toMs(delayMatch) : 0;\n\n  if (duration + delay > 0) {\n    let finished = false;\n    const onEnd = () => {\n      if (finished) return;\n      finished = true;\n      imageEl.removeEventListener(\"transitionend\", onEnd);\n      clearTimeout(timer);\n      done();\n    };\n    const timer = setTimeout(onEnd, duration + delay + 50);\n    imageEl.addEventListener(\"transitionend\", onEnd);\n  } else {\n    done();\n  }\n}\n",
+  "description": "It applies size, position, and transforms to the image, draws the magnifier, and waits for the CSS transition to finish before calling back when one is running."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/i18next__react-i18next",
+  "file": "src/context.js",
+  "name": "getInitialProps",
+  "ext": "js",
+  "code": "function getSsrTranslationState(i18n) {\n  const setup = i18n.getSetup();\n  const resources = {};\n  for (const lng of Object.keys(setup.resources || {})) {\n    resources[lng] = i18n.getResourceBundle(lng, setup.ns || 'translation');\n  }\n  return {\n    resources,\n    language: i18n.language || setup.lng\n  };\n}\n",
+  "description": "It grabs the current translation setup and returns the loaded language resources and active language for server-side rendering."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/lint-staged__lint-staged",
+  "file": "lib/gitWorkflow.js",
+  "name": "hidePartiallyStagedChanges",
+  "ext": "js",
+  "code": "async function discardUnstagedInPartiallyStagedFiles(repo) {\n  const status = await repo.getStatus();\n  const partial = status.filter(e => e.isPartiallyStaged());\n  const saved = [];\n  for (const entry of partial) {\n    const path = entry.getPath();\n    const content = await repo.readWorkingFile(path);\n    saved.push({ path, content });\n    const staged = await repo.readStagedFile(path);\n    await repo.writeWorkingFile(path, staged);\n  }\n  return {\n    async restore() {\n      for (const { path, content } of saved) {\n        await repo.writeWorkingFile(path, content);\n      }\n    }\n  };\n}\n",
+  "description": "It temporarily discards the unstaged edits in files that are only partially staged, so just the staged parts remain."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nolanlawson__emoji-picker-element",
+  "file": "src/picker/utils/testColorEmojiSupported.js",
+  "name": "testColorEmojiSupported",
+  "ext": "js",
+  "code": "function canDisplayEmojiInColor(emoji) {\n  const canvas = document.createElement('canvas');\n  canvas.width = 32;\n  canvas.height = 32;\n  const ctx = canvas.getContext('2d', { willReadFrequently: true });\n  if (!ctx) return false;\n\n  const draw = (text, color) => {\n    ctx.clearRect(0, 0, 32, 32);\n    ctx.font = '28px sans-serif';\n    ctx.textBaseline = 'middle';\n    ctx.textAlign = 'center';\n    ctx.fillStyle = color;\n    ctx.fillText(text, 16, 16);\n    return ctx.getImageData(0, 0, 32, 32).data;\n  };\n\n  const colorData = draw(emoji, '#000000');\n  const blackData = draw('\\u2B1B', '#000000');\n  const whiteData = draw('\\u2B1B', '#ffffff');\n\n  const hasColor = (data) => {\n    for (let i = 0; i < data.length; i += 4) {\n      if (data[i + 3] === 0) continue;\n      const r = data[i], g = data[i + 1], b = data[i + 2];\n      if (Math.abs(r - g) > 16 || Math.abs(g - b) > 16 || Math.abs(r - b) > 16) {\n        return true;\n      }\n    }\n    return false;\n  };\n\n  if (hasColor(colorData)) return true;\n\n  const nonTransparent = (data) => {\n    for (let i = 0; i < data.length; i += 4) {\n      if (data[i + 3] > 0) return true;\n    }\n    return false;\n  };\n\n  if (!nonTransparent(colorData)) return false;\n\n  let diff = 0;\n  for (let i = 0; i < blackData.length; i += 4) {\n    if (blackData[i + 3] !== whiteData[i + 3]) diff++;\n  }\n  return diff > 0 ? false : true;\n}\n",
+  "description": "It checks whether the browser can display a given emoji in color by rendering it and comparing the results."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nttgin__BGPalerter",
+  "file": "src/connectors/connectorRIS.js",
+  "name": "_subscribeToPrefixes",
+  "ext": "js",
+  "code": "function subscribeToRisUpdates(monitoredPrefixes, defaultRoutes, risClient, maxPrefixes = 10000) {\n  const hasBothDefaults =\n    Array.isArray(defaultRoutes) &&\n    defaultRoutes.includes('0.0.0.0/0') &&\n    defaultRoutes.includes('::/0');\n\n  const subscribed = new Set();\n  if (hasBothDefaults) {\n    risClient.subscribe({ type: 'prefix', match: 'all', limit: maxPrefixes });\n    subscribed.add('all');\n  } else {\n    const truncated = monitoredPrefixes.slice(0, maxPrefixes);\n    for (const prefix of truncated) {\n      risClient.subscribe({ type: 'prefix', match: prefix, limit: maxPrefixes });\n      subscribed.add(prefix);\n    }\n  }\n  return Array.from(subscribed);\n}\n",
+  "description": "It subscribes to RIS prefix updates for the monitored prefixes, truncating to 10,000, and subscribes to everything if both default routes are present."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/plopjs__plop",
+  "file": "packages/plop/src/bypass.js",
+  "name": "combineBypassData",
+  "ext": "js",
+  "code": "function validateAndMergeBypassArgs(bypassArgs, generatorPrompts) {\n  if (bypassArgs == null) {\n    return generatorPrompts.map(p => ({ name: p.name, value: p.default }));\n  }\n  if (typeof bypassArgs !== 'object' || Array.isArray(bypassArgs)) {\n    throw new Error('Bypass arguments must be a plain object of prompt name to value.');\n  }\n  const promptMap = new Map(generatorPrompts.map(p => [p.name, p]));\n  const merged = generatorPrompts.map(p => {\n    const hasOverride = Object.prototype.hasOwnProperty.call(bypassArgs, p.name);\n    if (hasOverride) {\n      const value = bypassArgs[p.name];\n      if (p.validate && typeof p.validate === 'function') {\n        const result = p.validate(value);\n        if (result === false || (result && typeof result === 'object' && result.valid === false)) {\n          const reason = result && result.message ? result.message : 'Invalid value';\n          throw new Error(`Prompt \"${p.name}\" rejected bypass value: ${reason}`);\n        }\n      }\n      if (p.type === 'confirm' && typeof value !== 'boolean') {\n        throw new Error(`Prompt \"${p.name}\" expects a boolean, got ${typeof value}.`);\n      }\n      if (p.type === 'list' && typeof value !== 'string') {\n        throw new Error(`Prompt \"${p.name}\" expects a string, got ${typeof value}.`);\n      }\n      if (p.type === 'number' && (typeof value !== 'number' || Number.isNaN(value))) {\n        throw new Error(`Prompt \"${p.name}\" expects a number, got ${typeof value}.`);\n      }\n      if (p.choices && !p.choices.some(c => (typeof c === 'object' ? c.value : c) === value)) {\n        throw new Error(`Prompt \"${p.name}\" does not allow value \"${value}\".`);\n      }\n      return { name: p.name, value };\n    }\n    if (p.required && (p.default === undefined || p.default === null)) {\n      throw new Error(`Required prompt \"${p.name}\" is missing and has no default.`);\n    }\n    return { name: p.name, value: p.default };\n  });\n  for (const key of Object.keys(bypassArgs)) {\n    if (!promptMap.has(key)) {\n      throw new Error(`Unknown bypass argument \"${key}\" does not match any generator prompt.`);\n    }\n  }\n  return merged;\n}\n",
+  "description": "It validates command-line bypass arguments against a generator's prompts, errors out on mismatches, and merges them into a cleaned-up list."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/release-it__release-it",
+  "file": "lib/plugin/npm/npm.js",
+  "name": "guessPreReleaseTag",
+  "ext": "js",
+  "code": "async function resolveLatestReleaseTag(project, registry, fallbackTag = 'latest') {\n  const tags = await registry.listTags(project.name);\n  const defaults = new Set([fallbackTag, 'latest', 'next', 'main', 'master']);\n  const sorted = (await registry.listVersions(project.name)).sort((a, b) =>\n    project.versionComparator(b, a)\n  );\n  const latestVersion = sorted[0];\n  const tagEntries = Object.entries(tags).filter(([, v]) => v === latestVersion);\n\n  for (const [tag] of tagEntries) {\n    if (!defaults.has(tag)) return tag;\n  }\n  if (tagEntries.length > 0) return tagEntries[0][0];\n\n  console.warn(\n    `No release tag found for ${project.name}@${latestVersion}; falling back to \"${fallbackTag}\".`\n  );\n  return fallbackTag;\n}\n",
+  "description": "It looks up which non-default release tag points to the latest version on the registry, falling back to the first other tag, then a warned default."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/rohitg00__k8sgames",
+  "file": "js/engine/SimulationTick.js",
+  "name": "_tickPodLifecycle",
+  "ext": "js",
+  "code": "function advancePodLifecycle(pod, nowMs) {\n  if (!pod || pod.deleted) return pod;\n\n  if (pod.phase === \"Terminating\") {\n    const done = pod.containers.every(c => c.state === \"Terminated\");\n    if (done || nowMs - pod.terminationStartedAt >= pod.gracePeriodMs) {\n      pod.phase = \"Succeeded\";\n      pod.finishedAt = nowMs;\n    }\n    return pod;\n  }\n\n  if (pod.phase === \"Pending\" || pod.phase === \"Starting\") {\n    pod.phase = \"Starting\";\n    for (const container of pod.containers) {\n      if (container.state === \"Waiting\") {\n        if (nowMs >= container.startAt) {\n          container.state = \"Running\";\n          container.startedAt = nowMs;\n          container.failureCount = container.failureCount || 0;\n          container.nextProbeAt = nowMs + container.readinessProbePeriodMs;\n        }\n      } else if (container.state === \"Running\") {\n        if (container.crashAt && nowMs >= container.crashAt) {\n          container.state = \"Waiting\";\n          container.failureCount = (container.failureCount || 0) + 1;\n          container.crashAt = null;\n          const delay = Math.min(\n            container.restartBackoffMs * Math.pow(2, container.failureCount - 1),\n            container.maxRestartBackoffMs\n          );\n          container.startAt = nowMs + delay;\n        }\n      }\n    }\n  }\n\n  const allRunning = pod.containers.every(c => c.state === \"Running\");\n  const ready = allRunning && pod.containers.every(c => c.ready);\n\n  if (pod.phase === \"Starting\" && allRunning) {\n    pod.phase = \"Running\";\n  }\n\n  if (pod.phase === \"Running\") {\n    for (const container of pod.containers) {\n      if (!container.ready && container.state === \"Running\" && nowMs >= container.nextProbeAt) {\n        const probePasses = container.readinessProbe\n          ? container.readinessProbe(nowMs)\n          : true;\n        if (probePasses) {\n          container.ready = true;\n          container.readyAt = nowMs;\n        } else {\n          container.nextProbeAt = nowMs + container.readinessProbePeriodMs;\n        }\n      }\n    }\n    if (ready) {\n      pod.ready = true;\n      pod.readyAt = pod.readyAt ?? nowMs;\n    }\n  }\n\n  if (pod.deletionTimestamp && pod.phase !== \"Terminating\") {\n    pod.phase = \"Terminating\";\n    pod.terminationStartedAt = nowMs;\n    pod.ready = false;\n    for (const container of pod.containers) {\n      if (container.state === \"Running\") {\n        container.terminateAt = nowMs + (container.gracePeriodMs ?? pod.gracePeriodMs);\n      } else if (container.state === \"Waiting\") {\n        container.state = \"Terminated\";\n      }\n    }\n  }\n\n  return pod;\n}\n",
+  "description": "It advances simulated pod containers through startup, crash recovery, and readiness, then marks the pod ready or finishes terminating it."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/BrowserSync__browser-sync",
+  "file": "packages/browser-sync/lib/browser-sync.js",
+  "name": "init",
+  "ext": "js",
+  "code": "function initializeApplication(settings) {\n  if (!settings || typeof settings !== 'object') {\n    throw new TypeError('Settings must be an object');\n  }\n  const { environment, logLevel, plugins = [], configPath, port } = settings;\n  if (typeof environment !== 'string' || !environment.trim()) {\n    throw new Error('Invalid environment');\n  }\n  if (typeof logLevel !== 'string' || !['debug', 'info', 'warn', 'error'].includes(logLevel)) {\n    throw new Error('Invalid log level');\n  }\n  if (!Array.isArray(plugins)) {\n    throw new Error('Plugins must be an array');\n  }\n  if (typeof configPath !== 'string' || !configPath.trim()) {\n    throw new Error('Invalid config path');\n  }\n  if (!Number.isInteger(port) || port < 1 || port > 65535) {\n    throw new Error('Invalid port');\n  }\n\n  SettingsStore.save(settings);\n\n  const logger = LoggingSystem.create({\n    level: logLevel,\n    environment,\n    output: ['console', 'file']\n  });\n\n  PluginManager.configure({\n    directory: configPath,\n    environment,\n    logger\n  });\n\n  plugins.forEach((pluginName) => {\n    if (typeof pluginName !== 'string' || !pluginName.trim()) {\n      logger.warn('Skipping invalid plugin entry', { pluginName });\n      return;\n    }\n    PluginManager.register(pluginName, { enabled: true });\n  });\n\n  logger.info('Application initialized', { environment, port, pluginCount: plugins.length });\n  return { logger, pluginManager: PluginManager };\n}\n",
+  "description": "It validates the given settings, stores them, and starts setting up the system's plugins and logging."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/fengyuanchen__viewerjs",
+  "file": "src/js/handlers.js",
+  "name": "loadImage",
+  "ext": "js",
+  "code": "function sizeAndCenterImage(container, image, mode = \"fit\") {\n  const cw = container.clientWidth;\n  const ch = container.clientHeight;\n  const iw = image.naturalWidth || image.width || 1;\n  const ih = image.naturalHeight || image.height || 1;\n\n  const scaleCover = Math.max(cw / iw, ch / ih);\n  const scaleFit = Math.min(cw / iw, ch / ih);\n  const scale = mode === \"cover\" ? scaleCover : scaleFit;\n\n  const w = iw * scale;\n  const h = ih * scale;\n\n  image.style.position = \"absolute\";\n  image.style.width = w + \"px\";\n  image.style.height = h + \"px\";\n  image.style.left = (cw - w) / 2 + \"px\";\n  image.style.top = (ch - h) / 2 + \"px\";\n  image.style.objectFit = mode === \"cover\" ? \"cover\" : \"contain\";\n}\n",
+  "description": "It sizes and centers an image inside its container, either covering or fitting within it while keeping proportions."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/i18next__react-i18next",
+  "file": "src/withTranslation.js",
+  "name": "withTranslation",
+  "ext": "js",
+  "code": "function withTranslations(Component, options = {}) {\n  const { forwardRef = false, namespace = null } = options;\n\n  const Wrapped = forwardRef\n    ? React.forwardRef(function TranslationWrapper(props, ref) {\n        const { t, ready, i18n } = useTranslation(namespace);\n        return React.createElement(Component, { ...props, t, ready, i18n, ref });\n      })\n    : function TranslationWrapper(props) {\n        const { t, ready, i18n } = useTranslation(namespace);\n        return React.createElement(Component, { ...props, t, ready, i18n });\n      };\n\n  Wrapped.displayName = `withTranslations(${\n    Component.displayName || Component.name || \"Component\"\n  })`;\n\n  return Wrapped;\n}\n",
+  "description": "It wraps a component to inject translation helpers and readiness state, optionally forwarding refs."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/lint-staged__lint-staged",
+  "file": "lib/gitWorkflow.js",
+  "name": "getUnstagedFiles",
+  "ext": "js",
+  "code": "async function getUnstagedTrackedFiles(repo) {\n  const status = await repo.git.status({ porcelain: true });\n  const entries = status.split('\\n').filter(line => line.trim() !== '');\n  const files = [];\n  for (const line of entries) {\n    const x = line[0];\n    const y = line[1];\n    const path = line.slice(3).trim();\n    if (y !== ' ' && y !== '?') {\n      files.push(path);\n    } else if (x !== ' ' && x !== '?' && y === ' ') {\n      // fully staged, skip\n    }\n  }\n  return files.length > 0 ? files : null;\n}\n",
+  "description": "It asks Git which tracked files have changes not yet staged (or only partly staged) and returns their names, or null if none."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nolanlawson__emoji-picker-element",
+  "file": "src/picker/components/Picker/framework.js",
+  "name": "applyBindings",
+  "ext": "js",
+  "code": "function recordBindings(bindings, nodeRegistry, root) {\n  const recorded = [];\n  const walk = (node, path) => {\n    if (!node || typeof node !== 'object') return;\n    if (path) nodeRegistry.set(path, node);\n    if (Array.isArray(node.bindings)) {\n      for (const binding of node.bindings) {\n        recorded.push({\n          name: binding.name,\n          selector: binding.selector,\n          path: path || binding.name,\n          target: node,\n          pending: binding.value,\n          updater: binding.updater || null\n        });\n      }\n    }\n    if (node.children) {\n      node.children.forEach((child, index) => {\n        walk(child, `${path || 'root'}.children[${index}]`);\n      });\n    }\n  };\n  walk(root, 'root');\n  for (const record of recorded) {\n    bindings.set(record.name, record);\n  }\n  return recorded;\n}\n",
+  "description": "It records each template binding and the node it targets so they can be updated later."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nttgin__BGPalerter",
+  "file": "src/monitors/monitorROAS.js",
+  "name": "_checkExpirationTAs",
+  "ext": "js",
+  "code": "function checkRoasExpiringSoon(trustAnchor, options = {}) {\n  const {\n    windowMs = 24 * 60 * 60 * 1000,\n    threshold = 5,\n    now = Date.now(),\n    notifier = (msg) => console.warn(msg)\n  } = options;\n\n  const roas = typeof trustAnchor.getRoas === 'function'\n    ? trustAnchor.getRoas()\n    : (trustAnchor.roas || []);\n\n  if (!Array.isArray(roas) || roas.length === 0) return false;\n\n  const expiring = roas.filter((roa) => {\n    if (!roa || roa.state === 'withdrawn' || roa.revoked) return false;\n    const expiresAt = roa.notValidAfter ?? roa.expiresAt ?? roa.expiry;\n    if (expiresAt == null) return false;\n    const t = typeof expiresAt === 'number' ? expiresAt : new Date(expiresAt).getTime();\n    if (Number.isNaN(t)) return false;\n    return t > now && t - now <= windowMs;\n  });\n\n  if (expiring.length >= threshold) {\n    const anchorId = trustAnchor.id ?? trustAnchor.name ?? 'unknown';\n    notifier(\n      `Trust anchor ${anchorId}: ${expiring.length} ROAs expiring within ${windowMs}ms (threshold ${threshold}).`\n    );\n    if (typeof trustAnchor.emit === 'function') {\n      trustAnchor.emit('roasExpiringSoon', { trustAnchor, expiring, windowMs, threshold });\n    }\n    return true;\n  }\n\n  return false;\n}\n",
+  "description": "It checks whether too many ROAs for a trust anchor are about to expire and alerts if a threshold is crossed."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/plopjs__plop",
+  "file": "plopfile.js",
+  "name": "default",
+  "ext": "js",
+  "code": "function registerTestGenerators(generator, project, fs, path) {\n  const makeFile = (type) => ({\n    name: `create-${type}-test`,\n    *generate() {\n      const name = yield { type: 'input', name: 'testName', message: `Name of the ${type} test:` };\n      const templatePath = path.join(project.templateDir, `${type}-test.template`);\n      const template = fs.readFileSync(templatePath, 'utf8');\n      const content = template.replace(/\\{\\{name\\}\\}/g, name);\n      const target = path.join(project.testDir, `${name}.${type}.test.js`);\n      fs.writeFileSync(target, content);\n      return { file: target };\n    }\n  });\n  generator.register(makeFile('unit'));\n  generator.register(makeFile('integration'));\n}\n",
+  "description": "It registers two generators that each ask for a test name and then create a test file from a template."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/release-it__release-it",
+  "file": "lib/plugin/gitlab/GitLab.js",
+  "name": "createRelease",
+  "ext": "js",
+  "code": "async function createGitLabRelease({ project, name, tag, notes, links = [], milestones = [], dryRun = false }) {\n  if (!project || typeof project.createRelease !== 'function') {\n    throw new Error('A project with a createRelease method is required');\n  }\n  if (!name || !tag) {\n    throw new Error('Release name and tag are required');\n  }\n  const payload = {\n    name,\n    tag_name: tag,\n    description: notes || '',\n    assets: {\n      links: links.map(link => ({\n        name: link.name,\n        url: link.url,\n        link_type: link.linkType || 'other'\n      }))\n    },\n    milestones: milestones.map(m => (typeof m === 'string' ? m : m.title))\n  };\n  if (dryRun) {\n    return { dryRun: true, project: project.id || project.path_with_namespace || null, payload };\n  }\n  const release = await project.createRelease(payload);\n  return { dryRun: false, release };\n}\n",
+  "description": "It creates a GitLab release with a name, tag, notes, links, and milestones, or just simulates doing so in dry-run mode."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/rohitg00__k8sgames",
+  "file": "js/rendering/ClusterRenderer.js",
+  "name": "_applyMeshEffect",
+  "ext": "js",
+  "code": "function highlightGroupMeshes(group, options = {}) {\n  if (!group || !Array.isArray(group.meshes)) return;\n  const mode = options.mode || 'select';\n  const reset = options.reset === true;\n  const highlightColor = mode === 'hover' ? 0x66ccff : 0xffaa33;\n  const intensity = mode === 'hover' ? 0.35 : 0.6;\n\n  group.meshes.forEach((mesh) => {\n    if (!mesh || !mesh.material) return;\n    if (!mesh.userData.__originalAppearance) {\n      mesh.userData.__originalAppearance = {\n        color: mesh.material.color ? mesh.material.color.getHex() : null,\n        emissive: mesh.material.emissive ? mesh.material.emissive.getHex() : null,\n        emissiveIntensity: mesh.material.emissiveIntensity,\n        opacity: mesh.material.opacity,\n        transparent: mesh.material.transparent,\n      };\n    }\n\n    if (reset) {\n      const orig = mesh.userData.__originalAppearance;\n      if (orig.color !== null && mesh.material.color) mesh.material.color.setHex(orig.color);\n      if (orig.emissive !== null && mesh.material.emissive) mesh.material.emissive.setHex(orig.emissive);\n      if (typeof orig.emissiveIntensity === 'number') mesh.material.emissiveIntensity = orig.emissiveIntensity;\n      if (typeof orig.opacity === 'number') mesh.material.opacity = orig.opacity;\n      if (typeof orig.transparent === 'boolean') mesh.material.transparent = orig.transparent;\n      mesh.material.needsUpdate = true;\n      delete mesh.userData.__originalAppearance;\n      if (typeof mesh.setSelected === 'function') mesh.setSelected(false);\n    } else {\n      if (mesh.material.color) mesh.material.color.setHex(highlightColor);\n      if (mesh.material.emissive) {\n        mesh.material.emissive.setHex(highlightColor);\n        if (typeof mesh.material.emissiveIntensity === 'number') {\n          mesh.material.emissiveIntensity = intensity;\n        }\n      }\n      mesh.material.needsUpdate = true;\n      if (typeof mesh.setSelected === 'function') mesh.setSelected(mode === 'select');\n    }\n  });\n}\n",
+  "description": "It highlights meshes in a group for selection or hover, and resets them back to their original appearance."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/BrowserSync__browser-sync",
+  "file": "packages/browser-sync-ui/lib/plugins/remote-debug/latency/latency.js",
+  "name": "init",
+  "ext": "js",
+  "code": "function withLatency(config, requestFn) {\n  return async function (request, ...args) {\n    if (config.latencyEnabled && config.latencySeconds > 0) {\n      await new Promise(resolve => setTimeout(resolve, config.latencySeconds * 1000));\n    }\n    return requestFn(request, ...args);\n  };\n}\n",
+  "description": "It adds a latency setting that, when turned on, delays every request by the chosen number of seconds."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/fengyuanchen__viewerjs",
+  "file": "src/js/utilities.js",
+  "name": "getMaxZoomRatio",
+  "ext": "js",
+  "code": "function smallestRelativeSeparationChange(ptrA, ptrB, shots) {\n  let minChange = Infinity;\n  for (let s = 0; s < shots.length; s++) {\n    const startPosA = shots[s].startPosition(ptrA);\n    const startPosB = shots[s].startPosition(ptrB);\n    const endPosA = shots[s].endPosition(ptrA);\n    const endPosB = shots[s].endPosition(ptrB);\n    const startSep = Math.hypot(startPosA.x - startPosB.x, startPosA.y - startPosB.y);\n    const endSep = Math.hypot(endPosA.x - endPosB.x, endPosA.y - endPosB.y);\n    if (startSep === 0) continue;\n    const change = Math.abs(endSep - startSep) / startSep;\n    if (change < minChange) minChange = change;\n  }\n  return minChange === Infinity ? null : minChange;\n}\n",
+  "description": "It compares every pair of pointers and returns the smallest relative change in their separation from start to end."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/i18next__react-i18next",
+  "file": "src/useTranslation.js",
+  "name": "useRerenderOnEvents",
+  "ext": "js",
+  "code": "function useTranslationSubscription(translationInstance) {\n  const [, forceUpdate] = React.useReducer((n) => n + 1, 0);\n\n  React.useEffect(() => {\n    if (!translationInstance || typeof translationInstance.subscribe !== 'function') {\n      return undefined;\n    }\n\n    const unsubscribe = translationInstance.subscribe(() => {\n      forceUpdate();\n    });\n\n    return () => {\n      if (typeof unsubscribe === 'function') {\n        unsubscribe();\n      } else if (typeof translationInstance.unsubscribe === 'function') {\n        translationInstance.unsubscribe(forceUpdate);\n      }\n    };\n  }, [translationInstance]);\n\n  return translationInstance;\n}\n",
+  "description": "It subscribes a React component to translation instance changes so it re-renders when the language or translations update."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/lint-staged__lint-staged",
+  "file": "lib/getIntentToAddFiles.js",
+  "name": "getIntentToAddFiles",
+  "ext": "js",
+  "code": "function findIntentToAddFiles(stagedFilesBefore, stagedFilesAfter, projectRoot) {\n  const beforePaths = new Set(stagedFilesBefore.map(f => f.path));\n  return stagedFilesAfter\n    .filter(f => f.intentToAdd === true && !beforePaths.has(f.path))\n    .map(f => `${projectRoot}/${f.path}`);\n}\n",
+  "description": "It finds files staged with intent-to-add by comparing two staged file lists and returning their full paths."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nolanlawson__emoji-picker-element",
+  "file": "src/database/idbInterface.js",
+  "name": "loadData",
+  "ext": "js",
+  "code": "async function persistEmojiDataIfChanged(emojiRecord) {\n  if (!emojiRecord || typeof emojiRecord !== 'object') {\n    throw new TypeError('emojiRecord must be an object');\n  }\n  const { url, etag, data } = emojiRecord;\n  if (typeof url !== 'string' || url.length === 0) {\n    throw new TypeError('emojiRecord.url must be a non-empty string');\n  }\n  const existing = await db.emojiSources.findOne({ where: { url } });\n  if (existing && existing.etag === etag) {\n    return { saved: false, reason: 'unchanged' };\n  }\n  const now = new Date();\n  if (existing) {\n    await db.emojiSources.update(\n      { etag, data, updatedAt: now },\n      { where: { id: existing.id } }\n    );\n    return { saved: true, reason: 'updated', id: existing.id };\n  }\n  const created = await db.emojiSources.create({\n    url,\n    etag,\n    data,\n    createdAt: now,\n    updatedAt: now\n  });\n  return { saved: true, reason: 'created', id: created.id };\n}\n",
+  "description": "It saves the processed emoji data in the database only if the URL or ETag changed."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nttgin__BGPalerter",
+  "file": "src/utils/WebSocket.js",
+  "name": "_connect",
+  "ext": "js",
+  "code": "function openSocketConnection(socketOptions) {\n  const uniqueId = socketOptions.clientId || Math.random().toString(36).slice(2);\n  const socket = new WebSocket(socketOptions.url, socketOptions.protocols);\n  socket.binaryType = socketOptions.binaryType || \"arraybuffer\";\n\n  socket.onopen = () => {\n    socketOptions.onOpen && socketOptions.onOpen({ id: uniqueId, socket });\n  };\n\n  socket.onmessage = (event) => {\n    let payload = event.data;\n    try {\n      payload = JSON.parse(event.data);\n    } catch (err) {\n      payload = event.data;\n    }\n    const messageHandler = socketOptions.onMessage;\n    if (typeof messageHandler === \"function\") {\n      messageHandler({ id: uniqueId, payload, raw: event });\n    } else if (messageHandler && typeof messageHandler.handle === \"function\") {\n      messageHandler.handle(payload);\n    }\n  };\n\n  socket.onerror = (event) => {\n    socketOptions.onError && socketOptions.onError({ id: uniqueId, error: event });\n  };\n\n  socket.onclose = (event) => {\n    socketOptions.onClose && socketOptions.onClose({ id: uniqueId, code: event.code, reason: event.reason, wasClean: event.wasClean });\n  };\n\n  const pingInterval = socketOptions.pingInterval || 30000;\n  const pingHandler = socketOptions.onPing;\n  const pingTimer = setInterval(() => {\n    if (socket.readyState !== WebSocket.OPEN) {\n      return;\n    }\n    const pingPayload = pingHandler ? pingHandler(uniqueId) : { type: \"ping\", id: uniqueId, timestamp: Date.now() };\n    try {\n      socket.send(typeof pingPayload === \"string\" ? pingPayload : JSON.stringify(pingPayload));\n    } catch (err) {\n      socketOptions.onError && socketOptions.onError({ id: uniqueId, error: err });\n    }\n  }, pingInterval);\n\n  socket.addEventListener(\"close\", () => clearInterval(pingTimer));\n\n  return { id: uniqueId, socket, close: () => socket.close() };\n}\n",
+  "description": "It opens a WebSocket connection with a unique ID and sets up handlers for messages, errors, closing, and pings."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/plopjs__plop",
+  "file": "packages/plop/src/console-out.js",
+  "name": "createInitPlopfile",
+  "ext": "js",
+  "code": "async function createStarterPlopConfig({ force = false, typescript = false } = {}) {\n  const fs = require('fs').promises;\n  const path = require('path');\n  const configFileName = typescript ? 'plopfile.ts' : 'plopfile.js';\n  const configPath = path.join(process.cwd(), configFileName);\n\n  try {\n    await fs.access(configPath);\n    if (!force) {\n      throw new Error(`${configFileName} already exists. Use force to overwrite.`);\n    }\n  } catch (err) {\n    if (err.code !== 'ENOENT') throw err;\n  }\n\n  const jsContent = `module.exports = function (plop) {\n  plop.setGenerator('component', {\n    description: 'Create a component',\n    prompts: [\n      { type: 'input', name: 'name', message: 'Component name:' }\n    ],\n    actions: [\n      {\n        type: 'add',\n        path: 'src/{{name}}.js',\n        templateFile: 'plop-templates/component.hbs'\n      }\n    ]\n  });\n};\n`;\n\n  const tsContent = `import { PlopTypes } from '@plopjs/plop';\n\nexport default function generator(plop: PlopTypes.NodePlopAPI): void {\n  plop.setGenerator('component', {\n    description: 'Create a component',\n    prompts: [\n      { type: 'input', name: 'name', message: 'Component name:' }\n    ],\n    actions: [\n      {\n        type: 'add',\n        path: 'src/{{name}}.ts',\n        templateFile: 'plop-templates/component.hbs'\n      }\n    ]\n  });\n}\n`;\n\n  await fs.writeFile(configPath, typescript ? tsContent : jsContent, 'utf8');\n  return configPath;\n}\n",
+  "description": "It creates a starter Plop configuration file in the current folder, refusing to overwrite an existing one unless forced, with optional TypeScript support."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/release-it__release-it",
+  "file": "lib/shell.js",
+  "name": "execFormattedCommand",
+  "ext": "js",
+  "code": "async function runShellCommand(command, options = {}) {\n  const { dryRun = false, useCache = true, cache = new Map(), shell = '/bin/sh', cwd = process.cwd(), env = process.env, timeout = 30000 } = options;\n\n  const writeCommands = ['rm', 'mv', 'cp', 'mkdir', 'rmdir', 'touch', 'chmod', 'chown', 'ln', 'dd', 'tee', 'install', 'truncate', 'shred'];\n  const firstToken = String(command).trim().split(/\\s+/)[0] || '';\n  const baseCommand = firstToken.includes('/') ? firstToken.split('/').pop() : firstToken;\n\n  if (dryRun && writeCommands.includes(baseCommand)) {\n    return { command, skipped: true, reason: 'dry-run', status: 0, stdout: '', stderr: '' };\n  }\n\n  const cacheKey = `${cwd}::${command}`;\n  if (useCache && cache.has(cacheKey)) {\n    return cache.get(cacheKey);\n  }\n\n  const result = await new Promise((resolve) => {\n    const child = require('child_process').spawn(shell, ['-c', command], { cwd, env });\n    let stdout = '';\n    let stderr = '';\n    let settled = false;\n    const finish = (code, signal) => {\n      if (settled) return;\n      settled = true;\n      resolve({ command, skipped: false, status: code, signal, stdout, stderr });\n    };\n    const timer = setTimeout(() => {\n      child.kill('SIGKILL');\n      stderr += '\\n[timeout]';\n      finish(null, 'SIGKILL');\n    }, timeout);\n    child.stdout.on('data', (d) => { stdout += d.toString(); });\n    child.stderr.on('data', (d) => { stderr += d.toString(); });\n    child.on('error', (err) => {\n      clearTimeout(timer);\n      stderr += err.message;\n      finish(null, 'ERROR');\n    });\n    child.on('close', (code, signal) => {\n      clearTimeout(timer);\n      finish(code, signal);\n    });\n  });\n\n  if (useCache && !writeCommands.includes(baseCommand)) {\n    cache.set(cacheKey, result);\n  }\n\n  return result;\n}\n",
+  "description": "It runs a shell command, returning a cached result when possible and skipping write commands in dry-run mode."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/rohitg00__k8sgames",
+  "file": "js/engine/SimulationTick.js",
+  "name": "_tickNodes",
+  "ext": "js",
+  "code": "async function refreshNodeResources(node, allocationData) {\n  const info = allocationData.get(node.id);\n  if (node.terminating || !info) return;\n\n  node.availableResources = { ...info.available };\n  node.usedResources = { ...info.used };\n\n  const readyCondition = node.conditions.find(c => c.type === 'Ready');\n  if (readyCondition) {\n    readyCondition.status = info.ready ? 'True' : 'False';\n    readyCondition.reason = info.ready ? 'NodeReady' : 'NodeNotReady';\n    readyCondition.lastTransitionTime = info.timestamp;\n  }\n\n  for (const pressure of ['MemoryPressure', 'DiskPressure', 'PIDPressure']) {\n    const condition = node.conditions.find(c => c.type === pressure);\n    if (condition) {\n      condition.status = info.pressures?.[pressure] ? 'True' : 'False';\n      condition.lastTransitionTime = info.timestamp;\n    }\n  }\n}\n",
+  "description": "It refreshes each non-terminating node's available and used resources, readiness, and pressure conditions from cluster allocation data."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/BrowserSync__browser-sync",
+  "file": "packages/browser-sync-ui/lib/server.js",
+  "name": "serveFile",
+  "ext": "js",
+  "code": "function serveGzippedAsset(req, res, next, asset) {\n  if (req.url !== asset.path) {\n    return next();\n  }\n  const zlib = require('zlib');\n  const fs = require('fs');\n  res.setHeader('Content-Type', asset.contentType);\n  res.setHeader('Content-Encoding', 'gzip');\n  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');\n  res.setHeader('Pragma', 'no-cache');\n  res.setHeader('Expires', '0');\n  const stream = fs.createReadStream(asset.filePath);\n  stream.on('error', (err) => {\n    if (!res.headersSent) {\n      res.statusCode = 500;\n      res.end();\n    }\n    stream.destroy();\n  });\n  stream.on('open', () => {\n    res.statusCode = 200;\n    stream.pipe(res);\n  });\n  res.on('close', () => {\n    stream.destroy();\n  });\n}\n",
+  "description": "It serves a gzipped, uncached JavaScript or CSS response only when the request URL exactly matches the given path, otherwise passing to the next handler."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/fengyuanchen__viewerjs",
+  "file": "src/js/events.js",
+  "name": "bind",
+  "ext": "js",
+  "code": "function bindInteractionHandlers(viewer, canvas, callbacks = {}) {\n  const {\n    onClick = () => {},\n    onDragStart = () => {},\n    onDrag = () => {},\n    onDragEnd = () => {},\n    onPointerDown = () => {},\n    onPointerMove = () => {},\n    onPointerUp = () => {},\n    onPointerCancel = () => {},\n    onGestureStart = () => {},\n    onGestureChange = () => {},\n    onGestureEnd = () => {},\n    onWheel = () => {},\n    onKeyDown = () => {},\n    onKeyUp = () => {},\n    onResize = () => {},\n    onContextMenu = () => {}\n  } = callbacks;\n\n  let dragging = false;\n  let lastX = 0;\n  let lastY = 0;\n  let activePointerId = null;\n\n  const getPoint = (evt) => {\n    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, top: 0 };\n    const clientX = evt.clientX != null ? evt.clientX : (evt.touches && evt.touches[0] ? evt.touches[0].clientX : 0);\n    const clientY = evt.clientY != null ? evt.clientY : (evt.touches && evt.touches[0] ? evt.touches[0].clientY : 0);\n    return { x: clientX - rect.left, y: clientY - rect.top, clientX, clientY };\n  };\n\n  const handlePointerDown = (evt) => {\n    if (evt.button !== undefined && evt.button !== 0 && evt.pointerType !== 'touch') return;\n    activePointerId = evt.pointerId != null ? evt.pointerId : 'mouse';\n    const p = getPoint(evt);\n    lastX = p.x;\n    lastY = p.y;\n    dragging = true;\n    onPointerDown(evt, p, viewer);\n    onDragStart(p, viewer);\n    if (canvas.setPointerCapture && evt.pointerId != null) {\n      try { canvas.setPointerCapture(evt.pointerId); } catch (_) {}\n    }\n  };\n\n  const handlePointerMove = (evt) => {\n    const p = getPoint(evt);\n    onPointerMove(evt, p, viewer);\n    if (dragging) {\n      const dx = p.x - lastX;\n      const dy = p.y - lastY;\n      lastX = p.x;\n      lastY = p.y;\n      onDrag({ x: p.x, y: p.y, dx, dy }, viewer);\n    }\n  };\n\n  const handlePointerUp = (evt) => {\n    if (!dragging) return;\n    dragging = false;\n    const p = getPoint(evt);\n    onPointerUp(evt, p, viewer);\n    onDragEnd(p, viewer);\n    if (canvas.releasePointerCapture && evt.pointerId != null && activePointerId === evt.pointerId) {\n      try { canvas.releasePointerCapture(evt.pointerId); } catch (_) {}\n    }\n    activePointerId = null;\n  };\n\n  const handlePointerCancel = (evt) => {\n    if (!dragging) return;\n    dragging = false;\n    const p = getPoint(evt);\n    onPointerCancel(evt, p, viewer);\n    onDragEnd(p, viewer);\n    activePointerId = null;\n  };\n\n  const handleClick = (evt) => {\n    onClick(evt, getPoint(evt), viewer);\n  };\n\n  const handleWheel = (evt) => {\n    const p = getPoint(evt);\n    onWheel(evt, { x: p.x, y: p.y, deltaX: evt.deltaX, deltaY: evt.deltaY, deltaZ: evt.deltaZ || 0 }, viewer);\n  };\n\n  const handleGestureStart = (evt) => {\n    evt.preventDefault();\n    onGestureStart(evt, { scale: evt.scale != null ? evt.scale : 1, rotation: evt.rotation || 0 }, viewer);\n  };\n\n  const handleGestureChange = (evt) => {\n    evt.preventDefault();\n    onGestureChange(evt, { scale: evt.scale != null ? evt.scale : 1, rotation: evt.rotation || 0 }, viewer);\n  };\n\n  const handleGestureEnd = (evt) => {\n    evt.preventDefault();\n    onGestureEnd(evt, { scale: evt.scale != null ? evt.scale : 1, rotation: evt.rotation || 0 }, viewer);\n  };\n\n  const handleKeyDown = (evt) => {\n    onKeyDown(evt, viewer);\n  };\n\n  const handleKeyUp = (evt) => {\n    onKeyUp(evt, viewer);\n  };\n\n  const handleResize = (evt) => {\n    const width = window.innerWidth;\n    const height = window.innerHeight;\n    onResize(evt, { width, height }, viewer);\n  };\n\n  if (viewer && viewer.addEventListener) {\n    viewer.addEventListener('wheel', handleWheel, { passive: false });\n    viewer.addEventListener('gesturestart', handleGestureStart, { passive: false });\n    viewer.addEventListener('gesturechange', handleGestureChange, { passive: false });\n    viewer.addEventListener('gestureend', handleGestureEnd, { passive: false });\n    viewer.addEventListener('keydown', handleKeyDown);\n    viewer.addEventListener('keyup', handleKeyUp);\n    viewer.addEventListener('contextmenu', onContextMenu);\n  }\n\n  if (canvas && canvas.addEventListener) {\n    canvas.addEventListener('click', handleClick);\n    canvas.addEventListener('pointerdown', handlePointerDown);\n    canvas.addEventListener('pointermove', handlePointerMove);\n    canvas.addEventListener('pointerup', handlePointerUp);\n    canvas.addEventListener('pointercancel', handlePointerCancel);\n    canvas.addEventListener('mousedown', (evt) => { if (!window.PointerEvent) handlePointerDown(evt); });\n    canvas.addEventListener('mousemove', (evt) => { if (!window.PointerEvent) handlePointerMove(evt); });\n    canvas.addEventListener('mouseup', (evt) => { if (!window.PointerEvent) handlePointerUp(evt); });\n    canvas.addEventListener('touchstart', (evt) => { if (!window.PointerEvent) handlePointerDown(evt); }, { passive: true });\n    canvas.addEventListener('touchmove', (evt) => { if (!window.PointerEvent) handlePointerMove(evt); }, { passive: true });\n    canvas.addEventListener('touchend', (evt) => { if (!window.PointerEvent) handlePointerUp(evt); }, { passive: true });\n    canvas.addEventListener('touchcancel', (evt) => { if (!window.PointerEvent) handlePointerCancel(evt); }, { passive: true });\n  }\n\n  if (document && document.addEventListener) {\n    document.addEventListener('keydown', handleKeyDown);\n    document.addEventListener('keyup', handleKeyUp);\n  }\n\n  if (window && window.addEventListener) {\n    window.addEventListener('resize', handleResize, { passive: true });\n    window.addEventListener('hashchange', handleResize, { passive: true });\n  }\n\n  return {\n    destroy() {\n      if (viewer && viewer.removeEventListener) {\n        viewer.removeEventListener('wheel', handleWheel);\n        viewer.removeEventListener('gesturestart', handleGestureStart);\n        viewer.removeEventListener('gesturechange', handleGestureChange);\n        viewer.removeEventListener('gestureend', handleGestureEnd);\n        viewer.removeEventListener('keydown', handleKeyDown);\n        viewer.removeEventListener('keyup', handleKeyUp);\n        viewer.removeEventListener('contextmenu', onContextMenu);\n      }\n      if (canvas && canvas.removeEventListener) {\n        canvas.removeEventListener('click', handleClick);\n        canvas.removeEventListener('pointerdown', handlePointerDown);\n        canvas.removeEventListener('pointermove', handlePointerMove);\n        canvas.removeEventListener('pointerup', handlePointerUp);\n        canvas.removeEventListener('pointercancel', handlePointerCancel);\n        canvas.removeEventListener('mousedown', handlePointerDown);\n        canvas.removeEventListener('mousemove', handlePointerMove);\n        canvas.removeEventListener('mouseup', handlePointerUp);\n        canvas.removeEventListener('touchstart', handlePointerDown);\n        canvas.removeEventListener('touchmove', handlePointerMove);\n        canvas.removeEventListener('touchend', handlePointerUp);\n        canvas.removeEventListener('touchcancel', handlePointerCancel);\n      }\n      if (document && document.removeEventListener) {\n        document.removeEventListener('keydown', handleKeyDown);\n        document.removeEventListener('keyup', handleKeyUp);\n      }\n      if (window && window.removeEventListener) {\n        window.removeEventListener('resize', handleResize);\n        window.removeEventListener('hashchange', handleResize);\n      }\n    }\n  };\n}\n",
+  "description": "It attaches click, drag, pointer, gesture, wheel, keyboard and resize event handlers to the viewer, canvas, document and window so user interactions trigger the right callbacks."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/i18next__react-i18next",
+  "file": "src/IcuTransUtils/renderTranslation.js",
+  "name": "renderDeclarationNode",
+  "ext": "js",
+  "code": "function buildElementFromDeclaration(declaration, parsedChildren) {\n  if (!declaration || typeof declaration.tag !== 'string') {\n    throw new Error('Invalid tag declaration');\n  }\n\n  const { tag, attributes = {} } = declaration;\n  const children = Array.isArray(parsedChildren) ? parsedChildren : [];\n\n  if (children.length === 0) {\n    return React.createElement(tag, attributes);\n  }\n\n  return React.createElement(tag, attributes, ...children);\n}\n",
+  "description": "It builds a React element from a tag declaration, using the parsed children as content and passing them through when child declarations exist."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/lint-staged__lint-staged",
+  "file": "lib/getSpawnedTask.js",
+  "name": "handleTaskOutput",
+  "ext": "js",
+  "code": "function recordCommandOutput(command, output, quiet = false, isError = false, interruptMessage = null) {\n  const timestamp = new Date().toISOString();\n  const label = isError ? 'error' : interruptMessage ? 'interrupted' : 'output';\n  const text = interruptMessage !== null ? interruptMessage : output;\n  const formatted = quiet ? String(text) : `[${timestamp}] [${label}] ${command}: ${text}`;\n  const finalText = isError && !quiet ? `\\x1b[31m${formatted}\\x1b[0m` : formatted;\n  if (!this.records) this.records = [];\n  this.records.push({ command, label, text: finalText, timestamp, quiet, isError });\n  if (this.logger && typeof this.logger.log === 'function') this.logger.log(finalText);\n  return finalText;\n}\n",
+  "description": "It formats and records a command's output or interruption message, skipping formatting when quiet and marking errors in red."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nolanlawson__emoji-picker-element",
+  "file": "src/database/migrations.js",
+  "name": "initialMigration",
+  "ext": "js",
+  "code": "async function initializeStorageSchema(db) {\n  await db.execute(`\n    CREATE TABLE IF NOT EXISTS kv_store (\n      key TEXT PRIMARY KEY,\n      value TEXT NOT NULL,\n      expires_at INTEGER,\n      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000),\n      updated_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)\n    )\n  `);\n  await db.execute(`CREATE INDEX IF NOT EXISTS idx_kv_store_expires_at ON kv_store (expires_at)`);\n\n  await db.execute(`\n    CREATE TABLE IF NOT EXISTS emojis (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      name TEXT NOT NULL,\n      character TEXT NOT NULL,\n      category TEXT,\n      keywords TEXT,\n      usage_count INTEGER NOT NULL DEFAULT 0,\n      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)\n    )\n  `);\n  await db.execute(`CREATE UNIQUE INDEX IF NOT EXISTS idx_emojis_character ON emojis (character)`);\n  await db.execute(`CREATE INDEX IF NOT EXISTS idx_emojis_category ON emojis (category)`);\n  await db.execute(`CREATE INDEX IF NOT EXISTS idx_emojis_usage_count ON emojis (usage_count)`);\n\n  await db.execute(`\n    CREATE TABLE IF NOT EXISTS favorites (\n      id INTEGER PRIMARY KEY AUTOINCREMENT,\n      item_type TEXT NOT NULL,\n      item_id TEXT NOT NULL,\n      position INTEGER NOT NULL DEFAULT 0,\n      created_at INTEGER NOT NULL DEFAULT (strftime('%s','now') * 1000)\n    )\n  `);\n  await db.execute(`CREATE UNIQUE INDEX IF NOT EXISTS idx_favorites_item ON favorites (item_type, item_id)`);\n  await db.execute(`CREATE INDEX IF NOT EXISTS idx_favorites_position ON favorites (position)`);\n}\n",
+  "description": "It sets up the database's initial tables and indexes for storing key-value data, emoji, and favorites."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nttgin__BGPalerter",
+  "file": "src/monitors/monitorROAS.js",
+  "name": "_diffVrpsPrefixes",
+  "ext": "js",
+  "code": "function alertChangedRoaPrefixes(oldRoas, newRoas, raiseAlert) {\n  const prefixKey = (roa) => `${roa.prefix}|${roa.maxLength}|${roa.asn}`;\n  const oldMap = new Map();\n  for (const roa of oldRoas) {\n    const list = oldMap.get(roa.prefix) || [];\n    list.push(roa);\n    oldMap.set(roa.prefix, list);\n  }\n  const newMap = new Map();\n  for (const roa of newRoas) {\n    const list = newMap.get(roa.prefix) || [];\n    list.push(roa);\n    newMap.set(roa.prefix, list);\n  }\n  const changedPrefixes = new Set();\n  for (const [prefix, oldList] of oldMap) {\n    const newList = newMap.get(prefix);\n    if (!newList) {\n      changedPrefixes.add(prefix);\n      continue;\n    }\n    const oldKeys = new Set(oldList.map(prefixKey));\n    const newKeys = new Set(newList.map(prefixKey));\n    if (\n      oldKeys.size !== newKeys.size ||\n      [...oldKeys].some((k) => !newKeys.has(k))\n    ) {\n      changedPrefixes.add(prefix);\n    }\n  }\n  for (const prefix of newMap.keys()) {\n    if (!oldMap.has(prefix)) {\n      changedPrefixes.add(prefix);\n    }\n  }\n  const alerts = [];\n  for (const prefix of changedPrefixes) {\n    const rules = [...(oldMap.get(prefix) || []), ...(newMap.get(prefix) || [])];\n    const seen = new Set();\n    for (const rule of rules) {\n      const key = prefixKey(rule);\n      if (seen.has(key)) continue;\n      seen.add(key);\n      alerts.push({ prefix, rule });\n    }\n  }\n  if (alerts.length > 0) raiseAlert(alerts);\n  return alerts;\n}\n",
+  "description": "It compares old and new ROA sets and raises an alert for rules matching each changed prefix."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/plopjs__plop",
+  "file": "packages/node-plop/src/actions/modify.js",
+  "name": "default",
+  "ext": "js",
+  "code": "async function applyTemplateToFile(fs, templateEngine, templatePath, targetPath, context) {\n  if (!(await fs.exists(targetPath))) {\n    throw new Error(`Target file not found: ${targetPath}`);\n  }\n\n  const template = await fs.readFile(templatePath, 'utf8');\n  const original = await fs.readFile(targetPath, 'utf8');\n  const rendered = templateEngine.render(template, context);\n\n  const markerStart = '/* TEMPLATE:BEGIN */';\n  const markerEnd = '/* TEMPLATE:END */';\n  const startIdx = original.indexOf(markerStart);\n  const endIdx = original.indexOf(markerEnd);\n\n  let updated;\n  if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {\n    updated =\n      original.slice(0, startIdx) +\n      markerStart + '\\n' +\n      rendered +\n      '\\n' + markerEnd +\n      original.slice(endIdx + markerEnd.length);\n  } else {\n    const match = original.match(templateEngine.pattern || /\\{\\{[\\s\\S]*?\\}\\}/);\n    if (!match) {\n      throw new Error(`No matched content found in ${targetPath}`);\n    }\n    updated = original.replace(match[0], rendered);\n  }\n\n  await fs.writeFile(targetPath, updated, 'utf8');\n  return updated;\n}\n",
+  "description": "It checks that a target file exists, replaces matched content with a rendered template, and writes the updated file back."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/release-it__release-it",
+  "file": "lib/plugin/github/GitHub.js",
+  "name": "getCommits",
+  "ext": "js",
+  "code": "async function getCommitsSinceLastRelease(repo) {\n  const tags = await repo.getTags({ sort: 'creatordate', order: 'desc' });\n  if (tags.length === 0) {\n    throw new Error('No release tags found in repository');\n  }\n  const head = await repo.getHead();\n  const base = tags[0];\n  let range;\n  if (base.commit && base.commit !== head) {\n    range = { from: base.commit, to: head };\n  } else if (tags.length >= 2) {\n    range = { from: tags[1].commit, to: base.commit };\n  } else {\n    range = { from: base.commit, to: head };\n  }\n  const commits = await repo.getCommits({ from: range.from, to: range.to });\n  return commits;\n}\n",
+  "description": "It fetches the list of commits between the latest release tag and the current head, or between the two newest tags if needed."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/rohitg00__k8sgames",
+  "file": "js/resources/ResourceBase.js",
+  "name": "recordEvent",
+  "ext": "js",
+  "code": "function recordEvent(event) {\n  const entry = {\n    type: event.type,\n    payload: event.payload ?? null,\n    at: event.at ?? Date.now()\n  };\n  const last = this.history[this.history.length - 1];\n  if (last && last.type === entry.type && JSON.stringify(last.payload) === JSON.stringify(entry.payload)) {\n    last.count = (last.count || 1) + 1;\n    last.at = entry.at;\n  } else {\n    entry.count = 1;\n    this.history.push(entry);\n    if (this.history.length > this.maxHistory) {\n      this.history.splice(0, this.history.length - this.maxHistory);\n    }\n  }\n  this.logger.log(`[${entry.type}]`, entry.payload, { count: (last && last.type === entry.type ? last.count : entry.count), at: entry.at });\n  return entry;\n}\n",
+  "description": "It logs an event with details, bumps the count if it repeats the last one, and keeps only a limited history."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/BrowserSync__browser-sync",
+  "file": "packages/browser-sync/lib/async.js",
+  "name": "getExtraPortForProxy",
+  "ext": "js",
+  "code": "async function findWebSocketProxyPort(options) {\n  const basePort = options.port || 8080;\n  const startPort = options.wsProxyPort ?? basePort + 1;\n  let port = startPort;\n  while (port < 65535) {\n    if (await options.network.isPortAvailable(port)) {\n      options.wsProxyPort = port;\n      return port;\n    }\n    port++;\n  }\n  throw new Error('No available port found for WebSocket proxy');\n}\n",
+  "description": "It finds an available port for the websocket in proxy mode, defaulting to one above the server port, and saves it in the options."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/fengyuanchen__viewerjs",
+  "file": "src/js/others.js",
+  "name": "shown",
+  "ext": "js",
+  "code": "function openViewer() {\n  if (this.isOpen) return;\n  this.isOpen = true;\n  this.container.classList.add(\"viewer--open\");\n  this.container.setAttribute(\"aria-hidden\", \"false\");\n  this.overlay.hidden = false;\n  this.render();\n  this.bindEvents();\n  this.previousFocus = document.activeElement;\n  this.canvas.tabIndex = 0;\n  this.canvas.focus();\n  if (typeof this.options.shown === \"function\") {\n    this.options.shown.call(this, this.currentImage);\n  }\n  this.displayCurrent();\n}\n",
+  "description": "It marks the viewer as fully open, renders and binds things, handles focus and the shown callback, then displays the current image."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/i18next__react-i18next",
+  "file": "src/IcuTrans.js",
+  "name": "IcuTrans",
+  "ext": "js",
+  "code": "function TranslatedMessage({ messageId, values, translations, i18n, context }) {\n  const [language, setLanguage] = React.useState(() => {\n    if (i18n && i18n.language) return i18n.language;\n    if (context && context.locale) return context.locale;\n    if (typeof window !== 'undefined' && window.__I18N_CONFIG__ && window.__I18N_CONFIG__.locale) {\n      return window.__I18N_CONFIG__.locale;\n    }\n    return 'en';\n  });\n\n  React.useEffect(() => {\n    if (!i18n || typeof i18n.on !== 'function') return;\n    const handleChange = (nextLang) => {\n      setLanguage(typeof nextLang === 'string' ? nextLang : i18n.language);\n    };\n    if (typeof i18n.on === 'function') {\n      const off = i18n.on('change', handleChange);\n      if (typeof off === 'function') return off;\n      if (i18n.off) return () => i18n.off('change', handleChange);\n    }\n    if (i18n.off) return () => i18n.off('change', handleChange);\n  }, [i18n]);\n\n  React.useEffect(() => {\n    if (!context || !context.subscribe) return;\n    return context.subscribe(() => {\n      if (context.locale) setLanguage(context.locale);\n    });\n  }, [context]);\n\n  React.useEffect(() => {\n    if (typeof document === 'undefined') return;\n    const observer = new MutationObserver(() => {\n      if (document.documentElement && document.documentElement.lang) {\n        setLanguage(document.documentElement.lang);\n      }\n    });\n    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });\n    return () => observer.disconnect();\n  }, []);\n\n  const getRaw = () => {\n    const catalogs = [\n      translations,\n      context && context.translations,\n      typeof window !== 'undefined' && window.__I18N_CONFIG__ && window.__I18N_CONFIG__.translations,\n    ].filter(Boolean);\n\n    for (const catalog of catalogs) {\n      if (typeof catalog === 'function') {\n        try {\n          const result = catalog(messageId, language);\n          if (typeof result === 'string' && result) return result;\n        } catch (e) {}\n      }\n      if (catalog[language] && typeof catalog[language][messageId] === 'string') {\n        return catalog[language][messageId];\n      }\n      if (typeof catalog[messageId] === 'string') {\n        return catalog[messageId];\n      }\n      if (typeof catalog[messageId] === 'object' && catalog[messageId] !== null) {\n        if (typeof catalog[messageId][language] === 'string') {\n          return catalog[messageId][language];\n        }\n      }\n    }\n\n    if (i18n && typeof i18n.t === 'function') {\n      try {\n        const result = i18n.t(messageId, values);\n        if (typeof result === 'string' && result) return result;\n      } catch (e) {}\n    }\n\n    return messageId;\n  };\n\n  const raw = getRaw();\n\n  const rendered = values && typeof raw === 'string'\n    ? raw.replace(/\\{(\\w+)\\}/g, (match, key) =>\n        Object.prototype.hasOwnProperty.call(values, key) ? String(values[key]) : match\n      )\n    : raw;\n\n  return typeof React.createElement === 'function'\n    ? React.createElement(React.Fragment, null, rendered)\n    : rendered;\n}\n",
+  "description": "It renders a translated message that automatically updates when the language changes, using translations from props, context, or global config."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/lint-staged__lint-staged",
+  "file": "lib/searchConfigs.js",
+  "name": "listConfigFilesFromFs",
+  "ext": "js",
+  "code": "function findConfig(dir = process.cwd(), known = ['config.json', '.configrc', 'settings.json', 'app.config.js']) {\n  const fs = require('fs');\n  const path = require('path');\n  if (!fs.existsSync(dir)) return null;\n  const found = known\n    .map(name => path.join(dir, name))\n    .find(p => fs.existsSync(p) && fs.statSync(p).isFile());\n  if (found) return found;\n  const parent = path.dirname(dir);\n  if (parent === dir) return null;\n  return findConfig(parent, known);\n}\n",
+  "description": "It looks for known config files in a folder, and if none are found, searches again in the parent folder recursively."
+ },
+ {
+  "bench": "javascript-short",
+  "repo": "javascript/nolanlawson__emoji-picker-element",
+  "file": "src/database/utils/trie.js",
+  "name": "trie",
+  "ext": "js",
+  "code": "function buildTokenIndex(items, extractTokens) {\n  const index = new Map();\n\n  for (const item of items) {\n    const tokens = extractTokens(item);\n    for (const token of tokens) {\n      if (typeof token !== 'string' || token.length === 0) continue;\n      for (let i = 1; i <= token.length; i++) {\n        const prefix = token.slice(0, i);\n        let bucket = index.get(prefix);\n        if (!bucket) {\n          bucket = new Set();\n          index.set(prefix, bucket);\n        }\n        bucket.add(item);\n      }\n    }\n  }\n\n  return {\n    search(token, exact = false) {\n      if (typeof token !== 'string' || token.length === 0) return new Set();\n      let results = new Set();\n      if (exact) {\n        const bucket = index.get(token);\n        if (bucket) results = new Set(bucket);\n        return results;\n      }\n      for (const [prefix, bucket] of index) {\n        if (prefix.startsWith(token)) {\n          for (const item of bucket) results.add(item);\n        }\n      }\n      return results;\n    },\n    exactSearch(token) {\n      const bucket = index.get(token);\n      return bucket ? new Set(bucket) : new Set();\n    },\n    prefixSearch(prefix) {\n      if (typeof prefix !== 'string' || prefix.length === 0) return new Set();\n      const results = new Set();\n      for (const [key, bucket] of index) {\n        if (key.startsWith(prefix)) {\n          for (const item of bucket) results.add(item);\n        }\n      }\n      return results;\n    },\n    getIndex() {\n      return index;\n    }\n  };\n}\n",
+  "description": "It builds a character-based index so you can later search items by their tokens, either exactly or by prefix."
+ }
+]

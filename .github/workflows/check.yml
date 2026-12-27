@@ -1,0 +1,55 @@
+# Builds and tests sci. The binary is kept a few days, to be tried or measured.
+name: check
+
+on:
+  push:
+    branches: [main, "ci/**", "!ci/final"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: check-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: check-${{ hashFiles('Cargo.lock') }}-
+      - name: Tests
+        run: |
+          find crates packs -type f -exec touch {} +
+          cargo test --locked --workspace --all-targets --profile bench-fast -q --no-fail-fast
+      - name: The program
+        run: |
+          cargo build --locked --profile bench-fast -p sci-app
+          target/bench-fast/sci --version
+          target/bench-fast/sci index
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sci-linux
+          path: target/bench-fast/sci
+          retention-days: 3
+  # The models answer in whole numbers so that every processor says the same thing: checked where it could differ.
+  other-processors:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests of the models and of the chances
+        run: |
+          cargo test --locked --profile bench-fast -q --no-fail-fast -p sci-meaning -p sci-libs -p sci-find -p sci-engine

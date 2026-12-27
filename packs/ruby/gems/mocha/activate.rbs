@@ -1,0 +1,13 @@
+# `Mocha.activate` opens these classes.
+class Object
+  include Mocha::ObjectMethods
+end
+class Minitest::Test
+  include Mocha::API
+end
+class Test::Unit::TestCase
+  include Mocha::API
+end
+class Class
+  def any_instance: () -> Mocha::Mock
+end

@@ -1,0 +1,14 @@
+[package]
+name = "sci-meaning"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "What a text is about, as 512 small numbers, and a second look at the best candidates"
+
+[dependencies]
+matrixmultiply = "0.3"
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+serde_json.workspace = true

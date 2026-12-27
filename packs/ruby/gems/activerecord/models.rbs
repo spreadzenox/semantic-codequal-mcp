@@ -1,0 +1,33 @@
+# The signatures of the collection wait for `rbs_rails` to write one relation
+# per model; here one generic relation serves them all.
+class ActiveRecord::Relation[Model]
+  include Enumerable[Model]
+  include _ActiveRecord_Relation[Model, Integer]
+
+  def each: () { (Model) -> void } -> self
+          | () -> Enumerator[Model, self]
+  def to_a: () -> Array[Model]
+  alias to_ary to_a
+  alias records to_a
+  def build: (?untyped, **untyped) ?{ (Model) -> untyped } -> Model
+  alias new build
+  def create: (?untyped, **untyped) ?{ (Model) -> untyped } -> Model
+  def create!: (?untyped, **untyped) ?{ (Model) -> untyped } -> Model
+  def []: (Integer) -> Model
+        | (untyped) -> Array[Model]
+  def size: () -> Integer
+  def length: () -> Integer
+  def empty?: () -> bool
+end
+
+class ActiveRecord::Base
+  extend _ActiveRecord_Relation_ClassMethods[instance, ActiveRecord::Relation[instance], Integer]
+
+  def self.create: (?untyped, **untyped) ?{ (instance) -> untyped } -> instance
+  def self.create!: (?untyped, **untyped) ?{ (instance) -> untyped } -> instance
+end
+
+class ActiveRecord::Base
+  def logger: () -> ActiveSupport::Logger
+  def self.logger: () -> ActiveSupport::Logger
+end

@@ -1,0 +1,31 @@
+# `enable_expect` and `enable_should` write these into the module they are given.
+module RSpec::Matchers
+  def expect: () { () -> untyped } -> RSpec::Expectations::BlockExpectationTarget
+            | (?untyped) -> RSpec::Expectations::ValueExpectationTarget
+end
+class BasicObject
+  def should: (?untyped, ?untyped) ?{ () -> untyped } -> untyped
+  def should_not: (?untyped, ?untyped) ?{ () -> untyped } -> untyped
+end
+module RSpec::Matchers::DSL
+  def define: (untyped) { (?) [self: RSpec::Matchers::DSL::Matcher] -> untyped } -> untyped
+  alias matcher define
+end
+module RSpec::Matchers::DSL::Macros
+  def match: (?untyped) { (untyped) [self: RSpec::Matchers::DSL::Matcher] -> untyped } -> untyped
+  alias match_when_negated match
+  alias match_unless_raises match
+  def failure_message: () { (untyped) [self: RSpec::Matchers::DSL::Matcher] -> untyped } -> untyped
+  alias failure_message_when_negated failure_message
+  def description: () { (untyped) [self: RSpec::Matchers::DSL::Matcher] -> untyped } -> untyped
+  def chain: (*untyped) ?{ (?) [self: RSpec::Matchers::DSL::Matcher] -> untyped } -> untyped
+  def diffable: () -> untyped
+  def supports_block_expectations: () -> untyped
+end
+class RSpec::Matchers::DSL::Matcher
+  include RSpec::Matchers
+  include RSpec::Matchers::DSL::Macros
+  def actual: () -> untyped
+  def expected: () -> untyped
+  def block_arg: () -> untyped
+end

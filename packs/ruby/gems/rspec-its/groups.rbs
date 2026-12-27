@@ -1,0 +1,6 @@
+class RSpec::Core::ExampleGroup
+  extend RSpec::Its
+end
+module RSpec::Its
+  def its: (untyped, *untyped, **untyped) ?{ () [self: instance] -> untyped } -> untyped
+end

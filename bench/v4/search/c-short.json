@@ -1,0 +1,452 @@
+[
+ {
+  "bench": "c-short",
+  "repo": "c/ZerBea__hcxdumptool",
+  "file": "hcxdumptool.c",
+  "name": "send_80211_probereresponse_list",
+  "ext": "c",
+  "code": "int wifi_send_next_probe_response(struct wifi_ap_list *list, struct wifi_radio *radio, struct wifi_frame_buf *out)\n{\n    struct wifi_ap *ap;\n    int idx;\n    int ret;\n\n    if (!list || !radio || !out || list->count <= 0)\n        return -1;\n\n    idx = list->next_probe_index;\n    if (idx < 0 || idx >= list->count)\n        idx = 0;\n\n    ap = list->entries[idx];\n    if (!ap)\n        return -1;\n\n    list->next_probe_index = (idx + 1) % list->count;\n\n    wifi_frame_buf_reset(out);\n    ret = wifi_frame_put_header(out, WIFI_FRAME_PROBE_RESP);\n    if (ret < 0)\n        return ret;\n\n    ret = wifi_frame_put_addr(out, ap->bssid);\n    if (ret < 0)\n        return ret;\n\n    ret = wifi_frame_put_ssid(out, ap->ssid, ap->ssid_len);\n    if (ret < 0)\n        return ret;\n\n    ret = wifi_frame_put_u16(out, ap->capability);\n    if (ret < 0)\n        return ret;\n\n    ret = wifi_frame_put_u16(out, ap->beacon_interval);\n    if (ret < 0)\n        return ret;\n\n    ret = wifi_frame_put_ies(out, ap->ies, ap->ies_len);\n    if (ret < 0)\n        return ret;\n\n    ret = wifi_radio_tx(radio, out);\n    if (ret < 0)\n        return ret;\n\n    return 0;\n}\n",
+  "description": "It builds and sends a probe response for the next access point in the list, rotating through them."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/attractivechaos__klib",
+  "file": "kmath.c",
+  "name": "kf_lgamma",
+  "ext": "c",
+  "code": "double lgamma_approx(double x)\n{\n    double z, r;\n    if (x < 0.5) {\n        return log(M_PI / sin(M_PI * x)) - lgamma_approx(1.0 - x);\n    }\n    x -= 1.0;\n    z = x + 7.5;\n    r = 0.9999999999995183\n        + (0.5 / z) * (1.0 + (1.0 / z) * (-1.0 / 12.0 + (1.0 / z) * (1.0 / 144.0\n        + (1.0 / z) * (-1.0 / 120.0 + (1.0 / z) * (1.0 / 252.0\n        + (1.0 / z) * (-1.0 / 240.0 + (1.0 / z) * (1.0 / 132.0)))))));\n    return log(sqrt(2.0 * M_PI) * r) + (x + 0.5) * log(z) - z;\n}\n",
+  "description": "It approximates the logarithm of the gamma function for a given positive number."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/awslabs__aws-c-common",
+  "file": "verification/cbmc/proofs/aws_hash_table_create/aws_hash_table_create_harness.c",
+  "name": "aws_hash_table_create_harness",
+  "ext": "c",
+  "code": "int TestHashMapEntryCreationUpdatesCount(void) {\n    hash_map_t map;\n    hash_map_init(&map, hash_map_alloc_stub, hash_map_free_stub, hash_map_hash_stub, hash_map_eq_stub);\n    if (!hash_map_is_valid(&map)) {\n        hash_map_destroy(&map);\n        return 0;\n    }\n    if (hash_map_count(&map) != 0) {\n        hash_map_destroy(&map);\n        return 0;\n    }\n    int key = 42;\n    int value = 7;\n    if (!hash_map_put(&map, &key, (size_t)sizeof(key), &value, (size_t)sizeof(value))) {\n        hash_map_destroy(&map);\n        return 0;\n    }\n    int ok = hash_map_is_valid(&map) && hash_map_count(&map) == 1;\n    hash_map_destroy(&map);\n    return ok;\n}\n",
+  "description": "It sets up a hash map with stubbed functions and checks that creating an entry keeps the map valid and updates the count correctly."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/bitcoin-core__secp256k1",
+  "file": "src/field_5x52_impl.h",
+  "name": "secp256k1_fe_impl_normalizes_to_zero_var",
+  "ext": "c",
+  "code": "int fe_is_zero_unsafe(const fe *x)\n{\n    uint32_t acc = 0;\n    for (int i = 0; i < FE_LIMBS; i++) {\n        acc |= x->limb[i];\n    }\n    return acc == 0;\n}\n",
+  "description": "It checks whether a field element is equivalent to zero using a fast variable-time test."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/canokeys__canokey-core",
+  "file": "virt-card/fido-hid-over-udp.c",
+  "name": "udp_server",
+  "ext": "c",
+  "code": "int get_udp_socket(void)\n{\n    static int sock = -1;\n    if (sock >= 0)\n        return sock;\n\n    sock = socket(AF_INET, SOCK_DGRAM, 0);\n    if (sock < 0)\n        return -1;\n\n    int reuse = 1;\n    if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) < 0) {\n        close(sock);\n        sock = -1;\n        return -1;\n    }\n\n    struct sockaddr_in addr;\n    memset(&addr, 0, sizeof(addr));\n    addr.sin_family = AF_INET;\n    addr.sin_addr.s_addr = htonl(INADDR_ANY);\n    addr.sin_port = htons(8111);\n\n    if (bind(sock, (struct sockaddr *)&addr, sizeof(addr)) < 0) {\n        close(sock);\n        sock = -1;\n        return -1;\n    }\n\n    return sock;\n}\n",
+  "description": "It creates and configures a reusable UDP socket bound to port 8111 the first time, then returns the cached socket on later calls."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/fossasia__badgemagic-firmware",
+  "file": "src/data.c",
+  "name": "flash2newbm",
+  "ext": "c",
+  "code": "int load_slot_data(struct slot_manager *mgr, int slot, struct bitmap **out)\n{\n    struct slot_header hdr;\n    struct bitmap *bmp;\n    size_t sz;\n\n    if (!mgr || !out || slot < 0 || slot >= mgr->slot_count)\n        return -1;\n\n    if (slot_read_header(mgr->store, slot, &hdr) != 0)\n        return -1;\n\n    sz = hdr.width * hdr.height;\n    bmp = bitmap_alloc(hdr.width, hdr.height);\n    if (!bmp)\n        return -1;\n\n    if (slot_read_pixels(mgr->store, slot, bmp->data, sz) != 0) {\n        bitmap_free(bmp);\n        return -1;\n    }\n\n    bmp->flags = hdr.flags;\n    bmp->mode  = hdr.mode;\n    bmp->stride = bmp->width;\n\n    *out = bmp;\n    return 0;\n}\n",
+  "description": "It loads the stored data for the given slot, builds a bitmap from it, and fills in its flags and modes from the stored header."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/kovidgoyal__html5-parser",
+  "file": "gumbo/parser.c",
+  "name": "add_formatting_element",
+  "ext": "c",
+  "code": "void af_add(ActiveFormatting *af, Element *el)\n{\n    int count = 0;\n    int first = -1;\n\n    for (int i = 0; i < af->count; i++) {\n        if (af->items[i]->elem == el->elem &&\n            af->items[i]->attrs.content_equal(el->attrs)) {\n            count++;\n            if (first < 0) first = i;\n        }\n    }\n\n    if (count >= 3 && first >= 0) {\n        for (int j = first; j < af->count - 1; j++)\n            af->items[j] = af->items[j + 1];\n        af->count--;\n    }\n\n    af->items[af->count++] = el;\n}\n",
+  "description": "Adds an element to the active formatting list, removing the oldest duplicate if three identical ones already exist."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/nanomsg__nng",
+  "file": "src/sp/transport/inproc/inproc.c",
+  "name": "inproc_ep_connect",
+  "ext": "c",
+  "code": "int connect_client_to_server(Client *client, ServerRegistry *registry, const char *address) {\n    Server *server = registry_find_by_address(registry, address);\n    if (server == NULL) {\n        return -1;\n    }\n    Connection *conn = client_connect(client, server->host, server->port);\n    if (conn == NULL) {\n        return -1;\n    }\n    client->connection = conn;\n    client->connected_server = server;\n    return 0;\n}\n",
+  "description": "It looks up a matching server by address and connects the client to it, or fails if none is found."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/pellepl__spiffs",
+  "file": "src/spiffs_nucleus.c",
+  "name": "spiffs_page_index_check",
+  "ext": "c",
+  "code": "int page_index_is_valid(struct file *f, unsigned long pgidx)\n{\n    struct page *pg;\n    struct inode *ino = f->f_inode;\n    unsigned long npages;\n\n    if (!ino || !ino->i_mapping)\n        return 0;\n\n    npages = ino->i_mapping->nrpages;\n    if (pgidx >= npages)\n        return 0;\n\n    pg = page_cache_lookup(ino->i_mapping, pgidx);\n    if (!pg)\n        return 0;\n\n    if (PageFree(pg) || PageLookup(pg))\n        return 0;\n\n    if (pg->mapping != ino->i_mapping || pg->index != pgidx)\n        return 0;\n\n    if (!PageUptodate(pg) && !PageLocked(pg))\n        return 0;\n\n    return 1;\n}\n",
+  "description": "It checks that a given page index is valid for a file, rejecting free, lookup, out-of-range, or mismatched pages."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/raspberrypi__pico-playground",
+  "file": "audio/sine_wave/sine_wave.c",
+  "name": "init_audio",
+  "ext": "c",
+  "code": "AudioOutput *audio_output_pool_create(void)\n{\n    AudioOutputPoolConfig cfg = {0};\n    AudioOutputPool *pool = audio_output_pool_new(&cfg);\n    if (pool == NULL)\n        return NULL;\n\n    const AudioOutputBackend *backend = audio_output_backend_i2s();\n    if (backend == NULL || !backend->available || !backend->is_compiled_in)\n        backend = audio_output_backend_pwm();\n    if (backend == NULL || !backend->available || !backend->is_compiled_in)\n        backend = audio_output_backend_spdif();\n    if (backend == NULL || !backend->available || !backend->is_compiled_in) {\n        audio_output_pool_free(pool);\n        return NULL;\n    }\n\n    AudioOutput *output = audio_output_new(backend, &cfg);\n    if (output == NULL) {\n        audio_output_pool_free(pool);\n        return NULL;\n    }\n\n    if (!audio_output_pool_add_output(pool, output)) {\n        audio_output_free(output);\n        audio_output_pool_free(pool);\n        return NULL;\n    }\n\n    if (!audio_output_pool_connect(pool)) {\n        audio_output_pool_remove_output(pool, output);\n        audio_output_free(output);\n        audio_output_pool_free(pool);\n        return NULL;\n    }\n\n    return pool;\n}\n",
+  "description": "It creates and connects an audio output pool using the compiled-in I2S, PWM, or SPDIF backend, then returns it."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/ZerBea__hcxdumptool",
+  "file": "hcxnmealog.c",
+  "name": "get_wpacs",
+  "ext": "c",
+  "code": "static uint32_t ap_cipher_flag_for_code(struct AccessPointData *ap, uint16_t code) {\n    uint32_t *flag = NULL;\n\n    if (ap == NULL) {\n        return 0;\n    }\n\n    switch (code) {\n    case 0x0001:\n    case 0x0002:\n        flag = &ap->security.flag_wep;\n        break;\n    case 0x0004:\n        flag = &ap->security.flag_tkip;\n        break;\n    case 0x0008:\n        flag = &ap->security.flag_ccmp;\n        break;\n    case 0x0010:\n        flag = &ap->security.flag_gcmp;\n        break;\n    case 0x0020:\n        flag = &ap->security.flag_gcmp_256;\n        break;\n    case 0x0040:\n        flag = &ap->security.flag_ccmp_256;\n        break;\n    case 0x0080:\n        flag = &ap->security.flag_bip_cmac_128;\n        break;\n    case 0x0100:\n        flag = &ap->security.flag_bip_gmac_128;\n        break;\n    case 0x0200:\n        flag = &ap->security.flag_bip_cmac_256;\n        break;\n    case 0x0400:\n        flag = &ap->security.flag_bip_gmac_256;\n        break;\n    case 0x0800:\n        flag = &ap->security.flag_gcmp_128;\n        break;\n    default:\n        return 0;\n    }\n\n    if (flag == NULL) {\n        return 0;\n    }\n\n    *flag |= 1U;\n    return *flag;\n}\n",
+  "description": "It maps a numeric cipher suite code to the matching security flag in the access point data."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/attractivechaos__klib",
+  "file": "kstring.h",
+  "name": "kputw",
+  "ext": "c",
+  "code": "void sb_append_int(StrBuf *sb, long long value)\n{\n    char tmp[32];\n    int i = 0;\n    unsigned long long uv;\n\n    if (value < 0) {\n        uv = (unsigned long long)(-(value + 1)) + 1ULL;\n    } else {\n        uv = (unsigned long long)value;\n    }\n\n    do {\n        tmp[i++] = (char)('0' + (uv % 10));\n        uv /= 10;\n    } while (uv != 0);\n\n    if (value < 0) {\n        tmp[i++] = '-';\n    }\n\n    size_t len = (size_t)i;\n    if (sb->len + len + 1 > sb->cap) {\n        size_t newcap = sb->cap ? sb->cap : 16;\n        while (newcap < sb->len + len + 1) {\n            newcap *= 2;\n        }\n        char *p = realloc(sb->data, newcap);\n        if (!p) {\n            abort();\n        }\n        sb->data = p;\n        sb->cap = newcap;\n    }\n\n    for (size_t j = 0; j < len; j++) {\n        sb->data[sb->len + j] = tmp[len - 1 - j];\n    }\n    sb->len += len;\n    sb->data[sb->len] = '\\0';\n}\n",
+  "description": "It converts an integer to text and appends it to a growable string buffer, resizing the buffer if needed."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/awslabs__aws-c-common",
+  "file": "source/lru_cache.c",
+  "name": "aws_cache_new_lru",
+  "ext": "c",
+  "code": "Cache *cache_create_lru(size_t capacity) {\n    Cache *cache = malloc(sizeof(Cache));\n    if (!cache) return NULL;\n    cache->capacity = capacity;\n    cache->size = 0;\n    cache->head = NULL;\n    cache->tail = NULL;\n    cache->map = hashmap_create(capacity * 2);\n    if (!cache->map) {\n        free(cache);\n        return NULL;\n    }\n    return cache;\n}\n",
+  "description": "It creates a new cache that automatically evicts the least recently used item when the given maximum number of items is reached."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/bitcoin-core__secp256k1",
+  "file": "src/ecmult_impl.h",
+  "name": "secp256k1_pippenger_bucket_window",
+  "ext": "c",
+  "code": "size_t pick_bucket_size(size_t count)\n{\n    static const size_t sizes[] = {\n        8, 16, 32, 64, 128, 256, 512, 1024,\n        2048, 4096, 8192, 16384, 32768, 65536\n    };\n    const size_t n = sizeof(sizes) / sizeof(sizes[0]);\n    for (size_t i = 0; i < n; i++) {\n        if (count <= sizes[i]) {\n            return sizes[i];\n        }\n    }\n    return sizes[n - 1];\n}\n",
+  "description": "It picks a bucket size from a fixed lookup table based on the input count, clamping to the maximum when the count is very large."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/canokeys__canokey-core",
+  "file": "applets/admin/admin.c",
+  "name": "admin_config",
+  "ext": "c",
+  "code": "int apply_admin_command(const uint8_t *cmd, size_t len, admin_settings_t *settings)\n{\n    if (!cmd || !settings || len < 2)\n        return ADMIN_ERR_INVALID;\n\n    admin_settings_t updated = *settings;\n    size_t i = 0;\n\n    while (i + 1 < len) {\n        uint8_t opt = cmd[i++];\n        uint8_t val = cmd[i++];\n\n        switch (opt) {\n        case ADMIN_OPT_ENABLED:\n            updated.enabled = val ? 1 : 0;\n            break;\n        case ADMIN_OPT_LOG_LEVEL:\n            if (val > LOG_LEVEL_TRACE)\n                return ADMIN_ERR_RANGE;\n            updated.log_level = val;\n            break;\n        case ADMIN_OPT_MAX_CONN:\n            if (val == 0)\n                return ADMIN_ERR_RANGE;\n            updated.max_connections = val;\n            break;\n        case ADMIN_OPT_TIMEOUT:\n            updated.session_timeout_sec = val;\n            break;\n        case ADMIN_OPT_FLAGS:\n            updated.flags = (updated.flags & 0xFF00u) | val;\n            break;\n        default:\n            return ADMIN_ERR_UNKNOWN_OPT;\n        }\n    }\n\n    if (i != len)\n        return ADMIN_ERR_INVALID;\n\n    int rc = admin_settings_save(&updated);\n    if (rc != 0)\n        return ADMIN_ERR_SAVE_FAILED;\n\n    *settings = updated;\n    return ADMIN_OK;\n}\n",
+  "description": "It takes the current admin settings, updates the requested options based on the command bytes, saves them, and returns the result."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/fossasia__badgemagic-firmware",
+  "file": "src/xbm.c",
+  "name": "xbm2fb",
+  "ext": "c",
+  "code": "void xbm_to_fb_column(const XBitmap *bitmap, Framebuffer *fb, int x, int y)\n{\n    int row;\n    for (row = 0; row < bitmap->height; row++) {\n        int byte_index = row * ((bitmap->width + 7) / 8);\n        int bit_index = 0;\n        int py = y + row;\n        if (py < 0 || py >= fb->height) continue;\n        for (bit_index = 0; bit_index < bitmap->width; bit_index++) {\n            int px = x + bit_index;\n            if (px < 0 || px >= fb->width) continue;\n            unsigned char byte = bitmap->data[byte_index + (bit_index >> 3)];\n            int bit = (byte >> (bit_index & 7)) & 1;\n            fb->pixels[py * fb->stride + px] = bit ? fb->foreground : fb->background;\n        }\n    }\n}\n",
+  "description": "It converts an X bitmap image into a column of pixels in the framebuffer at a given position."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/kovidgoyal__html5-parser",
+  "file": "gumbo/parser.c",
+  "name": "handle_in_table_text",
+  "ext": "c",
+  "code": "int table_feed_token(struct tbl *t, const char *tok, size_t len, int mode)\n{\n    if (!tok)\n        return 0;\n\n    if (mode == TBL_MODE_TEXT) {\n        if (t->pending_len > 0) {\n            if (tbl_insert(t, t->pending, t->pending_len) != 0)\n                return -1;\n            t->pending_len = 0;\n        }\n        return tbl_insert(t, tok, len);\n    }\n\n    if (tbl_is_whitespace(tok, len)) {\n        if (t->pending_len + len > t->pending_cap) {\n            size_t nc = t->pending_cap ? t->pending_cap * 2 : 64;\n            while (nc < t->pending_len + len)\n                nc *= 2;\n            char *np = realloc(t->pending, nc);\n            if (!np)\n                return -1;\n            t->pending = np;\n            t->pending_cap = nc;\n        }\n        memcpy(t->pending + t->pending_len, tok, len);\n        t->pending_len += len;\n        return 0;\n    }\n\n    if (t->pending_len > 0) {\n        if (tbl_insert(t, t->pending, t->pending_len) != 0)\n            return -1;\n        t->pending_len = 0;\n    }\n    return table_feed_token(t, tok, len, TBL_MODE_TEXT);\n}\n",
+  "description": "It handles text in a table: inserts text and whitespace, ignores nulls, and flushes non-whitespace text before reprocessing the token in the original mode."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/nanomsg__nng",
+  "file": "src/platform/posix/posix_pollq_kqueue.c",
+  "name": "nni_posix_pfd_arm",
+  "ext": "c",
+  "code": "int poller_watch_fd(struct poller *p, int fd, int events)\n{\n    if (!p || fd < 0) return -1;\n    if (p->count >= p->capacity) {\n        size_t newcap = p->capacity ? p->capacity * 2 : 16;\n        struct pollfd *np = realloc(p->fds, newcap * sizeof(*np));\n        if (!np) return -1;\n        p->fds = np;\n        p->capacity = newcap;\n    }\n    p->fds[p->count].fd = fd;\n    p->fds[p->count].events = (short)events;\n    p->fds[p->count].revents = 0;\n    p->count++;\n    return 0;\n}\n",
+  "description": "It tells the poller to watch this file descriptor for the given read or write events."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/pellepl__spiffs",
+  "file": "src/spiffs_cache.c",
+  "name": "spiffs_cache_page_free",
+  "ext": "c",
+  "code": "static void cache_page_release(struct cache_page *page, bool writeback)\n{\n    if (page == NULL)\n        return;\n\n    if (writeback && page->dirty) {\n        if (page->flash && page->flash->ops && page->flash->ops->write) {\n            page->flash->ops->write(page->flash, page->offset,\n                                    page->data, page->size);\n            page->dirty = false;\n        }\n    }\n\n    if (page->data) {\n        kfree(page->data);\n        page->data = NULL;\n    }\n\n    spin_lock(&page->cache->lock);\n    list_del(&page->list);\n    page->cache->nr_pages--;\n    spin_unlock(&page->cache->lock);\n\n    kfree(page);\n}\n",
+  "description": "It frees a cache page, writing dirty page data back to flash first if asked and needed."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/raspberrypi__pico-playground",
+  "file": "scanvideo/demo2/demo2.c",
+  "name": "draw_single",
+  "ext": "c",
+  "code": "void draw_logo_row(logo_render_ctx *ctx, const unsigned char *row, int y)\n{\n    int x;\n    int skip = ctx->clip_left;\n    int width = ctx->clip_right - ctx->clip_left;\n    const unsigned char *src = row + skip;\n\n    if (width <= 0)\n        return;\n\n    for (x = 0; x < width; x++) {\n        unsigned char index = src[x];\n        ctx->put_pixel(ctx->surface, ctx->clip_left + x, y, ctx->palette[index]);\n    }\n}\n",
+  "description": "It draws one row of a palette-indexed logo image, skipping pixels on the left and clipping at the right edge."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/ZerBea__hcxdumptool",
+  "file": "hcxdumptool.c",
+  "name": "send_80211_associationrequest2bc",
+  "ext": "c",
+  "code": "bool wifi_send_assoc_request(wifi_iface_t *iface, const wifi_bss_t *bss)\n{\n    wifi_frame_t frame;\n    uint8_t buf[WIFI_ASSOC_REQ_MAX_LEN];\n    size_t len;\n    int rc;\n\n    if (!iface || !bss || !iface->ready || iface->state != WIFI_STATE_SCANNED)\n        return false;\n\n    memset(&frame, 0, sizeof(frame));\n    frame.type = WIFI_FRAME_TYPE_MGMT;\n    frame.subtype = WIFI_FRAME_SUBTYPE_ASSOC_REQ;\n    frame.dest = bss->bssid;\n    frame.src = iface->mac_addr;\n    frame.dest = bss->bssid;\n\n    wifi_build_assoc_req_body(&frame, iface, bss);\n\n    len = wifi_frame_encode(&frame, buf, sizeof(buf));\n    if (len == 0)\n        return false;\n\n    rc = wifi_iface_tx(iface, buf, len, WIFI_TX_FLAG_WAIT_ACK);\n    if (rc != 0) {\n        iface->assoc_attempts++;\n        iface->last_assoc_err = rc;\n        return false;\n    }\n\n    iface->state = WIFI_STATE_ASSOCIATING;\n    iface->assoc_attempts++;\n    iface->last_assoc_err = 0;\n    iface->pending_assoc_bssid = bss->bssid;\n    iface->assoc_sent_ts = wifi_now_ms();\n\n    return true;\n}\n",
+  "description": "It builds and sends a Wi-Fi association request frame to a specific access point, then tracks whether the send succeeded."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/attractivechaos__klib",
+  "file": "khmm.c",
+  "name": "hmm_backward",
+  "ext": "c",
+  "code": "void hmm_backward_probabilities(const HmmModel *model, const int *observations, const int *state_seq, int length, double *beta)\n{\n    int n_states = model->n_states;\n\n    for (int s = 0; s < n_states; s++) {\n        beta[(length - 1) * n_states + s] = 1.0;\n    }\n\n    for (int t = length - 2; t >= 0; t--) {\n        int next_obs = observations[t + 1];\n        for (int s = 0; s < n_states; s++) {\n            double sum = 0.0;\n            for (int s2 = 0; s2 < n_states; s2++) {\n                double transition = model->transition_prob(s, s2);\n                double emission = model->emission_prob(s2, next_obs);\n                double next_beta = beta[(t + 1) * n_states + s2];\n                sum += transition * emission * next_beta;\n            }\n            beta[t * n_states + s] = sum;\n        }\n    }\n}\n",
+  "description": "It computes the backward probabilities of a hidden Markov model for each position and state, starting from the end of the sequence."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/awslabs__aws-c-common",
+  "file": "source/posix/file.c",
+  "name": "aws_file_write_to_offset",
+  "ext": "c",
+  "code": "int safe_pwrite_all(int fd, const unsigned char *buf, size_t len, off_t pos)\n{\n    size_t written = 0;\n    while (written < len) {\n        ssize_t n = pwrite(fd, buf + written, len - written, pos + (off_t)written);\n        if (n < 0) {\n            if (errno == EINTR)\n                continue;\n            return -1;\n        }\n        if (n == 0)\n            return -1;\n        written += (size_t)n;\n    }\n    return 0;\n}\n",
+  "description": "It safely writes all the given bytes into a file starting at a specified position, looping over short writes and reporting errors."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/bitcoin-core__secp256k1",
+  "file": "src/ecdsa_impl.h",
+  "name": "secp256k1_der_read_len",
+  "ext": "c",
+  "code": "int der_parse_len(const unsigned char *buf, size_t avail, size_t *out_len, size_t *out_used)\n{\n    if (!buf || !out_len || !out_used || avail < 1)\n        return -1;\n\n    unsigned char first = buf[0];\n\n    if (first < 0x80) {\n        *out_len = first;\n        *out_used = 1;\n        return (*out_len <= avail - 1) ? 0 : -1;\n    }\n\n    size_t n = first & 0x7f;\n    if (n == 0 || n > sizeof(size_t) || n > 4)\n        return -1;\n    if (avail < 1 + n)\n        return -1;\n\n    size_t val = 0;\n    for (size_t i = 0; i < n; i++) {\n        if (val > (SIZE_MAX >> 8))\n            return -1;\n        val = (val << 8) | buf[1 + i];\n    }\n\n    if (val < 0x80)\n        return -1;\n    if (n > 1 && buf[1] == 0)\n        return -1;\n    if (val > avail - 1 - n)\n        return -1;\n\n    *out_len = val;\n    *out_used = 1 + n;\n    return 0;\n}\n",
+  "description": "It parses a DER length prefix from a buffer, rejecting invalid or non-minimal encodings and lengths that exceed the remaining data."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/canokeys__canokey-core",
+  "file": "src/device.c",
+  "name": "send_keepalive_during_processing",
+  "ext": "c",
+  "code": "int usb_session_keepalive(usb_session_t *sess, uint64_t now_ms, usb_work_state_t work_state)\n{\n    if (!sess || !sess->active)\n        return -1;\n\n    if (work_state == USB_WORK_STATE_BUSY || work_state == USB_WORK_STATE_PROCESSING) {\n        uint64_t interval = sess->keepalive_interval_ms ? sess->keepalive_interval_ms : 5000;\n\n        if (now_ms - sess->last_signal_ms >= interval) {\n            usb_presence_signal_t sig;\n            sig.type = (work_state == USB_WORK_STATE_PROCESSING)\n                           ? USB_SIGNAL_PROCESSING\n                           : USB_SIGNAL_PRESENCE;\n            sig.session_id = sess->session_id;\n            sig.timestamp_ms = now_ms;\n\n            if (usb_transport_send(sess->transport, &sig, sizeof(sig)) != 0)\n                return -2;\n\n            sess->last_signal_ms = now_ms;\n            sess->signals_sent++;\n        }\n    }\n\n    return 0;\n}\n",
+  "description": "It keeps the active USB session alive by sending periodic presence or processing signals while work is ongoing."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/fossasia__badgemagic-firmware",
+  "file": "src/pong.c",
+  "name": "pong_start",
+  "ext": "c",
+  "code": "void pong_run_game(void)\n{\n    int k = 0;\n    SDL_Event e;\n    game_clear_display(&g);\n    srand((unsigned)time(NULL));\n    ball.x = WINDOW_W / 2;\n    ball.y = WINDOW_H / 2;\n    ball.vx = ((rand() & 1) ? 1 : -1) * 3;\n    ball.vy = ((rand() & 1) ? 1 : -1) * 2;\n    left_paddle.x = 20;\n    left_paddle.y = (WINDOW_H - PADDLE_H) / 2;\n    right_paddle.x = WINDOW_W - 20 - PADDLE_W;\n    right_paddle.y = (WINDOW_H - PADDLE_H) / 2;\n    g.running = 1;\n    while (g.running) {\n        while (SDL_PollEvent(&e)) {\n            if (e.type == SDL_QUIT) {\n                g.running = 0;\n            } else if (e.type == SDL_KEYDOWN) {\n                k = e.key.keysym.sym;\n                if (k == SDLK_ESCAPE) g.running = 0;\n                else if (k == SDLK_w) left_paddle.vy = -PADDLE_SPEED;\n                else if (k == SDLK_s) left_paddle.vy = PADDLE_SPEED;\n                else if (k == SDLK_UP) right_paddle.vy = -PADDLE_SPEED;\n                else if (k == SDLK_DOWN) right_paddle.vy = PADDLE_SPEED;\n            } else if (e.type == SDL_KEYUP) {\n                k = e.key.keysym.sym;\n                if (k == SDLK_w || k == SDLK_s) left_paddle.vy = 0;\n                else if (k == SDLK_UP || k == SDLK_DOWN) right_paddle.vy = 0;\n            }\n        }\n        game_update(&g);\n        game_render(&g);\n    }\n}\n",
+  "description": "It clears the display, seeds randomness from the clock, resets ball and paddles, and starts the game loop with button controls."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/kovidgoyal__html5-parser",
+  "file": "gumbo/tokenizer.c",
+  "name": "handle_after_doctype_name_state",
+  "ext": "c",
+  "code": "int doctype_finish_name(parser_t *p)\n{\n    int c = parser_peek(p);\n\n    if (c == '>') {\n        parser_advance(p);\n        return DOCTYPE_OK;\n    }\n\n    if (c == EOF) {\n        return parser_error(p, \"unexpected EOF after doctype name\");\n    }\n\n    if (parser_is_whitespace(c)) {\n        parser_skip_whitespace(p);\n        c = parser_peek(p);\n        if (c == '>') {\n            parser_advance(p);\n            return DOCTYPE_OK;\n        }\n        if (c == EOF) {\n            return parser_error(p, \"unexpected EOF after doctype\");\n        }\n        if (c == 'P') {\n            if (!parser_match_keyword(p, \"PUBLIC\")) {\n                return parser_error(p, \"expected PUBLIC\");\n            }\n            return doctype_parse_public(p);\n        }\n        if (c == 'S') {\n            if (!parser_match_keyword(p, \"SYSTEM\")) {\n                return parser_error(p, \"expected SYSTEM\");\n            }\n            return doctype_parse_system(p);\n        }\n        return parser_error(p, \"unexpected token after doctype name\");\n    }\n\n    if (c == 'P') {\n        if (!parser_match_keyword(p, \"PUBLIC\")) {\n            return parser_error(p, \"expected PUBLIC\");\n        }\n        return doctype_parse_public(p);\n    }\n    if (c == 'S') {\n        if (!parser_match_keyword(p, \"SYSTEM\")) {\n            return parser_error(p, \"expected SYSTEM\");\n        }\n        return doctype_parse_system(p);\n    }\n\n    return parser_error(p, \"unexpected character after doctype name\");\n}\n",
+  "description": "It finishes parsing a doctype after its name, handling closing bracket, PUBLIC/SYSTEM keywords, whitespace, or errors."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/nanomsg__nng",
+  "file": "src/supplemental/tls/mbedtls/mbedtls.c",
+  "name": "config_groups",
+  "ext": "c",
+  "code": "int conn_configure_key_exchange_groups(conn_t *conn, const char *const *groups, size_t group_count)\n{\n    if (!conn || !groups || group_count == 0)\n        return -1;\n\n    for (size_t i = 0; i < group_count; i++) {\n        if (!groups[i] || !tls_group_is_supported(groups[i]))\n            return -1;\n    }\n\n    char **new_groups = calloc(group_count + 1, sizeof(char *));\n    if (!new_groups)\n        return -1;\n\n    for (size_t i = 0; i < group_count; i++) {\n        new_groups[i] = strdup(groups[i]);\n        if (!new_groups[i]) {\n            for (size_t j = 0; j < i; j++)\n                free(new_groups[j]);\n            free(new_groups);\n            return -1;\n        }\n    }\n\n    if (conn->key_exchange_groups) {\n        for (size_t i = 0; conn->key_exchange_groups[i]; i++)\n            free(conn->key_exchange_groups[i]);\n        free(conn->key_exchange_groups);\n    }\n\n    conn->key_exchange_groups = new_groups;\n    conn->key_exchange_group_count = group_count;\n    return 0;\n}\n",
+  "description": "It configures which TLS key exchange groups the connection is allowed to use, failing if any requested group is unsupported."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/pellepl__spiffs",
+  "file": "src/spiffs_nucleus.c",
+  "name": "spiffs_populate_ix_map",
+  "ext": "c",
+  "code": "int fio_fill_index_map(struct open_file *of, uint64_t start_page, uint64_t page_count)\n{\n    if (!of || !of->index_map)\n        return -1;\n    if (page_count == 0)\n        return 0;\n\n    struct page_index *im = of->index_map;\n    uint64_t end_page = start_page + page_count;\n\n    if (end_page < start_page)\n        return -1;\n\n    if (im->capacity < end_page) {\n        uint64_t new_cap = im->capacity ? im->capacity : 64;\n        while (new_cap < end_page)\n            new_cap *= 2;\n        struct page_entry *ne = realloc(im->entries, new_cap * sizeof(*ne));\n        if (!ne)\n            return -1;\n        for (uint64_t i = im->capacity; i < new_cap; i++)\n            ne[i].valid = 0;\n        im->entries = ne;\n        im->capacity = new_cap;\n    }\n\n    for (uint64_t p = start_page; p < end_page; p++) {\n        struct page_entry *e = &im->entries[p];\n        if (e->valid)\n            continue;\n        uint64_t blk = of->file_offset / of->block_size + p * of->page_size / of->block_size;\n        e->block = blk;\n        e->offset = (p * of->page_size) % of->block_size;\n        e->length = of->page_size;\n        e->dirty = 0;\n        e->valid = 1;\n        im->mapped_count++;\n    }\n    return 0;\n}\n",
+  "description": "It fills in the cached index map for an open file over the requested range of data pages so lookups can find them."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/raspberrypi__pico-playground",
+  "file": "scanvideo/demo1/demo1.c",
+  "name": "draw_bar",
+  "ext": "c",
+  "code": "char *draw_progress_bar(char *buf, size_t bufsz, int x, int y, int width, float progress, Color fill, Color bg, Color marker)\n{\n    if (!buf || bufsz == 0 || width <= 0) return buf;\n    if (progress < 0.0f) progress = 0.0f;\n    if (progress > 1.0f) progress = 1.0f;\n\n    int filled = (int)(progress * (float)width + 0.5f);\n    if (filled > width) filled = width;\n\n    int marker_pos = filled - 1;\n    if (marker_pos < 0) marker_pos = 0;\n    if (marker_pos >= width) marker_pos = width - 1;\n\n    static const char track_ch = '=';\n    static const char bg_ch = '-';\n    static const char mark_ch = '>';\n\n    for (int i = 0; i < width; i++) {\n        char ch = (i < filled) ? track_ch : bg_ch;\n        Color c = (i < filled) ? fill : bg;\n        if (i == marker_pos) {\n            ch = mark_ch;\n            c = marker;\n        }\n        buf = draw_char(buf, bufsz, x + i, y, ch, c, bg);\n    }\n    return buf;\n}\n",
+  "description": "It draws a progress bar with a colored filled portion, a dark background remainder, and a short highlight marker, then returns the updated buffer pointer."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/ZerBea__hcxdumptool",
+  "file": "hcxnmealog.c",
+  "name": "freq_to_channel",
+  "ext": "c",
+  "code": "int freq_mhz_to_channel(unsigned int mhz, struct band_config *cfg) {\n    if (!cfg) return 0;\n    for (size_t i = 0; i < cfg->band_count; i++) {\n        struct freq_band *b = &cfg->bands[i];\n        if (mhz < b->start_mhz || mhz > b->end_mhz) continue;\n        unsigned int step = (b->step_mhz != 0) ? b->step_mhz : 5;\n        unsigned int offset = mhz - b->start_mhz;\n        if (offset % step != 0) return 0;\n        unsigned int chan = b->base_channel + offset / step;\n        if (b->base_channel == 0 && b->start_mhz != 0) return 0;\n        if (chan > b->max_channel) return 0;\n        return (int)chan;\n    }\n    return 0;\n}\n",
+  "description": "It converts a wireless frequency in megahertz into the matching channel number, handling several bands and returning zero if unrecognized."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/attractivechaos__klib",
+  "file": "kthread.c",
+  "name": "kt_forpool_destroy",
+  "ext": "c",
+  "code": "void pool_shutdown(ThreadPool *pool)\n{\n    if (!pool)\n        return;\n\n    pthread_mutex_lock(&pool->lock);\n    pool->stopping = 1;\n    pthread_cond_broadcast(&pool->work_available);\n    pthread_mutex_unlock(&pool->lock);\n\n    for (int i = 0; i < pool->num_threads; i++)\n        pthread_join(pool->threads[i], NULL);\n\n    pthread_mutex_destroy(&pool->lock);\n    pthread_cond_destroy(&pool->work_available);\n    pthread_cond_destroy(&pool->work_done);\n\n    while (pool->task_head) {\n        Task *t = pool->task_head;\n        pool->task_head = t->next;\n        free(t->data);\n        free(t);\n    }\n\n    free(pool->threads);\n    free(pool);\n}\n",
+  "description": "It tells all worker threads to stop, waits for them to finish, then cleans up synchronization objects and frees all memory."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/awslabs__aws-c-common",
+  "file": "source/string.c",
+  "name": "s_convert_from_wchar",
+  "ext": "c",
+  "code": "char *wide_to_utf8_alloc(const wchar_t *src, void *(*alloc)(size_t), void (*dealloc)(void *)) {\n    if (!src || !alloc) return NULL;\n    int needed = WideCharToMultiByte(CP_UTF8, 0, src, -1, NULL, 0, NULL, NULL);\n    if (needed <= 0) return NULL;\n    char *buf = (char *)alloc((size_t)needed);\n    if (!buf) return NULL;\n    int written = WideCharToMultiByte(CP_UTF8, 0, src, -1, buf, needed, NULL, NULL);\n    if (written <= 0 || written > needed) {\n        if (dealloc) dealloc(buf);\n        return NULL;\n    }\n    return buf;\n}\n",
+  "description": "It converts a wide-character Windows string into a UTF-8 encoded string allocated by the given allocator, or returns null on error."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/bitcoin-core__secp256k1",
+  "file": "src/testrand_impl.h",
+  "name": "testrand256",
+  "ext": "c",
+  "code": "void fill_four_random_u64_le(uint8_t buf[32]) {\n    for (int i = 0; i < 4; i++) {\n        uint64_t v = ((uint64_t)random_u64() << 32) | random_u64();\n        v = ((uint64_t)get_random_long() << 32) | get_random_long();\n        buf[i*8 + 0] = (uint8_t)(v >> 0);\n        buf[i*8 + 1] = (uint8_t)(v >> 8);\n        buf[i*8 + 2] = (uint8_t)(v >> 16);\n        buf[i*8 + 3] = (uint8_t)(v >> 24);\n        buf[i*8 + 4] = (uint8_t)(v >> 32);\n        buf[i*8 + 5] = (uint8_t)(v >> 40);\n        buf[i*8 + 6] = (uint8_t)(v >> 48);\n        buf[i*8 + 7] = (uint8_t)(v >> 56);\n    }\n}\n",
+  "description": "It fills a 32-byte buffer with four random 64-bit values written out in little-endian byte order."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/canokeys__canokey-core",
+  "file": "applets/ndef/ndef.c",
+  "name": "ndef_update",
+  "ext": "c",
+  "code": "int ndef_write_chunk(ndef_file_t *file, uint16_t offset, const uint8_t *data, size_t len, int is_last)\n{\n    if (!file || (!data && len > 0)) return -1;\n    if (offset + len > file->capacity) return -1;\n    if (len > 0) {\n        memcpy(file->buffer + offset, data, len);\n    }\n    if (file->size < offset + len) {\n        file->size = offset + len;\n    }\n    if (is_last) {\n        file->committed = 1;\n        file->length = file->size;\n        if (file->on_complete) {\n            file->on_complete(file);\n        }\n    }\n    return 0;\n}\n",
+  "description": "It writes the incoming data to the NDEF file at the given offset, chaining chunks together until the last one."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/fossasia__badgemagic-firmware",
+  "file": "src/ble/profile/ng.c",
+  "name": "ng_notify",
+  "ext": "c",
+  "code": "int bt_send_notification(bt_conn_t *conn, const uint8_t *data, size_t len)\n{\n    if (!conn || !data || len == 0)\n        return -EINVAL;\n\n    if (!conn->notify_enabled)\n        return -EACCES;\n\n    if (len > conn->mtu - 3)\n        return -EMSGSIZE;\n\n    return conn->send_notify(conn, data, len);\n}\n",
+  "description": "It checks that notifications are enabled and the data fits the connection's limit, then sends it over Bluetooth."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/kovidgoyal__html5-parser",
+  "file": "src/as-libxml.c",
+  "name": "convert_node",
+  "ext": "c",
+  "code": "XmlNode *xml_node_from_html(const HtmlNode *html) {\n    if (!html) return NULL;\n    XmlNode *node = NULL;\n    switch (html->type) {\n        case HTML_NODE_ELEMENT:\n            node = xml_node_new_element(html->name, html->namespace_uri);\n            if (html->attributes) {\n                for (size_t i = 0; i < html->attribute_count; i++) {\n                    const HtmlAttribute *a = &html->attributes[i];\n                    xml_node_add_attribute(node, a->name, a->namespace_uri, a->value);\n                }\n            }\n            if (html->children) {\n                for (size_t i = 0; i < html->child_count; i++) {\n                    XmlNode *child = xml_node_from_html(html->children[i]);\n                    if (child) xml_node_append_child(node, child);\n                }\n            }\n            break;\n        case HTML_NODE_TEXT:\n            node = xml_node_new_text(html->text, html->text_length);\n            break;\n        case HTML_NODE_COMMENT:\n            node = xml_node_new_comment(html->text, html->text_length);\n            break;\n        case HTML_NODE_INSTRUCTION:\n            node = xml_node_new_instruction(html->name, html->text, html->text_length);\n            break;\n        case HTML_NODE_CDATA:\n            node = xml_node_new_cdata(html->text, html->text_length);\n            break;\n        default:\n            return NULL;\n    }\n    return node;\n}\n",
+  "description": "It converts one parsed HTML node into the matching XML node type, creating elements, text, comments, instructions, or CDATA."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/nanomsg__nng",
+  "file": "src/supplemental/http/http_client.c",
+  "name": "http_dial_cb",
+  "ext": "c",
+  "code": "static void conn_on_tcp_result(conn_ctx_t *ctx, int rc, int err)\n{\n    request_t *req = ctx->waiting;\n    ctx->waiting = NULL;\n    ctx->in_flight = 0;\n\n    if (req) {\n        if (rc == 0) {\n            req->conn = ctx;\n            ctx->owner = req;\n            request_complete(req, 0);\n            return;\n        }\n        req->err = err;\n        request_complete(req, -1);\n    }\n\n    request_t *next = queue_pop(ctx->queue);\n    if (next) {\n        ctx->waiting = next;\n        ctx->in_flight = 1;\n        tcp_connect_async(ctx, next->addr, next->port, conn_on_tcp_result);\n    } else if (ctx->owner == NULL && queue_empty(ctx->queue)) {\n        conn_idle_begin(ctx);\n    }\n}\n",
+  "description": "It handles the result of a TCP connection attempt and either completes the waiting request or starts a new connection for the next queued request."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/pellepl__spiffs",
+  "file": "src/spiffs_cache.c",
+  "name": "spiffs_cache_page_get_by_fd",
+  "ext": "c",
+  "code": "struct write_page *cache_find_write_page(struct page_cache *cache, struct fs_object *object)\n{\n    struct write_page *wp;\n\n    for (wp = cache->write_pages_head; wp != NULL; wp = wp->next) {\n        if (wp->owner == object)\n            return wp;\n    }\n    return NULL;\n}\n",
+  "description": "It finds and returns the cached write page in the cache that belongs to the file's object, or null if none exists."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/raspberrypi__pico-playground",
+  "file": "apps/usb_sound_card/usb_sound_card.c",
+  "name": "usb_sound_card_init",
+  "ext": "c",
+  "code": "int usb_audio_device_start(struct usb_audio_device *dev)\n{\n    int ret;\n    unsigned int i;\n\n    if (!dev || !dev->bus || !dev->config)\n        return -1;\n\n    ret = usb_audio_set_interface(dev, dev->control_iface, 1);\n    if (ret < 0)\n        return ret;\n\n    for (i = 0; i < dev->num_streams; i++) {\n        struct usb_audio_stream *s = &dev->streams[i];\n\n        ret = usb_audio_stream_init(s, dev->bus, s->endpoint_in, s->endpoint_out,\n                                    s->sample_rate, s->channels, s->bytes_per_frame);\n        if (ret < 0)\n            goto err_streams;\n\n        ret = usb_audio_stream_set_interface(s, 1);\n        if (ret < 0)\n            goto err_streams;\n    }\n\n    ret = usb_audio_endpoint_open(dev->bus, dev->control_endpoint,\n                                  dev->control_buffer, dev->control_buffer_size);\n    if (ret < 0)\n        goto err_streams;\n\n    ret = usb_audio_transfer_submit(dev, &dev->control_transfer);\n    if (ret < 0)\n        goto err_control;\n\n    for (i = 0; i < dev->num_streams; i++) {\n        ret = usb_audio_transfer_submit(dev, &dev->streams[i].in_transfer);\n        if (ret < 0)\n            goto err_transfers;\n\n        ret = usb_audio_transfer_submit(dev, &dev->streams[i].out_transfer);\n        if (ret < 0)\n            goto err_transfers;\n    }\n\n    dev->running = 1;\n    return 0;\n\nerr_transfers:\n    for (i = 0; i < dev->num_streams; i++) {\n        usb_audio_transfer_cancel(dev, &dev->streams[i].in_transfer);\n        usb_audio_transfer_cancel(dev, &dev->streams[i].out_transfer);\n    }\nerr_control:\n    usb_audio_transfer_cancel(dev, &dev->control_transfer);\n    usb_audio_endpoint_close(dev->bus, dev->control_endpoint);\nerr_streams:\n    for (i = 0; i < dev->num_streams; i++) {\n        usb_audio_stream_set_interface(&dev->streams[i], 0);\n        usb_audio_stream_deinit(&dev->streams[i]);\n    }\n    usb_audio_set_interface(dev, dev->control_iface, 0);\n    return ret;\n}\n",
+  "description": "It sets up a USB audio device by initializing its interfaces, endpoints, and transfers, then starts the device."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/ZerBea__hcxdumptool",
+  "file": "include/byteorder.h",
+  "name": "__hcxbswab64",
+  "ext": "c",
+  "code": "uint64_t swap64(uint64_t v)\n{\n    return ((v & 0x00000000000000FFULL) << 56) |\n           ((v & 0x000000000000FF00ULL) << 40) |\n           ((v & 0x0000000000FF0000ULL) << 24) |\n           ((v & 0x00000000FF000000ULL) << 8)  |\n           ((v & 0x000000FF00000000ULL) >> 8)  |\n           ((v & 0x0000FF0000000000ULL) >> 24) |\n           ((v & 0x00FF000000000000ULL) >> 40) |\n           ((v & 0xFF00000000000000ULL) >> 56);\n}\n",
+  "description": "It reverses the order of the eight bytes in a 64-bit value, swapping big-endian and little-endian representations."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/attractivechaos__klib",
+  "file": "knetfile.c",
+  "name": "kftp_connect_file",
+  "ext": "c",
+  "code": "int ftp_download_resume(ftp_conn_t *conn, ftp_file_t *file, const char *remote_path, const char *local_path, long resume_offset, long *out_size)\n{\n    if (!conn || !file || !remote_path || !local_path)\n        return -1;\n\n    if (ftp_reconnect(conn) != 0)\n        return -1;\n\n    ftp_file_close(file);\n\n    if (ftp_file_open(file, conn, remote_path, FTP_MODE_READ) != 0)\n        return -1;\n\n    long size = ftp_file_size(file);\n    if (size < 0)\n    {\n        ftp_file_close(file);\n        return -1;\n    }\n\n    if (out_size)\n        *out_size = size;\n\n    if (resume_offset > 0)\n    {\n        if (resume_offset > size)\n        {\n            ftp_file_close(file);\n            return -1;\n        }\n        if (ftp_file_seek(file, resume_offset) != 0)\n        {\n            ftp_file_close(file);\n            return -1;\n        }\n    }\n\n    int fd = open(local_path, O_WRONLY | O_CREAT | (resume_offset > 0 ? 0 : O_TRUNC), 0644);\n    if (fd < 0)\n    {\n        ftp_file_close(file);\n        return -1;\n    }\n\n    if (resume_offset > 0 && lseek(fd, resume_offset, SEEK_SET) < 0)\n    {\n        close(fd);\n        ftp_file_close(file);\n        return -1;\n    }\n\n    char buf[8192];\n    for (;;)\n    {\n        ssize_t n = ftp_file_read(file, buf, sizeof(buf));\n        if (n < 0)\n        {\n            close(fd);\n            ftp_file_close(file);\n            return -1;\n        }\n        if (n == 0)\n            break;\n\n        ssize_t written = 0;\n        while (written < n)\n        {\n            ssize_t w = write(fd, buf + written, (size_t)(n - written));\n            if (w <= 0)\n            {\n                close(fd);\n                ftp_file_close(file);\n                return -1;\n            }\n            written += w;\n        }\n    }\n\n    close(fd);\n    ftp_file_close(file);\n    return 0;\n}\n",
+  "description": "It reconnects an FTP file, gets its size, optionally resumes from an offset, and starts the download."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/awslabs__aws-c-common",
+  "file": "source/array_list.c",
+  "name": "aws_array_list_copy",
+  "ext": "c",
+  "code": "int list_copy_into(list_t *dst, const list_t *src)\n{\n    size_t need = src->len;\n    if (dst->fixed) {\n        if (need > dst->cap) return -1;\n    } else if (need > dst->cap) {\n        size_t newcap = dst->cap ? dst->cap : 8;\n        while (newcap < need) {\n            if (newcap > (size_t)-1 / 2) { newcap = need; break; }\n            newcap *= 2;\n        }\n        void *nb = realloc(dst->items, newcap * sizeof(*(dst->items)));\n        if (!nb && newcap) return -1;\n        dst->items = nb;\n        dst->cap = newcap;\n    }\n    if (need) memcpy(dst->items, src->items, need * sizeof(*(dst->items)));\n    dst->len = need;\n    return 0;\n}\n",
+  "description": "It copies the contents of one list into another, reallocating the destination if needed, and returns an error if the destination is a fixed buffer that is too small."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/bitcoin-core__secp256k1",
+  "file": "src/scratch_impl.h",
+  "name": "secp256k1_scratch_alloc",
+  "ext": "c",
+  "code": "void *scratch_alloc_zeroed_aligned(ScratchBuffer *buf, size_t size, size_t align)\n{\n    if (buf == NULL || buf->base == NULL || size == 0 || align == 0)\n        return NULL;\n    if ((align & (align - 1)) != 0)\n        return NULL;\n\n    uintptr_t base = (uintptr_t)buf->base;\n    uintptr_t cur = base + (uintptr_t)buf->used;\n    uintptr_t aligned = (cur + (uintptr_t)align - 1) & ~((uintptr_t)align - 1);\n    uintptr_t end = aligned + (uintptr_t)size;\n\n    if (end < aligned)\n        return NULL;\n    if (end > base + (uintptr_t)buf->capacity)\n        return NULL;\n\n    buf->used = (size_t)(end - base);\n    void *ptr = (void *)aligned;\n    memset(ptr, 0, size);\n    return ptr;\n}\n",
+  "description": "It checks and allocates a zeroed, aligned chunk from a scratch buffer, returning null if invalid or too big."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/canokeys__canokey-core",
+  "file": "applets/piv/piv-attestation.c",
+  "name": "piv_der_read_tlv",
+  "ext": "c",
+  "code": "int read_tagged_value_at(FILE *fp, long offset, long file_size, long *start, long *length)\n{\n    unsigned char header[8];\n    unsigned long tag;\n    long len;\n    long payload_start;\n    long padded_len;\n\n    if (!fp || !start || !length || offset < 0 || offset + (long)sizeof(header) > file_size)\n        return -1;\n\n    if (fseek(fp, offset, SEEK_SET) != 0)\n        return -1;\n\n    if (fread(header, 1, sizeof(header), fp) != sizeof(header))\n        return -1;\n\n    tag = ((unsigned long)header[0] << 24) |\n          ((unsigned long)header[1] << 16) |\n          ((unsigned long)header[2] << 8) |\n          (unsigned long)header[3];\n\n    (void)tag;\n    (void)fp;\n    (void)file_size;\n\n    len = ((long)header[4] << 24) |\n          ((long)header[5] << 16) |\n          ((long)header[6] << 8) |\n          (long)header[7];\n\n    if (len < 0)\n        return -1;\n\n    payload_start = offset + (long)sizeof(header);\n    if (payload_start > file_size || len > file_size - payload_start)\n        return -1;\n\n    padded_len = (len + 3L) & ~3L;\n    if (offset + (long)sizeof(header) + padded_len > file_size)\n        return -1;\n\n    *start = offset;\n    *length = (long)sizeof(header) + padded_len;\n    return 0;\n}\n",
+  "description": "It reads one tagged value from a file at a given offset, checking bounds, and returns where it starts and how long it is."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/fossasia__badgemagic-firmware",
+  "file": "src/game.c",
+  "name": "show_score",
+  "ext": "c",
+  "code": "void hud_show_score_result(Hud *hud, Game *game, int score)\n{\n    if (score > game->high_score) {\n        game->high_score = score;\n        game->high_score_dirty = true;\n    }\n    char score_text[32];\n    char best_text[32];\n    snprintf(score_text, sizeof(score_text), \"SCORE: %d\", score);\n    snprintf(best_text, sizeof(best_text), \"BEST:  %d\", game->high_score);\n    hud_clear(hud);\n    hud_draw_text(hud, score_text, hud->width / 2, hud->height / 2 - 20, ALIGN_CENTER);\n    hud_draw_text(hud, best_text, hud->width / 2, hud->height / 2 + 4, ALIGN_CENTER);\n    hud->overlay_timer = 3.0f;\n    hud->overlay_active = true;\n    hud_render(hud);\n    platform_delay_ms(3000);\n    hud_clear(hud);\n    hud_render(hud);\n}\n",
+  "description": "It updates the saved high score if beaten, then shows the score and best score on screen for three seconds."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/kovidgoyal__html5-parser",
+  "file": "gumbo/tokenizer.c",
+  "name": "handle_rawtext_end_tag_name_state",
+  "ext": "c",
+  "code": "int html_finish_end_tag(html_parser *p, const char *name)\n{\n    html_token *tok = &p->token;\n    size_t n = strlen(name);\n\n    if (p->pos + n > p->len || memcmp(p->buf + p->pos, name, n) != 0)\n        return HTML_ERROR;\n    p->pos += n;\n\n    if (p->pos >= p->len)\n        return HTML_ERROR;\n\n    char c = p->buf[p->pos];\n    if (c == '>') {\n        p->pos++;\n        tok->type = HTML_TOKEN_END_TAG;\n        tok->name = name;\n        tok->name_len = n;\n        return HTML_OK;\n    }\n\n    if (c != '/' && c != ' ' && c != '\\t' && c != '\\n' && c != '\\r' && c != '\\f')\n        return HTML_ERROR;\n\n    while (p->pos < p->len) {\n        c = p->buf[p->pos];\n        if (c == '>') {\n            p->pos++;\n            tok->type = HTML_TOKEN_END_TAG;\n            tok->name = name;\n            tok->name_len = n;\n            return HTML_OK;\n        }\n        if (c != '/' && c != ' ' && c != '\\t' && c != '\\n' && c != '\\r' && c != '\\f')\n            return HTML_ERROR;\n        p->pos++;\n    }\n\n    return HTML_ERROR;\n}\n",
+  "description": "It finishes reading an end tag name, handling the closing bracket, slash, or whitespace, and bails out if it isn't a matching tag."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/nanomsg__nng",
+  "file": "src/core/tcp.c",
+  "name": "tcp_dial_res_cb",
+  "ext": "c",
+  "code": "static void dns_lookup_done(struct dns_req *req, struct addrinfo *res, int status)\n{\n    struct connection *conn = req->conn;\n    struct dns_slot *slot = req->slot;\n\n    slot->busy = 0;\n    if (req->dead) {\n        free(req);\n        return;\n    }\n\n    if (status == 0 && res != NULL) {\n        conn->addr = *res->ai_addr;\n        conn->addrlen = res->ai_addrlen;\n        conn->state = CONN_DNS_DONE;\n        free(req);\n        tcp_connect_start(conn);\n        return;\n    }\n\n    if (conn->pending != NULL) {\n        struct pending_conn *next = conn->pending;\n        conn->pending = next->next;\n        free(req);\n        dns_resolve_start(conn, next);\n        return;\n    }\n\n    free(req);\n    conn->state = CONN_FAILED;\n    connection_fail(conn, CONN_ERR_DNS);\n}\n",
+  "description": "It handles a finished DNS lookup by either retrying it for the next pending connection or starting the actual TCP connection."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/pellepl__spiffs",
+  "file": "src/spiffs_hydrogen.c",
+  "name": "SPIFFS_unmount",
+  "ext": "c",
+  "code": "int fs_close_all_and_unmount(fs_t *fs) {\n    if (!fs || !fs->mounted) return -1;\n    inode_t *inode = fs->open_list_head;\n    while (inode) {\n        inode_t *next = inode->open_next;\n        fs_flush_inode(fs, inode);\n        inode_close_handle(fs, inode);\n        inode->open_count = 0;\n        inode->open_next = NULL;\n        inode = next;\n    }\n    fs->open_list_head = NULL;\n    fs->open_list_tail = NULL;\n    fs->open_count = 0;\n    fs_flush_super(fs);\n    if (fs->super && fs->super->block_sizes) {\n        free(fs->super->block_sizes);\n        fs->super->block_sizes = NULL;\n    }\n    fs->mounted = 0;\n    fs->dirty = 0;\n    return 0;\n}\n",
+  "description": "It closes all open files on the filesystem and then marks it as unmounted."
+ },
+ {
+  "bench": "c-short",
+  "repo": "c/raspberrypi__pico-playground",
+  "file": "apps/usb_sound_card/usb_sound_card.c",
+  "name": "_as_audio_packet",
+  "ext": "c",
+  "code": "void process_incoming_audio(AudioStream *stream, const int16_t *in, size_t count) {\n    if (!stream || !in || count == 0) return;\n    if (stream->buffer_len < count) {\n        size_t new_len = count * 2;\n        int16_t *nb = realloc(stream->buffer, new_len * sizeof(int16_t));\n        if (!nb) return;\n        stream->buffer = nb;\n        stream->buffer_len = new_len;\n    }\n    float vol = stream->volume;\n    for (size_t i = 0; i < count; i++) {\n        int32_t s = (int32_t)(in[i] * vol);\n        if (s > 32767) s = 32767;\n        else if (s < -32768) s = -32768;\n        stream->buffer[i] = (int16_t)s;\n    }\n    stream->producer->write(stream->producer, stream->buffer, count);\n    stream->position += count;\n}\n",
+  "description": "It reads an incoming audio packet, scales the samples by the current volume, hands the buffer to the audio producer, and advances the transfer."
+ }
+]

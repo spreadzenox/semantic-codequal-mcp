@@ -1,0 +1,17 @@
+[package]
+name = "sci-resolve"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Who is called: names, types and call targets on the universal tree, for every language"
+
+[dependencies]
+sci-uast.workspace = true
+serde = { workspace = true, features = ["rc"] }
+
+stacker = "0.1"
+
+[dev-dependencies]
+serde_json.workspace = true
+sci-langs = { workspace = true, features = ["python", "go", "typescript", "php", "ruby", "csharp", "rust", "c"] }

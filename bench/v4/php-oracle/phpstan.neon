@@ -1,0 +1,14 @@
+parameters:
+    level: 0
+    customRulesetUsed: true
+    treatPhpDocTypesAsCertain: true
+    paths: [/code]
+    fileExtensions: [php, inc]
+    scanDirectories: [/packs]
+    excludePaths:
+        analyseAndScan: ['*/vendor/*', '*/node_modules/*']
+    tmpDir: /tmp/phpstan
+services:
+    -
+        class: SciOracle\CallTargets
+        tags: [phpstan.rules.rule]

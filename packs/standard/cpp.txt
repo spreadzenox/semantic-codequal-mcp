@@ -1,0 +1,269 @@
+# The functions of the C++ library worth calling, in our own words.
+<algorithm>
+all_of: Whether a predicate is true for every element of a range.
+any_of: Whether a predicate is true for at least one element of a range.
+none_of: Whether a predicate is true for no element of a range.
+for_each: Call a function on every element.
+count: Number of elements equal to a value.
+count_if: Number of elements that satisfy a predicate.
+find: First element equal to a value.
+find_if: First element that satisfies a predicate.
+find_if_not: First element that does not satisfy a predicate.
+find_first_of: First element that is one of several.
+adjacent_find: First two neighbours that are equal.
+search: First occurrence of a sequence inside another.
+mismatch: First position where two ranges differ.
+equal: Whether two ranges hold the same elements.
+lexicographical_compare: Whether a range comes before another in dictionary order.
+copy: Copy a range.
+copy_if: Copy the elements that satisfy a predicate.
+copy_n: Copy n elements.
+move: Move a range of elements.
+fill: Give a value to every element of a range.
+fill_n: Give a value to n elements.
+generate: Fill a range with the results of a function.
+transform: Apply a function to every element and store the results.
+remove: Drop the elements equal to a value.
+remove_if: Drop the elements that satisfy a predicate.
+erase_if: Erase from a container the elements that satisfy a predicate.
+replace: Replace a value by another in a range.
+replace_if: Replace the elements that satisfy a predicate.
+reverse: Reverse the order of a range.
+rotate: Rotate a range so that an element comes first.
+shuffle: Shuffle a range at random.
+sample: Pick n elements at random.
+unique: Drop consecutive duplicates.
+partition: Put first the elements that satisfy a predicate.
+stable_partition: The same, keeping the order.
+sort: Sort a range.
+stable_sort: Sort a range keeping the order of equal elements.
+partial_sort: Put the smallest n elements first, sorted.
+nth_element: Put the nth smallest element in its place; median, top k.
+is_sorted: Whether a range is sorted.
+lower_bound: First element not before a value in a sorted range; binary search.
+upper_bound: First element after a value in a sorted range.
+equal_range: The elements equal to a value in a sorted range.
+binary_search: Whether a sorted range holds a value.
+merge: Merge two sorted ranges.
+inplace_merge: Merge two sorted halves of a range.
+includes: Whether a sorted range holds all of another.
+set_union: Union of two sorted ranges.
+set_intersection: Elements common to two sorted ranges.
+set_difference: Elements of a sorted range missing from another.
+push_heap: Add an element to a heap.
+pop_heap: Take the largest element of a heap.
+make_heap: Turn a range into a heap.
+max_element: Largest element of a range.
+min_element: Smallest element of a range.
+minmax_element: Smallest and largest elements of a range.
+max: Larger of two values, or of a list.
+min: Smaller of two values, or of a list.
+minmax: Both, in order.
+clamp: Limit a value between a low and a high bound.
+next_permutation: Next permutation in dictionary order.
+is_permutation: Whether two ranges hold the same elements in any order.
+iter_swap: Swap two elements.
+swap_ranges: Swap two ranges.
+<numeric>
+accumulate: Sum of a range, or any fold from left to right.
+reduce: Sum or fold of a range in any order.
+transform_reduce: Transform then fold; sum of products.
+inner_product: Dot product of two ranges.
+partial_sum: Running totals.
+inclusive_scan: Running totals, each element included.
+exclusive_scan: Running totals before each element.
+adjacent_difference: Differences between neighbours.
+iota: Fill a range with increasing values.
+gcd: Greatest common divisor.
+lcm: Least common multiple.
+midpoint: Middle of two numbers or pointers without overflow.
+<bit>
+popcount: Number of bits set.
+countl_zero: Number of leading zero bits.
+countr_zero: Number of trailing zero bits.
+has_single_bit: Whether a number is a power of two.
+bit_ceil: Smallest power of two not below a number; round up.
+bit_floor: Largest power of two not above a number.
+bit_width: Bits needed to hold a number.
+rotl: Rotate bits to the left.
+rotr: Rotate bits to the right.
+byteswap: Reverse the bytes of an integer.
+bit_cast: The same bytes seen as another type.
+<cmath>
+hypot: Length of a vector of two or three coordinates.
+lerp: Linear interpolation between two values.
+abs: Absolute value.
+isnan: Whether a number is not a number.
+<string>
+to_string: Text of a number.
+stoi: Parse an integer from a string.
+stol: Parse a long from a string.
+stoull: Parse an unsigned 64 bit integer from a string.
+stod: Parse a floating point number from a string.
+getline: Read a line, or up to a delimiter, from a stream.
+string.find: Position of a substring.
+string.rfind: Last position of a substring.
+string.find_first_of: Position of the first of several characters.
+string.find_first_not_of: Position of the first character that is not one of several; trims the left.
+string.find_last_not_of: Position of the last character that is not one of several; trims the right.
+string.starts_with: Whether a string starts with a prefix.
+string.ends_with: Whether a string ends with a suffix.
+string.contains: Whether a string holds a substring.
+string.substr: Part of a string.
+string.replace: Replace a part of a string.
+string.compare: Compare two strings, or parts of them.
+string.insert: Insert text in a string.
+string.append: Append text to a string.
+<charconv>
+from_chars: Parse a number from characters, without locale nor exception.
+to_chars: Write a number as characters, without locale nor allocation.
+<format>
+format: Format values into a string with a pattern.
+format_to: Format values into an output iterator.
+<print>
+print: Print formatted values.
+println: Print formatted values and a new line.
+<iomanip>
+setw: Width of the next value written; pads it.
+setfill: Character used to pad.
+setprecision: Digits written of a floating point number.
+put_time: Write a date with a format.
+get_time: Read a date with a format.
+quoted: Write or read a string with quotes and escapes.
+<filesystem>
+exists: Whether a file or a directory exists.
+is_directory: Whether a path is a directory.
+is_regular_file: Whether a path is an ordinary file.
+create_directory: Create a directory.
+create_directories: Create a directory and its parents.
+copy_file: Copy a file.
+copy: Copy a file or a tree.
+remove: Delete a file or an empty directory.
+remove_all: Delete a directory and all it holds.
+rename: Rename or move a file.
+file_size: Size of a file.
+last_write_time: Date of the last change of a file.
+current_path: Current directory, read or changed.
+absolute: Absolute path.
+canonical: Absolute path with links and dots resolved.
+weakly_canonical: The same when the end does not exist.
+relative: Path of a file seen from another directory.
+temp_directory_path: Directory for temporary files.
+space: Free space of a disk.
+equivalent: Whether two paths are the same file.
+directory_iterator: Entries of a directory.
+recursive_directory_iterator: Entries of a tree of directories.
+path.filename: Last part of a path.
+path.extension: Extension of a path.
+path.stem: Name of a file without its extension.
+path.parent_path: Directory part of a path.
+path.replace_extension: Change the extension of a path.
+path.lexically_normal: Path without dots, by its text alone.
+path.lexically_relative: Path relative to another, by its text alone.
+<memory>
+make_unique: Allocate an object owned by one pointer.
+make_shared: Allocate an object with a shared owner.
+allocate_shared: The same with an allocator.
+addressof: Address of an object even if & is redefined.
+align: Next aligned address in a buffer.
+to_address: Raw address behind a pointer.
+construct_at: Build an object at an address.
+destroy_at: Destroy an object without releasing its memory.
+<utility>
+exchange: Replace a value and return the old one.
+swap: Exchange two values.
+move: Let the content of an object be taken.
+forward: Pass an argument on as it was received.
+as_const: Constant view of an object.
+to_underlying: Integer behind an enumerator.
+cmp_less: Compare integers of different signs correctly.
+in_range: Whether an integer fits in a type.
+make_pair: A pair of two values.
+unreachable: Mark a place that is never reached.
+<functional>
+bind_front: Fix the first arguments of a function.
+invoke: Call anything callable.
+ref: A reference that can be copied.
+not_fn: Negation of a predicate.
+hash: Hash of a value.
+<iterator>
+distance: Number of steps between two iterators.
+advance: Move an iterator by n.
+next: Iterator n steps further.
+prev: Iterator n steps before.
+back_inserter: Iterator that appends to a container.
+inserter: Iterator that inserts in a container.
+size: Number of elements of a container or an array.
+ssize: The same, signed.
+<optional>
+optional.value_or: Value held, or a default.
+make_optional: An optional that holds a value.
+<variant>
+visit: Call a function with the value a variant holds.
+get_if: Pointer to the value if the variant holds that type.
+holds_alternative: Whether a variant holds a type.
+<tuple>
+tie: Bind several variables to the parts of a tuple.
+make_tuple: A tuple of values.
+apply: Call a function with the parts of a tuple as arguments.
+tuple_cat: Join tuples.
+<array>
+to_array: An array from a C array.
+<ranges>
+views.filter: Elements of a range that satisfy a predicate.
+views.transform: Elements of a range through a function.
+views.take: First n elements.
+views.drop: All but the first n elements.
+views.reverse: A range from the end.
+views.iota: Increasing numbers.
+views.join: Elements of the ranges of a range; flatten.
+views.split: Parts of a range between delimiters.
+views.zip: Elements of several ranges side by side.
+views.enumerate: Elements with their index.
+views.chunk: Groups of n elements.
+views.slide: Windows of n consecutive elements.
+views.keys: First of each pair.
+views.values: Second of each pair.
+<chrono>
+duration_cast: Convert a duration to another unit.
+system_clock.now: Date and time now.
+steady_clock.now: Time that never goes back, to measure.
+floor: Round a duration or a date down.
+parse: Read a date with a format.
+<thread>
+sleep_for: Sleep for a duration.
+sleep_until: Sleep until a date.
+thread.hardware_concurrency: Number of processors.
+<mutex>
+call_once: Run a function once among threads.
+lock: Take several mutexes without deadlock.
+scoped_lock: Hold mutexes until the end of a block.
+<future>
+async: Run a function in the background and get its result later.
+<random>
+random_device: Random numbers from the system.
+uniform_int_distribution: Random integers between two bounds.
+uniform_real_distribution: Random numbers between two bounds.
+generate_canonical: A random number between 0 and 1.
+<regex>
+regex_match: Whether a whole string matches a regular expression.
+regex_search: First match of a regular expression in a string.
+regex_replace: Replace the matches of a regular expression.
+<unordered_map>
+unordered_map.try_emplace: Insert only if the key is absent.
+unordered_map.insert_or_assign: Insert or replace the value of a key.
+unordered_map.contains: Whether a key is there.
+unordered_map.extract: Take a node out of a map.
+unordered_map.merge: Move the nodes of another map.
+<vector>
+vector.insert: Insert elements at a position.
+vector.erase: Remove elements at a position.
+vector.assign: Replace all the elements.
+vector.reserve: Prepare the room for elements.
+<exception>
+current_exception: The exception being handled.
+rethrow_exception: Throw a kept exception again.
+throw_with_nested: Throw an exception that holds the current one.
+<system_error>
+make_error_code: Error code of an enumerator.
+generic_category: Category of the errors of the system.

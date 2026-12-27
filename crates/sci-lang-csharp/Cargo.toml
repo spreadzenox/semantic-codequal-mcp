@@ -1,0 +1,11 @@
+[package]
+name = "sci-lang-csharp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "CSharp for the universal tree"
+
+[dependencies]
+sci-uast.workspace = true
+tree-sitter-c-sharp.workspace = true

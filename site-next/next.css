@@ -37,7 +37,7 @@ ul.plain li{margin:7px 0}
 .answer i{all:unset;color:#8fd6b9}
 .answer u{all:unset;color:#f3c58a}
 .fine a{color:var(--blue)}
-@media(max-width:850px){.levels,.two{grid-template-columns:1fr}th,td{padding:9px 12px}}
+@media(max-width:850px){.levels,.two{grid-template-columns:1fr}th,td{padding:9px 10px}table{font-size:14px}thead th{white-space:normal;font-size:13px;vertical-align:bottom}}
 h2+.grid,h2+.two,h2+.levels{margin-top:22px}
 .card p code,.level code{display:inline;font-weight:400;font-size:.93em;margin:0;color:inherit}
 .card pre{font-size:12.5px;padding:12px;margin:10px 0}

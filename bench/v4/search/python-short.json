@@ -1,0 +1,452 @@
+[
+ {
+  "bench": "python-short",
+  "repo": "python/BlinkDL__ChatRWKV",
+  "file": "rwkv_pip_package/src/rwkv/model.py",
+  "name": "att_seq_v5",
+  "ext": "py",
+  "code": "def mix_with_state(x, state, w_in, w_state, w_out, alpha=0.5):\n    if state is None:\n        state = [0.0] * len(x)\n    scores = [alpha * a + (1.0 - alpha) * b for a, b in zip(x, state)]\n    denom = sum(abs(s) for s in scores) or 1.0\n    weights = [abs(s) / denom for s in scores]\n    mixed = [weights[i] * w_in[i] * x[i] + (1.0 - weights[i]) * w_state[i] * state[i] for i in range(len(x))]\n    new_state = [alpha * mixed[i] + (1.0 - alpha) * state[i] + w_state[i] for i in range(len(x))]\n    out = [x[i] + w_out[i] * mixed[i] for i in range(len(x))]\n    return out, new_state\n",
+  "description": "It runs a lightweight attention-style layer that mixes the current input with the previous state, updates that state, and returns a residual output plus the new state."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/ChiefGyk3D__Clouds-Against-Humanity",
+  "file": "scripts/gen_settings_doc.py",
+  "name": "render_manifests",
+  "ext": "py",
+  "code": "def config_entries_to_markdown_rows(entries):\n    rows = []\n    for entry in entries:\n        file_ = getattr(entry, \"file\", \"\")\n        pointer = getattr(entry, \"pointer\", \"\")\n        current = getattr(entry, \"current_value\", \"\")\n        validation = getattr(entry, \"validation\", \"\")\n        example = getattr(entry, \"example\", \"\")\n        status = getattr(entry, \"status\", \"\")\n        if callable(validation):\n            validation = validation()\n        if callable(status):\n            status = status()\n        cells = [str(x).replace(\"|\", \"\\\\|\").replace(\"\\n\", \" \") for x in (file_, pointer, current, validation, example, status)]\n        rows.append(\"| \" + \" | \".join(cells) + \" |\")\n    return rows\n",
+  "description": "It turns a list of config entries into markdown table rows documenting their file, pointer, current value, validation, example, and status."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/Huanshere__VideoLingo",
+  "file": "core/utils/subtitle_fonts.py",
+  "name": "local_source",
+  "ext": "py",
+  "code": "def find_variable_font(family):\n    path = family.manual_variable_font_path\n    if not path or not os.path.isfile(path):\n        return None\n    try:\n        font = fontTools.ttLib.TTFont(path)\n    except Exception:\n        return None\n    if \"fvar\" not in font or family.name.lower() not in (font[\"name\"].getBestFamilyName() or \"\").lower():\n        return None\n    return path\n",
+  "description": "It finds a manually placed variable font file for a family and returns its path, or nothing if it's missing or not the right font."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/awslabs__gluonts",
+  "file": "src/gluonts/torch/model/tft/estimator.py",
+  "name": "_create_instance_splitter",
+  "ext": "py",
+  "code": "def build_phase_splitter(phase, config):\n    if phase == \"train\":\n        sampler = TemporalSampler(\n            window=config.train_window,\n            stride=config.train_stride,\n            shuffle=config.shuffle,\n            seed=config.seed,\n        )\n    elif phase == \"val\":\n        sampler = TemporalSampler(\n            window=config.val_window,\n            stride=config.val_stride,\n            shuffle=False,\n            seed=config.seed,\n        )\n    elif phase == \"test\":\n        sampler = TemporalSampler(\n            window=config.test_window,\n            stride=config.test_stride,\n            shuffle=False,\n            seed=config.seed,\n        )\n    else:\n        raise ValueError(f\"Unknown phase: {phase}\")\n\n    splitter = ContextFutureSplitter(\n        context_len=config.context_len,\n        horizon=config.horizon,\n        gap=config.gap,\n        sampler=sampler,\n    )\n    return splitter\n",
+  "description": "It picks the right sampler for the given phase and builds a splitter that cuts time series into past context and future prediction windows."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/dbcli__pgcli",
+  "file": "pgcli/pgcompleter.py",
+  "name": "get_completions",
+  "ext": "py",
+  "code": "def suggest_for_text(text, mode=\"any\", limit=10, project=None):\n    prefix = text.split()[-1] if text and not text[-1].isspace() else \"\"\n    suggestions = []\n    if mode == \"any\" and project is not None:\n        for word in project.words():\n            if word.lower().startswith(prefix.lower()):\n                suggestions.append((word, project.frequency(word)))\n                if len(suggestions) >= limit * 4:\n                    break\n        suggestions.sort(key=lambda item: (-item[1], item[0].lower()))\n    elif project is not None:\n        tokens = text.strip().split()\n        context = tokens[:-1] if tokens and not text.endswith(\" \") else tokens\n        for word, score in project.context_suggestions(context, prefix):\n            suggestions.append((word, score))\n        suggestions.sort(key=lambda item: (-item[1], item[0].lower()))\n    seen = set()\n    result = []\n    for word, score in suggestions:\n        if word.lower() not in seen:\n            seen.add(word.lower())\n            result.append(word)\n        if len(result) >= limit:\n            break\n    return result\n",
+  "description": "It figures out what suggestions to offer for the text typed so far, either matching any word or using smarter context-based logic, then returns them sorted by priority."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/google__agents-cli",
+  "file": "src/google/agents/cli/main.py",
+  "name": "_install_top_level",
+  "ext": "py",
+  "code": "def install_extension_command(ext, registrar, reserved_names):\n    cmd = ext.get_top_level_command()\n    name = cmd.get_name()\n    if name in reserved_names or name in registrar.builtin_command_names():\n        return False\n    if cmd.is_group_override() or registrar.has_group(name):\n        return False\n    existing = registrar.get_command(name)\n    if existing is not None and not existing.is_from_extension(ext):\n        return False\n    registrar.register_command(cmd, source=ext)\n    cmd.mark_installed()\n    return True\n",
+  "description": "Install an extension's top-level command, skipping it if it conflicts with built-ins or tries to override a group."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/hugsy__gef",
+  "file": "gef.py",
+  "name": "reset_architecture",
+  "ext": "py",
+  "code": "def configure_architecture(manual_arch=None, target_path=None):\n    import platform, subprocess, os, logging\n\n    logger = logging.getLogger(__name__)\n    valid_arches = {\"x86\", \"x86_64\", \"arm\", \"aarch64\", \"mips\", \"mips64\", \"ppc\", \"ppc64\"}\n\n    if manual_arch is not None:\n        norm = manual_arch.lower().replace(\"-\", \"_\")\n        aliases = {\n            \"amd64\": \"x86_64\", \"x64\": \"x86_64\", \"i386\": \"x86\", \"i686\": \"x86\",\n            \"arm64\": \"aarch64\", \"powerpc\": \"ppc\", \"powerpc64\": \"ppc64\",\n        }\n        norm = aliases.get(norm, norm)\n        if norm not in valid_arches:\n            raise ValueError(f\"Unsupported architecture: {manual_arch}\")\n        return norm\n\n    auto = None\n    try:\n        machine = platform.machine().lower()\n        arch_map = {\n            \"x86_64\": \"x86_64\", \"amd64\": \"x86_64\",\n            \"i386\": \"x86\", \"i686\": \"x86\", \"x86\": \"x86\",\n            \"aarch64\": \"aarch64\", \"arm64\": \"aarch64\",\n            \"armv7l\": \"arm\", \"armv6l\": \"arm\", \"arm\": \"arm\",\n            \"mips\": \"mips\", \"mips64\": \"mips64\",\n            \"ppc\": \"ppc\", \"ppc64\": \"ppc64\", \"ppc64le\": \"ppc64\",\n        }\n        auto = arch_map.get(machine)\n    except Exception as exc:\n        logger.warning(\"Failed to detect architecture from process: %s\", exc)\n\n    if auto is None and target_path is not None and os.path.isfile(target_path):\n        try:\n            out = subprocess.check_output([\"readelf\", \"-h\", target_path], stderr=subprocess.DEVNULL).decode(errors=\"ignore\")\n            for line in out.splitlines():\n                if \"Machine:\" in line:\n                    val = line.split(\":\", 1)[1].strip()\n                    elf_map = {\n                        \"Advanced Micro Devices X86-64\": \"x86_64\",\n                        \"Intel 80386\": \"x86\",\n                        \"ARM\": \"arm\",\n                        \"AArch64\": \"aarch64\",\n                        \"MIPS\": \"mips\", \"MIPS R3000\": \"mips\",\n                        \"PowerPC\": \"ppc\", \"PowerPC64\": \"ppc64\",\n                    }\n                    auto = elf_map.get(val)\n                    break\n        except Exception as exc:\n            logger.warning(\"Failed to detect architecture from ELF headers: %s\", exc)\n\n    if auto is None:\n        raise RuntimeError(\"Could not determine target architecture\")\n\n    logger.warning(\"Auto-detected architecture: %s\", auto)\n    return auto\n",
+  "description": "It sets the current architecture manually if given, otherwise auto-detects it from the running process or ELF headers, warning or erroring if it can't."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/liangliangyy__DjangoBlog",
+  "file": "oauth/views.py",
+  "name": "form_valid",
+  "ext": "py",
+  "code": "def register_email(request, form):\n    email = form.cleaned_data[\"email\"]\n    user = User.objects.create_user(email=email, is_active=False)\n    token = Token.objects.create(user=user)\n    confirm_url = request.build_absolute_uri(reverse(\"confirm_email\", kwargs={\"token\": token.key}))\n    send_mail(\n        subject=\"Confirm your email\",\n        message=f\"Please confirm your email by visiting: {confirm_url}\",\n        from_email=settings.DEFAULT_FROM_EMAIL,\n        recipient_list=[email],\n    )\n    return redirect(\"registration_success\")\n",
+  "description": "It saves the user's email, then emails them a confirmation link and redirects to a success page."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/pallets-eco__wtforms",
+  "file": "src/wtforms/widgets/core.py",
+  "name": "_dispatch_render_option",
+  "ext": "py",
+  "code": "def legacy_override_compat(override):\n    def wrapper(value, *args, **kwargs):\n        if args or kwargs:\n            return override(value, *args, **kwargs)\n        if hasattr(value, \"context\") and hasattr(value, \"metadata\"):\n            return override(value.context, value.metadata, value)\n        if isinstance(value, tuple) and len(value) == 3:\n            return override(*value)\n        return override(getattr(value, \"arg1\", value), getattr(value, \"arg2\", None), getattr(value, \"arg3\", value))\n    return wrapper\n",
+  "description": "It wraps a deprecation-flagged legacy override so older signatures still get called with three arguments instead of one."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/pallets__werkzeug",
+  "file": "src/werkzeug/debug/__init__.py",
+  "name": "check_pin_trust",
+  "ext": "py",
+  "code": "def is_request_trusted(request):\n    cookie = request.cookies.get(\"trust_token\")\n    if cookie is None:\n        return None\n    parts = cookie.split(\":\")\n    if len(parts) != 2:\n        return None\n    user_id, provided_hash = parts\n    expected_hash = request.app.auth.compute_trust_hash(user_id)\n    if expected_hash is None:\n        return False\n    if provided_hash != expected_hash:\n        return None\n    return True\n",
+  "description": "It checks whether a request is trusted based on a stored cookie, returning true, false, or none if the cookie's hash is wrong."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/BlinkDL__ChatRWKV",
+  "file": "rwkv_pip_package/src/rwkv/model.py",
+  "name": "att_seq_v5_1",
+  "ext": "py",
+  "code": "def time_mix_recurrent_attention_update(x, state, w_k, w_v, w_r, w_g, w_o, ln, eps=1e-5):\n    b, t, c = x.shape\n    h = state.get(\"h\") if state is not None else x.new_zeros((b, c))\n    outputs = []\n    for i in range(t):\n        xi = x[:, i]\n        k = xi @ w_k\n        v = xi @ w_v\n        r = xi @ w_r\n        gate = torch.sigmoid(r + h @ w_g)\n        att = torch.softmax(k * h, dim=-1)\n        h_new = att * v + (1 - att) * h\n        mix = gate * h_new + (1 - gate) * h\n        y = mix @ w_o\n        mean = y.mean(dim=-1, keepdim=True)\n        var = y.var(dim=-1, keepdim=True, unbiased=False)\n        y_norm = (y - mean) / torch.sqrt(var + eps)\n        out = y_norm * ln[\"scale\"] + ln[\"shift\"] + xi\n        outputs.append(out)\n        h = mix\n    return torch.stack(outputs, dim=1), {\"h\": h}\n",
+  "description": "It applies a time-mixing recurrent attention update with normalization, gating, and residual connection, returning the updated sequence plus carried state."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/ChiefGyk3D__Clouds-Against-Humanity",
+  "file": "scripts/zero_ports_check.py",
+  "name": "render",
+  "ext": "py",
+  "code": "def build_report_lines(scan_result, cleanup_result):\n    lines = []\n    lines.append(f\"Scan target: {scan_result.target}\")\n    lines.append(f\"Hosts scanned: {scan_result.hosts_scanned}\")\n    lines.append(f\"Open ports found: {len(scan_result.open_ports)}\")\n    for host, ports in scan_result.open_ports.items():\n        port_list = \", \".join(str(p) for p in sorted(ports)) or \"none\"\n        lines.append(f\"  {host}: {port_list}\")\n    if cleanup_result.issues:\n        lines.append(f\"Cleanup issues: {len(cleanup_result.issues)}\")\n        for issue in cleanup_result.issues:\n            lines.append(f\"  - {issue}\")\n    else:\n        lines.append(\"Cleanup issues: none\")\n    if scan_result.vulns:\n        lines.append(f\"Vulnerabilities: {len(scan_result.vulns)}\")\n        for vuln in scan_result.vulns:\n            severity = getattr(vuln, \"severity\", \"unknown\")\n            lines.append(f\"  - {vuln.name} ({severity})\")\n    else:\n        lines.append(\"Vulnerabilities: none\")\n    verdict = \"PASS\" if scan_result.passed and cleanup_result.passed else \"FAIL\"\n    lines.append(f\"Verdict: {verdict}\")\n    return lines\n",
+  "description": "It builds a human-readable list of report lines summarizing scan counts, open ports, cleanup issues, and the pass/fail verdict."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/Huanshere__VideoLingo",
+  "file": "core/asr_backend/qwen_asr_local.py",
+  "name": "_audiocpp",
+  "ext": "py",
+  "code": "def fetch_audio_response(audio_server, endpoint, payload):\n    response = audio_server.request(\"POST\", endpoint, json=payload)\n    if not response.ok:\n        raise AudioServerError(f\"Audio server error {response.status_code}: {response.text}\")\n    return response.json()\n",
+  "description": "It sends a request to the audio server, checks for errors, and returns the JSON response."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/awslabs__gluonts",
+  "file": "src/gluonts/nursery/robust-mts-attack/pts/model/transformer_tempflow/transformer_tempflow_network.py",
+  "name": "get_lagged_subsequences",
+  "ext": "py",
+  "code": "def stacked_lagged_slices(sequence, lags, length):\n    import torch\n    seq = torch.as_tensor(sequence)\n    n = seq.shape[0]\n    if n < length:\n        raise ValueError(\"sequence shorter than slice length\")\n    max_lag = max(lags)\n    if n - max_lag < length:\n        raise ValueError(\"sequence too short for requested lags and length\")\n    slices = []\n    for lag in lags:\n        end = n - lag\n        start = end - length\n        slices.append(seq[start:end])\n    return torch.stack(slices, dim=0)\n",
+  "description": "It pulls out recent slices of a sequence at several chosen time lags and stacks them into one tensor for you."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/dbcli__pgcli",
+  "file": "pgcli/main.py",
+  "name": "get_prompt",
+  "ext": "py",
+  "code": "def fill_connection_placeholders(text, conn):\n    values = {\n        \"host\": conn.host,\n        \"user\": conn.user,\n        \"port\": str(conn.port),\n        \"time\": conn.now().isoformat(),\n    }\n    result = text\n    for key, value in values.items():\n        result = result.replace(\"\\\\\" + key, value)\n    return result\n",
+  "description": "It fills in those backslash placeholders in a string with the current database connection details, like host, user, port, and time."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/google__agents-cli",
+  "file": "src/google/agents/cli/scaffold/commands/create.py",
+  "name": "_resolve_cicd_runner",
+  "ext": "py",
+  "code": "def choose_cicd(project, tool=None):\n    if not project.needs_deployment() or project.complexity() == \"simple\" or project.is_library_only():\n        return None\n    if tool:\n        return tool\n    available = project.available_cicd_tools()\n    if not available:\n        raise ValueError(\"No CI/CD tools available for this project\")\n    if len(available) == 1:\n        return available[0]\n    return project.ask_user(\"Which CI/CD tool should be used?\", available)\n",
+  "description": "It picks which CI/CD tool to use, skipping it for simple or non-deployment cases, otherwise using what you gave it or asking you."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/hugsy__gef",
+  "file": "gef.py",
+  "name": "from_filter_repr",
+  "ext": "py",
+  "code": "def matching_permissions(pattern, permissions):\n    def matches(perm):\n        user = ('r' if perm.user_read else '-') + ('w' if perm.user_write else '-') + ('x' if perm.user_execute else '-')\n        group = ('r' if perm.group_read else '-') + ('w' if perm.group_write else '-') + ('x' if perm.group_execute else '-')\n        other = ('r' if perm.other_read else '-') + ('w' if perm.other_write else '-') + ('x' if perm.other_execute else '-')\n        triple = user + group + other\n        return all(p == '?' or p == t for p, t in zip(pattern, triple))\n    return [p for p in permissions if matches(p)]\n",
+  "description": "It turns a three-character permission pattern like r-x or rw? into the list of matching permission objects."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/liangliangyy__DjangoBlog",
+  "file": "comments/utils.py",
+  "name": "send_comment_email",
+  "ext": "py",
+  "code": "def notify_comment_activity(comment, mailer):\n    article_url = comment.article.url\n    mailer.send(\n        to=comment.author.email,\n        subject=f\"Thanks for commenting on {comment.article.title}\",\n        body=f\"Thank you for your comment. Read more here: {article_url}\",\n    )\n    if comment.parent is not None:\n        mailer.send(\n            to=comment.parent.author.email,\n            subject=f\"{comment.author.display_name} replied to your comment\",\n            body=(\n                f\"{comment.author.display_name} replied to your comment on \"\n                f\"{comment.article.title}: {comment.body}\\n{article_url}\"\n            ),\n        )\n",
+  "description": "It emails the commenter a thank-you with a link to the article, and also notifies the parent commenter of the reply."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/pallets-eco__wtforms",
+  "file": "src/wtforms/fields/choices.py",
+  "name": "_choices_from_input",
+  "ext": "py",
+  "code": "def normalize_choices(options):\n    from collections.abc import Iterable\n\n    def make_choice(value, label=None, help_text=None, disabled=False):\n        return Choice(value=value, label=str(value) if label is None else label, help_text=help_text, disabled=disabled)\n\n    if options is None:\n        return []\n\n    if callable(options) and not isinstance(options, (dict, str)):\n        options = options()\n\n    if isinstance(options, dict):\n        result = []\n        for key, value in options.items():\n            if isinstance(value, dict):\n                result.append(\n                    make_choice(\n                        value.get(\"value\", key),\n                        value.get(\"label\", key),\n                        value.get(\"help_text\", value.get(\"help\")),\n                        value.get(\"disabled\", False),\n                    )\n                )\n            elif isinstance(value, (list, tuple)) and len(value) == 2:\n                result.append(make_choice(value[0], value[1] if value[1] is not None else key))\n            else:\n                result.append(make_choice(key, value if value is not None else key))\n        return result\n\n    if isinstance(options, str):\n        return [make_choice(options)]\n\n    if isinstance(options, Iterable):\n        result = []\n        for item in options:\n            if isinstance(item, Choice):\n                result.append(item)\n            elif isinstance(item, dict):\n                result.append(\n                    make_choice(\n                        item.get(\"value\", item.get(\"key\")),\n                        item.get(\"label\", item.get(\"name\")),\n                        item.get(\"help_text\", item.get(\"help\")),\n                        item.get(\"disabled\", False),\n                    )\n                )\n            elif isinstance(item, (list, tuple)):\n                if len(item) == 1:\n                    result.append(make_choice(item[0]))\n                elif len(item) == 2:\n                    result.append(make_choice(item[0], item[1]))\n                elif len(item) == 3:\n                    result.append(make_choice(item[0], item[1], item[2]))\n                elif len(item) >= 4:\n                    result.append(make_choice(item[0], item[1], item[2], item[3]))\n            else:\n                result.append(make_choice(item))\n        return result\n\n    return [make_choice(options)]\n",
+  "description": "It turns whatever the user passed as options into a standard list of choice objects, handling callables, dictionaries, and plain iterables."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/pallets__werkzeug",
+  "file": "src/werkzeug/debug/__init__.py",
+  "name": "display_console",
+  "ext": "py",
+  "code": "def serve_console_page(request, console_service, host_verifier, session_store, template_engine):\n    host_result = host_verifier.verify(request.host, request.headers)\n    if not host_result.is_valid:\n        request.reject(status=403, reason=host_result.reason)\n        return None\n    session_key = request.cookies.get(session_store.cookie_name)\n    console_state = session_store.get(session_key) if session_key else None\n    if console_state is None or console_state.is_expired():\n        console_state = console_service.initialize_console_state(request.client_id)\n        session_key = session_store.put(console_state)\n        request.set_cookie(session_store.cookie_name, session_key, secure=True, http_only=True)\n    model = console_service.build_console_model(console_state)\n    model.pin_trust = host_result.pin_trust_status\n    model.pin_trust_note = host_result.pin_trust_note\n    model.console_title = console_service.console_title\n    html = template_engine.render(\"console.html\", model)\n    request.respond(status=200, content_type=\"text/html; charset=utf-8\", body=html)\n    return html\n",
+  "description": "It verifies the host, sets up the console state once, and returns the console HTML page with pin trust noted."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/BlinkDL__ChatRWKV",
+  "file": "src/model_run.py",
+  "name": "FF_one",
+  "ext": "py",
+  "code": "def gated_time_mixed_value(x, state, layer):\n    gate = layer.gate_proj(x)\n    gate = layer.activation(gate)\n    mixed = layer.time_mix(x, state.prev_x) * gate + (1.0 - gate) * state.prev_mixed\n    candidate = layer.value_proj(mixed)\n    state.prev_x = x\n    state.prev_mixed = mixed\n    return candidate\n",
+  "description": "It computes a gated, time-mixed value from the input and stored state for the current layer step."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/ChiefGyk3D__Clouds-Against-Humanity",
+  "file": "scripts/hcl_variables.py",
+  "name": "parse_variables",
+  "ext": "py",
+  "code": "def extract_top_level_variables(terraform_text):\n    variables = []\n    i = 0\n    n = len(terraform_text)\n    depth = 0\n    while i < n:\n        c = terraform_text[i]\n        if c == '\"':\n            i += 1\n            while i < n and terraform_text[i] != '\"':\n                if terraform_text[i] == '\\\\':\n                    i += 1\n                i += 1\n            i += 1\n            continue\n        if c == '/' and i + 1 < n and terraform_text[i + 1] == '/':\n            while i < n and terraform_text[i] != '\\n':\n                i += 1\n            continue\n        if c == '/' and i + 1 < n and terraform_text[i + 1] == '*':\n            i += 2\n            while i + 1 < n and not (terraform_text[i] == '*' and terraform_text[i + 1] == '/'):\n                i += 1\n            i += 2\n            continue\n        if c == '#':\n            while i < n and terraform_text[i] != '\\n':\n                i += 1\n            continue\n        if c == '{':\n            depth += 1\n            i += 1\n            continue\n        if c == '}':\n            if depth > 0:\n                depth -= 1\n            i += 1\n            continue\n        if depth == 0 and (c.isalpha() or c == '_'):\n            start = i\n            while i < n and (terraform_text[i].isalnum() or terraform_text[i] in '_-'):\n                i += 1\n            word = terraform_text[start:i]\n            j = i\n            while j < n and terraform_text[j] in ' \\t\\r\\n':\n                j += 1\n            if word == 'variable' and j < n and terraform_text[j] == '\"':\n                k = j + 1\n                while k < n and terraform_text[k] != '\"':\n                    k += 1\n                if k < n:\n                    k += 1\n                    while k < n and terraform_text[k] in ' \\t\\r\\n':\n                        k += 1\n                    if k < n and terraform_text[k] == '{':\n                        block_start = start\n                        brace_depth = 0\n                        m = k\n                        while m < n:\n                            ch = terraform_text[m]\n                            if ch == '\"':\n                                m += 1\n                                while m < n and terraform_text[m] != '\"':\n                                    if terraform_text[m] == '\\\\':\n                                        m += 1\n                                    m += 1\n                                m += 1\n                                continue\n                            if ch == '/' and m + 1 < n and terraform_text[m + 1] == '/':\n                                while m < n and terraform_text[m] != '\\n':\n                                    m += 1\n                                continue\n                            if ch == '/' and m + 1 < n and terraform_text[m + 1] == '*':\n                                m += 2\n                                while m + 1 < n and not (terraform_text[m] == '*' and terraform_text[m + 1] == '/'):\n                                    m += 1\n                                m += 2\n                                continue\n                            if ch == '#':\n                                while m < n and terraform_text[m] != '\\n':\n                                    m += 1\n                                continue\n                            if ch == '{':\n                                brace_depth += 1\n                            elif ch == '}':\n                                brace_depth -= 1\n                                if brace_depth == 0:\n                                    m += 1\n                                    variables.append(terraform_text[block_start:m])\n                                    i = m\n                                    break\n                            m += 1\n                        else:\n                            i = m\n                        continue\n            continue\n        i += 1\n    return variables\n",
+  "description": "It reads a Terraform file's text and returns all the top-level variable blocks it finds."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/Huanshere__VideoLingo",
+  "file": "core/translate_lines.py",
+  "name": "valid_translate_result",
+  "ext": "py",
+  "code": "def validate_translation_result(result):\n    required_structure = {\n        \"status\": None,\n        \"translation\": {\n            \"text\": None,\n            \"source_language\": None,\n            \"target_language\": None,\n            \"confidence\": None,\n        },\n        \"metadata\": {\n            \"model\": None,\n            \"timestamp\": None,\n            \"character_count\": None,\n        },\n    }\n\n    def _check(data, schema, path=\"\"):\n        if not isinstance(data, dict):\n            return f\"Error: expected object at '{path or 'root'}', got {type(data).__name__}\"\n        for key, sub_schema in schema.items():\n            full_path = f\"{path}.{key}\" if path else key\n            if key not in data:\n                return f\"Error: missing required key '{full_path}'\"\n            if sub_schema is not None:\n                err = _check(data[key], sub_schema, full_path)\n                if err:\n                    return err\n        return None\n\n    error = _check(result, required_structure)\n    if error:\n        return error\n    return \"Success: translation result contains all required keys and sub-keys.\"\n",
+  "description": "It checks that a translation result has all the required keys and nested sub-keys, returning an error or success message."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/awslabs__gluonts",
+  "file": "src/gluonts/nursery/daf/estimator/hooks.py",
+  "name": "forward_pre_hook",
+  "ext": "py",
+  "code": "def normalize_rows_with_stats(tensor, mask=None, eps=1e-5):\n    if mask is None:\n        mask = tensor.new_ones(tensor.shape)\n    mask_f = mask.to(dtype=tensor.dtype)\n    counts = mask_f.sum(dim=-1, keepdim=True).clamp(min=1)\n    mean = (tensor * mask_f).sum(dim=-1, keepdim=True) / counts\n    centered = (tensor - mean) * mask_f\n    var = (centered * centered).sum(dim=-1, keepdim=True) / counts\n    std = var.sqrt().clamp(min=eps)\n    normalized = (tensor - mean) / std\n    normalized = normalized * mask_f\n    stats = {\"mean\": mean, \"std\": std}\n    return normalized, stats\n",
+  "description": "It normalizes the first input tensor using per-row mean and std (ignoring masked or padded entries), saves the stats, and returns them."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/dbcli__pgcli",
+  "file": "pgcli/pyev.py",
+  "name": "calculate_actuals",
+  "ext": "py",
+  "code": "def compute_node_own_cost_and_duration(node):\n    if not node.children:\n        own_cost = max(0, node.total_cost)\n        own_duration = node.total_duration * node.loop_count\n        return own_cost, own_duration\n    children_cost = sum(child.total_cost for child in node.children)\n    children_duration = sum(child.total_duration for child in node.children)\n    own_cost = max(0, node.total_cost - children_cost)\n    own_duration = (node.total_duration - children_duration) * node.loop_count\n    return own_cost, own_duration\n",
+  "description": "It works out a node's own cost and time by subtracting its children's values from the totals, clamping cost at zero, then scales duration by loop count."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/google__agents-cli",
+  "file": "src/google/agents/cli/eval/_verdict.py",
+  "name": "print_verdict",
+  "ext": "py",
+  "code": "def report_check_results(project, checks):\n    failures = []\n    for check in checks:\n        result = project.run_check(check)\n        if not result.passed:\n            failures.append((check, result))\n    if not failures:\n        print(\"All checks passed.\")\n        print(\"Suggested next step: proceed to merge.\")\n        print(\"Final result: SUCCESS\")\n        return True\n\n    for check, result in failures:\n        print(f\"FAILED: {check.name} - {result.message}\")\n        if result.suggestion:\n            print(f\"  Suggestion: {result.suggestion}\")\n        else:\n            print(f\"  Suggestion: review the {check.name} configuration and retry.\")\n\n    print(f\"Final result: FAILURE ({len(failures)} of {len(checks)} checks failed)\")\n    return False\n",
+  "description": "It prints which checks failed, a suggested next step, and a final result line."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/liangliangyy__DjangoBlog",
+  "file": "djangoblog/blog_signals.py",
+  "name": "send_email_signal_handler",
+  "ext": "py",
+  "code": "def handle_outgoing_email(sender, signal, instance, **kwargs):\n    try:\n        body_html = instance.render_html()\n        from_addr = getattr(instance, \"from_email\", None) or getattr(sender, \"default_from_email\", \"noreply@example.com\")\n        to_addrs = instance.recipient_list()\n        subject = instance.subject_line()\n        message = EmailMultiAlternatives(\n            subject=subject,\n            body=instance.render_text(),\n            from_email=from_addr,\n            to=to_addrs,\n            connection=instance.connection,\n        )\n        message.attach_alternative(body_html, \"text/html\")\n        message.send()\n        email_logger.log_success(instance=instance, to=to_addrs, subject=subject)\n    except Exception as exc:\n        email_logger.log_failure(instance=instance, error=exc)\n        raise\n",
+  "description": "It catches an outgoing email signal, sends the email as HTML, and logs whether it succeeded or failed."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/pallets-eco__wtforms",
+  "file": "src/wtforms/csrf/session.py",
+  "name": "generate_csrf_token",
+  "ext": "py",
+  "code": "def create_security_token(session, lifetime_seconds=None):\n    import secrets, time, hmac, hashlib\n    if not hasattr(session, \"id\") or not session.id:\n        raise ValueError(\"session must have an id\")\n    if not hasattr(session, \"secret\") or not session.secret:\n        raise ValueError(\"session must have a secret\")\n    now = int(time.time())\n    expires = now + int(lifetime_seconds) if lifetime_seconds is not None else 0\n    nonce = secrets.token_urlsafe(16)\n    payload = f\"{session.id}.{nonce}.{expires}\"\n    signature = hmac.new(\n        session.secret.encode(\"utf-8\"),\n        payload.encode(\"utf-8\"),\n        hashlib.sha256,\n    ).hexdigest()\n    if hasattr(session, \"tokens\") and session.tokens is not None:\n        session.tokens[nonce] = expires\n    return f\"{payload}.{signature}\"\n",
+  "description": "It creates a tamper-proof security token tied to the user's session, optionally with an expiry, for protecting forms from forgery."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/pallets__werkzeug",
+  "file": "src/werkzeug/urls.py",
+  "name": "iri_to_uri",
+  "ext": "py",
+  "code": "def normalize_international_url(url):\n    from urllib.parse import urlsplit, urlunsplit, quote\n    parts = urlsplit(url)\n    scheme = parts.scheme or \"http\"\n    netloc = parts.netloc\n    userinfo = \"\"\n    hostport = netloc\n    if \"@\" in netloc:\n        userinfo, hostport = netloc.rsplit(\"@\", 1)\n        userinfo += \"@\"\n    host, port = hostport, \"\"\n    if hostport.startswith(\"[\"):\n        end = hostport.find(\"]\")\n        host = hostport[:end + 1]\n        if len(hostport) > end + 1 and hostport[end + 1] == \":\":\n            port = \":\" + hostport[end + 2:]\n    elif \":\" in hostport:\n        host, port = hostport.rsplit(\":\", 1)\n        port = \":\" + port\n    try:\n        ascii_host = host.encode(\"idna\").decode(\"ascii\")\n    except (UnicodeError, UnicodeDecodeError):\n        ascii_host = host\n    new_netloc = userinfo + ascii_host + port\n    safe_path = \"/:@!$&'()*+,;=-._~\"\n    safe_query = \"=&/:@!$'()*+,;?-._~\"\n    safe_fragment = \"=&/:@!$'()*+,;?-._~\"\n    path = quote(parts.path, safe=safe_path)\n    query = quote(parts.query, safe=safe_query)\n    fragment = quote(parts.fragment, safe=safe_fragment)\n    return urlunsplit((scheme, new_netloc, path, query, fragment))\n",
+  "description": "It converts an international web address into a standard one by percent-encoding unsafe characters and converting the domain to Punycode."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/BlinkDL__ChatRWKV",
+  "file": "v2/chat.py",
+  "name": "load_prompt",
+  "ext": "py",
+  "code": "def load_chat_config(path):\n    import runpy\n    ns = runpy.run_path(path)\n    user = ns[\"USER\"]\n    bot = ns[\"BOT\"]\n    interface = ns[\"INTERFACE\"]\n    prompt = ns[\"INITIAL_PROMPT\"]\n    lines = [line.strip() for line in prompt.splitlines()]\n    cleaned = \"\\n\".join(line for line in lines if line)\n    return user, bot, interface, cleaned\n",
+  "description": "It runs a Python file to grab the user, bot, interface and initial prompt, cleans up the prompt text, and returns all four."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/ChiefGyk3D__Clouds-Against-Humanity",
+  "file": "scripts/cost_check.py",
+  "name": "plan_problems",
+  "ext": "py",
+  "code": "def check_stack_cost(planned_stack, manifest):\n    planned = planned_stack.estimated_monthly_cost()\n    declared = manifest.get(\"declared_cost\")\n    if planned is None:\n        return {\"status\": \"missing\", \"detail\": \"planned stack has no cost estimate\", \"planned\": None, \"declared\": declared}\n    if declared is None:\n        return {\"status\": \"missing\", \"detail\": \"manifest has no declared cost\", \"planned\": planned, \"declared\": None}\n    if round(planned, 2) != round(declared, 2):\n        return {\"status\": \"mismatch\", \"detail\": f\"planned {planned} vs declared {declared}\", \"planned\": planned, \"declared\": declared, \"delta\": planned - declared}\n    return {\"status\": \"ok\", \"detail\": None, \"planned\": planned, \"declared\": declared, \"delta\": 0}\n",
+  "description": "It compares a planned stack's AWS cost against its manifest's declared cost and reports any mismatch or missing data."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/Huanshere__VideoLingo",
+  "file": "core/_11_merge_audio.py",
+  "name": "merge_audio_segments",
+  "ext": "py",
+  "code": "def join_audio_clips(project):\n    clips = sorted(project.audio_clips, key=lambda c: c.start_time)\n    total_end = max((c.start_time + c.duration for c in clips), default=0)\n    sample_rate = project.sample_rate\n    total_samples = int(round(total_end * sample_rate))\n    combined = [0.0] * total_samples\n    for clip in clips:\n        start_sample = int(round(clip.start_time * sample_rate))\n        samples = clip.render(sample_rate)\n        for i, value in enumerate(samples):\n            idx = start_sample + i\n            if 0 <= idx < total_samples:\n                combined[idx] = value\n    return project.create_audio_track(combined, sample_rate)\n",
+  "description": "It joins the audio clips in order, padding with silence so each one starts at its scheduled time, and returns one combined track."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/awslabs__gluonts",
+  "file": "src/gluonts/nursery/robust-mts-attack/pts/model/deepvar/deepvar_estimator.py",
+  "name": "create_predictor",
+  "ext": "py",
+  "code": "def build_forecast_model(trained_model, window_size, target_col, input_cols, horizon):\n    import copy\n    import numpy as np\n\n    model_clone = copy.deepcopy(trained_model)\n    model_clone.eval()\n\n    class ForecastWrapper:\n        def __init__(self, net, win, tgt, cols, hz):\n            self._net = net\n            self.window_size = win\n            self.target_col = tgt\n            self.input_cols = list(cols)\n            self.horizon = hz\n            self._mean = np.zeros(len(cols), dtype=np.float64)\n            self._std = np.ones(len(cols), dtype=np.float64)\n\n        def fit_scaler(self, frame):\n            values = frame[self.input_cols].to_numpy(dtype=np.float64)\n            self._mean = values.mean(axis=0)\n            self._std = values.std(axis=0)\n            self._std[self._std == 0] = 1.0\n            return self\n\n        def _transform(self, frame):\n            values = frame[self.input_cols].to_numpy(dtype=np.float64)\n            return (values - self._mean) / self._std\n\n        def predict(self, frame):\n            scaled = self._transform(frame)\n            if len(scaled) < self.window_size:\n                raise ValueError(\"Not enough rows for the configured window_size\")\n            window = scaled[-self.window_size:]\n            batch = window[np.newaxis, :, :].astype(np.float32)\n            with np.errstate(all=\"ignore\"):\n                output = self._net(batch)\n            preds = np.asarray(output).reshape(-1)\n            return preds[: self.horizon]\n\n    wrapper = ForecastWrapper(model_clone, window_size, target_col, input_cols, horizon)\n    wrapper.settings = {\n        \"window_size\": window_size,\n        \"target_col\": target_col,\n        \"input_cols\": list(input_cols),\n        \"horizon\": horizon,\n        \"trained\": True,\n    }\n    return wrapper\n",
+  "description": "It builds a ready-to-use forecasting model by copying the trained weights into a new prediction network and wrapping it with the right inputs, transforms, and settings."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/dbcli__pgcli",
+  "file": "pgcli/pgcompleter.py",
+  "name": "get_join_condition_matches",
+  "ext": "py",
+  "code": "def find_join_conditions(current_table, scope_tables):\n    results = []\n    current_columns = {col.name.lower(): col for col in current_table.columns}\n    fk_map = {}\n    for fk in getattr(current_table, \"foreign_keys\", []):\n        for ref_table, ref_col in [(fk.referenced_table, fk.referenced_column)]:\n            fk_map.setdefault(ref_table, []).append((fk.column, ref_col))\n    for table in scope_tables:\n        if table is current_table or table.name == current_table.name:\n            continue\n        conditions = []\n        for local_col, ref_col in fk_map.get(table.name, []):\n            conditions.append({\n                \"left\": f\"{current_table.name}.{local_col}\",\n                \"right\": f\"{table.name}.{ref_col}\",\n                \"reason\": \"foreign_key\",\n                \"score\": 100,\n            })\n        for col in table.columns:\n            key = col.name.lower()\n            if key in current_columns and not any(\n                c[\"right\"] == f\"{table.name}.{col.name}\" for c in conditions\n            ):\n                conditions.append({\n                    \"left\": f\"{current_table.name}.{current_columns[key].name}\",\n                    \"right\": f\"{table.name}.{col.name}\",\n                    \"reason\": \"matching_column_name\",\n                    \"score\": 50,\n                })\n        if conditions:\n            conditions.sort(key=lambda c: -c[\"score\"])\n            results.append({\"table\": table.name, \"conditions\": conditions})\n    results.sort(key=lambda r: -max(c[\"score\"] for c in r[\"conditions\"]))\n    return results\n",
+  "description": "It finds join conditions between the current table and other in-scope tables, ranked by foreign keys and matching column names."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/google__agents-cli",
+  "file": "src/google/agents/cli/publish/cmd_publish.py",
+  "name": "list_gemini_enterprise_apps",
+  "ext": "py",
+  "code": "def fetch_gemini_apps(project_id, location, client):\n    try:\n        parent = client.location_path(project=project_id, location=location)\n        return list(client.list_apps(parent=parent))\n    except Exception:\n        return None\n",
+  "description": "It fetches and returns the Gemini apps in a given cloud project and location, or nothing if the call fails."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/liangliangyy__DjangoBlog",
+  "file": "blog/management/commands/create_testdata.py",
+  "name": "handle",
+  "ext": "py",
+  "code": "def seed_sample_data():\n    from django.core.cache import cache\n    from django.utils import timezone\n    from django.contrib.auth import get_user_model\n    from blog.models import Category, Tag, Article\n\n    User = get_user_model()\n    user, _ = User.objects.get_or_create(\n        username=\"testuser\",\n        defaults={\"email\": \"testuser@example.com\", \"is_staff\": True},\n    )\n    if not user.has_usable_password():\n        user.set_password(\"testpass123\")\n        user.save()\n\n    categories = []\n    for name, slug in [(\"General\", \"general\"), (\"Engineering\", \"engineering\"), (\"News\", \"news\")]:\n        obj, _ = Category.objects.get_or_create(slug=slug, defaults={\"name\": name})\n        categories.append(obj)\n\n    tags = []\n    for name in [\"python\", \"django\", \"cache\", \"testing\", \"tutorial\"]:\n        obj, _ = Tag.objects.get_or_create(name=name)\n        tags.append(obj)\n\n    for i in range(1, 21):\n        article, created = Article.objects.get_or_create(\n            slug=f\"sample-article-{i}\",\n            defaults={\n                \"title\": f\"Sample Article {i}\",\n                \"author\": user,\n                \"category\": categories[i % len(categories)],\n                \"content\": f\"This is the body of sample article number {i}.\",\n                \"status\": \"published\",\n                \"published_at\": timezone.now(),\n            },\n        )\n        if created:\n            article.tags.set([tags[i % len(tags)], tags[(i + 2) % len(tags)]])\n\n    cache.clear()\n    print(\"Sample data created successfully: 1 user, 3 categories, 5 tags, 20 articles.\")\n",
+  "description": "It creates a test user, categories, tags, and twenty sample articles, then clears the cache and prints a success message."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/pallets-eco__wtforms",
+  "file": "src/wtforms/fields/choices.py",
+  "name": "_normalize_iter_choice",
+  "ext": "py",
+  "code": "def to_choice(value):\n    if isinstance(value, Choice):\n        return value\n    if isinstance(value, tuple):\n        warnings.warn(\"Old-style tuple choices are deprecated\", DeprecationWarning, stacklevel=2)\n        if len(value) == 2:\n            key, label = value\n        elif len(value) == 3:\n            key, label, extra = value\n        else:\n            raise ValueError(\"Tuple choice must have 2 or 3 elements\")\n        return Choice(key=key, label=label)\n    if isinstance(value, str):\n        return Choice(key=value, label=value)\n    raise TypeError(\"Cannot convert {!r} to Choice\".format(value))\n",
+  "description": "It turns each value into a Choice object, warning that old-style tuples are deprecated but still accepting them."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/pallets__werkzeug",
+  "file": "src/werkzeug/utils.py",
+  "name": "find_modules",
+  "ext": "py",
+  "code": "def list_package_modules(package, include_subpackages=True, recursive=True):\n    import importlib\n    import pkgutil\n\n    modules = []\n    package = importlib.import_module(package) if isinstance(package, str) else package\n    prefix = package.__name__ + \".\"\n    for info in pkgutil.iter_modules(package.__path__, prefix):\n        if info.ispkg:\n            if not include_subpackages:\n                continue\n            modules.append(info.name)\n            if recursive:\n                subpackage = importlib.import_module(info.name)\n                modules.extend(list_package_modules(subpackage, include_subpackages, recursive))\n        else:\n            modules.append(info.name)\n    return modules\n",
+  "description": "It lists the modules inside a package, optionally including subpackages and recursing, so they can be imported and register themselves."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/BlinkDL__ChatRWKV",
+  "file": "tokenizer/rwkv_tokenizer.py",
+  "name": "benchmark",
+  "ext": "py",
+  "code": "def benchmark_tokenizer_throughput(tokenizer, text, iterations=10):\n    import time\n    data = text.encode(\"utf-8\")\n    size_mb = len(data) / (1024 * 1024)\n    encode_times = []\n    decode_times = []\n    tokens = None\n    for _ in range(iterations):\n        start = time.perf_counter()\n        tokens = tokenizer.encode(text)\n        encode_times.append(time.perf_counter() - start)\n        start = time.perf_counter()\n        tokenizer.decode(tokens)\n        decode_times.append(time.perf_counter() - start)\n    encode_mbps = size_mb / (sum(encode_times) / len(encode_times))\n    decode_mbps = size_mb / (sum(decode_times) / len(decode_times))\n    return {\n        \"size_mb\": size_mb,\n        \"encode_seconds\": sum(encode_times) / len(encode_times),\n        \"decode_seconds\": sum(decode_times) / len(decode_times),\n        \"encode_mbps\": encode_mbps,\n        \"decode_mbps\": decode_mbps,\n    }\n",
+  "description": "It times how fast a tokenizer encodes and decodes a string, reporting throughput in megabytes per second."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/ChiefGyk3D__Clouds-Against-Humanity",
+  "file": "scripts/zero_ports_check.py",
+  "name": "_open_plain_directory",
+  "ext": "py",
+  "code": "def open_dir_nosymlink(path):\n    import os\n    real = os.path.abspath(path)\n    if real == os.path.sep:\n        return os.open(real, os.O_RDONLY | getattr(os, \"O_DIRECTORY\", 0))\n    parts = [p for p in real.split(os.path.sep) if p]\n    fd = os.open(os.path.sep, os.O_RDONLY | getattr(os, \"O_DIRECTORY\", 0))\n    try:\n        for part in parts:\n            try:\n                st = os.stat(part, dir_fd=fd, follow_symlinks=False)\n            except OSError:\n                os.close(fd)\n                return -1\n            import stat as _stat\n            if not _stat.S_ISDIR(st.st_mode):\n                os.close(fd)\n                return -1\n            try:\n                nfd = os.open(part, os.O_RDONLY | getattr(os, \"O_DIRECTORY\", 0) | getattr(os, \"O_NOFOLLOW\", 0), dir_fd=fd)\n            except OSError:\n                os.close(fd)\n                return -1\n            os.close(fd)\n            fd = nfd\n        return fd\n    except Exception:\n        try:\n            os.close(fd)\n        except OSError:\n            pass\n        return -1\n",
+  "description": "It opens a directory step by step, refusing any symlink along the path, and returns -1 if that fails."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/Huanshere__VideoLingo",
+  "file": "core/_10_gen_audio.py",
+  "name": "generate_tts_audio",
+  "ext": "py",
+  "code": "def synthesize_tts_rows(rows, tts_client, audio_writer, warmup_rows=3, max_workers=4):\n    import concurrent.futures\n    import time\n\n    results = {}\n\n    def _synth(idx, row):\n        text = row.get(\"text\", \"\")\n        start = time.time()\n        audio = tts_client.synthesize(text=text, voice=row.get(\"voice\"), speed=row.get(\"speed\", 1.0))\n        elapsed = time.time() - start\n        path = audio_writer.write(audio, name=f\"row_{idx:05d}\")\n        return idx, {\n            \"index\": idx,\n            \"path\": path,\n            \"text\": text,\n            \"duration\": float(audio.duration) if hasattr(audio, \"duration\") else float(elapsed),\n            \"synthesis_time\": elapsed,\n        }\n\n    warmup = list(enumerate(rows))[:warmup_rows]\n    remaining = list(enumerate(rows))[warmup_rows:]\n\n    for idx, row in warmup:\n        k, v = _synth(idx, row)\n        results[k] = v\n\n    if remaining:\n        with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as pool:\n            futures = [pool.submit(_synth, idx, row) for idx, row in remaining]\n            for fut in concurrent.futures.as_completed(futures):\n                k, v = fut.result()\n                results[k] = v\n\n    return [results[i] for i in sorted(results)]\n",
+  "description": "It generates TTS audio row by row, first warming up a few rows, then processing the rest in parallel, and records each clip's real duration."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/awslabs__gluonts",
+  "file": "src/gluonts/nursery/autogluon_tabular/quantile_example.py",
+  "name": "run_example",
+  "ext": "py",
+  "code": "def train_forecast_model():\n    import torch\n    import torch.nn as nn\n    import numpy as np\n    import pandas as pd\n    from torch.utils.data import DataLoader, TensorDataset\n\n    class Forecaster(nn.Module):\n        def __init__(self, input_size, hidden_size, output_size):\n            super().__init__()\n            self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)\n            self.fc = nn.Linear(hidden_size, output_size)\n\n        def forward(self, x):\n            out, _ = self.lstm(x)\n            return self.fc(out[:, -1, :])\n\n    datasets = [\"electricity_a.csv\", \"electricity_b.csv\", \"electricity_c.csv\", \"electricity_d.csv\", \"electricity_e.csv\"]\n    seq_len = 24\n    input_size = 1\n    hidden_size = 64\n    output_size = 1\n    epochs = 5\n    lr = 1e-3\n\n    model = Forecaster(input_size, hidden_size, output_size)\n    optimizer = torch.optim.Adam(model.parameters(), lr=lr)\n    loss_fn = nn.MSELoss()\n\n    for path in datasets:\n        df = pd.read_csv(path)\n        series = df.iloc[:, -1].values.astype(np.float32)\n        X, y = [], []\n        for i in range(len(series) - seq_len - output_size):\n            X.append(series[i:i + seq_len])\n            y.append(series[i + seq_len:i + seq_len + output_size])\n        if not X:\n            continue\n        X = torch.tensor(np.array(X)).unsqueeze(-1)\n        y = torch.tensor(np.array(y))\n        loader = DataLoader(TensorDataset(X, y), batch_size=32, shuffle=True)\n        model.train()\n        for _ in range(epochs):\n            for xb, yb in loader:\n                optimizer.zero_grad()\n                loss = loss_fn(model(xb), yb)\n                loss.backward()\n                optimizer.step()\n\n    torch.save(model.state_dict(), \"forecast_model.pt\")\n    loaded = Forecaster(input_size, hidden_size, output_size)\n    loaded.load_state_dict(torch.load(\"forecast_model.pt\"))\n    loaded.eval()\n\n    for path in datasets:\n        df = pd.read_csv(path)\n        series = df.iloc[:, -1].values.astype(np.float32)\n        if len(series) < seq_len:\n            continue\n        window = torch.tensor(series[-seq_len:]).unsqueeze(0).unsqueeze(-1)\n        with torch.no_grad():\n            pred = loaded(window).squeeze().tolist()\n        print(f\"{path}: {pred}\")\n\n    return loaded\n",
+  "description": "It trains a time-series forecasting model on five electricity datasets, saves it to disk, reloads it, and prints predictions."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/dbcli__pgcli",
+  "file": "pgcli/packages/parseutils/utils.py",
+  "name": "find_prev_keyword",
+  "ext": "py",
+  "code": "def get_last_sql_keyword(query, skip_tokens=None):\n    if skip_tokens is None:\n        skip_tokens = {';', '--', '/*', '*/'}\n    keywords = {\n        'SELECT', 'FROM', 'WHERE', 'GROUP', 'BY', 'ORDER', 'HAVING',\n        'LIMIT', 'OFFSET', 'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET',\n        'DELETE', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'ON', 'AS',\n        'UNION', 'ALL', 'DISTINCT', 'AND', 'OR', 'NOT', 'NULL', 'IS',\n        'IN', 'EXISTS', 'BETWEEN', 'LIKE', 'CASE', 'WHEN', 'THEN', 'ELSE',\n        'END', 'WITH', 'CREATE', 'TABLE', 'ALTER', 'DROP', 'INDEX'\n    }\n    tokens = query.split()\n    last_kw_idx = -1\n    last_kw = None\n    idx = len(tokens) - 1\n    while idx >= 0:\n        tok = tokens[idx].strip('();,')\n        if not tok or tok in skip_tokens:\n            idx -= 1\n            continue\n        u = tok.upper()\n        if u in keywords:\n            last_kw = u\n            last_kw_idx = idx\n            break\n        idx -= 1\n    if last_kw is None:\n        return None, query\n    prefix = ' '.join(tokens[:last_kw_idx + 1])\n    return last_kw, prefix\n",
+  "description": "It finds the last SQL keyword, skipping some trailing tokens, and returns it with the query text up to that keyword."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/google__agents-cli",
+  "file": "src/google/agents/cli/auth.py",
+  "name": "_setup_express_mode",
+  "ext": "py",
+  "code": "def ensure_api_key(settings, console, browser, key_storage):\n    if key_storage.load():\n        return key_storage.load()\n    console.write(\"No API key found. Let's get one.\")\n    console.write(\"1. Open the provider dashboard at https://console.example.com/keys\")\n    console.write(\"2. Create a new key and copy it.\")\n    if console.confirm(\"Open the dashboard in your browser now?\"):\n        browser.open(\"https://console.example.com/keys\")\n    key = \"\"\n    while not key:\n        key = console.prompt(\"Paste your API key:\").strip()\n        if not key:\n            console.write(\"Key cannot be empty. Try again.\")\n    if not settings.validate_api_key(key):\n        console.write(\"That key doesn't look valid, but saving it anyway.\")\n    key_storage.save(key)\n    settings.api_key = key\n    console.write(\"API key saved.\")\n    return key\n",
+  "description": "It checks for an existing API key and, if missing, walks you through getting one and saving it."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/liangliangyy__DjangoBlog",
+  "file": "blog/management/commands/ping_baidu.py",
+  "name": "handle",
+  "ext": "py",
+  "code": "def submit_urls_to_baidu_indexing(site, url_type, limit=100):\n    import requests\n\n    if url_type not in (\"article\", \"tag\", \"category\"):\n        raise ValueError(\"url_type must be 'article', 'tag', or 'category'\")\n\n    if url_type == \"article\":\n        objects = site.articles.published()[:limit]\n    elif url_type == \"tag\":\n        objects = site.tags.all()[:limit]\n    else:\n        objects = site.categories.all()[:limit]\n\n    urls = [obj.get_absolute_url() for obj in objects]\n    if not urls:\n        return 0\n\n    endpoint = site.config.get(\"baidu_indexing_endpoint\")\n    token = site.config.get(\"baidu_indexing_token\")\n    if not endpoint or not token:\n        raise RuntimeError(\"Baidu indexing endpoint/token not configured\")\n\n    response = requests.post(\n        endpoint,\n        params={\"site\": site.domain, \"token\": token},\n        json={\"urls\": urls},\n        timeout=30,\n    )\n    response.raise_for_status()\n    payload = response.json()\n    return payload.get(\"success\", 0)\n",
+  "description": "It grabs the URLs of published articles, tags, or categories and sends them to Baidu for indexing."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/pallets-eco__wtforms",
+  "file": "src/wtforms/fields/core.py",
+  "name": "validate",
+  "ext": "py",
+  "code": "def validate_input(data, validators):\n    errors = []\n    for validator in validators:\n        try:\n            result = validator.validate(data)\n            if result is False or (isinstance(result, tuple) and not result[0]):\n                errors.append(result if isinstance(result, tuple) else (False, getattr(validator, 'message', 'validation failed')))\n        except Exception as e:\n            errors.append((False, str(e)))\n    return (len(errors) == 0, errors)\n",
+  "description": "It checks the input against all validators and returns whether it passed with no errors."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/pallets__werkzeug",
+  "file": "src/werkzeug/routing/rules.py",
+  "name": "compile",
+  "ext": "py",
+  "code": "def precompute_url_rule(rule):\n    scheme = rule.get(\"scheme\", None)\n    host = rule.get(\"host\", \"\").lower()\n    port = rule.get(\"port\", None)\n    path = rule.get(\"path\", \"\")\n    host_parts = host.split(\".\") if host else []\n    subdomain_wildcard = host.startswith(\"*.\")\n    base_domain = \".\".join(host_parts[1:]) if subdomain_wildcard else host\n    path_stripped = path.strip(\"/\")\n    path_parts = tuple(path_stripped.split(\"/\")) if path_stripped else ()\n    trailing_slash = path.endswith(\"/\")\n    query = rule.get(\"query\", None)\n    fragment = rule.get(\"fragment\", None)\n    return {\n        \"scheme\": scheme,\n        \"host\": host,\n        \"host_parts\": tuple(host_parts),\n        \"subdomain_wildcard\": subdomain_wildcard,\n        \"base_domain\": base_domain,\n        \"port\": port,\n        \"path\": path,\n        \"path_parts\": path_parts,\n        \"path_length\": len(path_parts),\n        \"trailing_slash\": trailing_slash,\n        \"query\": query,\n        \"fragment\": fragment,\n    }\n",
+  "description": "It precomputes and stores the internal pieces needed to quickly match URLs against this rule, including handling subdomains, slashes, and path parts."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/BlinkDL__ChatRWKV",
+  "file": "RWKV_v6_demo.py",
+  "name": "encodeBytes",
+  "ext": "py",
+  "code": "def encode_tokens(data: bytes, table: dict[bytes, int]) -> list[int]:\n    if not data:\n        return []\n    max_len = max((len(k) for k in table), default=0)\n    tokens = []\n    i = 0\n    n = len(data)\n    while i < n:\n        matched = None\n        end = min(n, i + max_len)\n        for length in range(end - i, 0, -1):\n            candidate = data[i:i + length]\n            if candidate in table:\n                matched = candidate\n                break\n        if matched is None:\n            raise ValueError(f\"No table entry matches at position {i}\")\n        tokens.append(table[matched])\n        i += len(matched)\n    return tokens\n",
+  "description": "It encodes a byte string into token numbers by greedily matching the longest table entry starting at each position."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/ChiefGyk3D__Clouds-Against-Humanity",
+  "file": "scripts/cost_check.py",
+  "name": "sites_problems",
+  "ext": "py",
+  "code": "def validate_site_costs(base_stacks, optional_sites, provider_total):\n    problems = []\n    base_total = sum(stack.cost for stack in base_stacks)\n\n    for site in optional_sites:\n        expected = site.quantity * site.unit_cost\n        if site.approved_amount != expected:\n            problems.append(\n                f\"Site {site.name}: approved amount {site.approved_amount} does not match \"\n                f\"quantity {site.quantity} * unit cost {site.unit_cost} = {expected}\"\n            )\n\n    grand_total = base_total + sum(site.approved_amount for site in optional_sites)\n    if grand_total > provider_total:\n        problems.append(\n            f\"Total {grand_total} exceeds provider total {provider_total}\"\n        )\n\n    return problems\n",
+  "description": "It checks that each optional site's approved amount is sized correctly and that sites plus base stacks don't exceed the provider's total, returning a list of problems."
+ },
+ {
+  "bench": "python-short",
+  "repo": "python/Huanshere__VideoLingo",
+  "file": "api.py",
+  "name": "set_input",
+  "ext": "py",
+  "code": "def queue_media_preparation(\n    url: str,\n    output_dir: str,\n    *,\n    archive_existing: bool = False,\n    replace_existing: bool = False,\n    supported_extensions: tuple[str, ...] = (\n        \".mp4\", \".mkv\", \".mov\", \".avi\", \".webm\",\n        \".mp3\", \".flac\", \".wav\", \".aac\", \".ogg\", \".m4a\",\n    ),\n    url_fetcher=None,\n    job_queue=None,\n) -> dict:\n    import os\n    from urllib.parse import urlparse\n    from pathlib import Path\n\n    if not isinstance(url, str) or not url.strip():\n        raise ValueError(\"url must be a non-empty string\")\n\n    parsed = urlparse(url.strip())\n    if parsed.scheme not in (\"http\", \"https\", \"file\"):\n        raise ValueError(f\"unsupported url scheme: {parsed.scheme!r}\")\n    if parsed.scheme in (\"http\", \"https\") and not parsed.netloc:\n        raise ValueError(\"url is missing a host\")\n    if parsed.scheme == \"file\" and not parsed.path:\n        raise ValueError(\"file url is missing a path\")\n\n    name_hint = os.path.basename(parsed.path) or \"\"\n    ext = Path(name_hint).suffix.lower()\n    if not ext:\n        raise ValueError(\"media source has no file extension\")\n    if ext not in supported_extensions:\n        raise ValueError(f\"unsupported media extension: {ext!r}\")\n\n    if url_fetcher is None:\n        from urllib.request import urlopen\n        def url_fetcher(u):\n            with urlopen(u) as r:\n                return r.status\n    try:\n        status = url_fetcher(url)\n    except Exception as exc:\n        raise ValueError(f\"media source is not reachable: {exc}\") from exc\n    if isinstance(status, int) and status >= 400:\n        raise ValueError(f\"media source returned HTTP {status}\")\n\n    out_path = Path(output_dir)\n    out_path.mkdir(parents=True, exist_ok=True)\n\n    existing = [p for p in out_path.iterdir() if p.name not in (\".\", \"..\")]\n    if existing:\n        if replace_existing:\n            for p in existing:\n                if p.is_dir():\n                    import shutil\n                    shutil.rmtree(p)\n                else:\n                    p.unlink()\n        elif archive_existing:\n            import shutil, time\n            archive_dir = out_path.parent / f\"{out_path.name}.archive-{int(time.time())}\"\n            archive_dir.mkdir(parents=True, exist_ok=False)\n            for p in existing:\n                shutil.move(str(p), str(archive_dir / p.name))\n        else:\n            raise ValueError(\n                f\"output folder is not empty: {out_path}; \"\n                \"pass archive_existing=True or replace_existing=True\"\n            )\n\n    if job_queue is None:\n        raise RuntimeError(\"no job queue provided\")\n\n    job = {\n        \"url\": url,\n        \"output_dir\": str(out_path),\n        \"filename\": name_hint,\n        \"extension\": ext,\n        \"status\": \"queued\",\n        \"kind\": \"media_preparation\",\n    }\n    job_id = job_queue.enqueue(job)\n    job[\"id\"] = job_id\n    return job\n",
+  "description": "It validates and queues a media source for background preparation, rejecting bad URLs, missing or unsupported files, or a non-empty output folder unless told to archive or replace."
+ }
+]

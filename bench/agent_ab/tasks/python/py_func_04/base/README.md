@@ -1,1 +1,0 @@
-Warehouse stock allocation helpers.

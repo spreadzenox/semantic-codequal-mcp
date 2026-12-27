@@ -1,0 +1,11 @@
+[package]
+name = "sci-lang-python"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Python for the universal tree"
+
+[dependencies]
+sci-uast.workspace = true
+tree-sitter-python.workspace = true

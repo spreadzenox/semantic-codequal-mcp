@@ -1,0 +1,13 @@
+class ActiveSupport::TestCase
+  extend ActiveSupport::Testing::Declarative
+  extend ActiveSupport::Testing::SetupAndTeardown::ClassMethods
+end
+
+module ActiveSupport::Testing::Declarative
+  def test: (String) ?{ () [self: instance] -> untyped } -> untyped
+end
+
+module ActiveSupport::Testing::SetupAndTeardown::ClassMethods
+  def setup: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+  def teardown: (*untyped) ?{ () [self: instance] -> untyped } -> untyped
+end

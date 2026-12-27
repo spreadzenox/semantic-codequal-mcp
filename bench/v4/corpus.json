@@ -1,0 +1,1422 @@
+{
+ "python": [
+  {
+   "repo": "pallets-eco/wtforms",
+   "commit": "0b128269fbc7d6fabbb7e6fcc9f672d683229bfc",
+   "license": "BSD-3-Clause",
+   "bytes": 362592,
+   "split": "dev"
+  },
+  {
+   "repo": "ravendevteam/talon",
+   "commit": "f3ba8eed948ed1e7d078490e09f2a7e4bafeedc8",
+   "license": "BSD-3-Clause",
+   "bytes": 254874,
+   "split": "sealed"
+  },
+  {
+   "repo": "awslabs/gluonts",
+   "commit": "28fc169753f3f61c6a6d2e7d4cc45181362128e8",
+   "license": "Apache-2.0",
+   "bytes": 3260428,
+   "split": "dev"
+  },
+  {
+   "repo": "anymail/django-anymail",
+   "commit": "757e1f43082ac4dcc76c0f71edd7464df9e4b147",
+   "license": "BSD-3-Clause",
+   "bytes": 1754074,
+   "split": "sealed"
+  },
+  {
+   "repo": "ChiefGyk3D/Clouds-Against-Humanity",
+   "commit": "aa7dbc84a8b19072e578831d2426adcbf898c9e9",
+   "license": "Apache-2.0",
+   "bytes": 2469072,
+   "split": "dev"
+  },
+  {
+   "repo": "ByteDance-Seed/Bagel",
+   "commit": "a2fa77dd8caeefc41e6607ae0ec17408d3f4ee9f",
+   "license": "Apache-2.0",
+   "bytes": 1089147,
+   "split": "sealed"
+  },
+  {
+   "repo": "pallets/werkzeug",
+   "commit": "48d43973bb934b4dd918a071f88c59deea84fdf0",
+   "license": "BSD-3-Clause",
+   "bytes": 1149548,
+   "split": "dev"
+  },
+  {
+   "repo": "al-one/hass-xiaomi-miot",
+   "commit": "aab0a99ce8c0a9cde1f4c003b64df8bc5a327846",
+   "license": "Apache-2.0",
+   "bytes": 1647919,
+   "split": "sealed"
+  },
+  {
+   "repo": "Huanshere/VideoLingo",
+   "commit": "7c658ff8ba17542325b0d63bfb99e1e24dc9f798",
+   "license": "Apache-2.0",
+   "bytes": 911663,
+   "split": "dev"
+  },
+  {
+   "repo": "happycola233/tchMaterial-parser",
+   "commit": "e48565136a339f6d7b98e63679fab472d1ea0abe",
+   "license": "MIT",
+   "bytes": 294619,
+   "split": "sealed"
+  },
+  {
+   "repo": "liangliangyy/DjangoBlog",
+   "commit": "01cdbfc8debdf5e00b2c007bfbd5b71efc96a425",
+   "license": "MIT",
+   "bytes": 602186,
+   "split": "dev"
+  },
+  {
+   "repo": "TMElyralab/MuseTalk",
+   "commit": "69963839c0cdb66f63a6530c98a329dc3015138b",
+   "license": "MIT",
+   "bytes": 398214,
+   "split": "sealed"
+  },
+  {
+   "repo": "dbcli/pgcli",
+   "commit": "f357ff90611bd0b6d9c058a9b8387aa69a894132",
+   "license": "BSD-3-Clause",
+   "bytes": 552550,
+   "split": "dev"
+  },
+  {
+   "repo": "RDFLib/rdflib",
+   "commit": "c90098ef57d296a1ba1a6c92d3a8b53ef948280f",
+   "license": "BSD-3-Clause",
+   "bytes": 4813122,
+   "split": "sealed"
+  },
+  {
+   "repo": "hugsy/gef",
+   "commit": "7b3fb913413ec66b182157f069e8dcc582e436b9",
+   "license": "MIT",
+   "bytes": 615060,
+   "split": "dev"
+  },
+  {
+   "repo": "connorferster/handcalcs",
+   "commit": "1af5a708f141a22b8ae5a8eb55d602616440c9e4",
+   "license": "Apache-2.0",
+   "bytes": 1315476,
+   "split": "sealed"
+  },
+  {
+   "repo": "google/agents-cli",
+   "commit": "e03bee121cbfe5761964b3ddbdc1ac252f45b756",
+   "license": "Apache-2.0",
+   "bytes": 2543379,
+   "split": "dev"
+  },
+  {
+   "repo": "greatscottgadgets/luna",
+   "commit": "4f1c6f90d85dbfecd61f5e69555cd7926fe9f09e",
+   "license": "BSD-3-Clause",
+   "bytes": 1378312,
+   "split": "sealed"
+  },
+  {
+   "repo": "BlinkDL/ChatRWKV",
+   "commit": "2e2bb1cd390cefbedae0a89f4a343f6f754d6621",
+   "license": "Apache-2.0",
+   "bytes": 314117,
+   "split": "dev"
+  },
+  {
+   "repo": "epoko77-ai/im-not-ai",
+   "commit": "2b38e63cbb48ac23d2909bce6d8206e214f90b20",
+   "license": "MIT",
+   "bytes": 663154,
+   "split": "sealed"
+  }
+ ],
+ "typescript": [
+  {
+   "repo": "paulmillr/chokidar",
+   "commit": "612b133c09d688d61a2663cbfdf437893eca6d51",
+   "license": "MIT",
+   "bytes": 402560,
+   "split": "dev"
+  },
+  {
+   "repo": "yagop/node-telegram-bot-api",
+   "commit": "e6fc1fe6f6ed3dc07a8425a6fc442ee215be2644",
+   "license": "MIT",
+   "bytes": 774468,
+   "split": "sealed"
+  },
+  {
+   "repo": "grpc/grpc-node",
+   "commit": "d66661e26325df4044386529a167559601692ec0",
+   "license": "Apache-2.0",
+   "bytes": 2363259,
+   "split": "dev"
+  },
+  {
+   "repo": "moazbuilds/CodeMachine-CLI",
+   "commit": "572def63eb808e95b18ccf6c69a13d7a13fe06fd",
+   "license": "Apache-2.0",
+   "bytes": 1746845,
+   "split": "sealed"
+  },
+  {
+   "repo": "rahuldkjain/github-profile-readme-generator",
+   "commit": "5ae90bfcbd7ab2f69809b094601f7975c32ae077",
+   "license": "Apache-2.0",
+   "bytes": 201141,
+   "split": "dev"
+  },
+  {
+   "repo": "Brandawg93/PeaNUT",
+   "commit": "2f740faf92b0c19a038898c792d49fdfd1de07e1",
+   "license": "Apache-2.0",
+   "bytes": 758048,
+   "split": "sealed"
+  },
+  {
+   "repo": "angular-ui/ui-router",
+   "commit": "99a1232907edc2a673c1131b56f7b52054c56c0a",
+   "license": "MIT",
+   "bytes": 453008,
+   "split": "dev"
+  },
+  {
+   "repo": "bknd-io/bknd",
+   "commit": "1910eccca25c825c6fa3efbb0093c7359d556635",
+   "license": "Apache-2.0",
+   "bytes": 2398870,
+   "split": "sealed"
+  },
+  {
+   "repo": "alexjlockwood/ShapeShifter",
+   "commit": "c6382eba84522b8a08fb5275e823cea920a6efa0",
+   "license": "Apache-2.0",
+   "bytes": 2173342,
+   "split": "dev"
+  },
+  {
+   "repo": "heroui-inc/heroui-native",
+   "commit": "13a45304e1996711ab0dc15f700d24d2027a5b6a",
+   "license": "Apache-2.0",
+   "bytes": 2170912,
+   "split": "sealed"
+  },
+  {
+   "repo": "piitaya/lovelace-mushroom",
+   "commit": "5c73174ca3b731b2f7bbdb20bdc9495cd5efbc7c",
+   "license": "Apache-2.0",
+   "bytes": 611323,
+   "split": "dev"
+  },
+  {
+   "repo": "tremorlabs/tremor",
+   "commit": "ca4d588f47820ff3d514d37fa4ee08a4222dec11",
+   "license": "Apache-2.0",
+   "bytes": 625791,
+   "split": "sealed"
+  },
+  {
+   "repo": "elastic/elasticsearch-js",
+   "commit": "b4c308cfb1edd6e408ac520f0243d69e58c2c1cb",
+   "license": "Apache-2.0",
+   "bytes": 4471333,
+   "split": "dev"
+  },
+  {
+   "repo": "t3-oss/create-t3-app",
+   "commit": "4709861f7e67a15564c0460c13e7b4b6cfcae40d",
+   "license": "MIT",
+   "bytes": 314656,
+   "split": "sealed"
+  },
+  {
+   "repo": "Vanessa219/vditor",
+   "commit": "0732967e1bd16de7716399b6926bf75ad9bfc5d8",
+   "license": "MIT",
+   "bytes": 736963,
+   "split": "dev"
+  },
+  {
+   "repo": "jquense/yup",
+   "commit": "ff31eee8a2b10c938bb3a22544d9e33957a8cf01",
+   "license": "MIT",
+   "bytes": 324384,
+   "split": "sealed"
+  },
+  {
+   "repo": "leaperone/MultiPost-Extension",
+   "commit": "5522ca01100a58572de3a652aebd7851f5fa648a",
+   "license": "Apache-2.0",
+   "bytes": 1229929,
+   "split": "dev"
+  },
+  {
+   "repo": "stephenh/ts-proto",
+   "commit": "94eacede10a97b83dda7c8c0cf52c03a4110ece2",
+   "license": "Apache-2.0",
+   "bytes": 890354,
+   "split": "sealed"
+  },
+  {
+   "repo": "vercel-labs/json-render",
+   "commit": "6907fa9944d22878bb3b62eb36b4dc1963d45f0b",
+   "license": "Apache-2.0",
+   "bytes": 4131404,
+   "split": "dev"
+  },
+  {
+   "repo": "salesforce/tough-cookie",
+   "commit": "a74b218ee5b1374f32c7cd9310a6fb44b5441643",
+   "license": "BSD-3-Clause",
+   "bytes": 408491,
+   "split": "sealed"
+  }
+ ],
+ "javascript": [
+  {
+   "repo": "fengyuanchen/viewerjs",
+   "commit": "b6ddf87b94b9e466409aa955e2991f99a84c5d7c",
+   "license": "MIT",
+   "bytes": 322077,
+   "split": "dev"
+  },
+  {
+   "repo": "iterative/cml",
+   "commit": "a3a66c74b218b08710f42bf599b066e37cb4cba7",
+   "license": "Apache-2.0",
+   "bytes": 204107,
+   "split": "sealed"
+  },
+  {
+   "repo": "nttgin/BGPalerter",
+   "commit": "bef33acc0cc11c3d2e1160eb51bbee32745f4aee",
+   "license": "BSD-3-Clause",
+   "bytes": 414958,
+   "split": "dev"
+  },
+  {
+   "repo": "tj/commander.js",
+   "commit": "6d7d1143f1a681dae2116f216cf255212a6208f8",
+   "license": "MIT",
+   "bytes": 603055,
+   "split": "sealed"
+  },
+  {
+   "repo": "i18next/react-i18next",
+   "commit": "d03d5c1bf8e7b0caf56c28af55fed22ebf37ae52",
+   "license": "MIT",
+   "bytes": 401668,
+   "split": "dev"
+  },
+  {
+   "repo": "cla-assistant/cla-assistant",
+   "commit": "752b8e8c20020a80ddc44edff4dcd99677c21d33",
+   "license": "Apache-2.0",
+   "bytes": 746871,
+   "split": "sealed"
+  },
+  {
+   "repo": "rohitg00/k8sgames",
+   "commit": "af5dbc19b3a41dcb42822572dd766bdf225a1860",
+   "license": "Apache-2.0",
+   "bytes": 630774,
+   "split": "dev"
+  },
+  {
+   "repo": "sindresorhus/execa",
+   "commit": "6f856d55bd3ea8b3f240a7fc4502d2ac50697eec",
+   "license": "MIT",
+   "bytes": 1551422,
+   "split": "sealed"
+  },
+  {
+   "repo": "nolanlawson/emoji-picker-element",
+   "commit": "43a0b53c01e8ce150c47b0064e08e184db4ae9d4",
+   "license": "Apache-2.0",
+   "bytes": 323605,
+   "split": "dev"
+  },
+  {
+   "repo": "xqq/mpegts.js",
+   "commit": "34dd0d3bacb01e402e1ea3096cc5e1e3913e4cea",
+   "license": "Apache-2.0",
+   "bytes": 524924,
+   "split": "sealed"
+  },
+  {
+   "repo": "BrowserSync/browser-sync",
+   "commit": "dc74bc0a6bcbe70eea5f2f94b524b2902436efb1",
+   "license": "Apache-2.0",
+   "bytes": 924090,
+   "split": "dev"
+  },
+  {
+   "repo": "meetfranz/franz",
+   "commit": "94b1ef298aa72a41eac448f4e5e21a74d857f2fa",
+   "license": "Apache-2.0",
+   "bytes": 722166,
+   "split": "sealed"
+  },
+  {
+   "repo": "release-it/release-it",
+   "commit": "12c6a5923eb8f68d8427e6e72e4a1b39d2fdaf46",
+   "license": "MIT",
+   "bytes": 361062,
+   "split": "dev"
+  },
+  {
+   "repo": "PrismJS/prism",
+   "commit": "2999738f1ebdd7c7a9c469c0903ffcb525cdc23b",
+   "license": "MIT",
+   "bytes": 1230661,
+   "split": "sealed"
+  },
+  {
+   "repo": "lint-staged/lint-staged",
+   "commit": "ef74d6e77fb09ddc3cd7f85e0bdddb90002108b4",
+   "license": "MIT",
+   "bytes": 416870,
+   "split": "dev"
+  },
+  {
+   "repo": "givanz/VvvebJs",
+   "commit": "1acbab7ebfe3e7b004f1f18c039d26550fc04bd8",
+   "license": "Apache-2.0",
+   "bytes": 1546348,
+   "split": "sealed"
+  },
+  {
+   "repo": "glideapps/quicktype-xcode",
+   "commit": "8e50ca05eec8a58025630b8fd9dcb89688e74f4e",
+   "license": "Apache-2.0",
+   "bytes": 1814623,
+   "split": "dev"
+  },
+  {
+   "repo": "jagenjo/litegraph.js",
+   "commit": "422723baa74e6423fcb4a893ce60931edcad116a",
+   "license": "MIT",
+   "bytes": 3763850,
+   "split": "sealed"
+  },
+  {
+   "repo": "plopjs/plop",
+   "commit": "0c90e7ef93ffa5f40b10fe8f53d3cc23adee5a8e",
+   "license": "MIT",
+   "bytes": 217972,
+   "split": "dev"
+  },
+  {
+   "repo": "apache/cassandra-nodejs-driver",
+   "commit": "9a37061d2d8a7f10dd2d2486fac745330ed5a0d6",
+   "license": "Apache-2.0",
+   "bytes": 2827468,
+   "split": "sealed"
+  }
+ ],
+ "go": [
+  {
+   "repo": "google-gemini/gemini-api-cli",
+   "commit": "f1c3b2bef1bf74226010de47ded9566ab2f833ba",
+   "license": "Apache-2.0",
+   "bytes": 2194771,
+   "split": "dev"
+  },
+  {
+   "repo": "go-ini/ini",
+   "commit": "68bedac52d2fd038c76288b187d98cdc0e98f254",
+   "license": "Apache-2.0",
+   "bytes": 319976,
+   "split": "sealed"
+  },
+  {
+   "repo": "microsoft/go",
+   "commit": "ee0ac9dcfdc711a526697fd2b9c55355b41fed66",
+   "license": "BSD-3-Clause",
+   "bytes": 570315,
+   "split": "dev"
+  },
+  {
+   "repo": "heartleo/zlib",
+   "commit": "bc0b31728d7f58c2d64f1d782793821aedd63953",
+   "license": "MIT",
+   "bytes": 2704646,
+   "split": "sealed"
+  },
+  {
+   "repo": "jpillora/chisel",
+   "commit": "4122ed214b54d35464f6a3c4827af13bba6b54ee",
+   "license": "MIT",
+   "bytes": 305160,
+   "split": "dev"
+  },
+  {
+   "repo": "gotenberg/gotenberg",
+   "commit": "eb6535a2bf4a6285e7469db6d77c3566ea6eb26d",
+   "license": "MIT",
+   "bytes": 2405851,
+   "split": "sealed"
+  },
+  {
+   "repo": "dundee/gdu",
+   "commit": "f4f5a56f6608a9c9279abed05550a070724860a7",
+   "license": "MIT",
+   "bytes": 1645585,
+   "split": "dev"
+  },
+  {
+   "repo": "graphql-go/graphql",
+   "commit": "6acef3563ff762c0f5cd14b759ed2cca405ac8fa",
+   "license": "MIT",
+   "bytes": 1471653,
+   "split": "sealed"
+  },
+  {
+   "repo": "apache/dubbo-admin",
+   "commit": "8b17992734bdfc3d2f9332ef621bd50f6791dbeb",
+   "license": "Apache-2.0",
+   "bytes": 2409847,
+   "split": "dev"
+  },
+  {
+   "repo": "caddyserver/certmagic",
+   "commit": "2c74f4260f6a4b0757f53979e507b0a4ddc1bd96",
+   "license": "Apache-2.0",
+   "bytes": 692252,
+   "split": "sealed"
+  },
+  {
+   "repo": "rogpeppe/go-internal",
+   "commit": "38c169d642f5e6ee08f0c90fe56b64c5ae2db19e",
+   "license": "BSD-3-Clause",
+   "bytes": 333316,
+   "split": "dev"
+  },
+  {
+   "repo": "uber-go/zap",
+   "commit": "4892335e05f14bce8a98a69a577fcf3844a42623",
+   "license": "MIT",
+   "bytes": 751869,
+   "split": "sealed"
+  },
+  {
+   "repo": "maruel/panicparse",
+   "commit": "4caf88fdc7d608be33f4a3e271ac84aacf98ba8a",
+   "license": "Apache-2.0",
+   "bytes": 618751,
+   "split": "dev"
+  },
+  {
+   "repo": "amacneil/dbmate",
+   "commit": "10b8a439e87b3e05d32d388a223817b28c90d3f5",
+   "license": "MIT",
+   "bytes": 301519,
+   "split": "sealed"
+  },
+  {
+   "repo": "danm-cni/danm",
+   "commit": "cc1b21277b30239a64305ab48bcc3938a385d3b3",
+   "license": "BSD-3-Clause",
+   "bytes": 568700,
+   "split": "dev"
+  },
+  {
+   "repo": "golang/crypto",
+   "commit": "9fdfd382df7f17deb32950432791f73cc86f1ffd",
+   "license": "BSD-3-Clause",
+   "bytes": 3245394,
+   "split": "sealed"
+  },
+  {
+   "repo": "dnote/dnote",
+   "commit": "c92135b98cbd49609f0cab0a568c7f35930e7618",
+   "license": "Apache-2.0",
+   "bytes": 1557458,
+   "split": "dev"
+  },
+  {
+   "repo": "golang-jwt/jwt",
+   "commit": "fbcecfe98dc2c57aade2cf21eea0ff1e757ae201",
+   "license": "MIT",
+   "bytes": 209399,
+   "split": "sealed"
+  },
+  {
+   "repo": "ozontech/file.d",
+   "commit": "21b182aef6837fbbfc35b524b2e370224521ec46",
+   "license": "BSD-3-Clause",
+   "bytes": 2169682,
+   "split": "dev"
+  },
+  {
+   "repo": "appleboy/gorush",
+   "commit": "c829e2da7e2851f6d20d41431c18bce19799d18a",
+   "license": "MIT",
+   "bytes": 381926,
+   "split": "sealed"
+  }
+ ],
+ "rust": [
+  {
+   "repo": "erg-lang/erg",
+   "commit": "b8bc4e33eb23246566f08c9efd3916ebd41c1f3f",
+   "license": "Apache-2.0",
+   "bytes": 4227367,
+   "split": "dev"
+  },
+  {
+   "repo": "imgui-rs/imgui-rs",
+   "commit": "e06b05c0f97062af4ea7856ecc5a7216feb3ace2",
+   "license": "Apache-2.0",
+   "bytes": 3091005,
+   "split": "sealed"
+  },
+  {
+   "repo": "bensadeh/tailspin",
+   "commit": "d4456366051aeb49ec30b33f032d834540d95bc5",
+   "license": "MIT",
+   "bytes": 306943,
+   "split": "dev"
+  },
+  {
+   "repo": "altsem/gitu",
+   "commit": "0c47761c3a93227aef3d1670a4f9242f2968cef4",
+   "license": "MIT",
+   "bytes": 689019,
+   "split": "sealed"
+  },
+  {
+   "repo": "gluesql/gluesql",
+   "commit": "ea9e2423be04bd6889783b69505516da19d5073c",
+   "license": "Apache-2.0",
+   "bytes": 3638485,
+   "split": "dev"
+  },
+  {
+   "repo": "pykeio/ort",
+   "commit": "a98005f0166b8196c3f23f3c968d30f6bb317098",
+   "license": "Apache-2.0",
+   "bytes": 1313436,
+   "split": "sealed"
+  },
+  {
+   "repo": "mozilla/sccache",
+   "commit": "cb39ffe5a6b6194145ddad7794843e9ce7685f08",
+   "license": "Apache-2.0",
+   "bytes": 2325305,
+   "split": "dev"
+  },
+  {
+   "repo": "khaphanspace/gonhanh.org",
+   "commit": "0da0541b331f1c011dc82b9a3ccfd992ab0ec6a9",
+   "license": "BSD-3-Clause",
+   "bytes": 1498590,
+   "split": "sealed"
+  },
+  {
+   "repo": "orhun/ratty",
+   "commit": "273de94a11753a2cde8848e9a421457f07bce862",
+   "license": "MIT",
+   "bytes": 744351,
+   "split": "dev"
+  },
+  {
+   "repo": "kucherenko/jscpd",
+   "commit": "26cc22d8cabb537dd76ed77bf27aadd84128ba55",
+   "license": "MIT",
+   "bytes": 3806561,
+   "split": "sealed"
+  },
+  {
+   "repo": "erebe/wstunnel",
+   "commit": "5824834c0227e7f911206e7614799eb61b8f0ebf",
+   "license": "BSD-3-Clause",
+   "bytes": 458385,
+   "split": "dev"
+  },
+  {
+   "repo": "sarah-quinones/faer-rs",
+   "commit": "0ecd846dc223752fd41e3ea95253b52532156c01",
+   "license": "MIT",
+   "bytes": 2871527,
+   "split": "sealed"
+  },
+  {
+   "repo": "cloudflare/boringtun",
+   "commit": "6dcc889a95ad82400932f785d874421d70308195",
+   "license": "BSD-3-Clause",
+   "bytes": 271485,
+   "split": "dev"
+  },
+  {
+   "repo": "salsa-rs/salsa",
+   "commit": "85cce6606b15d73b27e6aec18435b089524d1625",
+   "license": "Apache-2.0",
+   "bytes": 1632211,
+   "split": "sealed"
+  },
+  {
+   "repo": "zkat/miette",
+   "commit": "e853bbf9bc78bbe0b225995de54a3108d77dcaf8",
+   "license": "Apache-2.0",
+   "bytes": 545315,
+   "split": "dev"
+  },
+  {
+   "repo": "veeso/termscp",
+   "commit": "ea49b7acbe3e72dd28c7740454af18704629c6ee",
+   "license": "MIT",
+   "bytes": 1523072,
+   "split": "sealed"
+  },
+  {
+   "repo": "wasm-bindgen/wasm-pack",
+   "commit": "2071114c20da83c5e7173a2fe1044bd656a22f16",
+   "license": "Apache-2.0",
+   "bytes": 264418,
+   "split": "dev"
+  },
+  {
+   "repo": "raine/workmux",
+   "commit": "ed6f3ac961a3ffb132f547fbc3e72603a8322250",
+   "license": "MIT",
+   "bytes": 5108303,
+   "split": "sealed"
+  },
+  {
+   "repo": "WecomTeam/wecom-cli",
+   "commit": "e65c6a09421a5c24d6d539f104c5ea08c229d44f",
+   "license": "MIT",
+   "bytes": 2689635,
+   "split": "dev"
+  },
+  {
+   "repo": "rust-ml/linfa",
+   "commit": "cb72789159eb1954ca8e715e80ef1e4de46f41d3",
+   "license": "Apache-2.0",
+   "bytes": 1430027,
+   "split": "sealed"
+  }
+ ],
+ "c": [
+  {
+   "repo": "ZerBea/hcxdumptool",
+   "commit": "03a043a7c59a47f9027c35787f518e4645504158",
+   "license": "MIT",
+   "bytes": 303267,
+   "split": "dev"
+  },
+  {
+   "repo": "mrubyc/mrubyc",
+   "commit": "1060f518225a4efcfbd3b48dcd73d28997958930",
+   "license": "BSD-3-Clause",
+   "bytes": 668227,
+   "split": "sealed"
+  },
+  {
+   "repo": "fossasia/badgemagic-firmware",
+   "commit": "30e941ec93d51b9a8f3378f5cebb2b73cbe83416",
+   "license": "Apache-2.0",
+   "bytes": 894460,
+   "split": "dev"
+  },
+  {
+   "repo": "baresip/baresip",
+   "commit": "f2845b1c8cc999616385110c8274383e79e5993f",
+   "license": "BSD-3-Clause",
+   "bytes": 1916825,
+   "split": "sealed"
+  },
+  {
+   "repo": "pellepl/spiffs",
+   "commit": "3a4cf8ba5ed241867fdaeb6291bef17d2960d689",
+   "license": "MIT",
+   "bytes": 449000,
+   "split": "dev"
+  },
+  {
+   "repo": "cloudwu/skynet",
+   "commit": "868ed32441bd8e73c4e014ccafc0dbb97856a4bb",
+   "license": "MIT",
+   "bytes": 1735935,
+   "split": "sealed"
+  },
+  {
+   "repo": "attractivechaos/klib",
+   "commit": "97a0fcb790b43b9e5da8994f4671021fec036f19",
+   "license": "MIT",
+   "bytes": 379705,
+   "split": "dev"
+  },
+  {
+   "repo": "cherry-embedded/CherryDAP",
+   "commit": "dbbbf171f4aa3f5d092eeb2507a3bb008fc749cc",
+   "license": "Apache-2.0",
+   "bytes": 824303,
+   "split": "sealed"
+  },
+  {
+   "repo": "awslabs/aws-c-common",
+   "commit": "c196c71b2b5dcfae842ef3b78d171657473ec93b",
+   "license": "Apache-2.0",
+   "bytes": 2336404,
+   "split": "dev"
+  },
+  {
+   "repo": "dbry/WavPack",
+   "commit": "23e51ba0810adc5078b45651584ef72a7301e2e3",
+   "license": "BSD-3-Clause",
+   "bytes": 1799579,
+   "split": "sealed"
+  },
+  {
+   "repo": "kovidgoyal/html5-parser",
+   "commit": "c8af9eb4c209d323a586bc4884f04a461779e431",
+   "license": "Apache-2.0",
+   "bytes": 1296033,
+   "split": "dev"
+  },
+  {
+   "repo": "litespeedtech/lsquic",
+   "commit": "1eea1d9745edc9d46ce40c916b27140385af0804",
+   "license": "MIT",
+   "bytes": 5300662,
+   "split": "sealed"
+  },
+  {
+   "repo": "canokeys/canokey-core",
+   "commit": "e8a919b3ccc92316ea5bff0e29797d8593e7e032",
+   "license": "Apache-2.0",
+   "bytes": 1529196,
+   "split": "dev"
+  },
+  {
+   "repo": "google/rune",
+   "commit": "a8fb12f974736f20eaefb1f614df68411dac7bc8",
+   "license": "Apache-2.0",
+   "bytes": 953413,
+   "split": "sealed"
+  },
+  {
+   "repo": "bitcoin-core/secp256k1",
+   "commit": "813a75ea98aa5fde3956951114bdab0000e7d66d",
+   "license": "MIT",
+   "bytes": 2865760,
+   "split": "dev"
+  },
+  {
+   "repo": "opendroneid/opendroneid-core-c",
+   "commit": "9af94af4f55e90636ddf6499ee20db629622e6f3",
+   "license": "Apache-2.0",
+   "bytes": 234749,
+   "split": "sealed"
+  },
+  {
+   "repo": "raspberrypi/pico-playground",
+   "commit": "6bc667facd6ef3bc948cebaf5e70f96d6691c430",
+   "license": "BSD-3-Clause",
+   "bytes": 2413105,
+   "split": "dev"
+  },
+  {
+   "repo": "OLIMEX/ESP32-POE",
+   "commit": "a48aefca610ede3c000a1c92d3aa2effb6c1650e",
+   "license": "Apache-2.0",
+   "bytes": 757269,
+   "split": "sealed"
+  },
+  {
+   "repo": "nanomsg/nng",
+   "commit": "a19fd17815cff1a67761bb4dc36bd317c1627c26",
+   "license": "MIT",
+   "bytes": 2794075,
+   "split": "dev"
+  },
+  {
+   "repo": "michaelrsweet/pappl",
+   "commit": "a28a7c9c9be80dcde2bc24421cca8d9008741913",
+   "license": "Apache-2.0",
+   "bytes": 3086226,
+   "split": "sealed"
+  }
+ ],
+ "cpp": [
+  {
+   "repo": "ChampSim/ChampSim",
+   "commit": "5f0be14a12f81baec35583dd4721afa654e93981",
+   "license": "Apache-2.0",
+   "bytes": 1005004,
+   "split": "dev"
+  },
+  {
+   "repo": "nmslib/hnswlib",
+   "commit": "ca426729609b3221563047ceb269cc1213e0d376",
+   "license": "Apache-2.0",
+   "bytes": 220724,
+   "split": "sealed"
+  },
+  {
+   "repo": "collin80/SavvyCAN",
+   "commit": "39045e315d5993e406ddfce0295182cb221c87f9",
+   "license": "MIT",
+   "bytes": 5904335,
+   "split": "dev"
+  },
+  {
+   "repo": "N64Recomp/N64Recomp",
+   "commit": "598ce2080004a5672d604dceadbda436045307b7",
+   "license": "MIT",
+   "bytes": 609632,
+   "split": "sealed"
+  },
+  {
+   "repo": "acidanthera/MacHyperVSupport",
+   "commit": "cafcd34daea5e58633112a1e63cef1f07bbc8404",
+   "license": "BSD-3-Clause",
+   "bytes": 525290,
+   "split": "dev"
+  },
+  {
+   "repo": "llnl/blt",
+   "commit": "5d7ea2a6ceeff63fffbf9d97c129691ade698119",
+   "license": "BSD-3-Clause",
+   "bytes": 3789600,
+   "split": "sealed"
+  },
+  {
+   "repo": "google/benchmark",
+   "commit": "44fe2bc08fd94dc07c531b8aa8c839e49f1314fc",
+   "license": "Apache-2.0",
+   "bytes": 720951,
+   "split": "dev"
+  },
+  {
+   "repo": "directvt/vtm",
+   "commit": "3fd3c2b96954d15250b26d2d9ccc43dc3b1c6632",
+   "license": "MIT",
+   "bytes": 5533795,
+   "split": "sealed"
+  },
+  {
+   "repo": "TriAxis-Games/RealtimeMeshComponent",
+   "commit": "0ff4ff18f66a0b6258c1bd1f93be8999c7e07cff",
+   "license": "MIT",
+   "bytes": 1557120,
+   "split": "dev"
+  },
+  {
+   "repo": "zeromq/cppzmq",
+   "commit": "c5b2f52c62e1bae0cfb09e2e1c42ce92929543a2",
+   "license": "MIT",
+   "bytes": 232540,
+   "split": "sealed"
+  },
+  {
+   "repo": "lkimuk/ReArk",
+   "commit": "62a702e9e63c30017f3ce2bec866e9fd05420323",
+   "license": "Apache-2.0",
+   "bytes": 1170424,
+   "split": "dev"
+  },
+  {
+   "repo": "NVIDIA/jitify",
+   "commit": "e0a37a6ca8d9ca0f1b185ca3f6e8ecc2c1830960",
+   "license": "BSD-3-Clause",
+   "bytes": 205034,
+   "split": "sealed"
+  },
+  {
+   "repo": "Fields2Cover/Fields2Cover",
+   "commit": "0834ca1fa3b11562cda0e05911e646f1fccec09b",
+   "license": "BSD-3-Clause",
+   "bytes": 658549,
+   "split": "dev"
+  },
+  {
+   "repo": "PrincetonUniversity/athena",
+   "commit": "5756e631ad52016aa6b8a27995c7cd955963a145",
+   "license": "BSD-3-Clause",
+   "bytes": 5029923,
+   "split": "sealed"
+  },
+  {
+   "repo": "jbeder/yaml-cpp",
+   "commit": "fce6a3c2ead8ac4146e7f6345f8e34b63f989311",
+   "license": "MIT",
+   "bytes": 4287656,
+   "split": "dev"
+  },
+  {
+   "repo": "loco-3d/crocoddyl",
+   "commit": "1f691f05361e3778a51bf0a2237ce011299a5e01",
+   "license": "BSD-3-Clause",
+   "bytes": 4980884,
+   "split": "sealed"
+  },
+  {
+   "repo": "GothenburgBitFactory/taskwarrior",
+   "commit": "4acdfb73c74f3a6d304c0967a492905f14336588",
+   "license": "MIT",
+   "bytes": 1561593,
+   "split": "dev"
+  },
+  {
+   "repo": "TelegramMessenger/cocoon",
+   "commit": "9060ce5b4b9892b4e2ec419c9e952ca06015f774",
+   "license": "Apache-2.0",
+   "bytes": 1368364,
+   "split": "sealed"
+  },
+  {
+   "repo": "primihub/primihub",
+   "commit": "5d2beaf365faf4085ceec12d55d7874b7aaff257",
+   "license": "Apache-2.0",
+   "bytes": 3672348,
+   "split": "dev"
+  },
+  {
+   "repo": "yayuuu/hyprland-scroll-overview",
+   "commit": "3f8df16649dc13ddf6015003f05c6739704f69d0",
+   "license": "BSD-3-Clause",
+   "bytes": 408374,
+   "split": "sealed"
+  }
+ ],
+ "csharp": [
+  {
+   "repo": "PowerShell/PSScriptAnalyzer",
+   "commit": "0151b9dafd1a7ba4279e0deeb03f04661223e629",
+   "license": "MIT",
+   "bytes": 1804563,
+   "split": "dev"
+  },
+  {
+   "repo": "Wouterdek/NodeNetwork",
+   "commit": "9e453f706e6a4bc7841d5d4b6b74e76239520e23",
+   "license": "Apache-2.0",
+   "bytes": 555068,
+   "split": "sealed"
+  },
+  {
+   "repo": "IvanMurzak/Godot-MCP",
+   "commit": "c651b81216f3279637ff1a5fe89c1381600aa267",
+   "license": "Apache-2.0",
+   "bytes": 4371253,
+   "split": "dev"
+  },
+  {
+   "repo": "Eppie-io/Eppie-App",
+   "commit": "fb2711565a2ae45ee14895ec90c7e6ef6171b039",
+   "license": "Apache-2.0",
+   "bytes": 1632166,
+   "split": "sealed"
+  },
+  {
+   "repo": "ookii-dialogs/ookii-dialogs-winforms",
+   "commit": "2170af666425e39e719dd57d034fd080a1c6f9f9",
+   "license": "BSD-3-Clause",
+   "bytes": 442468,
+   "split": "dev"
+  },
+  {
+   "repo": "MiniMax-AI/skills",
+   "commit": "02853d885acb1abc157477ce00c4d98a8ed14a71",
+   "license": "MIT",
+   "bytes": 842647,
+   "split": "sealed"
+  },
+  {
+   "repo": "KirillOsenkov/XmlParser",
+   "commit": "818cd03f1bab0443a242c774db7457eb33601f22",
+   "license": "Apache-2.0",
+   "bytes": 1070571,
+   "split": "dev"
+  },
+  {
+   "repo": "GermanCoding/SyncTrayzor",
+   "commit": "7894a5605d67933827d7c71bff4f75860cd1c080",
+   "license": "MIT",
+   "bytes": 711531,
+   "split": "sealed"
+  },
+  {
+   "repo": "daem0nc0re/AtomicSyscall",
+   "commit": "f9dd998079438d73a3575da21664b734b85e78b8",
+   "license": "BSD-3-Clause",
+   "bytes": 578543,
+   "split": "dev"
+  },
+  {
+   "repo": "apache/casbin-Casbin.NET",
+   "commit": "ea49540397534037f73ee8d10a38f395c4e33827",
+   "license": "Apache-2.0",
+   "bytes": 1117788,
+   "split": "sealed"
+  },
+  {
+   "repo": "HMBSbige/NatTypeTester",
+   "commit": "1cf012a42d6b673e05cb88225aaf4deef05df359",
+   "license": "MIT",
+   "bytes": 428930,
+   "split": "dev"
+  },
+  {
+   "repo": "dotnet/spark",
+   "commit": "47d4745c2fe72780d1ff097448fd4905e7c75cd7",
+   "license": "MIT",
+   "bytes": 2296483,
+   "split": "sealed"
+  },
+  {
+   "repo": "dotnetcore/CAP",
+   "commit": "35616731defa0b0b90289b232a50c8342450427c",
+   "license": "MIT",
+   "bytes": 923187,
+   "split": "dev"
+  },
+  {
+   "repo": "bepu/bepuphysics2",
+   "commit": "29ed466870534c413aba9eeccd813cf15d135d0b",
+   "license": "Apache-2.0",
+   "bytes": 5070162,
+   "split": "sealed"
+  },
+  {
+   "repo": "2881099/csredis",
+   "commit": "7066ef789b59a358111c80bc0f3c8a961be2aef1",
+   "license": "MIT",
+   "bytes": 1540558,
+   "split": "dev"
+  },
+  {
+   "repo": "simple-acme/simple-acme",
+   "commit": "6504625df2afd37f7ea07b4a3a64a5aeae1e8928",
+   "license": "Apache-2.0",
+   "bytes": 2039492,
+   "split": "sealed"
+  },
+  {
+   "repo": "Jeric-X/SyncClipboard",
+   "commit": "bc300809e7f3a587faeb716fef1c5a9f22210e7b",
+   "license": "MIT",
+   "bytes": 3835822,
+   "split": "dev"
+  },
+  {
+   "repo": "microsoft/RulesEngine",
+   "commit": "9ad20f9c6b82fd1666e08fbab17cf82a5fd6f8fb",
+   "license": "MIT",
+   "bytes": 428532,
+   "split": "sealed"
+  },
+  {
+   "repo": "bbepis/XUnity.AutoTranslator",
+   "commit": "bf294dcb991dbad8b6ca69165be2ffc5f32483d2",
+   "license": "MIT",
+   "bytes": 2437826,
+   "split": "dev"
+  },
+  {
+   "repo": "FluentValidation/FluentValidation",
+   "commit": "5903fa65863ec66dabf10646b9c09b33130a03e8",
+   "license": "Apache-2.0",
+   "bytes": 1137150,
+   "split": "sealed"
+  }
+ ],
+ "ruby": [
+  {
+   "repo": "logstash-plugins/logstash-patterns-core",
+   "commit": "74a4098582d3331a2b9b18c04d2446f2c0efb648",
+   "license": "Apache-2.0",
+   "bytes": 245379,
+   "split": "dev"
+  },
+  {
+   "repo": "roo-rb/roo",
+   "commit": "a25a8cf97e048ab1e152e5d5a70701eaa518a6bf",
+   "license": "MIT",
+   "bytes": 268432,
+   "split": "sealed"
+  },
+  {
+   "repo": "rubygems/rubygems.org",
+   "commit": "44ea8e9a44e72d98790e63ab2b453308bd3317cd",
+   "license": "MIT",
+   "bytes": 3626482,
+   "split": "dev"
+  },
+  {
+   "repo": "googleapis/google-auth-library-ruby",
+   "commit": "1f7a045e7c8713277217089e9d442d797e9eaa92",
+   "license": "Apache-2.0",
+   "bytes": 691454,
+   "split": "sealed"
+  },
+  {
+   "repo": "ForestAdmin/forest-rails",
+   "commit": "2625377ba5e7b871e1b55da1a47c132eb0dd3aac",
+   "license": "Apache-2.0",
+   "bytes": 1459287,
+   "split": "dev"
+  },
+  {
+   "repo": "rails/thor",
+   "commit": "e0c1effe644a13fea2c307d1b88935908cc5eb07",
+   "license": "MIT",
+   "bytes": 482680,
+   "split": "sealed"
+  },
+  {
+   "repo": "puppetlabs/facter",
+   "commit": "c22260225d420e72240c2b77725794041dcade6a",
+   "license": "Apache-2.0",
+   "bytes": 2666499,
+   "split": "dev"
+  },
+  {
+   "repo": "rails/solid_queue",
+   "commit": "b9c646a8486ef3e76f70919568cac070276da0e1",
+   "license": "MIT",
+   "bytes": 490456,
+   "split": "sealed"
+  },
+  {
+   "repo": "formtastic/formtastic",
+   "commit": "c5abcc57b0e5f00d09774988bc1445a1577595ac",
+   "license": "MIT",
+   "bytes": 737340,
+   "split": "dev"
+  },
+  {
+   "repo": "flyerhzm/bullet",
+   "commit": "c523cee56ab098c21540680e693f50f2a54f824f",
+   "license": "MIT",
+   "bytes": 287527,
+   "split": "sealed"
+  },
+  {
+   "repo": "binarylogic/authlogic",
+   "commit": "9b8cfe8b14b9cc172d45c570f2823298b0bdf0ed",
+   "license": "MIT",
+   "bytes": 286169,
+   "split": "dev"
+  },
+  {
+   "repo": "hashie/hashie",
+   "commit": "b6626301b2b6679cd95a722abc41be42033b903f",
+   "license": "MIT",
+   "bytes": 554349,
+   "split": "sealed"
+  },
+  {
+   "repo": "Shopify/liquid",
+   "commit": "7e1eba28cd217cb92b4024b8b2e715775a88997a",
+   "license": "MIT",
+   "bytes": 668605,
+   "split": "dev"
+  },
+  {
+   "repo": "Esri/arcgis-cookbook",
+   "commit": "cf2a8d6e9f3b04a9b54b88af8b817336885c4637",
+   "license": "Apache-2.0",
+   "bytes": 1074028,
+   "split": "sealed"
+  },
+  {
+   "repo": "fluent/fluentd-kubernetes-daemonset",
+   "commit": "d31b4e065269c3775be712640c6623db6d870256",
+   "license": "Apache-2.0",
+   "bytes": 2594529,
+   "split": "dev"
+  },
+  {
+   "repo": "flyerhzm/rails_best_practices",
+   "commit": "1352f9cea6cb9ed583251b1d51785645fde4fd58",
+   "license": "MIT",
+   "bytes": 470943,
+   "split": "sealed"
+  },
+  {
+   "repo": "sous-chefs/aws",
+   "commit": "a1ec2f6a5f3b1596f17197af80516fd7e09b90e9",
+   "license": "Apache-2.0",
+   "bytes": 375614,
+   "split": "dev"
+  },
+  {
+   "repo": "comfy/comfortable-mexican-sofa",
+   "commit": "8f7e425a06aca9cfa8e21de6b7a10669c8495fc3",
+   "license": "MIT",
+   "bytes": 418993,
+   "split": "sealed"
+  },
+  {
+   "repo": "alexreisner/geocoder",
+   "commit": "b93a954707c5168e2d174de0d571d5645c771242",
+   "license": "MIT",
+   "bytes": 527013,
+   "split": "dev"
+  },
+  {
+   "repo": "flippercloud/flipper",
+   "commit": "b550de0466f34afc0de0dd293f57038124d3ba12",
+   "license": "MIT",
+   "bytes": 1306909,
+   "split": "sealed"
+  }
+ ],
+ "php": [
+  {
+   "repo": "webonyx/graphql-php",
+   "commit": "7ecff1168c1582740666a8c434e5329505e8e953",
+   "license": "MIT",
+   "bytes": 3271475,
+   "split": "dev"
+  },
+  {
+   "repo": "symfony/browser-kit",
+   "commit": "a31f9cc63b0d8783e6309919f399ff93c4595ec0",
+   "license": "MIT",
+   "bytes": 210682,
+   "split": "sealed"
+  },
+  {
+   "repo": "Ocramius/ProxyManager",
+   "commit": "04e124d526b8c513ec7afa0e8b063984a719d20b",
+   "license": "MIT",
+   "bytes": 893368,
+   "split": "dev"
+  },
+  {
+   "repo": "cakephp/phinx",
+   "commit": "69e8718d75660b49475fa627d019dbed1c4646db",
+   "license": "MIT",
+   "bytes": 1810521,
+   "split": "sealed"
+  },
+  {
+   "repo": "spatie/laravel-activitylog",
+   "commit": "f1cb6a7be2a9d5809e16bec604ec7852817977aa",
+   "license": "MIT",
+   "bytes": 201742,
+   "split": "dev"
+  },
+  {
+   "repo": "predis/predis",
+   "commit": "9770f6154fd49a94ffe799aa727d9eb5d7cd9913",
+   "license": "MIT",
+   "bytes": 5017380,
+   "split": "sealed"
+  },
+  {
+   "repo": "operasoftware/dns-ui",
+   "commit": "5309acd70e4ad2f023ca4725110a25a5e8342afe",
+   "license": "Apache-2.0",
+   "bytes": 355282,
+   "split": "dev"
+  },
+  {
+   "repo": "symfony/translation",
+   "commit": "5a8cda6e31f86aa74990a1ec5645e07ee4f5bb95",
+   "license": "MIT",
+   "bytes": 993844,
+   "split": "sealed"
+  },
+  {
+   "repo": "kint-php/kint",
+   "commit": "5c86b6a6396a9698a8e0f94a9a6fd2bcd2dce0e7",
+   "license": "MIT",
+   "bytes": 1092220,
+   "split": "dev"
+  },
+  {
+   "repo": "yupoxiong/BearAdmin",
+   "commit": "a1a6261d549e8d7e246fcd76fe1be0c1f8c4bfe6",
+   "license": "Apache-2.0",
+   "bytes": 929748,
+   "split": "sealed"
+  },
+  {
+   "repo": "webmozarts/assert",
+   "commit": "b0d359fa709f74e89a1bd1e83c502aed6209f4eb",
+   "license": "MIT",
+   "bytes": 527618,
+   "split": "dev"
+  },
+  {
+   "repo": "nuwave/lighthouse",
+   "commit": "f2508c9b7ebf9906da65d4d822a41e562d5e8d79",
+   "license": "MIT",
+   "bytes": 2631030,
+   "split": "sealed"
+  },
+  {
+   "repo": "stripe/stripe-php",
+   "commit": "ac9460759495e4530e4172b290060a5ecf41a498",
+   "license": "MIT",
+   "bytes": 5094349,
+   "split": "dev"
+  },
+  {
+   "repo": "w7corp/easywechat",
+   "commit": "ba8022698a613e37b10ed1e4db604c5a96af0a63",
+   "license": "MIT",
+   "bytes": 472383,
+   "split": "sealed"
+  },
+  {
+   "repo": "pfrest/pfSense-pkg-RESTAPI",
+   "commit": "c1be05261030b34b636a507821c41530018d9721",
+   "license": "Apache-2.0",
+   "bytes": 3724388,
+   "split": "dev"
+  },
+  {
+   "repo": "KumbiaPHP/KumbiaPHP",
+   "commit": "844a43fbdd7bfe3146d8437ddef84ba978c65b44",
+   "license": "BSD-3-Clause",
+   "bytes": 661504,
+   "split": "sealed"
+  },
+  {
+   "repo": "fossasia/WPFAevent",
+   "commit": "af771bf3291366bea2b70ab636f15aea073d01f6",
+   "license": "Apache-2.0",
+   "bytes": 1675815,
+   "split": "dev"
+  },
+  {
+   "repo": "renoki-co/php-k8s",
+   "commit": "609ba22d401586c882ac2b2fb3609449ed1a7193",
+   "license": "Apache-2.0",
+   "bytes": 628998,
+   "split": "sealed"
+  },
+  {
+   "repo": "symfony/finder",
+   "commit": "599323e3c5cc2c84c0239dd82fa2fab57d186f66",
+   "license": "MIT",
+   "bytes": 302369,
+   "split": "dev"
+  },
+  {
+   "repo": "silverstripe/silverstripe-cms",
+   "commit": "ddbddb506dd5adc3216c5ca71acb47ade40b3afb",
+   "license": "BSD-3-Clause",
+   "bytes": 667703,
+   "split": "sealed"
+  }
+ ]
+}

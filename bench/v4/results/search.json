@@ -1,0 +1,565 @@
+{
+ "what": "originals found in the first 1, 5 and 10 answers",
+ "benches": {
+  "python": {
+   "n": 50,
+   "sci-find alone": [
+    45,
+    50,
+    50
+   ],
+   "sci-hook1, code": [
+    28,
+    48,
+    50
+   ],
+   "sci-hook1, words": [
+    31,
+    46,
+    46
+   ],
+   "sci-hook2, code": [
+    45,
+    50,
+    50
+   ],
+   "sci-hook2, words": [
+    31,
+    46,
+    46
+   ]
+  },
+  "python-short": {
+   "n": 50,
+   "sci-find alone": [
+    30,
+    39,
+    42
+   ],
+   "sci-hook1, code": [
+    8,
+    28,
+    42
+   ],
+   "sci-hook1, words": [
+    17,
+    31,
+    36
+   ],
+   "sci-hook2, code": [
+    30,
+    39,
+    42
+   ],
+   "sci-hook2, words": [
+    17,
+    31,
+    36
+   ]
+  },
+  "go": {
+   "n": 50,
+   "sci-find alone": [
+    46,
+    48,
+    50
+   ],
+   "sci-hook1, code": [
+    36,
+    41,
+    46
+   ],
+   "sci-hook1, words": [
+    34,
+    42,
+    43
+   ],
+   "sci-hook2, code": [
+    42,
+    44,
+    46
+   ],
+   "sci-hook2, words": [
+    33,
+    42,
+    43
+   ]
+  },
+  "go-short": {
+   "n": 50,
+   "sci-find alone": [
+    29,
+    40,
+    41
+   ],
+   "sci-hook1, code": [
+    16,
+    27,
+    39
+   ],
+   "sci-hook1, words": [
+    20,
+    35,
+    39
+   ],
+   "sci-hook2, code": [
+    27,
+    39,
+    39
+   ],
+   "sci-hook2, words": [
+    20,
+    35,
+    39
+   ]
+  },
+  "ruby": {
+   "n": 50,
+   "sci-find alone": [
+    38,
+    44,
+    45
+   ],
+   "sci-hook1, code": [
+    30,
+    44,
+    50
+   ],
+   "sci-hook1, words": [
+    36,
+    46,
+    47
+   ],
+   "sci-hook2, code": [
+    43,
+    50,
+    50
+   ],
+   "sci-hook2, words": [
+    35,
+    46,
+    47
+   ]
+  },
+  "ruby-short": {
+   "n": 50,
+   "sci-find alone": [
+    26,
+    36,
+    39
+   ],
+   "sci-hook1, code": [
+    13,
+    31,
+    43
+   ],
+   "sci-hook1, words": [
+    19,
+    33,
+    35
+   ],
+   "sci-hook2, code": [
+    32,
+    42,
+    44
+   ],
+   "sci-hook2, words": [
+    19,
+    32,
+    35
+   ]
+  },
+  "csharp": {
+   "n": 50,
+   "sci-find alone": [
+    39,
+    48,
+    50
+   ],
+   "sci-hook1, code": [
+    33,
+    42,
+    49
+   ],
+   "sci-hook1, words": [
+    30,
+    42,
+    45
+   ],
+   "sci-hook2, code": [
+    40,
+    49,
+    50
+   ],
+   "sci-hook2, words": [
+    30,
+    42,
+    45
+   ]
+  },
+  "csharp-short": {
+   "n": 50,
+   "sci-find alone": [
+    18,
+    39,
+    42
+   ],
+   "sci-hook1, code": [
+    8,
+    23,
+    39
+   ],
+   "sci-hook1, words": [
+    19,
+    34,
+    38
+   ],
+   "sci-hook2, code": [
+    20,
+    40,
+    42
+   ],
+   "sci-hook2, words": [
+    19,
+    34,
+    38
+   ]
+  },
+  "php": {
+   "n": 50,
+   "sci-find alone": [
+    43,
+    47,
+    47
+   ],
+   "sci-hook1, code": [
+    30,
+    41,
+    45
+   ],
+   "sci-hook1, words": [
+    33,
+    43,
+    45
+   ],
+   "sci-hook2, code": [
+    42,
+    45,
+    45
+   ],
+   "sci-hook2, words": [
+    32,
+    42,
+    44
+   ]
+  },
+  "php-short": {
+   "n": 50,
+   "sci-find alone": [
+    25,
+    42,
+    44
+   ],
+   "sci-hook1, code": [
+    11,
+    26,
+    38
+   ],
+   "sci-hook1, words": [
+    14,
+    32,
+    38
+   ],
+   "sci-hook2, code": [
+    25,
+    41,
+    42
+   ],
+   "sci-hook2, words": [
+    14,
+    31,
+    38
+   ]
+  },
+  "typescript": {
+   "n": 50,
+   "sci-find alone": [
+    37,
+    42,
+    44
+   ],
+   "sci-hook1, code": [
+    24,
+    41,
+    44
+   ],
+   "sci-hook1, words": [
+    33,
+    40,
+    43
+   ],
+   "sci-hook2, code": [
+    43,
+    47,
+    48
+   ],
+   "sci-hook2, words": [
+    37,
+    45,
+    46
+   ]
+  },
+  "typescript-short": {
+   "n": 50,
+   "sci-find alone": [
+    21,
+    33,
+    39
+   ],
+   "sci-hook1, code": [
+    9,
+    19,
+    33
+   ],
+   "sci-hook1, words": [
+    25,
+    36,
+    38
+   ],
+   "sci-hook2, code": [
+    25,
+    36,
+    39
+   ],
+   "sci-hook2, words": [
+    25,
+    38,
+    41
+   ]
+  },
+  "javascript": {
+   "n": 50,
+   "sci-find alone": [
+    26,
+    28,
+    28
+   ],
+   "sci-hook1, code": [
+    19,
+    24,
+    29
+   ],
+   "sci-hook1, words": [
+    21,
+    29,
+    29
+   ],
+   "sci-hook2, code": [
+    40,
+    49,
+    49
+   ],
+   "sci-hook2, words": [
+    35,
+    50,
+    50
+   ]
+  },
+  "javascript-short": {
+   "n": 50,
+   "sci-find alone": [
+    18,
+    24,
+    25
+   ],
+   "sci-hook1, code": [
+    8,
+    18,
+    26
+   ],
+   "sci-hook1, words": [
+    13,
+    23,
+    27
+   ],
+   "sci-hook2, code": [
+    22,
+    40,
+    43
+   ],
+   "sci-hook2, words": [
+    16,
+    35,
+    40
+   ]
+  },
+  "rust": {
+   "n": 50,
+   "sci-find alone": [
+    39,
+    44,
+    47
+   ],
+   "sci-hook1, code": [
+    30,
+    42,
+    48
+   ],
+   "sci-hook1, words": [
+    28,
+    38,
+    44
+   ],
+   "sci-hook2, code": [
+    38,
+    44,
+    48
+   ],
+   "sci-hook2, words": [
+    28,
+    38,
+    43
+   ]
+  },
+  "rust-short": {
+   "n": 50,
+   "sci-find alone": [
+    21,
+    38,
+    38
+   ],
+   "sci-hook1, code": [
+    4,
+    24,
+    40
+   ],
+   "sci-hook1, words": [
+    18,
+    33,
+    35
+   ],
+   "sci-hook2, code": [
+    21,
+    38,
+    39
+   ],
+   "sci-hook2, words": [
+    18,
+    33,
+    34
+   ]
+  },
+  "c": {
+   "n": 50,
+   "sci-find alone": [
+    33,
+    45,
+    47
+   ],
+   "sci-hook1, code": [
+    33,
+    42,
+    47
+   ],
+   "sci-hook1, words": [
+    19,
+    34,
+    40
+   ],
+   "sci-hook2, code": [
+    34,
+    46,
+    47
+   ],
+   "sci-hook2, words": [
+    19,
+    34,
+    40
+   ]
+  },
+  "c-short": {
+   "n": 50,
+   "sci-find alone": [
+    19,
+    34,
+    36
+   ],
+   "sci-hook1, code": [
+    12,
+    31,
+    39
+   ],
+   "sci-hook1, words": [
+    10,
+    25,
+    33
+   ],
+   "sci-hook2, code": [
+    19,
+    33,
+    37
+   ],
+   "sci-hook2, words": [
+    10,
+    25,
+    33
+   ]
+  },
+  "cpp": {
+   "n": 50,
+   "sci-find alone": [
+    43,
+    49,
+    49
+   ],
+   "sci-hook1, code": [
+    30,
+    45,
+    48
+   ],
+   "sci-hook1, words": [
+    33,
+    44,
+    46
+   ],
+   "sci-hook2, code": [
+    43,
+    49,
+    49
+   ],
+   "sci-hook2, words": [
+    33,
+    44,
+    46
+   ]
+  },
+  "cpp-short": {
+   "n": 50,
+   "sci-find alone": [
+    28,
+    39,
+    42
+   ],
+   "sci-hook1, code": [
+    9,
+    27,
+    39
+   ],
+   "sci-hook1, words": [
+    14,
+    29,
+    34
+   ],
+   "sci-hook2, code": [
+    30,
+    40,
+    42
+   ],
+   "sci-hook2, words": [
+    14,
+    29,
+    34
+   ]
+  }
+ }
+}

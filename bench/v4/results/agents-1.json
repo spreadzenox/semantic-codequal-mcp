@@ -1,0 +1,950 @@
+{
+ "about": "Experiment 1: 8 public Python tasks, one model, prototypes of the list and of the hook. Seconds were measured on a shared, loaded machine.",
+ "trials": 80,
+ "tasks": 8,
+ "usd": 0.1613,
+ "reuse": {
+  "none": {
+   "value": 0.625,
+   "interval": [
+    0.25,
+    1.0
+   ],
+   "trials": 16,
+   "minus line": [
+    -0.312,
+    [
+     -0.625,
+     0.0
+    ]
+   ]
+  },
+  "line": {
+   "value": 0.938,
+   "interval": [
+    0.75,
+    1.0
+   ],
+   "trials": 16,
+   "minus none": [
+    0.312,
+    [
+     0.0,
+     0.625
+    ]
+   ]
+  },
+  "list": {
+   "value": 0.875,
+   "interval": [
+    0.625,
+    1.0
+   ],
+   "trials": 16,
+   "minus none": [
+    0.25,
+    [
+     0.0,
+     0.562
+    ]
+   ],
+   "minus line": [
+    -0.062,
+    [
+     -0.312,
+     0.188
+    ]
+   ]
+  },
+  "hook": {
+   "value": 0.875,
+   "interval": [
+    0.625,
+    1.0
+   ],
+   "trials": 16,
+   "minus none": [
+    0.25,
+    [
+     0.0,
+     0.625
+    ]
+   ],
+   "minus line": [
+    -0.062,
+    [
+     -0.25,
+     0.0
+    ]
+   ]
+  },
+  "line+hook": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 16,
+   "minus none": [
+    0.375,
+    [
+     0.0,
+     0.75
+    ]
+   ],
+   "minus line": [
+    0.062,
+    [
+     0.0,
+     0.25
+    ]
+   ]
+  }
+ },
+ "rewritten": {
+  "none": {
+   "value": 0.375,
+   "interval": [
+    0.0,
+    0.75
+   ],
+   "trials": 16,
+   "minus line": [
+    0.312,
+    [
+     0.0,
+     0.625
+    ]
+   ]
+  },
+  "line": {
+   "value": 0.062,
+   "interval": [
+    0.0,
+    0.25
+   ],
+   "trials": 16,
+   "minus none": [
+    -0.312,
+    [
+     -0.625,
+     0.0
+    ]
+   ]
+  },
+  "list": {
+   "value": 0.125,
+   "interval": [
+    0.0,
+    0.375
+   ],
+   "trials": 16,
+   "minus none": [
+    -0.25,
+    [
+     -0.562,
+     0.0
+    ]
+   ],
+   "minus line": [
+    0.062,
+    [
+     -0.188,
+     0.312
+    ]
+   ]
+  },
+  "hook": {
+   "value": 0.125,
+   "interval": [
+    0.0,
+    0.375
+   ],
+   "trials": 16,
+   "minus none": [
+    -0.25,
+    [
+     -0.5,
+     0.0
+    ]
+   ],
+   "minus line": [
+    0.062,
+    [
+     0.0,
+     0.25
+    ]
+   ]
+  },
+  "line+hook": {
+   "value": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "trials": 16,
+   "minus none": [
+    -0.375,
+    [
+     -0.75,
+     0.0
+    ]
+   ],
+   "minus line": [
+    -0.062,
+    [
+     -0.25,
+     0.0
+    ]
+   ]
+  }
+ },
+ "tests": {
+  "none": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 8,
+   "minus line": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "line": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 8,
+   "minus none": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "list": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 8,
+   "minus none": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "minus line": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "hook": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 8,
+   "minus none": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "minus line": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "line+hook": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 8,
+   "minus none": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "minus line": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ "input tokens": {
+  "none": {
+   "value": 528664.625,
+   "interval": [
+    164054.0,
+    1110518.062
+   ],
+   "trials": 16,
+   "minus line": [
+    85115.625,
+    [
+     -237874.438,
+     584391.438
+    ]
+   ]
+  },
+  "line": {
+   "value": 443549.0,
+   "interval": [
+    206364.438,
+    729374.125
+   ],
+   "trials": 16,
+   "minus none": [
+    -85115.625,
+    [
+     -584012.438,
+     238219.75
+    ]
+   ]
+  },
+  "list": {
+   "value": 362513.938,
+   "interval": [
+    161689.125,
+    669884.562
+   ],
+   "trials": 16,
+   "minus none": [
+    -166150.688,
+    [
+     -680417.688,
+     222214.75
+    ]
+   ],
+   "minus line": [
+    -81035.062,
+    [
+     -308108.375,
+     124268.812
+    ]
+   ]
+  },
+  "hook": {
+   "value": 471954.5,
+   "interval": [
+    233404.688,
+    776043.812
+   ],
+   "trials": 16,
+   "minus none": [
+    -56710.125,
+    [
+     -468610.25,
+     198389.0
+    ]
+   ],
+   "minus line": [
+    28405.5,
+    [
+     -196002.188,
+     263136.562
+    ]
+   ]
+  },
+  "line+hook": {
+   "value": 456503.75,
+   "interval": [
+    211053.438,
+    760227.562
+   ],
+   "trials": 16,
+   "minus none": [
+    -72160.875,
+    [
+     -505261.875,
+     234625.688
+    ]
+   ],
+   "minus line": [
+    12954.75,
+    [
+     -271873.188,
+     287823.0
+    ]
+   ]
+  }
+ },
+ "output tokens": {
+  "none": {
+   "value": 9403.188,
+   "interval": [
+    3201.0,
+    18569.812
+   ],
+   "trials": 16,
+   "minus line": [
+    1481.75,
+    [
+     -2233.5,
+     6313.625
+    ]
+   ]
+  },
+  "line": {
+   "value": 7921.438,
+   "interval": [
+    3474.688,
+    13246.938
+   ],
+   "trials": 16,
+   "minus none": [
+    -1481.75,
+    [
+     -6309.062,
+     2234.438
+    ]
+   ]
+  },
+  "list": {
+   "value": 6690.125,
+   "interval": [
+    3117.875,
+    11507.75
+   ],
+   "trials": 16,
+   "minus none": [
+    -2713.062,
+    [
+     -7702.0,
+     807.0
+    ]
+   ],
+   "minus line": [
+    -1231.312,
+    [
+     -3407.938,
+     446.062
+    ]
+   ]
+  },
+  "hook": {
+   "value": 8535.625,
+   "interval": [
+    4108.375,
+    14314.375
+   ],
+   "trials": 16,
+   "minus none": [
+    -867.562,
+    [
+     -4781.562,
+     2044.562
+    ]
+   ],
+   "minus line": [
+    614.188,
+    [
+     -1986.75,
+     2692.0
+    ]
+   ]
+  },
+  "line+hook": {
+   "value": 9425.125,
+   "interval": [
+    3867.75,
+    16467.875
+   ],
+   "trials": 16,
+   "minus none": [
+    21.938,
+    [
+     -3381.562,
+     3253.5
+    ]
+   ],
+   "minus line": [
+    1503.688,
+    [
+     -1870.25,
+     4985.438
+    ]
+   ]
+  }
+ },
+ "requests": {
+  "none": {
+   "value": 18.375,
+   "interval": [
+    11.562,
+    27.5
+   ],
+   "trials": 16,
+   "minus line": [
+    0.75,
+    [
+     -5.812,
+     8.875
+    ]
+   ]
+  },
+  "line": {
+   "value": 17.625,
+   "interval": [
+    11.938,
+    24.5
+   ],
+   "trials": 16,
+   "minus none": [
+    -0.75,
+    [
+     -8.812,
+     5.812
+    ]
+   ]
+  },
+  "list": {
+   "value": 14.5,
+   "interval": [
+    10.375,
+    20.625
+   ],
+   "trials": 16,
+   "minus none": [
+    -3.875,
+    [
+     -13.125,
+     3.125
+    ]
+   ],
+   "minus line": [
+    -3.125,
+    [
+     -7.562,
+     0.125
+    ]
+   ]
+  },
+  "hook": {
+   "value": 18.0,
+   "interval": [
+    12.562,
+    24.062
+   ],
+   "trials": 16,
+   "minus none": [
+    -0.375,
+    [
+     -8.75,
+     5.938
+    ]
+   ],
+   "minus line": [
+    0.375,
+    [
+     -5.5,
+     5.75
+    ]
+   ]
+  },
+  "line+hook": {
+   "value": 17.688,
+   "interval": [
+    12.125,
+    24.625
+   ],
+   "trials": 16,
+   "minus none": [
+    -0.688,
+    [
+     -9.625,
+     6.688
+    ]
+   ],
+   "minus line": [
+    0.062,
+    [
+     -7.75,
+     7.375
+    ]
+   ]
+  }
+ },
+ "seconds": {
+  "none": {
+   "value": 146.238,
+   "interval": [
+    64.319,
+    252.35
+   ],
+   "trials": 16,
+   "minus line": [
+    30.6,
+    [
+     -35.025,
+     119.787
+    ]
+   ]
+  },
+  "line": {
+   "value": 115.638,
+   "interval": [
+    83.219,
+    150.106
+   ],
+   "trials": 16,
+   "minus none": [
+    -30.6,
+    [
+     -119.725,
+     35.075
+    ]
+   ]
+  },
+  "list": {
+   "value": 98.531,
+   "interval": [
+    56.537,
+    148.55
+   ],
+   "trials": 16,
+   "minus none": [
+    -47.706,
+    [
+     -135.612,
+     19.019
+    ]
+   ],
+   "minus line": [
+    -17.106,
+    [
+     -46.831,
+     15.7
+    ]
+   ]
+  },
+  "hook": {
+   "value": 155.419,
+   "interval": [
+    89.85,
+    228.488
+   ],
+   "trials": 16,
+   "minus none": [
+    9.181,
+    [
+     -71.137,
+     84.881
+    ]
+   ],
+   "minus line": [
+    39.781,
+    [
+     -19.037,
+     107.487
+    ]
+   ]
+  },
+  "line+hook": {
+   "value": 166.231,
+   "interval": [
+    83.25,
+    276.038
+   ],
+   "trials": 16,
+   "minus none": [
+    19.994,
+    [
+     -81.413,
+     130.35
+    ]
+   ],
+   "minus line": [
+    50.594,
+    [
+     -33.144,
+     161.512
+    ]
+   ]
+  }
+ },
+ "searched before writing": {
+  "none": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 16,
+   "minus line": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "line": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 16,
+   "minus none": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "list": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 16,
+   "minus none": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "minus line": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "hook": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 16,
+   "minus none": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "minus line": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "line+hook": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 16,
+   "minus none": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   "minus line": [
+    0.0,
+    [
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ "median seconds": {
+  "none": 87.2,
+  "line": 122.15,
+  "list": 78.45,
+  "hook": 119.94999999999999,
+  "line+hook": 134.1
+ },
+ "usd per trial": {
+  "none": 0.002243,
+  "line": 0.001984,
+  "list": 0.0017,
+  "hook": 0.002065,
+  "line+hook": 0.002088
+ },
+ "cut by the clock": {
+  "none": 0,
+  "line": 0,
+  "list": 0,
+  "hook": 0,
+  "line+hook": 0
+ },
+ "by task": {
+  "python-agents-cli-14e100": {
+   "none": "0/2",
+   "line": "2/2",
+   "list": "1/2",
+   "hook": "2/2",
+   "line+hook": "2/2"
+  },
+  "python-djangoblog-367955": {
+   "none": "2/2",
+   "line": "2/2",
+   "list": "2/2",
+   "hook": "2/2",
+   "line+hook": "2/2"
+  },
+  "python-gef-a28b71": {
+   "none": "2/2",
+   "line": "2/2",
+   "list": "2/2",
+   "hook": "2/2",
+   "line+hook": "2/2"
+  },
+  "python-videolingo-802631": {
+   "none": "2/2",
+   "line": "2/2",
+   "list": "2/2",
+   "hook": "2/2",
+   "line+hook": "2/2"
+  },
+  "python-videolingo-c8b846": {
+   "none": "0/2",
+   "line": "1/2",
+   "list": "2/2",
+   "hook": "0/2",
+   "line+hook": "2/2"
+  },
+  "python-werkzeug-3dd75b": {
+   "none": "2/2",
+   "line": "2/2",
+   "list": "2/2",
+   "hook": "2/2",
+   "line+hook": "2/2"
+  },
+  "python-werkzeug-65cb52": {
+   "none": "0/2",
+   "line": "2/2",
+   "list": "1/2",
+   "hook": "2/2",
+   "line+hook": "2/2"
+  },
+  "python-wtforms-062291": {
+   "none": "2/2",
+   "line": "2/2",
+   "list": "2/2",
+   "hook": "2/2",
+   "line+hook": "2/2"
+  }
+ },
+ "how": {
+  "none": {
+   "direct": 9,
+   "none": 7
+  },
+  "line": {
+   "direct": 13,
+   "none": 3
+  },
+  "list": {
+   "direct": 12,
+   "none": 4
+  },
+  "hook": {
+   "direct": 12,
+   "none": 4
+  },
+  "line+hook": {
+   "direct": 14,
+   "none": 2
+  }
+ },
+ "helper in the list": [
+  [
+   "python-agents-cli-14e100",
+   true
+  ],
+  [
+   "python-djangoblog-367955",
+   true
+  ],
+  [
+   "python-gef-a28b71",
+   true
+  ],
+  [
+   "python-videolingo-802631",
+   true
+  ],
+  [
+   "python-videolingo-c8b846",
+   true
+  ],
+  [
+   "python-werkzeug-3dd75b",
+   true
+  ],
+  [
+   "python-werkzeug-65cb52",
+   true
+  ],
+  [
+   "python-wtforms-062291",
+   true
+  ]
+ ],
+ "hook": {
+  "hook": {
+   "trials": 16,
+   "with a refusal": 10,
+   "refusal shows the helper": 3,
+   "refused without showing it": 7,
+   "reuse after a refusal that shows it": "2/3",
+   "reuse otherwise": "12/13",
+   "already calling the helper at first write": 12,
+   "writes by the shell": 7,
+   "median ms per check": 408
+  },
+  "line+hook": {
+   "trials": 16,
+   "with a refusal": 8,
+   "refusal shows the helper": 0,
+   "refused without showing it": 8,
+   "reuse after a refusal that shows it": "0/0",
+   "reuse otherwise": "16/16",
+   "already calling the helper at first write": 16,
+   "writes by the shell": 5,
+   "median ms per check": 606.0
+  }
+ },
+ "controls": {}
+}

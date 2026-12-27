@@ -1,0 +1,19 @@
+src/near.bin, std/*.near and src/asked.* were trained for this project. They say
+which function of a standard library a question asks for.
+
+std/*.near holds 256 small numbers for each function, src/near.bin a network that
+turns a question into such numbers. Both come from Qwen3-Embedding-0.6B
+(https://huggingface.co/Qwen/Qwen3-Embedding-0.6B, Apache-2.0, Alibaba Cloud),
+which was first taught on Stack Overflow, then read each function once, then
+taught the small network. None of its weights are here.
+
+What it was taught: 107,656 questions whose answers link to the documentation of a
+function, and 287,745 whose accepted or best answer calls one. They come from the
+public dump of Stack Overflow (https://stackoverflow.com, CC BY-SA 4.0 and earlier
+versions), as republished at
+https://huggingface.co/datasets/mikex86/stackoverflow-posts. The authors of the
+questions and answers are named on their pages there. No text of a question or of
+an answer is in these files.
+
+No output of a closed model was used. The other ways to ask that `sci` searches,
+written with Claude, were left out of what was learnt.

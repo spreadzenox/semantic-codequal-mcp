@@ -1,0 +1,32 @@
+[package]
+name = "sci-langs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Which adapter reads which file"
+
+[dependencies]
+sci-uast.workspace = true
+sci-lang-python = { workspace = true, optional = true }
+sci-lang-typescript = { workspace = true, optional = true }
+sci-lang-go = { workspace = true, optional = true }
+sci-lang-rust = { workspace = true, optional = true }
+sci-lang-c = { workspace = true, optional = true }
+sci-lang-csharp = { workspace = true, optional = true }
+sci-lang-ruby = { workspace = true, optional = true }
+sci-lang-php = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[features]
+default = ["python", "typescript", "go", "rust", "c", "csharp", "ruby", "php"]
+python = ["dep:sci-lang-python"]
+typescript = ["dep:sci-lang-typescript"]
+go = ["dep:sci-lang-go"]
+rust = ["dep:sci-lang-rust"]
+c = ["dep:sci-lang-c"]
+csharp = ["dep:sci-lang-csharp"]
+ruby = ["dep:sci-lang-ruby"]
+php = ["dep:sci-lang-php"]

@@ -1,0 +1,57 @@
+# What the routes of the application write, and who gets it.
+module ActionDispatch::Routing::Helpers
+end
+class ActionController::Base
+  include ActionDispatch::Routing::Helpers
+end
+class ActionController::API
+  include ActionDispatch::Routing::Helpers
+end
+class ActionController::TestCase
+  include ActionDispatch::Routing::Helpers
+end
+class ActionDispatch::IntegrationTest
+  include ActionDispatch::Routing::Helpers
+  include ActionDispatch::Integration::Runner
+end
+class ActionDispatch::SystemTestCase
+  include ActionDispatch::Routing::Helpers
+end
+class ActionView::Base
+  include ActionDispatch::Routing::Helpers
+end
+class ActionView::TestCase
+  include ActionDispatch::Routing::Helpers
+end
+class ActionMailer::Base
+  include ActionDispatch::Routing::Helpers
+end
+# `method_missing` hands the rest to the session.
+module ActionDispatch::Integration::Runner
+  include ActionDispatch::Integration::RequestHelpers
+  def get: (untyped, **untyped) -> Integer
+  alias post get
+  alias patch get
+  alias put get
+  alias head get
+  alias delete get
+  def cookies: () -> untyped
+  def assigns: (?untyped) -> untyped
+  def follow_redirect!: (?headers: untyped, **untyped) -> Integer
+  def response: () -> ActionDispatch::TestResponse
+  def request: () -> ActionDispatch::Request
+  def controller: () -> untyped
+  def body: () -> String
+  def path: () -> String
+  def status: () -> Integer
+  def status_message: () -> String
+  def headers: () -> untyped
+  def redirect?: () -> bool
+  def host: () -> String
+  def host!: (untyped) -> untyped
+  def https!: (?untyped) -> untyped
+  def https?: () -> bool
+end
+class ActionDispatch::Routing::RouteSet
+  def draw: () ?{ () [self: ActionDispatch::Routing::Mapper] -> untyped } -> nil
+end

@@ -1,0 +1,27 @@
+[package]
+name = "sci-slow"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Work that grows faster than the data, with the fix and its measured gain, in ten languages"
+
+[dependencies]
+sci-uast.workspace = true
+sci-langs.workspace = true
+sci-run.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[features]
+default = ["python", "typescript", "go", "rust", "c", "csharp", "ruby", "php"]
+python = ["sci-langs/python"]
+typescript = ["sci-langs/typescript"]
+go = ["sci-langs/go"]
+rust = ["sci-langs/rust"]
+c = ["sci-langs/c"]
+csharp = ["sci-langs/csharp"]
+ruby = ["sci-langs/ruby"]
+php = ["sci-langs/php"]

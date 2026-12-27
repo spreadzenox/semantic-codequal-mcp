@@ -1,0 +1,18 @@
+# What the words of an acceptance test give.
+module Beaker::DSL::Roles
+  def agents: () -> Array[Beaker::Host]
+  def master: () -> Beaker::Host
+  def database: () -> Beaker::Host
+  def dashboard: () -> Beaker::Host
+  def default: () -> Beaker::Host
+end
+module Beaker::DSL::Helpers::HostHelpers
+  def on: (untyped, untyped, ?untyped) ?{ (Beaker::Result) [self: self] -> untyped } -> Beaker::Result
+  def shell: (untyped, ?untyped) ?{ (Beaker::Result) [self: self] -> untyped } -> Beaker::Result
+end
+class Beaker::TestCase
+  def hosts: () -> Array[Beaker::Host]
+end
+class Beaker::Host
+  def exec: (untyped, ?untyped) -> Beaker::Result
+end

@@ -1,0 +1,12 @@
+const ns = (f, units, times = 7) => { let b = 1e18; for (let i = 0; i < times; i++) { const t = process.hrtime.bigint(); f(); b = Math.min(b, Number(process.hrtime.bigint() - t)); } return b / units; };
+const N = 20000, xs = Array.from({ length: N }, (_, i) => `k${String(i).padStart(5, '0')}`);
+let sink = 0;
+const step = () => { let s = 0; for (const x of xs) { s = s + x.length * 2; } sink += s; };
+const scan = () => { for (let i = 0; i < 50; i++) sink += xs.includes('absent') ? 1 : 0; };
+const find = () => { for (let i = 0; i < 50; i++) sink += xs.find((x) => x === 'absent') ? 1 : 0; };
+const copy = () => { for (let i = 0; i < 50; i++) sink += [...xs, 1].length; };
+const hash = () => { for (let i = 0; i < 5; i++) sink += new Set(xs).size; };
+const spread = () => { let o = {}; for (let i = 0; i < 500; i++) o = { ...o, [xs[i]]: i }; sink += Object.keys(o).length; };
+const comp = () => { for (let i = 0; i < 100; i++) sink += new RegExp(`^(\\w+)-(\\d+)${i}$`).test('a-1') ? 1 : 0; };
+const fmt = () => { for (let i = 0; i < 100; i++) sink += new Intl.NumberFormat('en').format(i).length; };
+console.log('step', ns(step, N * 7), 'scan', ns(scan, 50 * N), 'find', ns(find, 50 * N), 'copy', ns(copy, 50 * N), 'hash', ns(hash, 5 * N), 'spread', ns(spread, 500 * 250), 'compile', ns(comp, 100), 'intl', ns(fmt, 100));

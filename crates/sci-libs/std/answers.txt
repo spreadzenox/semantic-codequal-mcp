@@ -1,0 +1,1056 @@
+# What pure library functions answer: a function that answers the same to every
+# question of a block does the same work. `[arguments] = result`, in JSON, then
+# who does it in each language. Written by hand from the documentations.
+
+[[1,2,3],2] = true
+[[1,2,3],5] = false
+[[],1] = false
+[["a","b"],"b"] = true
+[["a","b"],"ab"] = false
+[["a","b"],"a"] = true
+[["x"],"y"] = false
+[["x","y","z"],"z"] = true
+[[],"a"] = false
+[["--x=1"],"--x"] = false
+[["a/"],"a/b"] = false
+[["ab"],"a"] = false
+[[7,8,9],7] = true
+[[7,8,9],8] = true
+[[7,8],9] = false
+[[3],3] = true
+[[3],4] = false
+go: slices.Contains
+typescript: Array.includes
+rust: slice.contains
+cpp: ranges.contains, algorithm.find
+csharp: Enumerable.Contains
+ruby: Enumerable.include?
+php: in_array
+
+[[4,5,6,5],5] = 1
+[[4,5,6],7] = -1
+[["a","b","b"],"b"] = 1
+[["a","b"],"c"] = -1
+[["a","b"],"a"] = 0
+[[9,8,7],7] = 2
+[[],1] = -1
+go: slices.Index
+typescript: Array.indexOf
+csharp: Array.IndexOf
+cpp: algorithm.find
+
+[[4,5,6,5],5] = 3
+[[4,5,6],7] = -1
+[["a","b","b"],"b"] = 2
+[["a","b"],"c"] = -1
+[["a","b","a"],"a"] = 2
+[[9,8,9,7],9] = 2
+typescript: Array.lastIndexOf
+csharp: Array.LastIndexOf
+
+[[1,2,1,1],1] = 3
+[["a","b"],"c"] = 0
+[["a","b","b"],"b"] = 2
+python: list.count
+cpp: algorithm.count
+ruby: Enumerable.count
+
+[[1,2,1,3,2]] = [1,2,3]
+[["b","a","b"]] = ["b","a"]
+[["x","x","y","x"]] = ["x","y"]
+[[7,7,7]] = [7]
+[[]] = []
+python: dict.fromkeys
+csharp: Enumerable.Distinct
+ruby: Array.uniq, Enumerable.uniq
+php: array_unique
+typescript: lodash.uniq
+
+[[1,2,3]] = [3,2,1]
+[["b","a","c"]] = ["c","a","b"]
+[["x","y"]] = ["y","x"]
+[[1,1,2,5]] = [5,2,1,1]
+[[]] = []
+python: builtins.reversed
+go: slices.Reverse
+typescript: Array.toReversed, Array.reverse
+rust: Iterator.rev, slice.reverse
+cpp: algorithm.reverse
+csharp: Enumerable.Reverse
+ruby: Array.reverse
+php: array_reverse
+
+["abc"] = "cba"
+["ab"] = "ba"
+[""] = ""
+ruby: String.reverse
+php: strrev
+
+[[1,2,3,4,5],2] = [[1,2],[3,4],[5]]
+[[1,2,3],1] = [[1],[2],[3]]
+[[1,2],5] = [[1,2]]
+[["a","b","c"],2] = [["a","b"],["c"]]
+[["a"],1] = [["a"]]
+[[],3] = []
+python: itertools.batched, more_itertools.chunked
+go: slices.Chunk, lo.Chunk
+typescript: lodash.chunk
+rust: slice.chunks
+csharp: Enumerable.Chunk
+ruby: Enumerable.each_slice
+php: array_chunk
+
+[[1,2,3]] = [[1,2],[2,3]]
+[["a","b"]] = [["a","b"]]
+[[1]] = []
+python: itertools.pairwise
+rust: slice.windows
+ruby: Enumerable.each_cons
+
+[[1,2,3,4],2] = [[1,2],[2,3],[3,4]]
+[[1,2,3,4],3] = [[1,2,3],[2,3,4]]
+[[1,2],3] = []
+python: more_itertools.sliding_window, more_itertools.windowed
+rust: slice.windows
+ruby: Enumerable.each_cons
+
+[[[1,2],[3],[]]] = [1,2,3]
+[[["a"],["b","c"]]] = ["a","b","c"]
+[[]] = []
+python: itertools.chain.from_iterable
+go: slices.Concat, lo.Flatten
+typescript: Array.flat
+rust: slice.concat, Iterator.flatten
+csharp: Enumerable.SelectMany
+ruby: Array.flatten
+php: array_merge
+
+[[1,2,3]] = 6
+[[]] = 0
+[[5,-7]] = -2
+python: builtins.sum
+rust: Iterator.sum
+cpp: numeric.accumulate
+csharp: Enumerable.Sum
+ruby: Enumerable.sum
+php: array_sum
+typescript: lodash.sum
+go: lo.Sum
+
+[[2,3,4]] = 24
+[[5]] = 5
+[[]] = 1
+python: math.prod
+rust: Iterator.product
+php: array_product
+
+[[2,9,4]] = 9
+[[9,2,4]] = 9
+[[1,2,8]] = 8
+[[-5,-3]] = -3
+[[7]] = 7
+python: builtins.max
+go: slices.Max
+typescript: Math.max
+rust: Iterator.max
+cpp: algorithm.max_element
+csharp: Enumerable.Max
+ruby: Enumerable.max
+php: max
+
+[[2,9,4]] = 2
+[[5,3,9]] = 3
+[[9,8,1]] = 1
+[[-5,-3]] = -5
+[[7]] = 7
+python: builtins.min
+go: slices.Min
+typescript: Math.min
+rust: Iterator.min
+cpp: algorithm.min_element
+csharp: Enumerable.Min
+ruby: Enumerable.min
+php: min
+
+[1,2] = 2
+[5,3] = 5
+[-4,-9] = -4
+[6,6] = 6
+python: builtins.max
+go: builtin.max
+typescript: Math.max
+rust: Ord.max
+cpp: algorithm.max
+csharp: Math.Max
+ruby: Array.max
+php: max
+
+[1,2] = 1
+[5,3] = 3
+[-4,-9] = -9
+[6,6] = 6
+python: builtins.min
+go: builtin.min
+typescript: Math.min
+rust: Ord.min
+cpp: algorithm.min
+csharp: Math.Min
+ruby: Array.min
+php: min
+
+[5,0,3] = 3
+[-1,0,3] = 0
+[2,0,3] = 2
+[9,4,7] = 7
+[1,4,7] = 4
+rust: Ord.clamp
+cpp: algorithm.clamp
+csharp: Math.Clamp
+ruby: Comparable.clamp
+typescript: lodash.clamp
+
+[5] = 5
+[-3] = 3
+[0] = 0
+python: builtins.abs
+go: math.Abs
+typescript: Math.abs
+rust: i32.abs
+c: stdlib.abs
+csharp: Math.Abs
+ruby: Integer.abs
+php: abs
+
+[5] = 1
+[-3] = -1
+[0] = 0
+[-120] = -1
+typescript: Math.sign
+rust: i32.signum
+csharp: Math.Sign
+
+[12,18] = 6
+[7,5] = 1
+[10,5] = 5
+[9,0] = 9
+python: math.gcd
+cpp: numeric.gcd
+ruby: Integer.gcd
+php: gmp_gcd
+csharp: BigInteger.GreatestCommonDivisor
+
+[4,6] = 12
+[3,5] = 15
+[7,7] = 7
+python: math.lcm
+cpp: numeric.lcm
+ruby: Integer.lcm
+
+[5] = 120
+[1] = 1
+[0] = 1
+[6] = 720
+python: math.factorial
+
+[17] = 4
+[16] = 4
+[1] = 1
+[99] = 9
+python: math.isqrt
+rust: u32.isqrt
+ruby: Integer.sqrt
+
+[7,2] = 4
+[8,2] = 4
+[1,5] = 1
+[0,3] = 0
+rust: u32.div_ceil
+ruby: Integer.ceildiv
+
+[[1,2,3,6]] = 3
+[[5]] = 5
+[[1,2]] = 1.5
+python: statistics.mean, statistics.fmean
+csharp: Enumerable.Average
+typescript: lodash.mean
+
+[[3,1,2]] = 2
+[[4,1,3,2]] = 2.5
+[[5]] = 5
+python: statistics.median
+
+["hello","he"] = true
+["hello","lo"] = false
+["he","hello"] = false
+["abc",""] = true
+["abab","ab"] = true
+["xab","ab"] = false
+["ab","ab"] = true
+["abc","abd"] = false
+["","a"] = false
+python: str.startswith
+go: strings.HasPrefix
+typescript: String.startsWith
+rust: str.starts_with
+cpp: string.starts_with
+csharp: String.StartsWith
+ruby: String.start_with?
+php: str_starts_with
+
+["hello","lo"] = true
+["hello","he"] = false
+["lo","hello"] = false
+["abc","bc"] = true
+["abab","ab"] = true
+["abx","ab"] = false
+["ab","ab"] = true
+["abc","xbc"] = false
+["","a"] = false
+python: str.endswith
+go: strings.HasSuffix
+typescript: String.endsWith
+rust: str.ends_with
+cpp: string.ends_with
+csharp: String.EndsWith
+ruby: String.end_with?
+php: str_ends_with
+
+["hello","ell"] = true
+["hello","xyz"] = false
+["hello","o"] = true
+["he","hello"] = false
+["ab","ab"] = true
+["xxab","ab"] = true
+["a-b","ab"] = false
+["","a"] = false
+go: strings.Contains
+typescript: String.includes
+rust: str.contains
+c: string.strstr
+cpp: string.contains, string.find
+csharp: String.Contains
+ruby: String.include?
+php: str_contains
+
+["foobar","foo"] = "bar"
+["foobar","x"] = "foobar"
+["foofoo","foo"] = "foo"
+["ab","ab"] = ""
+python: str.removeprefix
+go: strings.TrimPrefix
+ruby: String.delete_prefix
+
+["foobar","bar"] = "foo"
+["foobar","x"] = "foobar"
+["barbar","bar"] = "bar"
+["ab","ab"] = ""
+python: str.removesuffix
+go: strings.TrimSuffix
+ruby: String.delete_suffix
+
+["hELLO"] = "Hello"
+["world"] = "World"
+["a b"] = "A b"
+python: str.capitalize
+ruby: String.capitalize
+typescript: lodash.capitalize
+
+["hello"] = "Hello"
+["fooBar"] = "FooBar"
+["a b"] = "A b"
+["ui"] = "Ui"
+["ab-cd ef"] = "Ab-cd ef"
+["id"] = "Id"
+[""] = ""
+php: ucfirst
+typescript: lodash.upperFirst
+
+["fooBar"] = "fooBar"
+["FooBar"] = "fooBar"
+["A b"] = "a b"
+php: lcfirst
+typescript: lodash.lowerFirst
+
+["hello world"] = "Hello World"
+["a"] = "A"
+["foo bar baz"] = "Foo Bar Baz"
+python: str.title, string.capwords
+php: ucwords
+csharp: TextInfo.ToTitleCase
+
+["ab",3] = "ababab"
+["-",1] = "-"
+["x",0] = ""
+go: strings.Repeat
+typescript: String.repeat
+rust: str.repeat
+php: str_repeat
+
+["7",3,"0"] = "007"
+["1234",3,"0"] = "1234"
+["ab",4,"*"] = "**ab"
+python: str.rjust
+typescript: String.padStart
+csharp: String.PadLeft
+ruby: String.rjust
+php: str_pad
+
+["7",3] = "007"
+["1234",3] = "1234"
+["42",2] = "42"
+["5",2] = "05"
+python: str.zfill
+
+["7",3,"0"] = "700"
+["1234",3,"0"] = "1234"
+["ab",4,"*"] = "ab**"
+python: str.ljust
+typescript: String.padEnd
+csharp: String.PadRight
+ruby: String.ljust
+php: str_pad
+
+["  a b "] = "a b"
+["x"] = "x"
+["   "] = ""
+["\t y\n"] = "y"
+[" A <b>*[x](y)  z "] = "A <b>*[x](y)  z"
+python: str.strip
+go: strings.TrimSpace
+typescript: String.trim
+rust: str.trim
+csharp: String.Trim
+ruby: String.strip
+php: trim
+
+["  a b "] = "a b "
+["x"] = "x"
+["  \ty "] = "y "
+python: str.lstrip
+typescript: String.trimStart
+rust: str.trim_start
+csharp: String.TrimStart
+ruby: String.lstrip
+php: ltrim
+
+["  a b "] = "  a b"
+["x"] = "x"
+[" y \n"] = " y"
+python: str.rstrip
+typescript: String.trimEnd
+rust: str.trim_end
+csharp: String.TrimEnd
+ruby: String.rstrip
+php: rtrim
+
+[["a","b","c"],", "] = "a, b, c"
+[["x"],"-"] = "x"
+[[],"-"] = ""
+python: str.join
+go: strings.Join
+typescript: Array.join
+rust: slice.join
+csharp: String.Join
+ruby: Array.join
+php: implode
+
+["a,b,c",","] = ["a","b","c"]
+["abc",","] = ["abc"]
+["a--b","--"] = ["a","b"]
+python: str.split
+go: strings.Split
+typescript: String.split
+rust: str.split
+csharp: String.Split
+ruby: String.split
+php: explode
+
+["a  b c"] = ["a","b","c"]
+[" x "] = ["x"]
+["a\tb\nc"] = ["a","b","c"]
+["it's (ok), 5% x-y*"] = ["it's","(ok),","5%","x-y*"]
+python: str.split
+go: strings.Fields
+rust: str.split_whitespace
+ruby: String.split
+
+["a\nb\nc"] = ["a","b","c"]
+["x"] = ["x"]
+python: str.splitlines
+go: strings.Lines
+rust: str.lines
+ruby: String.lines
+
+["banana","an"] = 2
+["aaaa","aa"] = 2
+["abc","x"] = 0
+python: str.count
+go: strings.Count
+php: substr_count
+
+["aXbX","X","-"] = "a-b-"
+["abc","x","y"] = "abc"
+["foofoo","foo","b"] = "bb"
+python: str.replace
+go: strings.ReplaceAll
+typescript: String.replaceAll
+rust: str.replace
+csharp: String.Replace
+ruby: String.gsub
+php: str_replace
+
+["Abc","aBC"] = true
+["Abc","abd"] = false
+["x","xy"] = false
+["same","same"] = true
+["A","a"] = true
+["a","b"] = false
+["Hello","hello "] = false
+["XYZ","xyz"] = true
+go: strings.EqualFold
+rust: str.eq_ignore_ascii_case
+csharp: String.Equals
+ruby: String.casecmp?
+
+["123"] = true
+["12a"] = false
+["0"] = true
+["-1"] = false
+["1a2"] = false
+["9876543210"] = true
+["x"] = false
+["5"] = true
+python: str.isdigit
+php: ctype_digit
+
+["  "] = true
+[""] = true
+[" a "] = false
+[null] = true
+["\t\n"] = true
+["x"] = false
+["0"] = false
+["  ."] = false
+csharp: String.IsNullOrWhiteSpace
+
+[["a","b","a"]] = {"a":2,"b":1}
+[["2020-10-10 a","2020-10-10 b"]] = {"2020-10-10 a":1,"2020-10-10 b":1}
+[["x"]] = {"x":1}
+[[]] = {}
+python: collections.Counter
+csharp: Enumerable.CountBy
+ruby: Enumerable.tally
+php: array_count_values
+typescript: lodash.countBy
+go: lo.CountValues
+
+[[1,2,3],["a","b","c"]] = [[1,"a"],[2,"b"],[3,"c"]]
+[[1,2],[3,4]] = [[1,3],[2,4]]
+python: builtins.zip
+rust: Iterator.zip
+csharp: Enumerable.Zip
+ruby: Array.zip
+typescript: lodash.zip
+go: lo.Zip2
+
+[[["a",1],["b",2]]] = {"a":1,"b":2}
+[[]] = {}
+[[["x","y"]]] = {"x":"y"}
+typescript: Object.fromEntries
+ruby: Array.to_h, Enumerable.to_h
+
+[["a","b"],[1,2]] = {"a":1,"b":2}
+[["x"],["y"]] = {"x":"y"}
+php: array_combine
+typescript: lodash.zipObject
+python: builtins.zip
+
+[{"a":"x","b":"y"}] = {"x":"a","y":"b"}
+[{}] = {}
+ruby: Hash.invert
+php: array_flip
+typescript: lodash.invert
+go: lo.Invert
+
+[{"a":1,"b":2}] = ["a","b"]
+[{}] = []
+[{"z":0}] = ["z"]
+go: maps.Keys
+typescript: Object.keys
+ruby: Hash.keys
+php: array_keys
+
+[{"a":1,"b":2}] = [1,2]
+[{}] = []
+[{"z":0}] = [0]
+go: maps.Values
+typescript: Object.values
+ruby: Hash.values
+php: array_values
+
+[{"a":1},{"b":2}] = {"a":1,"b":2}
+[{"a":1},{"a":3}] = {"a":3}
+[{"a":{"x":1}},{"a":{"y":2}}] = {"a":{"y":2}}
+[{},{"x":0}] = {"x":0}
+python: dict.update
+go: maps.Copy
+typescript: Object.assign
+ruby: Hash.merge
+php: array_merge, array_replace
+
+[{"a":1,"b":2,"c":3},["a","c"]] = {"a":1,"c":3}
+[{"a":1},["z"]] = {}
+ruby: Hash.slice
+php: array_intersect_key
+typescript: lodash.pick
+go: lo.PickByKeys
+
+[{"a":1,"b":2,"c":3},["a","c"]] = {"b":2}
+[{"a":1},["z"]] = {"a":1}
+ruby: Hash.except
+php: array_diff_key
+typescript: lodash.omit
+go: lo.OmitByKeys
+
+[1,4] = [1,2,3]
+[0,2] = [0,1]
+[3,3] = []
+python: builtins.range
+typescript: lodash.range
+
+[1,4] = [1,2,3,4]
+[0,1] = [0,1]
+[3,3] = [3]
+php: range
+
+[[1,2,3],[2,3,4]] = [2,3]
+[["a"],["b"]] = []
+[[5,6],[6]] = [6]
+csharp: Enumerable.Intersect
+ruby: Array.intersection
+php: array_intersect
+typescript: lodash.intersection
+go: lo.Intersect
+
+[[1,2,3],[2]] = [1,3]
+[["a"],["b"]] = ["a"]
+[[5,6],[5,6]] = []
+csharp: Enumerable.Except
+ruby: Array.difference
+php: array_diff
+typescript: lodash.difference
+go: lo.Without
+
+[[1,2],[2,3]] = [1,2,3]
+[["a"],["b"]] = ["a","b"]
+[[4],[4]] = [4]
+csharp: Enumerable.Union
+ruby: Array.union
+typescript: lodash.union
+go: lo.Union
+
+[[1,2,3,4],2] = [1,2]
+[["a"],3] = ["a"]
+[[1,2],0] = []
+python: itertools.islice
+typescript: Array.slice
+rust: Iterator.take
+csharp: Enumerable.Take
+ruby: Enumerable.first, Enumerable.take
+php: array_slice
+
+[[1,2,3,4],2] = [3,4]
+[["a"],3] = []
+[[1,2],0] = [1,2]
+python: itertools.islice
+typescript: Array.slice
+rust: Iterator.skip
+csharp: Enumerable.Skip
+ruby: Enumerable.drop
+php: array_slice
+
+[[1,null,2]] = [1,2]
+[[null]] = []
+[["a"]] = ["a"]
+rust: Iterator.flatten
+csharp: Enumerable.OfType
+ruby: Array.compact
+php: array_filter
+
+[[3,1,2]] = [1,2,3]
+[["b","a"]] = ["a","b"]
+[["c","a","b"]] = ["a","b","c"]
+[["x"]] = ["x"]
+[[5,5,1]] = [1,5,5]
+[[9]] = [9]
+python: builtins.sorted
+go: slices.Sort, slices.Sorted
+typescript: Array.toSorted, Array.sort
+rust: slice.sort
+cpp: algorithm.sort
+csharp: Enumerable.Order
+ruby: Enumerable.sort
+php: sort
+
+[[1,2,3,4],1] = [2,3,4,1]
+[[1,2,3],2] = [3,1,2]
+[["a","b"],0] = ["a","b"]
+python: deque.rotate
+rust: slice.rotate_left
+cpp: algorithm.rotate
+ruby: Array.rotate
+
+[[[1,2],[3,4],[5,6]]] = [[1,3,5],[2,4,6]]
+[[["a","b"]]] = [["a"],["b"]]
+python: builtins.zip
+ruby: Array.transpose
+
+[[1,2],[3,4]] = [[1,3],[1,4],[2,3],[2,4]]
+[["a"],["b"]] = [["a","b"]]
+python: itertools.product
+ruby: Array.product
+
+[[1,2,3],2] = [[1,2],[1,3],[2,3]]
+[["a","b"],1] = [["a"],["b"]]
+python: itertools.combinations
+ruby: Array.combination
+
+[[1,2,3]] = [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+[[7]] = [[7]]
+python: itertools.permutations
+ruby: Array.permutation
+
+[[1,2,3]] = [1,3,6]
+[[5]] = [5]
+[[2,-2,4]] = [2,0,4]
+python: itertools.accumulate
+cpp: numeric.partial_sum
+
+[[1,2,3]] = true
+[[2,1]] = false
+[[]] = true
+[[1,1,2]] = true
+[[1,3,2]] = false
+[[5,4,3]] = false
+[[1,2,3,3]] = true
+[[1,2,5,4]] = false
+[[-3,0]] = true
+go: slices.IsSorted
+rust: slice.is_sorted
+cpp: algorithm.is_sorted
+
+["/a/b.txt"] = "b.txt"
+["c.py"] = "c.py"
+["x/y/z"] = "z"
+python: os.path.basename
+go: filepath.Base
+typescript: path.basename
+rust: Path.file_name
+csharp: Path.GetFileName
+ruby: File.basename
+php: basename
+
+["/a/b.txt"] = "/a"
+["x/y/z"] = "x/y"
+python: os.path.dirname
+go: filepath.Dir
+typescript: path.dirname
+rust: Path.parent
+csharp: Path.GetDirectoryName
+ruby: File.dirname
+php: dirname
+
+["/a/b.txt"] = ".txt"
+["c.tar.gz"] = ".gz"
+["x/y"] = ""
+python: os.path.splitext
+go: filepath.Ext
+typescript: path.extname
+csharp: Path.GetExtension
+ruby: File.extname
+php: pathinfo
+
+["/a/b.txt"] = "txt"
+["c.tar.gz"] = "gz"
+["x/y"] = ""
+rust: Path.extension
+php: pathinfo
+
+["/a/b.txt"] = "b"
+["c.py"] = "c"
+["x/y/z.tar"] = "z"
+rust: Path.file_stem
+csharp: Path.GetFileNameWithoutExtension
+
+["<a&b>"] = "&lt;a&amp;b&gt;"
+["x"] = "x"
+["&lt;"] = "&amp;lt;"
+python: html.escape
+go: html.EscapeString
+csharp: WebUtility.HtmlEncode
+ruby: CGI.escapeHTML
+php: htmlspecialchars
+
+[3,4] = 5
+[5,12] = 13
+[8,15] = 17
+python: math.hypot
+go: math.Hypot
+typescript: Math.hypot
+rust: f64.hypot
+c: math.hypot
+ruby: Math.hypot
+php: hypot
+
+[180] = 3.141592653589793
+[90] = 1.5707963267948966
+[0] = 0
+python: math.radians
+rust: f64.to_radians
+php: deg2rad
+
+[3.141592653589793] = 180
+[1.5707963267948966] = 90
+[0] = 0
+python: math.degrees
+rust: f64.to_degrees
+php: rad2deg
+
+[3.14159,2] = 3.14
+[2.71828,1] = 2.7
+[5,2] = 5
+python: builtins.round
+csharp: Math.Round
+ruby: Float.round
+php: round
+
+[-1,3] = 2
+[4,3] = 1
+[-7,5] = 3
+[6,3] = 0
+rust: i32.rem_euclid
+
+[3,5] = 2
+[5,3] = 2
+[4,4] = 0
+[-1,1] = 2
+rust: i32.abs_diff
+
+[7] = 3
+[8] = 1
+[0] = 0
+[255] = 8
+python: int.bit_count
+go: bits.OnesCount
+rust: u32.count_ones
+cpp: bit.popcount
+csharp: BitOperations.PopCount
+
+[8] = true
+[6] = false
+[0] = false
+[1] = true
+[1024] = true
+[12] = false
+[2] = true
+[3] = false
+[5] = false
+[16] = true
+[1000] = false
+rust: u32.is_power_of_two
+cpp: bit.has_single_bit
+csharp: BitOperations.IsPow2
+
+[5] = 8
+[8] = 8
+[1] = 1
+[17] = 32
+rust: u32.next_power_of_two
+cpp: bit.bit_ceil
+csharp: BitOperations.RoundUpToPowerOf2
+
+["aBc"] = "AbC"
+["XY"] = "xy"
+python: str.swapcase
+ruby: String.swapcase
+
+["kitten","sitting"] = 3
+["abc","abc"] = 0
+["","ab"] = 2
+["flaw","lawn"] = 2
+php: levenshtein
+
+["  a\n  b"] = "a\nb"
+["    x\n      y"] = "x\n  y"
+["z"] = "z"
+python: textwrap.dedent
+ruby: String.strip_heredoc
+
+["a=b=c","="] = ["a","=","b=c"]
+["x","="] = ["x","",""]
+python: str.partition
+ruby: String.partition
+
+["a=b=c","="] = ["a","b=c"]
+["k: v",": "] = ["k","v"]
+rust: str.split_once
+go: strings.Cut
+
+["a=b=c","="] = ["a","b=c",true]
+["x","="] = ["x","",false]
+go: strings.Cut
+
+[["a","b"]] = [[0,"a"],[1,"b"]]
+[[]] = []
+python: builtins.enumerate
+rust: Iterator.enumerate
+typescript: Array.entries
+
+[[true,false]] = true
+[[false]] = false
+[[]] = false
+[[false,true]] = true
+[[false,false]] = false
+[[true]] = true
+[[false,false,true]] = true
+[[false,false,false]] = false
+python: builtins.any
+ruby: Enumerable.any?
+
+[[true,false]] = false
+[[true]] = true
+[[]] = true
+[[false,true]] = false
+[[true,true]] = true
+[[false]] = false
+[[true,true,false]] = false
+[[true,true,true]] = true
+python: builtins.all
+ruby: Enumerable.all?
+
+[[1,2],[1,2]] = true
+[[1,2],[2,1]] = false
+[[1],[1,2]] = false
+[[],[]] = true
+[["a"],["a"]] = true
+[["a"],["b"]] = false
+[[1,2,3],[1,2]] = false
+[[1,2,3],[1,2,3]] = true
+[[1,2,3],[1,5,3]] = false
+go: slices.Equal
+cpp: algorithm.equal
+csharp: Enumerable.SequenceEqual
+
+[[1,[2]],[1,[2]]] = true
+[[1,[2]],[1,[3]]] = false
+[{"a":{"b":1}},{"a":{"b":1}}] = true
+[{"a":{"b":1}},{"a":{"b":2}}] = false
+[1,1] = true
+["a","b"] = false
+[{"a":1},{"a":1,"b":2}] = false
+typescript: lodash.isEqual
+
+[{"a":1},{"a":1}] = true
+[{"a":1},{"a":2}] = false
+[{"a":1},{"b":1}] = false
+[{},{}] = true
+[{"a":1,"b":2},{"a":1}] = false
+[{"a":1},{"a":1,"b":2}] = false
+[{"b":2,"a":1},{"a":1,"b":2}] = true
+[{"x":"y"},{"x":"y"}] = true
+go: maps.Equal
+
+[1,2] = -1
+[2,2] = 0
+[3,2] = 1
+[-5,9] = -1
+go: cmp.Compare
+rust: Ord.cmp
+
+["","a"] = "a"
+["b","a"] = "b"
+["",""] = ""
+go: cmp.Or
+
+[[1,2,3],1] = [1,3]
+[["a","b"],0] = ["b"]
+go: slices.Delete
+rust: Vec.remove
+ruby: Array.delete_at
+
+[2000] = true
+[1900] = false
+[2024] = true
+[2023] = false
+[2100] = false
+[1996] = true
+[2400] = true
+[2022] = false
+[1700] = false
+[4] = true
+python: calendar.isleap
+csharp: DateTime.IsLeapYear
+ruby: Date.leap?
+
+[2024,2] = 29
+[2023,2] = 28
+[2023,4] = 30
+[2023,12] = 31
+python: calendar.monthrange
+csharp: DateTime.DaysInMonth
+php: cal_days_in_month
+
+[[3,1,2]] = [1,3]
+[[5]] = [5,5]
+cpp: algorithm.minmax_element
+ruby: Enumerable.minmax
+
+[123] = [3,2,1]
+[7] = [7]
+ruby: Integer.digits
+
+[5] = "101"
+[1] = "1"
+[8] = "1000"
+php: decbin
+ruby: Integer.to_s
+typescript: Number.toString
+go: strconv.FormatInt
+csharp: Convert.ToString
+
+[255] = "ff"
+[10] = "a"
+[4096] = "1000"
+php: dechex
+ruby: Integer.to_s
+typescript: Number.toString
+go: strconv.FormatInt
+
+["ff"] = 255
+["1a"] = 26
+["0"] = 0
+["100"] = 256
+python: builtins.int
+php: hexdec
+ruby: String.hex
+typescript: Number.parseInt, parseInt
+go: strconv.ParseInt
+rust: u32.from_str_radix
+c: stdlib.strtol
+
+["42"] = 42
+["7"] = 7
+["1000"] = 1000
+["12px"] = 12
+go: strconv.Atoi
+rust: str.parse
+c: stdlib.atoi
+cpp: string.stoi
+php: intval
+typescript: Number.parseInt, parseInt
+
+["abc"] = 3
+[""] = 0
+["a\nb  c"] = 6
+["hello world"] = 11
+c: string.strlen

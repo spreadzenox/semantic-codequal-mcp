@@ -1,0 +1,452 @@
+[
+ {
+  "bench": "ruby",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/search_query_builder.rb",
+  "name": "sort_query",
+  "ext": "rb",
+  "code": "def apply_sort(records, sort_spec, resource)\n  return records if sort_spec.nil? || sort_spec.strip.empty?\n\n  sort_spec.split(',').each do |token|\n    token = token.strip\n    next if token.empty?\n\n    direction = token.downcase.end_with?(' desc') ? :desc : :asc\n    field_name = token.sub(/\\s+(asc|desc)\\z/i, '').strip\n    resource.sort_paths << field_name\n\n    association = resource.foreign_key_association(field_name)\n    if association\n      records = records.joins(association)\n      column = \"#{resource.table_name_for(association)}.#{resource.foreign_key_target_column(association)}\"\n    else\n      column = \"#{resource.table_name}.#{field_name}\"\n    end\n\n    records = records.order(column => direction)\n  end\n\n  records\nend\n",
+  "description": "This function takes the requested sort specification (a comma-separated list) and builds an ordered query from the current record set. For each field it first determines whether the sort is ascending or descending, strips any descending marker, and records the field's path for later use. It then resolves the field against the resource's table, adding a join when the field is a foreign key association and otherwise using the field directly as a column, and applies the order clause to the records. If no sort specification is provided, the records are returned unchanged."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/template.rb",
+  "name": "render",
+  "ext": "rb",
+  "code": "def render_node_tree(*args)\n  return \"\" unless @parsed_tree\n\n  context = nil\n  locals = nil\n\n  first = args.first\n  if first.is_a?(RenderContext)\n    context = args.shift\n  elsif first.is_a?(Drop)\n    context = RenderContext.new(self, { first => first })\n    args.shift\n  elsif first.is_a?(Hash)\n    locals = args.shift\n  elsif !first.nil?\n    raise ArgumentError, \"cannot render with #{first.class}\"\n  else\n    args.shift\n  end\n\n  options = nil\n  filter = nil\n  unless args.empty?\n    last = args.last\n    if last.is_a?(Hash)\n      options = args.pop\n    end\n  end\n  unless args.empty?\n    candidate = args.last\n    if candidate.is_a?(Module) || (candidate.is_a?(Array) && candidate.all? { |m| m.is_a?(Module) })\n      filter = args.pop\n    end\n  end\n\n  unless args.empty?\n    raise ArgumentError, \"unexpected render arguments: #{args.inspect}\"\n  end\n\n  if context.nil?\n    context = RenderContext.new(self, locals || {})\n  elsif !locals.nil?\n    locals.each { |k, v| context[k] = v }\n  end\n\n  context.add_filter(filter) if filter\n\n  target = options && options[:target]\n  registers = options && options[:registers]\n  context.registers.merge!(registers) if registers && context.respond_to?(:registers)\n\n  context.resource_usage&.clear\n\n  if profiling_enabled? && context.profiler.nil?\n    context.profiler = build_profiler\n  end\n\n  context.template_name ||= name\n\n  output = target || OutputBuffer.new\n\n  begin\n    @parsed_tree.render_to_output_buffer(context, output)\n  rescue MemoryError => e\n    context.handle_memory_error(e)\n  ensure\n    @errors = context.errors.dup if context.respond_to?(:errors)\n  end\n\n  output.to_s\nend\n",
+  "description": "This method renders the template's parsed node tree and returns the resulting string, or an empty string when no parsed tree exists. It interprets its first argument as an existing render context, a drop wrapper, a hash of local variables, or nothing, raising an error for any other type; the surrounding arguments are then inspected from the end to pull in a trailing hash of rendering options (including a target output buffer and extra registers) or a filter module/array to add to the context. After building the context, it clears any prior resource usage counts, attaches a profiler if profiling is enabled and none is present, and sets the template name when unset. The tree is rendered into the given output buffer or a fresh one, memory-related errors are passed to the context for handling, and any recorded errors are saved for later inspection even if rendering fails."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/lookups/ipqualityscore.rb",
+  "name": "results",
+  "ext": "rb",
+  "code": "def lookup_address(search, strict = false)\n  result = provider_search(search, strict)\n  return [] if result.nil?\n\n  if result.success?\n    [result]\n  elsif result.message =~ /invalid key/i\n    raise InvalidKeyError, result.message\n  elsif result.message =~ /(credit|quota).*(exhaust|exceed|insufficient)/i\n    raise QuotaExceededError, result.message\n  elsif result.message =~ /invalid address/i\n    if respond_to?(:logger) && logger\n      logger.warn(result.message)\n    else\n      raise InvalidAddressError, result.message\n    end\n    [result]\n  else\n    [result]\n  end\nend\n",
+  "description": "This function takes a search string and an optional flag and first retrieves matching data through another helper; if nothing is found it returns an empty list. If the retrieved record reports success, it returns a single-element list containing that record. Otherwise it inspects the record's message text: if it signals an invalid key, an exhausted credit or quota, or an invalid address, it reports a corresponding error (either raising it or logging a warning depending on availability). For any other message it simply returns the record in a one-element list."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/binarylogic__authlogic",
+  "file": "lib/authlogic/session/base.rb",
+  "name": "credentials=",
+  "ext": "rb",
+  "code": "def assign_auth_candidates(input)\n  raise TypeError, \"Controller parameters are not accepted\" if defined?(ActionController::Parameters) && input.is_a?(ActionController::Parameters)\n\n  candidates = input.is_a?(Array) ? input : [input]\n  first = candidates.first\n  remember_me = nil\n\n  if first.is_a?(Hash)\n    remember_me = first[:remember_me] || first[\"remember_me\"]\n  end\n  remember_me = candidates.find { |v| v == true || v == false } if remember_me.nil?\n\n  @remember_me = remember_me\n\n  if first.is_a?(Hash)\n    login = first[:login] || first[\"login\"]\n    password = first[:password] || first[\"password\"]\n    @login = login unless login.nil? || (login.respond_to?(:blank?) && login.blank?)\n    @password = password unless password.nil? || (password.respond_to?(:blank?) && password.blank?)\n  end\n\n  @unauthorized_record = first if first.respond_to?(:persisted?) && first.class.ancestors.any? { |a| a.name == \"ActiveRecord::Base\" }\n\n  last = candidates.last\n  @caller_id = last if last.is_a?(Symbol)\n\n  second = candidates[1]\n  @priority_record = second if second.respond_to?(:persisted?) && second.class.ancestors.any? { |a| a.name == \"ActiveRecord::Base\" }\n\n  candidates\nend\n",
+  "description": "This setter accepts a single value or an array of candidate authentication inputs and normalizes it to a list for inspection, first rejecting controller parameter objects with an error. It uses the first element to extract a remember-me flag, either from a hash key or from any boolean found in the list, and to pull login and password values by hash keys when a hash is given. If the first item is an active record model, it becomes the unauthorized record; the last item, if a symbol, becomes the caller's identifier; and the second item of an array, if a model, becomes the priority record. The steps run in that order, and blanks are skipped when assigning login or password."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "plugins/v1.13/logentries/out_logentries.rb",
+  "name": "write",
+  "ext": "rb",
+  "code": "def refresh_and_forward_tokens(entries, json_mode: false)\n  raise ArgumentError, \"entries must be a Hash\" unless entries.is_a?(Hash)\n\n  TokenStore.refresh_all!\n\n  entries.each do |tag, record|\n    next unless record.is_a?(Hash)\n    next unless record.key?(:message) || json_mode\n\n    token = TokenStore.find(tag: tag, record: record)\n    next if token.nil?\n\n    payload =\n      if json_mode && !record.key?(:message)\n        JSON.generate(record)\n      else\n        text = record[:message].to_s\n        text = text.gsub(/^\\s*\\n/, \"\").gsub(/\\n\\s*\\n/, \"\\n\").strip\n        next if text.empty?\n        text\n      end\n\n    LoggingService.send(token: token, message: payload)\n  end\nend\n",
+  "description": "The function refreshes a collection of authentication tokens and aborts immediately if that collection is not a hash. It then iterates over the incoming chunk, treating each item as a tag paired with a record, and skips anything that is not a hash or that lacks the required message field unless a JSON output mode is enabled. For each remaining item it looks up a token by tag and record, skipping when none is found, then sends the trimmed message text, or the whole record serialized as JSON, using that token to the logging service. Cleanup of the message text happens before sending so that blank lines are avoided in the log output."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/formtastic/helpers/input_helper.rb",
+  "name": "default_input_type",
+  "ext": "rb",
+  "code": "def form_input_kind_for(record, attr_name, collection: nil, options: {})\n  name = attr_name.to_s\n\n  if record.class.respond_to?(:reflect_on_association) && record.class.reflect_on_association(attr_name)\n    return :select\n  end\n  if record.respond_to?(:file_upload?) && record.file_upload?(attr_name)\n    return :file\n  end\n\n  column = record.class.columns_hash[name] rescue nil\n\n  if column && column.type\n    case column.type\n    when :string, :text\n      return :password         if name =~ /password/i\n      return :country_select   if name =~ /country/i\n      return :time_zone_select if name =~ /time_zone/i\n      return :email_field      if name =~ /email/i\n      return :url_field        if name =~ /url|website|link/i\n      return :phone_field      if name =~ /phone|fax/i\n      return :search_field     if name =~ /search|query/i\n      return :color_field      if name =~ /color|colour/i\n      return :select           if collection\n      return column.type\n    when :integer\n      return :select if collection\n      return :select if record.class.respond_to?(:enumerated_attributes) && record.class.enumerated_attributes.include?(name.to_sym)\n      return :number\n    when :decimal, :float\n      return :number\n    when :date\n      return :date_select\n    when :datetime, :timestamp\n      return :datetime_select\n    when :time\n      return :time_select\n    when :boolean\n      return :check_box\n    when :json, :jsonb, :hstore, :array, :geometry, :inet, :cidr, :uuid\n      return :text\n    else\n      return column.type\n    end\n  end\n\n  return :select if collection\n  return :password if name =~ /password/i\n  :string\nend\n",
+  "description": "It picks an appropriate form input widget for an attribute by first checking whether the owning record has an association matching the attribute's name (yielding a selection widget) or represents a file upload (yielding a file widget). If neither applies, it looks up the database column for the attribute and, when the column has a type, applies special name-based overrides for text columns (passwords, countries, time zones, emails, URLs, phone or fax numbers, searches, colors) and maps integers to selections when associated or enumerated, otherwise numbers, numeric decimals to numbers, date/time types to their respective pickers, and structured or special types to text or string inputs. It then falls back to a selection widget if a collection was supplied for a text column, or otherwise returns the column's type name itself as the input kind. If no column type exists, it uses a selection widget when a collection option is present, a password input for password-like names, and a plain string input as the last resort."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "lib/facter/resolvers/networking.rb",
+  "name": "extract_ip_data",
+  "ext": "rb",
+  "code": "def extract_ip_bindings(text, container)\n  ipv4_addresses = text.scan(/\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b/)\n  ipv4_masks = text.scan(/\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b/)\n\n  ipv6_addresses = text.scan(/\\b(?:[0-9a-fA-F]{0,4}:){2,7}[0-9a-fA-F]{0,4}(?:%[^\\s,;]*)?/).reject { |a| a.count(':') < 2 }.map { |a| a.split('%').first }\n  ipv6_prefixes = text.scan(/\\/\\d{1,3}\\b/).map { |p| p.delete('/').to_i }\n\n  if ipv4_addresses.any? && ipv4_masks.any?\n    container.bindings = ipv4_addresses.zip(ipv4_masks).map do |addr, mask|\n      prefix = mask.split('.').map { |o| o.to_i.to_s(2).count('1') }.sum\n      BindingStruct.new(address: addr, netmask: mask, prefix: prefix)\n    end\n  end\n\n  if ipv6_addresses.any?\n    container.bindings6 = ipv6_addresses.zip(ipv6_prefixes).map do |addr, prefix|\n      BindingStruct.new(address: addr, prefix: prefix)\n    end\n  end\nend\n",
+  "description": "This function takes raw text output (such as from a network interface command) and a result container, then pulls out the IPv4 addresses, IPv4 netmasks, IPv6 addresses, and IPv6 prefix lengths. It converts each IPv4 netmask into a count of set bits (the prefix length), and strips any zone/scope suffix (like a percent sign plus trailing text) from IPv6 addresses. It then pairs the addresses with their masks into binding structures and stores them in the container under a bindings field for IPv4 and a bindings6 field for IPv6, only when the corresponding address list is non-empty. Nothing is stored for a family whose addresses were absent."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "app/models/pusher.rb",
+  "name": "save",
+  "ext": "rb",
+  "code": "def save_gem_metadata_and_file(gem_version)\n  begin\n    gem_version.save_metadata\n  rescue GemMetadataError => e\n    Reporter.error(e.message)\n    Notifier.notify(:problem, message: e.message)\n    return false\n  end\n\n  begin\n    Tracing.trace(\"write_gem\") do\n      gem_version.write_body\n      gem_version.write_spec\n    end\n  rescue ArgumentError => e\n    gem_version.delete\n    Reporter.error(e.message)\n    Notifier.notify(:client_error, message: e.message)\n    return false\n  rescue StandardError => e\n    gem_version.delete\n    Reporter.error(e.message)\n    Notifier.notify(:server_error, message: e.message)\n    return false\n  end\n\n  gem_version.run_post_write_steps\n  Notifier.notify(:registered, message: \"Successfully registered #{gem_version.name}\")\n  true\nend\n",
+  "description": "This function saves a gem's metadata and file under an existing version record, returning true on success or false on failure. It first attempts a metadata update; if that fails, it reports an existing error message or notifies of a problem and returns without writing. Otherwise it writes the gem body and spec contents inside a traced block, and on an argument or unexpected error it deletes the version record, reports the error, and notifies with a client or server error. On success it runs the post-write steps, notifies of successful registration, and returns true."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/sous-chefs__aws",
+  "file": "libraries/elbv2.rb",
+  "name": "update_elbv2_tags",
+  "ext": "rb",
+  "code": "def reconcile_load_balancer_tags(arn, desired_tags)\n  return if desired_tags.nil? || desired_tags.empty?\n\n  normalized_desired = desired_tags.each_with_object({}) do |(key, value), acc|\n    acc[key.to_s] = value\n  end\n\n  current_tags = elbv2_client.describe_tags(resource_arns: [arn]).tag_descriptions\n    .each_with_object({}) { |desc, acc| acc[desc.key] = desc.value }\n\n  tags_to_apply = normalized_desired.filter_map do |key, value|\n    { key: key, value: value } unless current_tags.key?(key) && current_tags[key] == value\n  end\n\n  return if tags_to_apply.empty?\n\n  reporter.record_convergence_step(\"Applying #{tags_to_apply.size} tag(s) to #{arn}\")\n\n  elbv2_client.add_tags(resource_arn: arn, tags: tags_to_apply)\nend\n",
+  "description": "This function takes a load balancer ARN and looks up the desired tags provided by the owning resource, returning immediately if none were supplied. It normalizes the desired tag keys to strings, then fetches the resource's existing tags from the ELBv2 service and builds a key-to-value map from them. It selects only the entries whose desired value differs from the current one—including keys that are missing entirely—and, if that difference set is non-empty, reports a convergence step and applies the new or changed tags in a single call for that ARN."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/ability/permission.rb",
+  "name": "is_chart_authorized?",
+  "ext": "rb",
+  "code": "def chart_view_authorized?(params, user)\n  cleaned = params.to_unsafe_h.deep_symbolize_keys\n  %i[controller action format timezone collection context record_id id].each { |k| cleaned.delete(k) }\n  fingerprint = \"#{user.chart_type}:#{Digest::SHA256.hexdigest(cleaned.deep_sort.to_json)}\"\n  stored = ChartDatum.where(rendering_id: user.rendering_id).pluck(:data).first || []\n  stored.include?(fingerprint) || ChartDatum.where(rendering_id: user.rendering_id, mode: 'secondary').pluck(:data).first.to_a.include?(fingerprint)\nend\n",
+  "description": "It checks whether a user is allowed to view a particular chart by building a fingerprint from the request details. First it converts the parameters to a hash-like form and removes several keys that are irrelevant to authorization, such as routing, timezone, collection, context, and record identifiers. It then concatenates the chart type with a hash of the remaining parameters sorted deeply. Finally, it looks up the chart data associated with the user's rendering identifier and checks whether the fingerprint appears in that data; if not, it checks the same data requested in a second mode. It returns true only if the fingerprint appears in either lookup, otherwise false."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/tags/include.rb",
+  "name": "strict2_parse",
+  "ext": "rb",
+  "code": "def parse_template_markup(text)\n  parser = MarkupParser.new(text)\n  markup = TemplateMarkup.new\n  markup.template_name = parse_safe_expression(parser)\n  if parser.next_word?(:loop) || parser.next_word?(:scope)\n    keyword = parser.consume_word\n    markup.is_loop = (keyword == :loop)\n    markup.variable_name = parse_safe_expression(parser)\n  end\n  if parser.next_word?(:as)\n    parser.consume_word\n    markup.alias_name = parser.consume_identifier\n  end\n  parser.skip_if(:comma)\n  until parser.at_end? || !parser.next_identifier?\n    key = parser.consume_identifier\n    parser.expect(:colon)\n    value = parse_safe_expression(parser)\n    markup.attributes[key] = value\n    parser.skip_if(:comma)\n  end\n  parser.expect_end\n  markup\nend\n",
+  "description": "This method parses a template-style markup string into several stored pieces. It first creates a parser for the text, then parses an expression for a template name, and if the next word is a loop or scope keyword, it parses a second expression for a variable name. It optionally consumes an alias identifier after an 'as' keyword, notes whether the keyword was the loop variant, optionally skips a comma, then repeatedly reads key-colon-expression attribute pairs separated by optional commas until no more identifiers appear. Finally it requires the end of the input, and any expression is parsed through a safe wrapper that handles failures."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/maxmind_database.rb",
+  "name": "insert_into_table",
+  "ext": "rb",
+  "code": "def stream_load_table(dest_table, file_path)\n  started_at = Time.now\n  puts \"Loading #{file_path} into #{dest_table}...\"\n\n  columns = project_db.columns(dest_table)\n  buffer = []\n  batch_size = 10_000\n\n  File.foreach(file_path, encoding: 'ISO-8859-1') do |line|\n    fields = line.chomp.split(\"\\t\")\n    next if fields.first =~ /\\A[A-Za-z]/\n\n    buffer << fields\n    if buffer.size >= batch_size\n      project_db.bulk_insert(dest_table, columns, buffer)\n      buffer.clear\n      print '.'\n      $stdout.flush\n    end\n  end\n\n  unless buffer.empty?\n    project_db.bulk_insert(dest_table, columns, buffer)\n  end\n\n  elapsed = Time.now - started_at\n  puts \"\\nDone loading #{dest_table} in #{elapsed.round(2)}s.\"\nend\n",
+  "description": "This routine takes a destination table name and a path to a delimited text file, then streams the file row by row to bulk-insert its contents into that table. It first records a start time, prints a loading notice, and fetches the table's column list. Each line is read assuming a Latin-1 style encoding; any line whose first field begins with a letter is skipped as a header, and remaining lines are accumulated into a buffer. Whenever the buffer reaches ten thousand rows it is written to the table, the buffer is cleared, and a progress dot is printed; any leftover rows are written at the end, followed by a completion message with the elapsed seconds."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "docker-image/v1.16/debian-logentries/plugins/out_logentries.rb",
+  "name": "send_logentries",
+  "ext": "rb",
+  "code": "def ship_log_line(auth_token, payload, attempt = 0)\n  tagged = \"#{auth_token} #{payload}\"\n  begin\n    @client.write(tagged)\n    @client.flush\n  rescue Errno::ECONNREFUSED, Errno::ETIMEDOUT, Errno::EPIPE, SocketError, IO::TimeoutError => e\n    @socket = nil\n    @logger.warn(\"log write failed (#{e.class}): #{e.message}\") if @logger\n    if attempt >= @max_write_retries\n      raise ConnectionFailure, \"failed to ship log line after #{attempt + 1} attempts: #{e.message}\"\n    end\n    sleep(@retry_base_delay * (2 ** attempt))\n    return ship_log_line(auth_token, payload, attempt + 1)\n  rescue PayloadTooLargeError\n    raise if payload.to_s.bytesize <= 1\n    bytes = payload.to_s.b\n    mid = bytes.bytesize / 2\n    left = bytes.byteslice(0, mid)\n    right = bytes.byteslice(mid, bytes.bytesize - mid)\n    ship_log_line(auth_token, left)\n    ship_log_line(auth_token, right)\n  end\nend\n",
+  "description": "This routine ships a log line made of an authentication string followed by the payload, written through a shared client connection. If the write fails with a connection refused, timeout, or broken pipe error, it clears the stored socket, logs a warning, waits an escalating delay, and retries the whole write up to a configured maximum number of times before raising a connection failure. If the message is too large for the transport, it splits the payload into two halves and recursively sends each half separately with the same authentication string. The order matters because the connection error retries happen before the size-splitting fallback, and the recursive calls rebuild each half as its own log line."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/generators/formtastic/form/form_generator.rb",
+  "name": "create_or_show",
+  "ext": "rb",
+  "code": "def generate_or_copy_form_partial\n  @form_attrs ||= reflect_form_attributes\n  engine = options[:template_engine] || :erb\n\n  if options[:copy]\n    src = template_path_for(engine)\n    unless File.exist?(src)\n      puts \"Error: template not found: #{src}\"\n      return\n    end\n    rendered = ERB.new(File.read(src)).result(binding).strip\n    Clipboard.copy(rendered)\n    puts rendered\n  else\n    dir = File.join(\"app/views\", controller_path)\n    FileUtils.mkdir_p(dir)\n    File.write(File.join(dir, \"_form.html.#{engine}\"), form_partial_template(engine))\n  end\nend\n",
+  "description": "It generates or copies a form partial for the current view context. First, if no attribute list has been stored yet, it loads the reflected attributes; then it reads the template engine option. If the copy option is set, it reads the template source file matching that engine, strips whitespace from the rendered result, saves it to the clipboard, and prints the generated code (or an error message if generation failed). Otherwise, it creates the view directory for the controller and writes the template file there."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "lib/facter/util/resolvers/networking/networking.rb",
+  "name": "build_binding",
+  "ext": "rb",
+  "code": "def make_network(ip_address, prefix_length)\n  return if ip_address.nil? || ip_address.empty? || prefix_length.nil?\n\n  scope = nil\n\n  if ip_address.include?(':')\n    address = ip_address.dup\n    if address.start_with?('[')\n      close = address.index(']')\n      raise ArgumentError, 'invalid IPv6 address' unless close\n      host = address[(close + 1)..]\n      if host&.start_with?('%')\n        scope = host[1..]\n      end\n      address = address[1...close]\n      if scope.nil? && address.include?('%')\n        addr_part, scope = address.split('%', 2)\n        address = addr_part\n      end\n    elsif address.include?('%')\n      address, scope = address.split('%', 2)\n    end\n\n    full_mask = IPAddr.new('ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff').mask(prefix_length.to_i)\n    network = IPAddr.new(address).mask(prefix_length.to_i)\n    result = {\n      address: ip_address,\n      mask: full_mask.to_s,\n      network: network.to_s\n    }\n  else\n    full_mask = IPAddr.new('255.255.255.255').mask(prefix_length.to_i)\n    network = IPAddr.new(ip_address).mask(prefix_length.to_i)\n    result = {\n      address: ip_address,\n      mask: full_mask.to_s,\n      network: network.to_s\n    }\n  end\n\n  result[:scope] = scope if scope\n  result\nend\n",
+  "description": "This function takes an IP address and a prefix length, returning nothing if either is missing or empty. It determines whether the address is IPv6 (also extracting a scope identifier from it) or IPv4, then builds a full-length mask for that family and shortens it to the given length. It finally returns a map containing the original address, the shortened mask as text, the network address obtained by masking the original address, and the scope identifier as an extra field only when one was found."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "app/avo/resources/maintenance_tasks_run.rb",
+  "name": "fields",
+  "ext": "rb",
+  "code": "def maintenance_run_dashboard_columns\n  [\n    { name: :id, label: \"ID\", type: :identifier, sortable: true },\n    { name: :title, label: \"Title\", type: :text, sortable: true },\n    { name: :maintenance_type, label: \"Type\", type: :text, sortable: true },\n    { name: :status, label: \"Status\", type: :dropdown, options: MaintenanceRun.statuses.keys, sortable: true },\n    { name: :scheduled_at, label: \"Scheduled At\", type: :datetime, sortable: true },\n    { name: :completed_at, label: \"Completed At\", type: :datetime, sortable: true },\n    { name: :estimated_hours, label: \"Estimated Hours\", type: :number, sortable: true },\n    { name: :actual_hours, label: \"Actual Hours\", type: :number, sortable: false },\n    { name: :assigned_to, label: \"Assigned To\", type: :text, sortable: true },\n    { name: :location, label: \"Location\", type: :text, sortable: false },\n    { name: :notes, label: \"Notes\", type: :multiline_text, sortable: false },\n    { name: :created_at, label: \"Created At\", type: :datetime, sortable: true },\n    { name: :updated_at, label: \"Updated At\", type: :datetime, sortable: false }\n  ]\nend\n",
+  "description": "This function declares the set of columns displayed in an admin dashboard table for maintenance run records, in the order listed. Each declaration assigns a display type to a column: plain identifiers, text, date-time, number, or multi-line text areas. Some columns are marked as sortable, and one status column is offered as a dropdown populated from the run model's defined status values. The result is a list of column definitions used to render the table, with no inputs besides what the framework and model provide."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/sous-chefs__aws",
+  "file": "libraries/ec2.rb",
+  "name": "find_snapshot_id",
+  "ext": "rb",
+  "code": "def latest_snapshot_id_for_volume(volume_id, newest = true)\n  snapshots = cloud_provider.snapshots.list(volume_id: volume_id, status: \"completed\")\n  raise \"No snapshots found for volume #{volume_id}\" if snapshots.nil? || snapshots.empty?\n\n  sorted = snapshots.sort_by(&:created_at)\n  sorted.reverse! if newest\n\n  chosen_id = sorted.first.snapshot_id\n  debug_logger.debug(\"Selected snapshot #{chosen_id} for volume #{volume_id}\")\n  chosen_id\nend\n",
+  "description": "Given a storage volume identifier and a flag indicating whether the newest match is wanted, it queries the cloud provider's snapshot listing service for completed snapshots tied to that volume. It then sorts the returned snapshots by creation time, in descending order when the newest is requested and ascending order otherwise, then returns the identifier of the first one. If no matching snapshots are found, it raises an error instead of returning a value. The chosen identifier is also written to the debug log before being returned."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/schema_utils.rb",
+  "name": "find_column_schema_by_name",
+  "ext": "rb",
+  "code": "def lookup_field_description(collection_id, field_id)\n  return nil unless $API_MAP\n\n  collection = $API_MAP[collection_id]\n  return nil unless collection\n\n  if field_id.include?(\":\")\n    relation_name, remote_field = field_id.split(\":\", 2)\n    relation_field = (collection[:fields] || []).find { |f| f[:name] == relation_name }\n    return nil unless relation_field\n\n    foreign_id = relation_field[:reference]\n    return nil unless foreign_id\n\n    return lookup_field_description(foreign_id, remote_field)\n  end\n\n  (collection[:fields] || []).find { |f| f[:name] == field_id }\nend\n",
+  "description": "Given a collection identifier and a field identifier, it looks up the matching collection in the global API map and returns the field description entry whose name matches. If the field identifier contains a colon, it splits it into a relation name and a remote field name, finds the relation field on the current collection, reads the foreign collection identifier from that relation's reference, and recurses into the foreign collection with the remote field name. It does this recursively until no colon remains, then returns the matching field entry. If no collection or field matches, it returns nothing."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/tags/table_row.rb",
+  "name": "render_to_output_buffer",
+  "ext": "rb",
+  "code": "def render_collection_table(context, config, template)\n  collection = context.evaluate(config[:collection])\n  return \"\" if collection.nil? || collection.empty?\n\n  offset = config[:offset] || 0\n  limit = config[:limit]\n  slice = limit ? collection[offset, limit] : collection[offset..-1]\n  return \"\" if slice.nil? || slice.empty?\n\n  columns = config[:columns] || slice.length\n  output = +\"<tr>\"\n\n  context.scope do\n    loop_helper = context.loop_helper\n    slice.each_with_index do |item, index|\n      context.set(config[:item_name] || :item, item)\n      output << \"<td>\"\n      output << template.render(context)\n      output << \"</td>\"\n\n      break if context.interrupted?(:break)\n\n      if (index + 1) % columns == 0 && index + 1 < slice.length\n        output << \"</tr><tr>\"\n      end\n\n      loop_helper.advance(columns)\n    end\n  end\n\n  output << \"</tr>\"\n  output\nend\n",
+  "description": "It evaluates a configured collection name in the given rendering context and returns an empty string when that yields nothing. It computes a slice of that collection using optional offset and limit values from the configuration, then determines a column count (defaulting to the slice length) before emitting a table row wrapper. Inside a nested scope it exposes a loop helper tracking row and column position, then for each item sets the item in the context, emits a table cell containing the enclosed template rendering, and closes the cell. After each item it honors any break interrupt, starts a new row wrapper when a column is full and items remain, advances the loop position, and finally emits the closing row tag and returns the accumulated output."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/sql.rb",
+  "name": "within_bounding_box",
+  "ext": "rb",
+  "code": "def latitude_longitude_filter(lat_col, lon_col, min_lat, max_lat, west_lon, east_lon)\n  clauses = []\n  clauses << \"#{lat_col} >= #{min_lat} AND #{lat_col} <= #{max_lat}\"\n  if west_lon > east_lon\n    clauses << \"(#{lon_col} >= #{west_lon} AND #{lon_col} <= 180 OR #{lon_col} >= -180 AND #{lon_col} <= #{east_lon})\"\n  elsif west_lon < -180 || west_lon > 180 || east_lon < -180 || east_lon > 180\n    clauses << \"((#{lon_col} >= #{west_lon} AND #{lon_col} <= #{east_lon}) OR (#{lon_col} >= #{west_lon + 360} AND #{lon_col} <= #{east_lon + 360}) OR (#{lon_col} >= #{west_lon - 360} AND #{lon_col} <= #{east_lon - 360}))\"\n  else\n    clauses << \"(#{lon_col} >= #{west_lon} AND #{lon_col} <= #{east_lon})\"\n  end\n  clauses.join(\" AND \")\nend\n",
+  "description": "It builds a textual filter clause comparing a latitude field to a lower and upper boundary and a longitude field to a boundary pair, using the given database column names. The latitude comparison is always inclusive and is joined with \"AND\" to one longitude condition chosen by inspecting the boundaries. If the western longitude exceeds the eastern one, the box is treated as crossing the antimeridian and the longitude must fall in either the western-to-180 range or the -180-to-eastern range. If either longitude bound lies outside the -180 to 180 range, the function instead emits three inclusive range comparisons shifted by 0, 360, and -360, combined with \"OR\". Otherwise it produces a single inclusive range check between the two longitudes."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "docker-image/v1.16/arm64/debian-logentries/plugins/out_logentries.rb",
+  "name": "send_logentries",
+  "ext": "rb",
+  "code": "def deliver_log_line(tag, payload)\n  line = \"#{tag} #{payload}\"\n  attempt = 0\n  begin\n    @log_client.write(line)\n  rescue ConnectionRefusedError, TimeoutError, BrokenPipeError => e\n    attempt += 1\n    if attempt <= @max_log_retries\n      @log_connected = false\n      sleep(5**attempt)\n      retry\n    else\n      raise ConnectionFailureError, \"log delivery failed after #{attempt} attempts: #{e.message}\"\n    end\n  rescue MessageTooLargeError\n    half = payload.length / 2\n    $stderr.puts \"warning: log payload too large, splitting #{payload.length} bytes into #{half} + #{payload.length - half}\"\n    deliver_log_line(tag, payload[0...half])\n    deliver_log_line(tag, payload[half..-1])\n  end\nend\n",
+  "description": "This function sends a single line combining a provided tag and payload to a logging service through a shared client field, intended to deliver the data. If the write fails with a connection-refused, timeout, or broken-pipe error, and the number of past failures is below a configured maximum, it attests the connection is unusable, waits a growing amount of time (five to the power of the attempt number) before retrying the same line. If retries are exhausted it raises a connection-failure error describing the last problem. If the message is too large for the service, it splits the payload in half and recursively sends both halves, logging a warning about the split."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/formtastic/inputs/base/collections.rb",
+  "name": "label_and_value_method_from_collection",
+  "ext": "rb",
+  "code": "def infer_label_and_value_methods(collection)\n  sample = collection.first || collection.last\n  label_hint, value_hint =\n    case sample\n    when Array\n      [:first, :last]\n    when Integer\n      [:to_s, :itself]\n    when Symbol, String, NilClass\n      [:to_s, :to_s]\n    else\n      [nil, nil]\n    end\n\n  label_method, value_method = build_accessor_pair(sample, label_hint, value_hint)\n  [label_method, value_method]\nend\n",
+  "description": "Given a collection, it takes a sample element (the first, or the last if the first is missing) and uses the sample's type to pick up to two naming hints: for arrays it suggests position-based names, for integers it suggests conversion-based names, and for symbols, strings, or nothing it suggests text-based names. It then calls a shared builder to look up the configured list of candidate method names for producing a label and a value, choosing the first candidate that the sample element actually responds to. A hint inferred from the type wins over the configured candidates, so the builder lists are only consulted when the type-based guess is unavailable. It returns both chosen method names as a pair; if no candidate matches the sample's type, the corresponding result can remain empty."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "lib/facter/resolvers/ssh.rb",
+  "name": "retrieve_info",
+  "ext": "rb",
+  "code": "def resolve_fact(fact_key)\n  ssh_keys = []\n\n  ssh_key_directories.each do |dir|\n    next unless File.directory?(dir)\n\n    ssh_key_filenames.each do |filename|\n      path = File.join(dir, filename)\n      begin\n        content = File.read(path).strip\n      rescue\n        next\n      end\n\n      next if content.empty?\n\n      key_type, key = content.split(\" \", 2)\n      next if key.nil?\n\n      begin\n        obj = build_ssh_object(key_type, key)\n        ssh_keys << obj if obj\n      rescue\n        next\n      end\n    end\n  end\n\n  @facts[\"ssh\"] = ssh_keys\n  @facts[fact_key]\nend\n",
+  "description": "The function takes a requested fact key, gathers SSH key data from a set of known directories, and then returns the value stored for that key in an internal fact collection. It iterates over each candidate directory path, skipping any that are not directories, and within each valid directory loops over a list of expected file names. For each file it safely reads the contents, skips files that cannot be read, splits the content on a space into a key type and a key, and asks a helper to construct an SSH object, adding it to a list only when construction succeeds. Finally it stores the collected list under the SSH field of the fact collection and returns the entry matching the requested key."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "lib/secret_scanning.rb",
+  "name": "authenticate!",
+  "ext": "rb",
+  "code": "def validate_webhook!(request)\n  provider = SUPPORTED_PROVIDERS.find do |p|\n    request.headers[p.identifier_header].present? && request.headers[p.signature_header].present?\n  end\n\n  raise AuthenticationError, \"Unknown webhook provider\" unless provider\n\n  identifier = request.headers[provider.identifier_header]\n  public_key = provider.fetch_public_key(identifier)\n\n  unless public_key.respond_to?(:verify) || public_key.respond_to?(:public_key)\n    raise AuthenticationError, \"No usable public key for provider #{provider.name}\"\n  end\n\n  body = request.raw_body\n  signature = request.headers[provider.signature_header]\n\n  verifier = public_key.respond_to?(:verify) ? public_key : public_key.public_key\n\n  unless verifier.verify(provider.signature_algorithm, signature, body)\n    Rails.logger.warn(\"Webhook signature verification failed for provider #{provider.name}\")\n    raise AuthenticationError, \"Invalid webhook signature\"\n  end\n\n  true\nend\n",
+  "description": "This function validates an incoming webhook request by checking its headers and body against a known provider's cryptographic public key. It first looks through a fixed list of supported providers to find one whose identifier and signature headers are both present; if none matches, it raises an authentication error. Using the matched provider's identifier header, it fetches that provider's public key and rejects the request if no usable key is available. It then reads the raw request body and verifies the provided signature against it, returning successfully on a valid match or logging a warning and raising an authentication error on failure."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/sous-chefs__aws",
+  "file": "libraries/ec2.rb",
+  "name": "create_aws_interface",
+  "ext": "rb",
+  "code": "def build_service_client(service_class, region:, role_arn: nil, session_name: nil, stubbed: false, timeout: nil, retries: nil, credentials: nil, **options)\n  if role_arn.nil? ^ session_name.nil?\n    raise ArgumentError, \"role_arn and session_name must be provided together\"\n  end\n\n  proxy_uri = ENV[\"HTTPS_PROXY\"] || ENV[\"https_proxy\"] || ENV[\"HTTP_PROXY\"] || ENV[\"http_proxy\"]\n  fips = options.fetch(:fips, false)\n\n  config = {\n    region: region,\n    proxy_uri: proxy_uri,\n    fips: fips\n  }\n  config[:http_open_timeout] = timeout if timeout\n  config[:retry_limit] = retries if retries\n\n  mock_env = ENV[\"AWS_MOCK\"] == \"true\" || ENV[\"STUB_RESPONSES\"] == \"true\"\n\n  if stubbed || mock_env\n    config[:stub_responses] = true\n  else\n    config[:credentials] = credentials || load_resource_credentials\n\n    if role_arn && session_name\n      sts_config = {\n        region: region,\n        proxy_uri: proxy_uri,\n        fips: fips\n      }\n      sts_config[:credentials] = config[:credentials] if config[:credentials]\n      sts_client = SecurityTokenService::Client.new(sts_config)\n      response = sts_client.assume_role(\n        role_arn: role_arn,\n        role_session_name: session_name\n      )\n      config[:credentials] = response.credentials\n    end\n  end\n\n  config.merge!(options)\n  service_class.new(config)\nend\n",
+  "description": "This function builds an SDK client for a named AWS service by assembling a configuration hash from the caller's options: region, the proxy from the environment, a FIPS-endpoint flag defaulting to false, and optional timeout and retry settings. If mocking is requested or the environment signals that responses should be stubbed, it enables stubbed responses on the client; otherwise it loads credentials from the resource and, when a role ARN or session name is given, requires both and creates temporary credentials by calling the security token service with the same region, proxy, and FIPS settings plus any base credentials. The assembled configuration is then passed to the service client class to produce and return the interface. A mismatched pairing of role ARN and session name raises an argument error."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/mixpanel_last_events_getter.rb",
+  "name": "perform",
+  "ext": "rb",
+  "code": "def sync_recent_mixpanel_events_for(person)\n  records = []\n  props = { email: person.email }\n  lookup = MixpanelClient.lookup_entity(props)\n  return records unless lookup&.ok? && lookup.identifier.present?\n\n  date_end = Date.today\n  date_start = date_end - 60\n  params = {\n    identifier: lookup.identifier,\n    from: date_start.iso8601,\n    to: date_end.iso8601,\n    limit: 100\n  }\n  events = MixpanelClient.fetch_events(params)\n  if events.nil? || events.status != :ok\n    Rails.logger.error(\"Mixpanel event fetch failed for identifier=#{lookup.identifier}: #{events&.status}\")\n    return records\n  end\n  return records if events.list.blank?\n\n  records = EventNormalizer.process(events.list)\n  records\nend\n",
+  "description": "This function looks up a person in Mixpanel by their email address, pulling a matching identifier, then fetches up to 100 of that person's most recent events from the last 60 days and normalizes the event list into the object's records. The second call specifies an inclusive date range of 60 days ago through today, a limit of 100, and the found identifier. An empty lookup, a non-ok status from the event query, or an empty event result all leave the records list empty; in the failure case an error is logged first. When events are returned, their list is passed through a processing step before being stored."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/tags/render.rb",
+  "name": "strict2_parse",
+  "ext": "rb",
+  "code": "def parse_template_context(src)\n  @p = TemplateParser.new(src)\n  @template_name = @p.safe_expression\n  @loop_keyword = false\n  @loop_var = nil\n  @alias_name = nil\n\n  if @p.peek_keyword?(\"loop\", \"scope\")\n    kw = @p.consume_keyword\n    @loop_keyword = (kw == \"loop\")\n    @loop_var = @p.safe_expression\n    @alias_name = @p.consume_identifier if @p.peek_identifier?\n  end\n\n  @p.skip_comma\n\n  @attributes = {}\n  until @p.eof?\n    @p.skip_comma\n    break if @p.eof?\n    key = @p.consume_identifier\n    @p.expect(\":\")\n    val = @p.safe_expression\n    @attributes[key] = val\n    @p.skip_comma\n  end\n\n  @p.expect_eof\n  self\nend\n",
+  "description": "This method parses a short template markup string into a reusable parse context, extracting structured pieces and storing them on the object. It first builds a parser over the input, then parses a mandatory leading template-name expression and checks whether a loop or scope keyword follows; if so it parses the associated variable-name expression, and it also consumes an optional alias name and records whether the keyword was the loop form. After optionally skipping a comma, it reads zero or more attribute entries made of an identifier, a colon, and a value expression separated by optional commas, collecting them into a map, and finally it requires the end of the input to be reached. An invalid leading name fails safely through the safe-expression helper, and trailing content that is not an attribute causes the end-of-input check to fail."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/stores/base.rb",
+  "name": "do_lookup",
+  "ext": "rb",
+  "code": "def perform_geocoding_lookup(reverse: false)\n  if reverse\n    return unless self.class.reverse_geocoding_enabled\n    return if latitude.nil? || longitude.nil?\n    query = [latitude, longitude]\n    direction = :reverse\n  else\n    return unless self.class.forward_geocoding_enabled\n    return if address.nil? || address.strip.empty?\n    query = address\n    direction = :forward\n  end\n\n  lookup_keys = self.class.geocoding_lookup_keys\n  options = lookup_keys.each_with_object({}) do |key, hash|\n    value = self.class.send(:\"geocoding_#{key}\")\n    hash[key] = value.respond_to?(:call) ? value.call(self) : value\n  end\n\n  results = GeocoderService.lookup(query, options)\n\n  custom_block = self.class.send(:\"#{direction}_geocoding_block\")\n  if custom_block\n    custom_block.call(self, results)\n  elsif block_given?\n    yield(self, results)\n  end\n\n  results\nend\n",
+  "description": "This method performs a geocoding lookup on a model instance, choosing whether to forward-geocode an address attribute or reverse-geocode from its stored coordinates based on a boolean argument and on whether each direction is enabled in the class-level options; if the requested direction is disabled it returns nothing. It then builds an options hash by copying a fixed set of lookup-related configuration keys, invoking any value that is callable with the instance as its argument. Those options are passed with the query to the geocoding service to obtain results. Finally, if a configured custom block exists for the chosen direction it is called with the instance and results; otherwise, a block passed directly to the method is yielded the same pair, and if neither exists the results are simply discarded."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "docker-image/v1.15/arm64/debian-logentries/plugins/out_logentries.rb",
+  "name": "write",
+  "ext": "rb",
+  "code": "def process_message_batch(msgpack_batch, logger_client, token_loader, json_mode: false)\n  tokens = token_loader.load_tokens\n  return unless tokens.is_a?(Hash)\n\n  MessagePack.unpack(msgpack_batch).each do |tag, payload|\n    next unless payload.is_a?(Hash)\n    next if !json_mode && !payload.key?(\"message\")\n\n    token = tokens[tag] || tokens[payload[\"tag\"]] || tokens[tag.to_s]\n    next unless token\n\n    text = if json_mode\n             payload.to_json\n           else\n             payload[\"message\"].to_s.strip\n           end\n\n    logger_client.send(token, text)\n  end\nend\n",
+  "description": "It processes an incoming batch of MessagePack-encoded pairs after first loading a token list. If that list isn't a hash, it exits; otherwise, for each pair it skips anything whose payload is not a hash, and also skips payloads that lack a message field unless JSON mode is enabled. It then looks up a token for that tag and payload, skipping pairs with no token, before building either the payload serialized as JSON or the whitespace-trimmed message text; that string is then sent to the external logging service."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/formtastic/inputs/base/validations.rb",
+  "name": "required?",
+  "ext": "rb",
+  "code": "def field_must_be_filled?(field, record, form_builder, global_required)\n  return field.required unless field.required.nil?\n\n  return false if field.validations.any? { |v| v.is_a?(NegatedValidation) && v.exempts?(field, record) }\n\n  validators = field.validators\n  if validators && !validators.empty?\n    applicable = validators.reject do |v|\n      v.respond_to?(:on) && v.on && !Array(v.on).include?(record.validation_context_state)\n    end\n    applicable.any? do |v|\n      (v.respond_to?(:presence?) && v.presence?) ||\n        (v.is_a?(InclusionValidator) && !v.allow_blank?) ||\n        (v.is_a?(LengthValidator) && ((v.minimum && v.minimum > 0) || (v.range && v.range.begin > 0)))\n    end\n  else\n    global_required && form_builder.defaults_to_required?\n  end\nend\n",
+  "description": "This helper decides whether a form field must be filled in, checking an explicit required flag first so that a true or false answer overrides everything else. Next it returns false if the field is exempted through a negated validation, then it inspects the field's validators when any exist. Validators restricted to certain lifecycle events are skipped unless they apply to the current record state, and the remaining validators count only if they check presence, inclusion without allowing blank, or a length whose minimum or range start is positive; if no validators exist, the answer is whether the global required setting applies and the form builder defaults all fields to required."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "lib/facter/resolvers/solaris/mountpoints.rb",
+  "name": "read_stats",
+  "ext": "rb",
+  "code": "def disk_usage_for_path(path)\n  raw_total = raw_used = raw_available = 0\n  begin\n    require \"sys/filesystem\"\n    stat = Sys::Filesystem.stat(path)\n    raw_total = [stat.bytes_total, 0].max\n    raw_used = [stat.bytes_used, 0].max\n    raw_available = [stat.bytes_available, 0].max\n  rescue LoadError, StandardError\n    raw_total = raw_used = raw_available = 0\n  end\n\n  total_usable = raw_used + raw_available\n  capacity = FilesystemHelper.capacity_percentage(raw_used, total_usable)\n  {\n    total: raw_total,\n    used: raw_used,\n    available: raw_available,\n    total_usable: total_usable,\n    capacity: capacity,\n    size: UnitConverter.humanize(raw_total),\n    available_human: UnitConverter.humanize(raw_available),\n    used_human: UnitConverter.humanize(raw_used)\n  }\nend\n",
+  "description": "This function takes a filesystem path and returns a hash of disk usage statistics for the mount point containing it. It first reads raw byte counts (total, used, available) from an external helper, converting each to a positive value; then it computes total usable bytes as used plus available. If reading fails because the filesystem library errors or cannot be loaded, all byte counts default to zero. Finally it builds the result with raw sizes, a capacity percentage from another helper, and human-readable strings for size, available, and used amounts via a unit converter."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "app/views/oidc/providers/show_view.rb",
+  "name": "view_template",
+  "ext": "rb",
+  "code": "def render_provider_page(provider)\n  content_for(:title, provider.name)\n\n  render \"shared/subject_sidebar\", subject: provider.issuer\n\n  render layout: \"card\", locals: { title: provider.issuer, icon: \"settings\" } do\n    out = +\"\"\n\n    provider.configuration.each do |attr_name, value|\n      next if value.blank?\n\n      label = attr_name.to_s.humanize\n      formatted =\n        if attr_name.to_s.end_with?(\"_tags\")\n          render \"shared/tag_list\", tags: value\n        else\n          value.to_s\n        end\n\n      out << content_tag(:div, class: \"attribute\") do\n        content_tag(:span, label, class: \"attribute-label\") +\n          content_tag(:span, formatted, class: \"attribute-value\")\n      end\n    end\n\n    roles = current_user.api_key_roles\n                        .where(provider: provider)\n                        .page(1)\n                        .per(10)\n\n    if roles.any?\n      out << content_tag(:section, class: \"api-key-roles\") do\n        content_tag(:p, \"You have #{roles.total_count} API key role(s) for this provider.\", class: \"summary\") +\n          render(\"api_key_roles/table\", roles: roles)\n      end\n    end\n\n    out.html_safe\n  end\nend\n",
+  "description": "This renders a page for a single provider: it sets the page title, draws a subject sidebar, then renders a card component whose header shows the provider's issuer with a settings icon. It loops over the provider configuration's supported attributes, skipping any blank values, and for each non-blank one prints a humanized attribute label followed by the value, formatting values whose attribute name ends in a supported suffix as tag lists and all others as plain text. After the attribute list, it adds a section that paginates the current user's API key roles for this provider (first page, ten per page), shows a summary line and a table of those roles only when any exist."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/sous-chefs__aws",
+  "file": "libraries/agent_packages.rb",
+  "name": "install_agent_package",
+  "ext": "rb",
+  "code": "def install_agent_package(version: nil, checksum: nil, source: nil)\n  raise ArgumentError, \"version is required\" if version.nil? || version.to_s.empty?\n  raise ArgumentError, \"checksum is required\" if checksum.nil? || checksum.to_s.empty?\n\n  format = case platform_family\n           when \"debian\" then \"deb\"\n           when \"rhel\", \"fedora\" then \"rpm\"\n           else raise ArgumentError, \"unsupported platform family: #{platform_family}\"\n           end\n\n  arch = case node[\"kernel\"][\"machine\"]\n         when \"x86_64\", \"amd64\" then \"amd64\"\n         when \"aarch64\", \"arm64\" then \"arm64\"\n         else node[\"kernel\"][\"machine\"]\n         end\n\n  cache_path = ::File.join(Chef::Config[:file_cache_path], \"agent-#{version}-#{arch}.#{format}\")\n  download_url = source || \"https://packages.example.com/agent/#{version}/agent-#{version}-#{arch}.#{format}\"\n\n  remote_file cache_path do\n    source download_url\n    checksum checksum\n    owner \"root\"\n    group \"root\"\n    mode \"0600\"\n    action :create\n  end\n\n  package \"agent\" do\n    source cache_path\n    provider format == \"deb\" ? Chef::Provider::Package::Dpkg : Chef::Provider::Package::Rpm\n    action :install\n  end\nend\n",
+  "description": "This routine installs an agent package on a machine, but first it validates that both a version and a checksum were supplied, failing with an argument error if either is missing. It determines the package format from the host's platform family (Debian-style or RPM-style), derives the machine architecture, and builds a cache file path for the downloaded package. It then downloads the package from a given source or a computed download address, verifying it against the checksum while setting root ownership and restrictive permissions, and finally declares the appropriate system package resource to install that cached file."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/base_getter.rb",
+  "name": "preload_skip_reason",
+  "ext": "rb",
+  "code": "def validate_preload_path(root_model, path)\n  names = path.to_s.split(\"/\").reject(&:empty?)\n  current = root_model\n  names.each do |assoc_name|\n    assoc = current.reflect_on_association(assoc_name.to_sym)\n    unless assoc\n      return \"#{assoc_name} is not an association of #{current.name}\"\n    end\n    if assoc.polymorphic?\n      return \"#{assoc_name} is a polymorphic association and cannot be preloaded\"\n    end\n    if assoc.scope && assoc.scope.arity > 0\n      return \"#{assoc_name} has an instance-dependent scope; Rails #{Rails.version} cannot preload it\"\n    end\n    current = assoc.klass\n  end\n  nil\nrescue => e\n  \"#{e.class}: #{e.message}\"\nend\n",
+  "description": "It takes a request path and walks its ordered list of relation names, starting from a model produced by the object and stepping through each association in turn. For each hop it looks up the association, and if none exists it returns a message saying that name is not an association of the current model; if the hop is polymorphic it returns a message saying so; if the hop has a scope that depends on a particular instance it returns a message that the running framework version cannot preload it. After these checks it moves to the associated class and continues, returning nothing (nil) once all hops pass. Any error raised while resolving classes or associations (such as a broken intermediate hop or a missing target class) is caught and turned into a string naming the error type and message, so a failure is never confused with success."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/standardfilters.rb",
+  "name": "truncatewords",
+  "ext": "rb",
+  "code": "def truncate_words(text, limit, suffix = \"…\")\n  return nil if text.nil?\n  text = text.to_s\n  limit = limit.to_i\n  limit = 1 if limit <= 0\n  suffix = suffix.to_s\n\n  begin\n    parts = text.split(\" \", limit + 1)\n  rescue RangeError, ArgumentError => e\n    return text if e.is_a?(RangeError) || e.message =~ /limit/i\n    raise\n  end\n\n  return text if parts.length <= limit\n\n  parts.pop\n  parts.join(\" \") + suffix\nend\n",
+  "description": "This function shortens a text to at most a given number of words, appending a suffix when truncation happens. It first returns nil for a nil input, coerces the text and the word limit to their proper types, and treats a limit of zero or less as one. It splits the text into at most one more piece than the limit; if splitting raises a size-related error because the limit is too large to represent, it returns the text unchanged (unless the error is unexpected, which it re-raises). If the resulting pieces do not exceed the limit, it returns the original text; otherwise it drops the extra piece, joins the rest with single spaces, and appends the coerced suffix."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/calculations.rb",
+  "name": "geographic_center",
+  "ext": "rb",
+  "code": "def spherical_average_location(locations)\n  x = y = z = 0.0\n  locations.each do |loc|\n    lat = loc.latitude_radians\n    lon = loc.longitude_radians\n    cos_lat = Math.cos(lat)\n    x += cos_lat * Math.cos(lon)\n    y += cos_lat * Math.sin(lon)\n    z += Math.sin(lat)\n  end\n  n = locations.size.to_f\n  x /= n\n  y /= n\n  z /= n\n  norm = Math.sqrt(x * x + y * y + z * z)\n  x /= norm\n  y /= norm\n  z /= norm\n  lat_deg = Math.atan2(z, Math.sqrt(x * x + y * y)) * 180.0 / Math::PI\n  lon_deg = Math.atan2(y, x) * 180.0 / Math::PI\n  GeoLocation.new(lat_deg, lon_deg)\nend\n",
+  "description": "Takes a collection of geographic locations, each converted to latitude/longitude in radians, and finds their spherical average. Each point becomes a 3D Cartesian unit vector, the vectors are averaged component-wise, and the average is converted back to latitude/longitude in degrees. Works because the mean direction on a sphere avoids wrap-around issues at the poles or the date line."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "archived-image/v1.7/debian-logentries/plugins/out_logentries.rb",
+  "name": "send_logentries",
+  "ext": "rb",
+  "code": "def transmit_frame(conn, token, payload, max_retries, retry_count = 0, log = Logger.new($stdout))\n  begin\n    conn.connect unless conn.connected?\n    message = \"#{token} #{payload}\\n\"\n    conn.write(message)\n    true\n  rescue Errno::ECONNREFUSED, Errno::ECONNRESET, Errno::EPIPE, Errno::ETIMEDOUT, IO::TimeoutError, SocketError => e\n    log.warn(\"Connection reset: #{e.class}: #{e.message}\")\n    conn.disconnect rescue nil\n    if retry_count >= max_retries\n      log.error(\"Connection failure after #{retry_count} retries\")\n      raise\n    end\n    delay = 5**retry_count\n    sleep(delay)\n    begin\n      transmit_frame(conn, token, payload, max_retries, retry_count + 1, log)\n    rescue Errno::EMSGSIZE, Errno::E2BIG, Errno::ENOBUFS\n      midpoint = payload.length / 2\n      log.warn(\"Message too large (#{payload.length} bytes), splitting into two halves\")\n      first_half = payload[0...midpoint]\n      second_half = payload[midpoint..]\n      first_ok = transmit_frame(conn, token, first_half, max_retries, retry_count, log)\n      second_ok = transmit_frame(conn, token, second_half, max_retries, retry_count, log)\n      first_ok && second_ok\n    end\n  rescue Errno::EMSGSIZE, Errno::E2BIG, Errno::ENOBUFS\n    log.warn(\"Message too large (#{payload.length} bytes), splitting into two halves\")\n    midpoint = payload.length / 2\n    first_half = payload[0...midpoint]\n    second_half = payload[midpoint..]\n    first_ok = transmit_frame(conn, token, first_half, max_retries, retry_count, log)\n    second_ok = transmit_frame(conn, token, second_half, max_retries, retry_count, log)\n    first_ok && second_ok\n  end\nend\n",
+  "description": "This function sends a token and a payload as a single line over a network connection, and when the connection is refused, times out, or breaks, it clears the connection, waits an exponentially growing number of seconds (5 to the power of the retry count), and tries again, up to a configured maximum number of retries before reporting a connection failure. If the message is too large for the connection, it recursively resends the payload split into two halves. Any retried attempt re-enters the same logic from the start, so splitting and retry behavior can combine. It logs a warning each time it resets the connection or splits an oversized message."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/formtastic/localizer.rb",
+  "name": "localize",
+  "ext": "rb",
+  "code": "def resolve_field_display(value, attribute:, model:, locale: I18n.locale, action: controller.action_name, field_type: nil, nested_model: nil, **options)\n  cache = (@field_display_cache ||= {})\n  cache_key = [locale, action, Array(model).map(&:to_s), attribute.to_s, nested_model, options.sort_by { |k, _| k.to_s }]\n  return cache[cache_key] if cache.key?(cache_key)\n\n  result =\n    if value.is_a?(String) || value.is_a?(Symbol)\n      value.is_a?(String) ? ERB::Util.html_escape(value) : value.to_s\n    else\n      model_names = Array(model).map { |m| m.respond_to?(:model_name) ? m.model_name.i18n_key : m.to_s.underscore }\n      keys = []\n\n      model_names.each do |m|\n        keys << \"activerecord.attributes.#{m}.#{attribute}\"\n        keys << \"activerecord.models.#{m}\"\n        if nested_model.present?\n          keys << \"activerecord.attributes.#{m}.#{nested_model}.#{attribute}\"\n          keys << \"activerecord.attributes.#{m}.#{nested_model}\"\n        end\n      end\n\n      keys << \"attributes.#{attribute}\"\n      keys << \"helpers.label.#{model_names.first}.#{attribute}\"\n\n      keys = keys.map { |k| k.to_s.gsub(/\\.+/, \".\").sub(/\\.\\z/, \"\") }.reject(&:blank?).uniq\n\n      scope = field_type.present? ? field_type.to_s : \"helpers\"\n\n      translated = keys.map { |k| I18n.t(k, scope: scope, default: nil, locale: locale) }.compact.reject { |t| t.is_a?(String) && t.start_with?(\"translation missing\") }.first\n      translated ||= keys.map { |k| I18n.t(k, default: nil, locale: locale) }.compact.reject { |t| t.is_a?(String) && t.start_with?(\"translation missing\") }.first\n\n      translated.is_a?(String) && translated.present? ? ERB::Util.html_escape(translated) : translated\n    end\n\n  cache[cache_key] = result\nend\n",
+  "description": "This helper resolves a human-readable display string for a form field, looking up a translation when the supplied value is missing, true, or otherwise not a string, and returning the value directly when it is a string or symbol (with HTML escaping applied to strings). It first checks a cache keyed by locale, current action, model names, attribute, and related options, returning early on a hit. Otherwise it builds an ordered list of fallback translation keys by substituting action, model, nested-model, and attribute names into known scopes, dropping nested-model scopes when there is no nested model and cleaning up doubled separators. It queries the translation system for those keys under a scope derived from the field type, falls back to a Rails-style helper scope for labels, HTML-escapes any non-blank string result, and stores the result back in the cache before returning it."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "lib/facter/resolvers/solaris/disks.rb",
+  "name": "parse",
+  "ext": "rb",
+  "code": "def build_device_records(output)\n  names    = output.scan(/Device Name:\\s*(.+)/).flatten\n  products = output.scan(/Product:\\s*(.+)/).flatten\n  vendors  = output.scan(/Vendor:\\s*(\\S+)/).flatten\n  sizes    = output.scan(/Size:\\s*(\\d+)/).flatten\n\n  names.each_with_index.each_with_object({}) do |(name, i), map|\n    bytes = sizes[i].to_i\n    map[name] = {\n      product: products[i],\n      size_bytes: bytes,\n      size_human: UnitConverter.bytes_to_human(bytes),\n      vendor: vendors[i]\n    }\n  end\nend\n",
+  "description": "It takes a block of text output and extracts four parallel lists of values: device names, product strings, vendor words, and size values. It then pairs the entries by their position in each list, converting each size to an integer and also formatting it as a human-readable byte string via an external unit-conversion helper. Each name becomes a key mapping to a record containing its product, both size forms, and vendor. The function returns this mapping, assuming all four lists are aligned and non-empty; missing or mismatched entries would cause a nil or index error."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "lib/gem_cache_purger.rb",
+  "name": "call",
+  "ext": "rb",
+  "code": "def invalidate_gem_cache(gem_name)\n  versions = Version.where(name: gem_name)\n  versions.each do |version|\n    Rails.cache.delete(\"#{version.cache_prefix}#{gem_name}\")\n  end\n  Rails.cache.delete(\"names\")\n  PurgeCacheJob.perform_later(gem_name, \"/gems/#{gem_name}\")\n  PurgeCacheJob.perform_later(gem_name, \"/names\")\n  versions.each do |version|\n    PurgeCacheJob.perform_later(gem_name, \"/gems/#{gem_name}/versions/#{version.number}\")\n    PurgeCacheJob.perform_later(gem_name, version.cache_key)\n  end\n  PurgeCacheJob.perform_later(gem_name, \"/activity\")\n  nil\nend\n",
+  "description": "Takes a single identifier for a gem and invalidates cached data related to it. First it deletes, from the application cache, one entry per configured version (each built from that version's cache prefix plus the gem identifier), then deletes the shared entry holding the list of names. It then schedules background purges of the content delivery cache for soft invalidation: for the gem's info page and the names list, plus pages and cached keys for versions, that gem's detail page, the gem key itself, and an activities endpoint. The order matters in that local cache deletion happens before the remote purge jobs are queued. It returns nothing meaningful."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/schema_adapter.rb",
+  "name": "get_type_for",
+  "ext": "rb",
+  "code": "def column_category_label(model, column)\n  enum_map = model.respond_to?(:defined_enums) ? model.defined_enums : {}\n  return \"enum\" if enum_map.key?(column.name)\n\n  raw_type = column.sql_type.to_s.downcase\n  label =\n    case raw_type\n    when /bool/ then \"boolean\"\n    when /datetime|timestamp/ then \"date/time-ish\"\n    when /date/ then \"date-only\"\n    when /int|float|decimal|numeric|double|real|bigint|smallint/ then \"numeric\"\n    when /json|jsonb|hstore/ then \"json-like\"\n    when /char|string|text|citext/ then \"string-like\"\n    when /time/ then \"time-only\"\n    when /uuid/ then \"universally unique identifier\"\n    else \"unknown\"\n    end\n\n  column.respond_to?(:array?) && column.array? ? [label] : label\nend\n",
+  "description": "This function takes a database column description from the model and returns a category label describing its type. It first checks whether the model exposes a map of defined enumerations and whether the column's name appears in it; if so, it returns an enum label. Otherwise it maps the column's raw type to one of several category labels: boolean, date/time-ish, date-only, numeric, JSON-like, string-like, time-only, or universally unique identifier. Finally, if the column reports that it is an array, the label is wrapped in a single-element array; otherwise the plain label is returned."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/tokenizer.rb",
+  "name": "next_variable_token",
+  "ext": "rb",
+  "code": "def scan_template_var_end(stream)\n  start = stream.pos - 2\n  loop do\n    b = stream.read_byte\n    if b.nil?\n      return '{{'\n    end\n    if b == 0x7d\n      n = stream.read_byte\n      if n == 0x7d\n        return stream.slice(start, stream.pos)\n      elsif n.nil?\n        return stream.slice(start, stream.pos)\n      else\n        stream.pos -= 1\n        return stream.slice(start, stream.pos)\n      end\n    elsif b == 0x7b\n      n = stream.read_byte\n      if n == 0x25\n        stream.pos -= 1\n        return scan_tag_token(stream, stream.pos)\n      elsif n.nil?\n        return '{{'\n      else\n        stream.pos -= 1\n      end\n    end\n  end\nend\n",
+  "description": "This routine scans forward through a byte-oriented input stream, beginning two positions behind its current position, to locate the end of a template-variable token. It skips all bytes until it reaches an opening or closing curly brace, then looks at the following byte to decide the outcome: a closing brace is followed by another closing brace and the slice from the starting point through the second brace is returned, while a closing brace followed by anything else rewinds the stream by one byte and returns the slice up to the first brace. If an opening curly brace is followed by a percentage sign, it delegates to another function that parses a tag token starting at the same point; if the stream ends after an opening brace it returns a literal two-brace string, and if it ends after a closing brace it returns the slice through that brace. When no brace is ever encountered, or the stream runs out immediately, it returns the literal two-brace string."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/stores/active_record.rb",
+  "name": "near_scope_options",
+  "ext": "rb",
+  "code": "def nearest_query(origin, radius:, units: :km, lat_col: nil, lon_col: nil,\n                  latitude: nil, longitude: nil, exclude: nil,\n                  min_radius: nil, max_radius: nil, order: nil,\n                  select: nil)\n  case units.to_sym\n  when :km, :kilometers then factor = 111.045\n  when :mi, :miles then factor = 69.0\n  when :m, :meters then factor = 111045.0\n  when :ft, :feet then factor = 364000.0\n  else raise ArgumentError, \"unknown units: #{units}\"\n  end\n\n  lat  = (lat_col  || latitude  || :latitude).to_s\n  lon  = (lon_col  || longitude || :longitude).to_s\n\n  lat_v, lon_v =\n    if origin.respond_to?(:lat)\n      [origin.lat, origin.lon]\n    else\n      [origin[:lat] || origin[\"lat\"], origin[:lon] || origin[\"lon\"]]\n    end\n\n  dist_expr = \"(#{factor} * SQRT(POW(#{lat} - #{lat_v}, 2) + \" \\\n              \"POW(#{lon} - #{lon_v}, 2) * POW(COS(RADIANS(#{lat_v})), 2)))\"\n  dir_expr  = \"(DEGREES(ATAN2(#{lon} - #{lon_v}, #{lat} - #{lat_v})) + 360) % 360\"\n\n  max_val = radius.is_a?(String) || radius.is_a?(Symbol) ? radius.to_s : \"1e9\"\n  box_span = if radius.is_a?(Numeric)\n               \"#{radius / factor}\"\n             else\n               \"(#{radius}) / #{factor}\"\n             end\n  lat_span = \"#{box_span}\"\n  lon_span = \"(#{box_span}) / COS(RADIANS(#{lat_v}))\"\n\n  conditions = [\n    \"#{lat} BETWEEN #{lat_v - box_span.to_f} AND #{lat_v + box_span.to_f}\",\n    \"#{lon} BETWEEN #{lon_v - (box_span.to_f / Math.cos(lat_v * Math::PI / 180))} AND #{lon_v + (box_span.to_f / Math.cos(lat_v * Math::PI / 180))}\"\n  ].join(\" AND \")\n\n  cond_parts = [\"(#{conditions})\"]\n  cond_parts << \"#{dist_expr} >= #{min_radius}\" if min_radius\n  cond_parts << \"#{dist_expr} <= #{max_radius}\" if max_radius\n  cond_parts << \"(#{exclude})\" if exclude\n\n  order_clause = order || \"#{dist_expr} ASC\"\n\n  {\n    select: select || \"*\",\n    conditions: cond_parts.join(\" AND \"),\n    order: order_clause\n  }\nend\n",
+  "description": "This method builds a database query for finding records near a geographic point within a given radius. It first normalizes the units, then derives the latitude/longitude column names and settings from defaults or overrides. It constructs SQL expressions for distance and direction, and builds a bounding-box filter using the coordinates and radius (or the maximum value if the radius is a column reference). Finally, it returns a hash of select, conditions (including an optional minimum-radius or range filter and any exclusion), and order clauses, defaulting to distance ordering."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/fluent__fluentd-kubernetes-daemonset",
+  "file": "docker-image/v1.14/debian-logentries/plugins/out_logentries.rb",
+  "name": "send_logentries",
+  "ext": "rb",
+  "code": "def send_log_payload(payload, attempt = 0)\n  line = \"#{@auth_token} #{payload}\\n\"\n  begin\n    @client = connect_to_logging_service unless @client\n    @client.write(line)\n    @client.flush\n    @last_sent_at = Time.now\n  rescue Errno::ECONNREFUSED, Errno::EPIPE, Timeout::Error, Errno::ETIMEDOUT => e\n    @client = nil\n    if attempt < @max_retries\n      delay = @base_retry_delay * (2 ** attempt)\n      @logger.warn(\"Logging write failed (#{e.class}: #{e.message}); retrying in #{delay}s (attempt #{attempt + 1}/#{@max_retries})\")\n      sleep(delay)\n      send_log_payload(payload, attempt + 1)\n    else\n      raise ConnectionFailureError, \"Failed to send log payload after #{@max_retries} retries: #{e.message}\"\n    end\n  rescue MessageTooLargeError => e\n    @logger.warn(\"Log payload too large (#{e.message}); splitting into halves and retrying\")\n    if payload.length <= 1\n      raise ConnectionFailureError, \"Cannot split log payload further: #{e.message}\"\n    end\n    midpoint = payload.length / 2\n    send_log_payload(payload[0...midpoint])\n    send_log_payload(payload[midpoint..-1])\n  end\nend\n",
+  "description": "This function sends a text payload to a logging service by writing a line containing an authentication token and the payload followed by a newline over a client connection. If the write fails with a connection-refused, timeout, or broken-pipe error, it retries up to a configured maximum, each time clearing the stored socket, logging a warning, and sleeping for an exponentially growing delay before trying again; after exhausting retries it raises a connection-failure error. If the write fails because the message is too large, it splits the payload in half and recursively sends both halves, logging a warning about the split. The successful result is a written line to the logging endpoint, with retries and message-splitting handled automatically."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/formtastic__formtastic",
+  "file": "lib/formtastic/inputs/base/collections.rb",
+  "name": "collection_from_association",
+  "ext": "rb",
+  "code": "def build_association_query(association)\n  return nil unless association&.metadata\n\n  raise ArgumentError, \"Cannot build query for polymorphic association\" if association.polymorphic?\n\n  related_class = association.related_class\n\n  if association.scope\n    return related_class.query.merge(association.scope)\n  end\n\n  conditions = association.conditions\n  conditions = conditions.call if conditions.respond_to?(:call)\n\n  related_class.query.where(conditions || {})\nend\n",
+  "description": "This function builds a query object for the related records of an association, returning nothing when no association metadata is available. It first raises an error if the association is polymorphic, since a target type cannot be inferred. If the association defines a scope, it returns that scope merged into the related class's query. Otherwise it reads any stored conditions, calling them first if they are a callable, then returns a query on the related class filtered by those conditions (an empty filter when there are none)."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/puppetlabs__facter",
+  "file": "acceptance/lib/facter/acceptance/base_fact_utils.rb",
+  "name": "debian_expected_facts",
+  "ext": "rb",
+  "code": "def build_expected_facts(facts)\n  platform = facts[:osfamily] || facts[:operatingsystem] || facts[:platform] || \"\"\n  platform = platform.to_s\n\n  release = facts[:operatingsystemrelease] || facts[:release] || \"\"\n  release = release.to_s\n\n  debian_major = release[/^(\\d+)/, 1]\n  major_pattern = debian_major ? /^#{Regexp.escape(debian_major)}$/ : /^\\d+$/\n  release_pattern = debian_major ? /^#{Regexp.escape(debian_major)}(\\.\\d+)*$/ : /^\\d+(\\.\\d+)*$/\n\n  if platform =~ /amd64/\n    arch = \"amd64\"\n    hardware = /^(x86_64|amd64)$/\n    processor = /^(Intel|AMD|GenuineIntel|AuthenticAMD|QEMU|VirtualBox|.*)$/i\n    bits = \"64\"\n  elsif platform =~ /aarch64|arm64/\n    arch = \"arm64\"\n    hardware = /^(aarch64|arm64)$/\n    processor = /^(ARM|aarch64|.*)$/i\n    bits = \"64\"\n  else\n    arch = \"i386\"\n    hardware = /^(i[3-6]86|x86)$/\n    processor = /^(Intel|AMD|GenuineIntel|AuthenticAMD|i[3-6]86|.*)$/i\n    bits = \"32\"\n  end\n\n  {\n    osfamily: /^(Debian|RedHat|Suse|Darwin|Windows)$/,\n    operatingsystem: /^[A-Za-z0-9_]+$/,\n    operatingsystemrelease: release_pattern,\n    operatingsystemmajrelease: major_pattern,\n    kernel: /^[A-Za-z0-9_.-]+$/,\n    kernelrelease: /^\\d+\\.\\d+(\\.\\d+)*(-[\\w.-]+)?$/,\n    kernelversion: /^\\d+\\.\\d+(\\.\\d+)*$/,\n    architecture: arch,\n    hardwaremodel: hardware,\n    processorcount: /^\\d+$/,\n    processors: {\n      physicalcount: /^\\d+$/,\n      count: /^\\d+$/,\n      models: processor\n    },\n    is_virtual: /^(true|false)$/,\n    selinux: /^(true|false)$/,\n    \"os\": {\n      family: /^(Debian|RedHat|Suse|Darwin|Windows)$/,\n      name: /^[A-Za-z0-9_]+$/,\n      release: {\n        major: major_pattern,\n        full: release_pattern\n      },\n      architecture: arch\n    },\n    \"processors\": /^\\d+$/,\n    \"kernelmajversion\": /^\\d+\\.\\d+$/,\n    \"hardwareisa\": arch,\n    \"bits\": bits\n  }\nend\n",
+  "description": "Given a facts hash describing the host platform, it extracts the Debian major version number if present, otherwise falls back to a generic one-or-more-digit pattern, and also derives a matching release pattern. It then chooses architecture, hardware, and processor model patterns based on whether the platform string mentions amd64, aarch64, or neither, defaulting to 32-bit x86 values. Finally it returns a hash mapping fact names to either fixed values or regex patterns that expected fact values should satisfy, covering OS identity, distro release fields, kernel versions, and processor details."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/rubygems__rubygems.org",
+  "file": "app/controllers/api/v1/api_key_revocations_controller.rb",
+  "name": "revoke",
+  "ext": "rb",
+  "code": "def handle_revoke_tokens(request)\n  payload = JSON.parse(request.body.read)\n\n  validated = payload.fetch(\"tokens\").lazy.map do |entry|\n    token = entry[\"token\"]\n    type  = entry[\"type\"]\n    url   = entry[\"url\"]\n\n    if token.nil? || token.empty?\n      raise ValidationError, \"missing token\"\n    end\n    unless TokenValidator.valid?(token, type)\n      raise ValidationError, \"invalid token for type #{type}\"\n    end\n\n    {token: token, type: type, url: url}\n  end\n\n  results = validated.map do |item|\n    outcome = RevocationService.revoke(item[:token], item[:type], item[:url])\n    {\n      token: item[:token],\n      type: item[:type],\n      label: outcome.found ? \"true_positive\" : \"false_positive\"\n    }\n  end\n\n  [200, {\"Content-Type\" => \"application/json\"}, [JSON.generate(results.to_a)]]\nend\n",
+  "description": "This endpoint handler takes the submitted JSON payload and expects a list of entries, each containing a token with its type and URL. It processes the entries lazily, one at a time, so each token is validated as required before moving on to the next, preserving any original error order. The validated tokens are passed to a revocation service, and each returned result is transformed into an object with the raw token, its type, and a label indicating whether the key was actually found (true positive) or not (false positive). Finally, it responds in JSON format with the resulting list; if a token is missing, validation halts and an error is raised."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/ForestAdmin__forest-rails",
+  "file": "app/services/forest_liana/related_record_scopes.rb",
+  "name": "visible_condition",
+  "ext": "rb",
+  "code": "def relation_visibility_condition(relation: nil, table:, user:, timezone:, field: nil)\n  if relation\n    klass = relation.klass\n    polymorphic = relation.options[:polymorphic]\n\n    if !polymorphic && !klass.primary_key.nil? == false && !klass.columns_by_name.key?(klass.primary_key)\n      # no primary key\n    end\n\n    if klass.primary_key.nil? && !polymorphic\n      if !klass.respond_to?(:scoped_to_user?) || !klass.scoped_to_user?(user)\n        if field\n          foreign_key = relation.foreign_key\n          return Arel::Nodes::Equality.new(\n            Arel::Table.new(table)[foreign_key],\n            Arel::Nodes.build_quoted(user.id)\n          )\n        else\n          return nil\n        end\n      end\n    end\n  end\n\n  visible_rel = relation || table\n  visible_rel = visible_rel.where(field => field_value_for(user, timezone)) if field\n\n  visible_keys = visible_rel.pluck(*primary_key_columns_for(relation, table))\n  return nil if visible_keys.nil? || visible_keys.empty?\n\n  pk_cols = primary_key_columns_for(relation, table)\n  quoted_table = quote_table_name(table)\n\n  if pk_cols.length == 1\n    quoted_pks = Array(pk_cols).map { |c| quote_column_name(c) }\n    sql_keys = visible_keys.flatten.map { |k| quote(k) }.join(\", \")\n    return Arel::Nodes::SqlLiteral.new(\n      \"#{quoted_table}.#{quoted_pks.first} IN (#{sql_keys})\"\n    )\n  else\n    quoted_pks = pk_cols.map { |c| quote_column_name(c) }\n    tuples = visible_keys.map do |row|\n      row = Array(row)\n      \"(#{row.flatten.map { |v| quote(v) }.join(', ')})\"\n    end.join(\", \")\n    lhs = quoted_pks.map { |c| \"#{quoted_table}.#{c}\" }.join(\", \")\n    return Arel::Nodes::SqlLiteral.new(\"(#{lhs}) IN (#{tuples})\")\n  end\nend\n",
+  "description": "Given an optional relation, a table, a user, a timezone, and an optional field, the function first checks whether the related record type has no primary key and is not polymorphic and is not already scoped to the user; if so, it returns the foreign-key-based visibility condition when a field is supplied, or nothing otherwise. The function then obtains a set of visible primary-key values for the association (restricted by the field when given), and if none can be determined it returns nothing. Using the primary key columns—possibly several composite columns—it quotes them against the supplied table and builds a membership condition comparing those columns to the SQL generated for the visible key set."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/Shopify__liquid",
+  "file": "lib/liquid/tags/render.rb",
+  "name": "render_tag",
+  "ext": "rb",
+  "code": "def render_fragment_into_buffer(context, buffer)\n  unless context.fragment_name.is_a?(String)\n    raise ArgumentError, \"Fragment name must be a literal string\"\n  end\n\n  fragment = context.project.fragment_cache.load(\n    context.fragment_name,\n    context,\n    context.parsing_context\n  )\n\n  data_name = context.data_alias || fragment.default_data_name || \"value\"\n\n  render_once = lambda do |value, loop_obj = nil|\n    sub_context = context.isolated_subcontext\n    sub_context.copy_evaluated_attributes(context.evaluated_attributes)\n    sub_context.set(data_name, value) unless value.equal?(UNSET)\n    if loop_obj\n      sub_context.set(\"loop\", loop_obj)\n      sub_context.set(\"current\", value)\n    end\n    fragment.render_into(sub_context, buffer)\n    loop_obj.advance if loop_obj\n  end\n\n  data_value = context.has_data_expression? ? context.evaluate_data_expression : UNSET\n\n  if context.looping_enabled? && data_value.respond_to?(:each) && !data_value.is_a?(String)\n    items = data_value.to_a\n    loop_obj = LoopObject.new(data_name, items.length, 0)\n    items.each { |item| render_once.call(item, loop_obj) }\n  else\n    render_once.call(data_value)\n  end\n\n  buffer\nend\n",
+  "description": "This renders a template fragment into an output buffer, taking an execution context and the buffer to write into. It first checks that the stored fragment name is a literal string and raises an error otherwise, then loads that fragment through the project's cache using the context and parsing context. It determines the name under which the data will be exposed, then defines a routine that builds an isolated sub-context, copies in evaluated attributes, optionally inserts the loop object and the current value, renders the fragment into the output, and advances the loop counter. Finally it evaluates the optional data expression and, if looping is enabled and the value is a countable collection, iterates over it with a loop object tracking the name, length, and index; otherwise it renders once with the value as is, and returns the output buffer."
+ },
+ {
+  "bench": "ruby",
+  "repo": "ruby/alexreisner__geocoder",
+  "file": "lib/geocoder/lookups/pelias.rb",
+  "name": "results",
+  "ext": "rb",
+  "code": "def fetch_geographic_features(query)\n  response = GeoService.search(query)\n\n  if response.metadata\n    error_message = \"#{response.metadata.error_type}: #{response.metadata.message}\"\n  end\n\n  case response.status\n  when :success\n  when :denied\n    if $suppress_raise\n      Logger.warn(error_message)\n    else\n      raise AccessDeniedError, error_message\n    end\n  when :rate_limited\n    if $suppress_raise\n      Logger.warn(error_message)\n    else\n      raise RateLimitError, error_message\n    end\n  else\n    if $suppress_raise\n      Logger.warn(error_message)\n    else\n      raise GeoServiceError, error_message\n    end\n  end\n\n  response.features || []\nend\n",
+  "description": "It takes a search query and returns a list of matching geographic features, or an empty list if fetching the data yields nothing. If the response includes metadata, it builds an error message from the error type and message fields and then branches on the status code: success continues normally, while denial and rate-limit codes raise specific exceptions, and all other codes raise a generic error; each raised error is also optionally logged as a warning if raising is suppressed. In every case it finishes by returning the feature list from the response, defaulting to an empty list when that field is absent."
+ }
+]

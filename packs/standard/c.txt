@@ -1,0 +1,341 @@
+# The functions of the C library worth calling, in our own words. header, then `name: what it does`.
+<string.h>
+memcpy: Copy n bytes from one buffer to another that does not overlap it.
+memmove: Copy n bytes between buffers that may overlap.
+memset: Fill a buffer with one byte value.
+memcmp: Compare two buffers byte by byte; says which is smaller.
+memchr: Find the first byte with a value in a buffer.
+memrchr: Find the last byte with a value in a buffer.
+memmem: Find a sequence of bytes inside a buffer.
+mempcpy: Copy bytes and return the end of what was written.
+strlen: Length of a string.
+strnlen: Length of a string, looking at no more than n bytes.
+strcpy: Copy a string.
+strncpy: Copy at most n characters and pad with zeros.
+strlcpy: Copy a string into a buffer of a given size, always terminated; returns the length of the source.
+strlcat: Append a string to a buffer of a given size, always terminated.
+stpcpy: Copy a string and return a pointer to its end.
+strcat: Append a string to another.
+strncat: Append at most n characters of a string to another.
+strcmp: Compare two strings.
+strncmp: Compare the first n characters of two strings; tells whether a string starts with a prefix.
+strcoll: Compare two strings in the order of the locale.
+strchr: Find the first occurrence of a character in a string.
+strrchr: Find the last occurrence of a character in a string.
+strchrnul: Find a character in a string, or the end of the string.
+strstr: Find a substring inside a string.
+strcasestr: Find a substring inside a string, ignoring case.
+strspn: Length of the start of a string made only of given characters; skips leading characters.
+strcspn: Length of the start of a string made of none of the given characters; finds the end of a line.
+strpbrk: Find the first of several characters in a string.
+strtok: Split a string into tokens at delimiters, changing it.
+strtok_r: Split a string into tokens at delimiters, safe with threads.
+strsep: Take the next field of a string at a delimiter, empty fields included.
+strdup: Duplicate a string into newly allocated memory.
+strndup: Duplicate at most n characters of a string into newly allocated memory.
+strerror: Text of an error number.
+strerror_r: Text of an error number, safe with threads.
+strsignal: Name of a signal.
+explicit_bzero: Erase memory that held a secret, never optimised away.
+ffs: Position of the first bit set.
+<strings.h>
+strcasecmp: Compare two strings ignoring case.
+strncasecmp: Compare the first n characters of two strings ignoring case.
+bzero: Fill a buffer with zeros.
+<stdlib.h>
+malloc: Allocate memory.
+calloc: Allocate an array filled with zeros, checking the multiplication.
+realloc: Change the size of an allocated block.
+reallocarray: Change the size of an allocated array, checking the multiplication.
+free: Release allocated memory.
+aligned_alloc: Allocate memory at an aligned address.
+posix_memalign: Allocate memory at an aligned address.
+strtol: Parse a long integer in a base from a string and tell where it stops.
+strtoll: Parse a long long integer in a base from a string and tell where it stops.
+strtoul: Parse an unsigned long integer in a base, hexadecimal for instance, from a string.
+strtoull: Parse an unsigned 64 bit integer in a base from a string.
+strtod: Parse a floating point number from a string and tell where it stops.
+strtof: Parse a float from a string.
+atoi: Parse an integer from a string, without error check.
+atol: Parse a long integer from a string, without error check.
+atof: Parse a floating point number from a string, without error check.
+qsort: Sort an array with a comparison function.
+bsearch: Binary search in a sorted array with a comparison function.
+abs: Absolute value of an integer.
+labs: Absolute value of a long.
+div: Quotient and remainder of a division.
+rand: A pseudo random integer.
+srand: Seed the pseudo random generator.
+random: A better pseudo random integer.
+arc4random: A cryptographic random number.
+arc4random_uniform: A random number below a bound, without bias.
+getenv: Value of an environment variable.
+setenv: Set an environment variable.
+unsetenv: Remove an environment variable.
+system: Run a shell command and wait for it.
+exit: End the program, running its exit handlers.
+_Exit: End the program at once.
+abort: End the program abnormally.
+atexit: Register a function called when the program ends.
+mkstemp: Create and open a unique temporary file.
+mkdtemp: Create a unique temporary directory.
+realpath: Absolute path of a file with links, dot and dot dot resolved.
+mbstowcs: Convert a multibyte string to wide characters.
+wcstombs: Convert a wide string to multibyte characters.
+<stdio.h>
+printf: Print formatted text on the standard output.
+fprintf: Print formatted text to a stream.
+dprintf: Print formatted text to a file descriptor.
+sprintf: Format text into a buffer.
+snprintf: Format text into a buffer of a given size; returns the length needed.
+asprintf: Format text into newly allocated memory.
+vsnprintf: Format a list of arguments into a buffer of a given size.
+vasprintf: Format a list of arguments into newly allocated memory.
+vfprintf: Print a list of arguments to a stream.
+puts: Print a line on the standard output.
+fputs: Write a string to a stream.
+fputc: Write a character to a stream.
+fgetc: Read a character from a stream.
+fgets: Read a line of limited length from a stream.
+getline: Read a whole line of any length from a stream, allocating the buffer.
+getdelim: Read up to a delimiter from a stream, allocating the buffer.
+scanf: Read formatted values from the standard input.
+sscanf: Parse formatted values from a string.
+fscanf: Read formatted values from a stream.
+fopen: Open a file as a stream.
+fdopen: Make a stream from a file descriptor.
+freopen: Replace the file of a stream.
+fmemopen: Open a buffer in memory as a stream.
+open_memstream: Open a stream that writes to memory that grows.
+fclose: Close a stream.
+fread: Read blocks from a stream.
+fwrite: Write blocks to a stream.
+fseek: Move in a stream.
+ftell: Position in a stream.
+rewind: Go back to the start of a stream.
+fflush: Write what a stream holds in memory.
+feof: Whether the end of a stream was reached.
+ferror: Whether a stream met an error.
+fileno: File descriptor of a stream.
+setvbuf: Choose the buffering of a stream.
+remove: Delete a file.
+rename: Rename or move a file.
+tmpfile: Open a temporary file deleted when closed.
+popen: Run a command and read or write through a pipe.
+pclose: Close a pipe to a command and get its status.
+perror: Print the message of the last error.
+<ctype.h>
+isalpha: Whether a character is a letter.
+isdigit: Whether a character is a decimal digit.
+isalnum: Whether a character is a letter or a digit.
+isxdigit: Whether a character is a hexadecimal digit.
+isspace: Whether a character is white space.
+isblank: Whether a character is a space or a tab.
+isupper: Whether a character is an upper case letter.
+islower: Whether a character is a lower case letter.
+ispunct: Whether a character is punctuation.
+isprint: Whether a character can be printed.
+iscntrl: Whether a character is a control character.
+toupper: Upper case of a character.
+tolower: Lower case of a character.
+<math.h>
+fabs: Absolute value of a floating point number.
+fmod: Remainder of a floating point division.
+remainder: Signed remainder of a division.
+fma: Multiply then add with one rounding.
+fmax: Larger of two floating point numbers.
+fmin: Smaller of two floating point numbers.
+fdim: Positive difference of two numbers.
+floor: Largest integer not above a number.
+ceil: Smallest integer not below a number.
+round: Nearest integer, halves away from zero.
+lround: Nearest integer as a long.
+lrint: Nearest integer in the current rounding mode.
+trunc: Integer part of a number.
+sqrt: Square root.
+cbrt: Cube root.
+hypot: Length of the hypotenuse; distance between two points without overflow.
+pow: Power of a number.
+exp: Exponential.
+exp2: Two to a power.
+expm1: Exponential minus one, exact near zero.
+log: Natural logarithm.
+log2: Logarithm in base two.
+log10: Logarithm in base ten.
+log1p: Logarithm of one plus x, exact near zero.
+sin: Sine.
+cos: Cosine.
+tan: Tangent.
+atan2: Angle of a vector from its coordinates.
+frexp: Mantissa and exponent of a number.
+ldexp: Multiply by a power of two.
+modf: Integer and fractional parts of a number.
+copysign: A number with the sign of another.
+isnan: Whether a number is not a number.
+isinf: Whether a number is infinite.
+isfinite: Whether a number is finite.
+nextafter: Next representable number.
+<time.h>
+time: Seconds since the epoch.
+clock: Processor time used by the program.
+clock_gettime: Time of a clock in seconds and nanoseconds, monotonic for instance.
+nanosleep: Sleep for seconds and nanoseconds.
+clock_nanosleep: Sleep on a clock, until a date for instance.
+gmtime_r: Break a time into UTC date and hour.
+localtime_r: Break a time into local date and hour.
+mktime: Turn a local date into seconds since the epoch, normalising it.
+timegm: Turn a UTC date into seconds since the epoch.
+strftime: Format a date as text.
+strptime: Parse a date from text with a format.
+difftime: Seconds between two times.
+timespec_get: Current time in seconds and nanoseconds.
+<sys/time.h>
+gettimeofday: Current time in seconds and microseconds.
+timeradd: Add two times.
+timersub: Subtract two times.
+<unistd.h>
+read: Read bytes from a file descriptor.
+write: Write bytes to a file descriptor.
+pread: Read at an offset without moving.
+pwrite: Write at an offset without moving.
+close: Close a file descriptor.
+lseek: Move in a file.
+access: Whether a file exists or can be opened.
+unlink: Delete a file.
+rmdir: Delete an empty directory.
+readlink: Target of a symbolic link.
+symlink: Create a symbolic link.
+link: Create a hard link.
+ftruncate: Set the length of an open file.
+truncate: Set the length of a file.
+fsync: Force the data of a file to the disk.
+dup2: Duplicate a file descriptor onto another; redirect a stream.
+pipe: Create a pipe between processes.
+fork: Create a child process.
+execvp: Replace the program, found in the path.
+getpid: Number of this process.
+getuid: Number of the user.
+getcwd: Current directory.
+chdir: Change the current directory.
+gethostname: Name of the machine.
+sleep: Sleep for seconds.
+usleep: Sleep for microseconds.
+isatty: Whether a file descriptor is a terminal.
+sysconf: A limit of the system: number of processors, size of a page.
+getopt: Parse the short options of a command line.
+swab: Copy bytes, swapping each pair.
+<getopt.h>
+getopt_long: Parse the short and long options of a command line.
+<fcntl.h>
+open: Open or create a file and get its descriptor.
+fcntl: Change a file descriptor: non blocking, close on exec, locks.
+posix_fallocate: Reserve the space of a file.
+<sys/stat.h>
+stat: Size, type, dates and permissions of a file.
+fstat: Size, type and dates of an open file.
+lstat: The same for a symbolic link itself.
+mkdir: Create a directory.
+chmod: Change the permissions of a file.
+<sys/mman.h>
+mmap: Map a file or memory in the address space.
+munmap: Remove a mapping.
+mprotect: Change the protection of mapped memory.
+msync: Write a mapped file back.
+<dirent.h>
+opendir: Open a directory to list it.
+readdir: Next entry of a directory.
+closedir: Close a directory.
+scandir: List a directory, filtered and sorted.
+<ftw.h>
+nftw: Walk a tree of files and call a function for each.
+<glob.h>
+glob: Find the files whose path matches a pattern.
+<fnmatch.h>
+fnmatch: Whether a name matches a shell pattern with stars.
+<regex.h>
+regcomp: Compile a regular expression.
+regexec: Match a string with a compiled regular expression.
+<libgen.h>
+basename: Last part of a path.
+dirname: Directory part of a path.
+<sys/socket.h>
+socket: Create a socket.
+bind: Give an address to a socket.
+listen: Accept connections on a socket.
+accept: Take the next connection.
+connect: Connect a socket to an address.
+send: Send bytes on a socket.
+recv: Receive bytes from a socket.
+sendto: Send a datagram to an address.
+recvfrom: Receive a datagram and its sender.
+setsockopt: Set an option of a socket: timeout, reuse of an address.
+shutdown: End one direction of a connection.
+socketpair: Two connected sockets.
+<netdb.h>
+getaddrinfo: Resolve a host name and a service into addresses.
+freeaddrinfo: Release resolved addresses.
+getnameinfo: Text of an address.
+gai_strerror: Text of an error of name resolution.
+<arpa/inet.h>
+inet_pton: Parse an IPv4 or IPv6 address.
+inet_ntop: Text of an IPv4 or IPv6 address.
+htonl: 32 bit integer from host to network byte order.
+htons: 16 bit integer from host to network byte order.
+ntohl: 32 bit integer from network to host byte order.
+ntohs: 16 bit integer from network to host byte order.
+<endian.h>
+htobe64: 64 bit integer to big endian.
+be64toh: 64 bit integer from big endian.
+le32toh: 32 bit integer from little endian.
+htole32: 32 bit integer to little endian.
+<byteswap.h>
+bswap_32: Swap the bytes of a 32 bit integer.
+bswap_64: Swap the bytes of a 64 bit integer.
+<poll.h>
+poll: Wait until one of several descriptors is ready, with a timeout.
+<sys/select.h>
+select: Wait until one of several descriptors is ready, with a timeout.
+<sys/epoll.h>
+epoll_wait: Wait for events on many descriptors.
+<sys/random.h>
+getrandom: Fill a buffer with random bytes from the system.
+<sys/wait.h>
+waitpid: Wait for a child process and get its status.
+<signal.h>
+sigaction: Install a handler for a signal.
+kill: Send a signal to a process.
+raise: Send a signal to this process.
+sigprocmask: Block or unblock signals.
+<pthread.h>
+pthread_create: Start a thread.
+pthread_join: Wait for a thread to end.
+pthread_detach: Let a thread release itself.
+pthread_mutex_lock: Take a mutex.
+pthread_mutex_trylock: Take a mutex if it is free.
+pthread_cond_wait: Wait for a condition.
+pthread_cond_timedwait: Wait for a condition until a date.
+pthread_once: Run an initialisation once.
+pthread_key_create: Create a value kept per thread.
+<wchar.h>
+wcslen: Length of a wide string.
+mbrtowc: Read one multibyte character.
+wcrtomb: Write one wide character in multibyte form.
+wcwidth: Columns a wide character takes on a terminal.
+<syslog.h>
+syslog: Write a message in the system log.
+<pwd.h>
+getpwnam: Account of a user by name.
+getpwuid: Account of a user by number.
+<err.h>
+err: Print a message with the last error and exit.
+warn: Print a message with the last error.
+<search.h>
+hsearch: Look up or insert in a hash table.
+tsearch: Look up or insert in a balanced tree.
+<iconv.h>
+iconv: Convert text from an encoding to another.
+<wordexp.h>
+wordexp: Expand a path like a shell: tilde, variables, wildcards.
+<dlfcn.h>
+dlopen: Load a shared library.
+dlsym: Address of a symbol of a shared library.

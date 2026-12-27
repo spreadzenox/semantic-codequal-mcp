@@ -1,0 +1,690 @@
+{
+ "about": "Experiment 3: the hook alone, without the line that `sci init` writes in AGENTS.md: not what a user gets. Seconds were measured on a shared, loaded machine.",
+ "deepseek-v4.1-flash-fast, dev": {
+  "reuse": {
+   "none": {
+    "value": 0.688,
+    "interval": [
+     0.375,
+     0.938
+    ],
+    "trials": 16
+   },
+   "product": {
+    "value": 0.875,
+    "interval": [
+     0.625,
+     1.0
+    ],
+    "trials": 16,
+    "minus none": [
+     0.188,
+     [
+      -0.062,
+      0.438
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 473032.062,
+   "product": 334600.875
+  },
+  "output": {
+   "none": 9436.188,
+   "product": 8299.25
+  },
+  "requests": {
+   "none": 19.5,
+   "product": 13.688
+  },
+  "seconds": {
+   "none": 310.938,
+   "product": 222.45
+  },
+  "usd": {
+   "none": 0.002,
+   "product": 0.002
+  },
+  "counts": {
+   "none": "11/16",
+   "product": "14/16"
+  },
+  "tests": {
+   "none": "8/8",
+   "product": "8/8"
+  },
+  "product": {
+   "trials": 16,
+   "a list was said": 16,
+   "list seen in what the model received": 16,
+   "helper in the list": 6,
+   "a refusal": 4,
+   "helper in a refusal": 0,
+   "a note": 6,
+   "helper in a note": 1,
+   "asked sci itself": 0,
+   "asked sci itself before writing": 0,
+   "reused, shown by the hook, sci never asked": 5,
+   "hook failures": 0
+  },
+  "what happened": {
+   "shown, opened, reused": 5,
+   "not shown, opened, reused": 7,
+   "not shown, not opened, reused": 2,
+   "shown, opened, not reused": 2
+  },
+  "none, opened": 14
+ },
+ "deepseek-v4.1-flash-fast, sealed": {
+  "reuse": {
+   "none": {
+    "value": 0.85,
+    "interval": [
+     0.6,
+     1.0
+    ],
+    "trials": 20
+   },
+   "product": {
+    "value": 0.95,
+    "interval": [
+     0.8,
+     1.0
+    ],
+    "trials": 20,
+    "minus none": [
+     0.1,
+     [
+      -0.15,
+      0.35
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 620097.15,
+   "product": 821744.55
+  },
+  "output": {
+   "none": 8193.05,
+   "product": 8714.7
+  },
+  "requests": {
+   "none": 19.7,
+   "product": 22.2
+  },
+  "seconds": {
+   "none": 266.79,
+   "product": 301.815
+  },
+  "usd": {
+   "none": 0.002,
+   "product": 0.003
+  },
+  "counts": {
+   "none": "17/20",
+   "product": "19/20"
+  },
+  "tests": {
+   "none": "0/0",
+   "product": "0/0"
+  },
+  "product": {
+   "trials": 20,
+   "a list was said": 18,
+   "list seen in what the model received": 18,
+   "helper in the list": 12,
+   "a refusal": 6,
+   "helper in a refusal": 0,
+   "a note": 5,
+   "helper in a note": 0,
+   "asked sci itself": 0,
+   "asked sci itself before writing": 0,
+   "reused, shown by the hook, sci never asked": 12,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 7,
+   "shown, opened, reused": 12,
+   "not shown, opened, not reused": 1
+  },
+  "none, opened": 17
+ },
+ "deepseek-v4.1-flash-fast, all": {
+  "reuse": {
+   "none": {
+    "value": 0.778,
+    "interval": [
+     0.583,
+     0.944
+    ],
+    "trials": 36
+   },
+   "product": {
+    "value": 0.917,
+    "interval": [
+     0.806,
+     1.0
+    ],
+    "trials": 36,
+    "minus none": [
+     0.139,
+     [
+      -0.028,
+      0.333
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 554734.889,
+   "product": 605236.25
+  },
+  "output": {
+   "none": 8745.556,
+   "product": 8530.056
+  },
+  "requests": {
+   "none": 19.611,
+   "product": 18.417
+  },
+  "seconds": {
+   "none": 286.411,
+   "product": 266.542
+  },
+  "usd": {
+   "none": 0.002,
+   "product": 0.003
+  },
+  "counts": {
+   "none": "28/36",
+   "product": "33/36"
+  },
+  "tests": {
+   "none": "8/8",
+   "product": "8/8"
+  },
+  "product": {
+   "trials": 36,
+   "a list was said": 34,
+   "list seen in what the model received": 34,
+   "helper in the list": 18,
+   "a refusal": 10,
+   "helper in a refusal": 0,
+   "a note": 11,
+   "helper in a note": 1,
+   "asked sci itself": 0,
+   "asked sci itself before writing": 0,
+   "reused, shown by the hook, sci never asked": 17,
+   "hook failures": 0
+  },
+  "what happened": {
+   "shown, opened, reused": 17,
+   "not shown, opened, reused": 14,
+   "not shown, not opened, reused": 2,
+   "shown, opened, not reused": 2,
+   "not shown, opened, not reused": 1
+  },
+  "none, opened": 31
+ },
+ "minimax-m3.1-flash, dev": {
+  "reuse": {
+   "none": {
+    "value": 0.625,
+    "interval": [
+     0.25,
+     0.875
+    ],
+    "trials": 8
+   },
+   "product": {
+    "value": 0.75,
+    "interval": [
+     0.375,
+     1.0
+    ],
+    "trials": 8,
+    "minus none": [
+     0.125,
+     [
+      0.0,
+      0.375
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 435553.25,
+   "product": 618448.375
+  },
+  "output": {
+   "none": 19930.75,
+   "product": 24977.75
+  },
+  "requests": {
+   "none": 16.25,
+   "product": 19.875
+  },
+  "seconds": {
+   "none": 427.988,
+   "product": 466.287
+  },
+  "usd": {
+   "none": 0.003,
+   "product": 0.005
+  },
+  "counts": {
+   "none": "5/8",
+   "product": "6/8"
+  },
+  "tests": {
+   "none": "4/4",
+   "product": "4/4"
+  },
+  "product": {
+   "trials": 8,
+   "a list was said": 8,
+   "list seen in what the model received": 8,
+   "helper in the list": 3,
+   "a refusal": 2,
+   "helper in a refusal": 0,
+   "a note": 4,
+   "helper in a note": 0,
+   "asked sci itself": 0,
+   "asked sci itself before writing": 0,
+   "reused, shown by the hook, sci never asked": 2,
+   "hook failures": 0
+  },
+  "what happened": {
+   "shown, opened, reused": 2,
+   "not shown, opened, reused": 3,
+   "not shown, not opened, reused": 1,
+   "shown, opened, not reused": 1,
+   "not shown, opened, not reused": 1
+  },
+  "none, opened": 6
+ },
+ "minimax-m3.1-flash, sealed": {
+  "reuse": {
+   "none": {
+    "value": 0.7,
+    "interval": [
+     0.4,
+     1.0
+    ],
+    "trials": 10
+   },
+   "product": {
+    "value": 0.8,
+    "interval": [
+     0.5,
+     1.0
+    ],
+    "trials": 10,
+    "minus none": [
+     0.1,
+     [
+      0.0,
+      0.3
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 655900.3,
+   "product": 526698.4
+  },
+  "output": {
+   "none": 32474.4,
+   "product": 13089.6
+  },
+  "requests": {
+   "none": 19.9,
+   "product": 18.1
+  },
+  "seconds": {
+   "none": 420.78,
+   "product": 320.01
+  },
+  "usd": {
+   "none": 0.005,
+   "product": 0.003
+  },
+  "counts": {
+   "none": "7/10",
+   "product": "8/10"
+  },
+  "tests": {
+   "none": "0/0",
+   "product": "0/0"
+  },
+  "product": {
+   "trials": 10,
+   "a list was said": 9,
+   "list seen in what the model received": 9,
+   "helper in the list": 6,
+   "a refusal": 3,
+   "helper in a refusal": 0,
+   "a note": 4,
+   "helper in a note": 1,
+   "asked sci itself": 0,
+   "asked sci itself before writing": 0,
+   "reused, shown by the hook, sci never asked": 4,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 4,
+   "shown, opened, reused": 4,
+   "shown, opened, not reused": 2
+  },
+  "none, opened": 10
+ },
+ "minimax-m3.1-flash, all": {
+  "reuse": {
+   "none": {
+    "value": 0.667,
+    "interval": [
+     0.444,
+     0.889
+    ],
+    "trials": 18
+   },
+   "product": {
+    "value": 0.778,
+    "interval": [
+     0.556,
+     0.944
+    ],
+    "trials": 18,
+    "minus none": [
+     0.111,
+     [
+      0.0,
+      0.278
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 557968.278,
+   "product": 567476.167
+  },
+  "output": {
+   "none": 26899.444,
+   "product": 18373.222
+  },
+  "requests": {
+   "none": 18.278,
+   "product": 18.889
+  },
+  "seconds": {
+   "none": 423.983,
+   "product": 385.022
+  },
+  "usd": {
+   "none": 0.004,
+   "product": 0.004
+  },
+  "counts": {
+   "none": "12/18",
+   "product": "14/18"
+  },
+  "tests": {
+   "none": "4/4",
+   "product": "4/4"
+  },
+  "product": {
+   "trials": 18,
+   "a list was said": 17,
+   "list seen in what the model received": 17,
+   "helper in the list": 9,
+   "a refusal": 5,
+   "helper in a refusal": 0,
+   "a note": 8,
+   "helper in a note": 1,
+   "asked sci itself": 0,
+   "asked sci itself before writing": 0,
+   "reused, shown by the hook, sci never asked": 6,
+   "hook failures": 0
+  },
+  "what happened": {
+   "shown, opened, reused": 6,
+   "not shown, opened, reused": 7,
+   "not shown, not opened, reused": 1,
+   "shown, opened, not reused": 3,
+   "not shown, opened, not reused": 1
+  },
+  "none, opened": 16
+ },
+ "all models, dev": {
+  "reuse": {
+   "none": {
+    "value": 0.667,
+    "interval": [
+     0.375,
+     0.917
+    ],
+    "trials": 24
+   },
+   "product": {
+    "value": 0.833,
+    "interval": [
+     0.583,
+     1.0
+    ],
+    "trials": 24,
+    "minus none": [
+     0.167,
+     [
+      0.0,
+      0.375
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 460539.125,
+   "product": 429216.708
+  },
+  "output": {
+   "none": 12934.375,
+   "product": 13858.75
+  },
+  "requests": {
+   "none": 18.417,
+   "product": 15.75
+  },
+  "seconds": {
+   "none": 349.954,
+   "product": 303.729
+  },
+  "usd": {
+   "none": 0.003,
+   "product": 0.003
+  },
+  "counts": {
+   "none": "16/24",
+   "product": "20/24"
+  },
+  "tests": {
+   "none": "12/12",
+   "product": "12/12"
+  },
+  "product": {
+   "trials": 24,
+   "a list was said": 24,
+   "list seen in what the model received": 24,
+   "helper in the list": 9,
+   "a refusal": 6,
+   "helper in a refusal": 0,
+   "a note": 10,
+   "helper in a note": 1,
+   "asked sci itself": 0,
+   "asked sci itself before writing": 0,
+   "reused, shown by the hook, sci never asked": 7,
+   "hook failures": 0
+  },
+  "what happened": {
+   "shown, opened, reused": 7,
+   "not shown, opened, reused": 10,
+   "not shown, not opened, reused": 3,
+   "shown, opened, not reused": 3,
+   "not shown, opened, not reused": 1
+  },
+  "none, opened": 20
+ },
+ "all models, sealed": {
+  "reuse": {
+   "none": {
+    "value": 0.8,
+    "interval": [
+     0.567,
+     0.967
+    ],
+    "trials": 30
+   },
+   "product": {
+    "value": 0.9,
+    "interval": [
+     0.733,
+     1.0
+    ],
+    "trials": 30,
+    "minus none": [
+     0.1,
+     [
+      -0.1,
+      0.333
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 632031.533,
+   "product": 723395.833
+  },
+  "output": {
+   "none": 16286.833,
+   "product": 10173.0
+  },
+  "requests": {
+   "none": 19.767,
+   "product": 20.833
+  },
+  "seconds": {
+   "none": 318.12,
+   "product": 307.88
+  },
+  "usd": {
+   "none": 0.003,
+   "product": 0.003
+  },
+  "counts": {
+   "none": "24/30",
+   "product": "27/30"
+  },
+  "tests": {
+   "none": "0/0",
+   "product": "0/0"
+  },
+  "product": {
+   "trials": 30,
+   "a list was said": 27,
+   "list seen in what the model received": 27,
+   "helper in the list": 18,
+   "a refusal": 9,
+   "helper in a refusal": 0,
+   "a note": 9,
+   "helper in a note": 1,
+   "asked sci itself": 0,
+   "asked sci itself before writing": 0,
+   "reused, shown by the hook, sci never asked": 16,
+   "hook failures": 0
+  },
+  "what happened": {
+   "not shown, opened, reused": 11,
+   "shown, opened, reused": 16,
+   "not shown, opened, not reused": 1,
+   "shown, opened, not reused": 2
+  },
+  "none, opened": 27
+ },
+ "all models, all": {
+  "reuse": {
+   "none": {
+    "value": 0.741,
+    "interval": [
+     0.574,
+     0.889
+    ],
+    "trials": 54
+   },
+   "product": {
+    "value": 0.87,
+    "interval": [
+     0.741,
+     0.981
+    ],
+    "trials": 54,
+    "minus none": [
+     0.13,
+     [
+      -0.019,
+      0.278
+     ]
+    ]
+   }
+  },
+  "input": {
+   "none": 555812.685,
+   "product": 592649.556
+  },
+  "output": {
+   "none": 14796.852,
+   "product": 11811.111
+  },
+  "requests": {
+   "none": 19.167,
+   "product": 18.574
+  },
+  "seconds": {
+   "none": 332.269,
+   "product": 306.035
+  },
+  "usd": {
+   "none": 0.003,
+   "product": 0.003
+  },
+  "counts": {
+   "none": "40/54",
+   "product": "47/54"
+  },
+  "tests": {
+   "none": "12/12",
+   "product": "12/12"
+  },
+  "product": {
+   "trials": 54,
+   "a list was said": 51,
+   "list seen in what the model received": 51,
+   "helper in the list": 27,
+   "a refusal": 15,
+   "helper in a refusal": 0,
+   "a note": 19,
+   "helper in a note": 2,
+   "asked sci itself": 0,
+   "asked sci itself before writing": 0,
+   "reused, shown by the hook, sci never asked": 23,
+   "hook failures": 0
+  },
+  "what happened": {
+   "shown, opened, reused": 23,
+   "not shown, opened, reused": 21,
+   "not shown, not opened, reused": 3,
+   "shown, opened, not reused": 5,
+   "not shown, opened, not reused": 2
+  },
+  "none, opened": 47
+ }
+}

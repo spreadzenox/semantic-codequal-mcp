@@ -1,1 +1,0 @@
-CREATE TABLE events (id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL, created_at TEXT NOT NULL);

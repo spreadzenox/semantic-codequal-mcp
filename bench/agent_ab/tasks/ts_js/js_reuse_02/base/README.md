@@ -1,1 +1,0 @@
-Text toolkit slug helpers.

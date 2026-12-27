@@ -1,0 +1,27 @@
+[package]
+name = "sci-fix"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Write the correction of a duplicate: one writer, ten languages"
+
+[dependencies]
+sci-uast.workspace = true
+sci-langs.workspace = true
+sci-dup.workspace = true
+sci-run.workspace = true
+sci-resolve.workspace = true
+sci-engine.workspace = true
+similar.workspace = true
+serde.workspace = true
+stacker = "0.1"
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true
+
+[features]
+default = ["all-languages"]
+all-languages = ["sci-engine/all-languages"]
+python = ["sci-engine/python"]

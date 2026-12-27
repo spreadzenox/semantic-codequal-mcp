@@ -1,0 +1,278 @@
+{
+ "table": {
+  "asked/sci": {
+   "total": {
+    "long": 121,
+    "short": 120
+   },
+   "failed": 0,
+   "places": 5,
+   "short-first": 107,
+   "short-five": 114,
+   "short-any": 114,
+   "long-first": 115,
+   "long-five": 119,
+   "long-any": 119
+  },
+  "asked/sci, words": {
+   "total": {
+    "long": 121,
+    "short": 120
+   },
+   "failed": 0,
+   "places": 5,
+   "short-first": 98,
+   "short-five": 114,
+   "short-any": 114,
+   "long-first": 103,
+   "long-five": 118,
+   "long-any": 118
+  },
+  "asked/semble": {
+   "total": {
+    "long": 121,
+    "short": 120
+   },
+   "failed": 0,
+   "places": 20,
+   "short-first": 52,
+   "short-five": 94,
+   "short-any": 109,
+   "long-first": 50,
+   "long-five": 101,
+   "long-any": 110
+  },
+  "asked/semble, words": {
+   "total": {
+    "long": 121,
+    "short": 120
+   },
+   "failed": 0,
+   "places": 20,
+   "short-first": 45,
+   "short-five": 82,
+   "short-any": 97,
+   "long-first": 54,
+   "long-five": 85,
+   "long-any": 97
+  },
+  "asked/codebase-memory": {
+   "total": {
+    "long": 121,
+    "short": 120
+   },
+   "failed": 0,
+   "places": 20,
+   "short-first": 0,
+   "short-five": 4,
+   "short-any": 12,
+   "long-first": 0,
+   "long-five": 0,
+   "long-any": 13
+  },
+  "asked/codebase-memory, words": {
+   "total": {
+    "long": 121,
+    "short": 120
+   },
+   "failed": 0,
+   "places": 20,
+   "short-first": 30,
+   "short-five": 62,
+   "short-any": 89,
+   "long-first": 25,
+   "long-five": 53,
+   "long-any": 72
+  },
+  "asked/codebase-memory, as text": {
+   "total": {
+    "long": 121,
+    "short": 120
+   },
+   "failed": 0,
+   "places": 20,
+   "short-first": 32,
+   "short-five": 49,
+   "short-any": 72,
+   "long-first": 36,
+   "long-five": 61,
+   "long-any": 85
+  }
+ },
+ "with_jscpd": {
+  "asked/sci": {
+   "total": {
+    "long": 71,
+    "short": 72
+   },
+   "failed": 0,
+   "places": 5,
+   "short-first": 64,
+   "short-five": 68,
+   "short-any": 68,
+   "long-first": 67,
+   "long-five": 70,
+   "long-any": 70
+  },
+  "asked/sci, words": {
+   "total": {
+    "long": 71,
+    "short": 72
+   },
+   "failed": 0,
+   "places": 5,
+   "short-first": 59,
+   "short-five": 67,
+   "short-any": 67,
+   "long-first": 61,
+   "long-five": 69,
+   "long-any": 69
+  },
+  "asked/semble": {
+   "total": {
+    "long": 71,
+    "short": 72
+   },
+   "failed": 0,
+   "places": 20,
+   "short-first": 30,
+   "short-five": 54,
+   "short-any": 63,
+   "long-first": 30,
+   "long-five": 59,
+   "long-any": 65
+  },
+  "asked/semble, words": {
+   "total": {
+    "long": 71,
+    "short": 72
+   },
+   "failed": 0,
+   "places": 20,
+   "short-first": 33,
+   "short-five": 52,
+   "short-any": 58,
+   "long-first": 33,
+   "long-five": 51,
+   "long-any": 57
+  },
+  "asked/jscpd --mcp, low bars": {
+   "total": {
+    "long": 71,
+    "short": 72
+   },
+   "failed": 0,
+   "places": 1,
+   "short-first": 51,
+   "short-five": 56,
+   "short-any": 58,
+   "long-first": 58,
+   "long-five": 59,
+   "long-any": 59
+  },
+  "asked/codebase-memory": {
+   "total": {
+    "long": 71,
+    "short": 72
+   },
+   "failed": 0,
+   "places": 20,
+   "short-first": 0,
+   "short-five": 3,
+   "short-any": 8,
+   "long-first": 0,
+   "long-five": 0,
+   "long-any": 8
+  },
+  "asked/codebase-memory, words": {
+   "total": {
+    "long": 71,
+    "short": 72
+   },
+   "failed": 0,
+   "places": 20,
+   "short-first": 20,
+   "short-five": 41,
+   "short-any": 56,
+   "long-first": 14,
+   "long-five": 31,
+   "long-any": 46
+  },
+  "asked/codebase-memory, as text": {
+   "total": {
+    "long": 71,
+    "short": 72
+   },
+   "failed": 0,
+   "places": 20,
+   "short-first": 19,
+   "short-five": 28,
+   "short-any": 40,
+   "long-first": 23,
+   "long-five": 35,
+   "long-any": 52
+  }
+ },
+ "lead": {
+  "semble/1": [
+   49.8,
+   43.3,
+   55.9
+  ],
+  "semble/5": [
+   15.8,
+   8.7,
+   22.1
+  ],
+  "semble, words/1": [
+   42.3,
+   35.6,
+   49.4
+  ],
+  "semble, words/5": [
+   27.0,
+   19.5,
+   34.4
+  ],
+  "codebase-memory/1": [
+   92.1,
+   86.8,
+   96.6
+  ],
+  "codebase-memory/5": [
+   95.0,
+   90.3,
+   98.8
+  ],
+  "codebase-memory, words/1": [
+   60.6,
+   52.6,
+   68.9
+  ],
+  "codebase-memory, words/5": [
+   48.5,
+   41.3,
+   55.9
+  ],
+  "codebase-memory, as text/1": [
+   63.9,
+   54.1,
+   72.5
+  ],
+  "codebase-memory, as text/5": [
+   51.0,
+   41.3,
+   60.6
+  ],
+  "jscpd --mcp, low bars/1": [
+   15.4,
+   8.4,
+   23.1
+  ],
+  "jscpd --mcp, low bars/5": [
+   16.1,
+   9.8,
+   23.1
+  ]
+ }
+}

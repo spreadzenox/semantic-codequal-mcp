@@ -1,0 +1,452 @@
+[
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/alexjlockwood__ShapeShifter",
+  "file": "src/app/modules/editor/services/layertimeline.service.ts",
+  "name": "toggleExpandedLayer",
+  "ext": "ts",
+  "code": "function toggleLayerCollapsed(project: Project, layerId: string, includeChildren: boolean): void {\n  const layer = project.findLayer(layerId);\n  if (!layer) {\n    return;\n  }\n\n  const nextCollapsed = !layer.collapsed;\n  layer.collapsed = nextCollapsed;\n\n  if (includeChildren) {\n    const applyToDescendants = (parent: Layer) => {\n      for (const child of parent.children) {\n        child.collapsed = nextCollapsed;\n        applyToDescendants(child);\n      }\n    };\n    applyToDescendants(layer);\n  }\n\n  project.save();\n}\n",
+  "description": "It toggles a layer's collapsed state, optionally including all its child layers, then saves the result."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/angular-ui__ui-router",
+  "file": "src/statebuilders/views.ts",
+  "name": "load",
+  "ext": "ts",
+  "code": "async function loadView(name: string): Promise<View> {\n  const [template, controller] = await Promise.all([\n    ViewLoader.loadTemplate(name),\n    ViewLoader.loadController(name),\n  ]);\n  const view = new View(name);\n  view.setTemplate(template);\n  view.setController(controller);\n  return view;\n}\n",
+  "description": "It loads a view's template and controller in parallel, then attaches both to the view and returns it."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/elastic__elasticsearch-js",
+  "file": "src/client.ts",
+  "name": "child",
+  "ext": "ts",
+  "code": "function inheritClient(current: Client, options: Partial<ClientOptions> = {}): Client {\n  const nextOptions: ClientOptions = {\n    ...current.options,\n    ...options,\n    headers: { ...current.options.headers, ...(options.headers ?? {}) },\n  };\n  const next = new Client(nextOptions);\n  next.shared = current.shared;\n  next.transport = current.transport;\n  next.registry = current.registry;\n  next.middleware = current.middleware.slice();\n  next.hooks = { ...current.hooks };\n  next.initialize();\n  return next;\n}\n",
+  "description": "It creates a new client that inherits the current one's settings and shared internals, with any new options merged on top."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/grpc__grpc-node",
+  "file": "packages/grpc-js/src/resolving-load-balancer.ts",
+  "name": "getDefaultConfigSelector",
+  "ext": "ts",
+  "code": "function resolveCallSettings(\n  service: string,\n  methodName: string,\n  cache: Map<string, MethodConfig>,\n  configStore: {\n    getByServiceAndMethod: (service: string, method: string) => MethodConfig | undefined;\n    getByService: (service: string) => MethodConfig | undefined;\n    getByMethod: (method: string) => MethodConfig | undefined;\n    getDefault: () => MethodConfig;\n  }\n): CallSettings {\n  const cacheKey = `${service}::${methodName}`;\n  let config = cache.get(cacheKey);\n  if (!config) {\n    config =\n      configStore.getByServiceAndMethod(service, methodName) ??\n      configStore.getByService(service) ??\n      configStore.getByMethod(methodName) ??\n      configStore.getDefault();\n    cache.set(cacheKey, config);\n  }\n  return {\n    timeoutMs: config.timeoutMs ?? 5000,\n    retries: config.retries ?? 0,\n    retryDelayMs: config.retryDelayMs ?? 100,\n    headers: config.headers ?? {},\n    metadata: config.metadata ?? {},\n  };\n}\n",
+  "description": "It looks up a method's config by service and method name, falls back to broader matches, caches it, and returns default call settings."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/leaperone__MultiPost-Extension",
+  "file": "src/sync/video/chejiahao.ts",
+  "name": "getUploadToken",
+  "ext": "ts",
+  "code": "async function getAutohomeUploadToken(): Promise<string> {\n  const globalConfig = (window as any).__AUTOHOME_CONFIG__ ?? (window as any).autohomeConfig;\n  const fromConfig =\n    globalConfig?.uploadToken ??\n    globalConfig?.upload?.token ??\n    globalConfig?.config?.uploadToken ??\n    \"\";\n  if (typeof fromConfig === \"string\" && fromConfig.length > 0) return fromConfig;\n\n  try {\n    const api = (window as any).AH?.api ?? (window as any).AutohomeAPI;\n    const response = await api?.getUploadToken?.();\n    const token =\n      response?.data?.token ??\n      response?.token ??\n      response?.data?.uploadToken ??\n      \"\";\n    if (typeof token === \"string\" && token.length > 0) return token;\n  } catch {\n    // ignore\n  }\n\n  return \"\";\n}\n",
+  "description": "It grabs the Autohome upload token for you, first from the page's global config, then from their API, and returns an empty string if both fail."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/paulmillr__chokidar",
+  "file": "src/reconcile.ts",
+  "name": "rescanRecursiveTree",
+  "ext": "ts",
+  "code": "async function rescanAndPruneMissingEntries(project: Project, rootDir: string): Promise<string[]> {\n  const tracked = project.getTrackedEntries();\n  const removed: string[] = [];\n  const seen = new Set<string>();\n\n  for (const entry of tracked) {\n    const absPath = path.resolve(rootDir, entry.relativePath);\n    let exists = false;\n    try {\n      const stat = await fs.promises.stat(absPath);\n      exists = stat.isFile() ? true : stat.isDirectory() ? true : false;\n      if (entry.isDirectory !== stat.isDirectory()) {\n        exists = false;\n      }\n    } catch {\n      exists = false;\n    }\n    if (exists) {\n      seen.add(entry.relativePath);\n    } else {\n      project.untrackEntry(entry.relativePath);\n      removed.push(entry.relativePath);\n    }\n  }\n\n  await project.save();\n  return removed;\n}\n",
+  "description": "It rescans a directory tree and removes any tracked entries that no longer exist on disk."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/piitaya__lovelace-mushroom",
+  "file": "src/cards/vacuum-card/vacuum-card.ts",
+  "name": "render",
+  "ext": "ts",
+  "code": "import React from \"react\";\n\ntype EntityState = \"on\" | \"off\" | \"unavailable\" | \"unknown\" | string;\n\ninterface Entity {\n  entityId: string;\n  name?: string;\n  icon?: string;\n  picture?: string;\n  state: EntityState;\n  attributes: Record<string, unknown>;\n  supportsVacuumCommands?: boolean;\n  vacuum?: {\n    start: () => Promise<void>;\n    pause: () => Promise<void>;\n    stop: () => Promise<void>;\n    returnToBase: () => Promise<void>;\n    isCleaning?: boolean;\n  };\n}\n\nexport function EntityCard({ entity }: { entity?: Entity | null }): React.ReactElement | null {\n  if (!entity || !entity.entityId || entity.state == null) {\n    return null;\n  }\n\n  const displayName = entity.name ?? entity.entityId;\n  const hasVacuum = entity.supportsVacuumCommands === true && entity.vacuum != null;\n\n  const handle = (action?: () => Promise<void>) => {\n    void action?.().catch(() => undefined);\n  };\n\n  return (\n    <div className=\"dashboard-card\" data-entity={entity.entityId}>\n      <div className=\"card-header\">\n        {entity.picture ? (\n          <img className=\"card-picture\" src={entity.picture} alt={displayName} />\n        ) : (\n          <span className=\"card-icon\" aria-hidden=\"true\">\n            {entity.icon ?? \"📦\"}\n          </span>\n        )}\n        <span className=\"card-name\">{displayName}</span>\n      </div>\n      <div className={`card-state state-${String(entity.state).toLowerCase()}`}>\n        {String(entity.state)}\n      </div>\n      {hasVacuum && (\n        <div className=\"card-vacuum-controls\">\n          <button\n            type=\"button\"\n            onClick={() => handle(entity.vacuum?.start)}\n            disabled={entity.vacuum?.isCleaning === true}\n          >\n            Start\n          </button>\n          <button\n            type=\"button\"\n            onClick={() => handle(entity.vacuum?.pause)}\n            disabled={entity.vacuum?.isCleaning !== true}\n          >\n            Pause\n          </button>\n          <button type=\"button\" onClick={() => handle(entity.vacuum?.stop)}>\n            Stop\n          </button>\n          <button type=\"button\" onClick={() => handle(entity.vacuum?.returnToBase)}>\n            Dock\n          </button>\n        </div>\n      )}\n    </div>\n  );\n}\n",
+  "description": "It renders a dashboard card showing an entity's name, icon or picture, state, and optional vacuum command controls, or nothing if data is missing."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/rahuldkjain__github-profile-readme-generator",
+  "file": "src/lib/github-api.ts",
+  "name": "mapLanguageToSkills",
+  "ext": "ts",
+  "code": "function languageToSkills(language: string): string[] {\n  const related: Record<string, string[]> = {\n    TypeScript: [\"JavaScript\", \"Node.js\", \"React\", \"Angular\", \"Vue\"],\n    JavaScript: [\"TypeScript\", \"Node.js\", \"React\", \"HTML\", \"CSS\"],\n    Python: [\"Django\", \"Flask\", \"Pandas\", \"NumPy\", \"Pytest\"],\n    Java: [\"Spring\", \"Kotlin\", \"Maven\", \"Hibernate\", \"JUnit\"],\n    Kotlin: [\"Java\", \"Android\", \"Gradle\", \"Spring\"],\n    Go: [\"Docker\", \"Kubernetes\", \"gRPC\", \"Gin\"],\n    Rust: [\"Cargo\", \"WebAssembly\", \"Tokio\"],\n    \"C#\": [\".NET\", \"ASP.NET\", \"Unity\", \"LINQ\"],\n    \"C++\": [\"CMake\", \"STL\", \"Boost\", \"Qt\"],\n    Ruby: [\"Rails\", \"RSpec\", \"Sinatra\"],\n    PHP: [\"Laravel\", \"Symfony\", \"Composer\"],\n    Swift: [\"iOS\", \"UIKit\", \"SwiftUI\", \"Cocoa\"],\n    SQL: [\"PostgreSQL\", \"MySQL\", \"SQLite\", \"Database Design\"],\n    HTML: [\"CSS\", \"JavaScript\", \"Accessibility\"],\n    CSS: [\"Sass\", \"Tailwind CSS\", \"HTML\", \"Responsive Design\"],\n  };\n\n  const normalized = Object.keys(related).find(\n    (k) => k.toLowerCase() === language.trim().toLowerCase()\n  );\n\n  return normalized ? [normalized, ...related[normalized]] : [language];\n}\n",
+  "description": "It turns a programming language into a list of related skills, falling back to just that language."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/vercel-labs__json-render",
+  "file": "packages/tui/src/components.ts",
+  "name": "isDialogOpen",
+  "ext": "ts",
+  "code": "function isDialogOpen(dialogId: string, state: DialogState): boolean {\n  const override = state.localOverrides.get(dialogId);\n  if (override !== undefined) {\n    return override;\n  }\n  if (state.dismissedDialogs.has(dialogId)) {\n    return false;\n  }\n  const dialog = state.registry.get(dialogId);\n  if (!dialog) {\n    return false;\n  }\n  return dialog.isActive();\n}\n",
+  "description": "It checks whether a dialog is currently open, accounting for local overrides and user dismissals."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/alexjlockwood__ShapeShifter",
+  "file": "src/app/modules/editor/components/contextmenu/buildContextMenu.ts",
+  "name": "buildPointSection",
+  "ext": "ts",
+  "code": "function buildPointContextMenu(point: Point, editor: PathEditor): ContextMenu {\n  const isFirst = editor.isFirstPoint(point);\n  const isClosed = editor.isSubpathClosed(point);\n  const currentType = editor.getPointType(point);\n\n  return new ContextMenu([\n    {\n      label: \"Delete Point\",\n      icon: \"trash\",\n      enabled: !editor.isOnlyPointInPath(point),\n      action: () => editor.deletePoint(point),\n    },\n    { separator: true },\n    {\n      label: \"Point Type\",\n      icon: \"point\",\n      submenu: [\n        {\n          label: \"Corner\",\n          checked: currentType === \"corner\",\n          action: () => editor.setPointType(point, \"corner\"),\n        },\n        {\n          label: \"Smooth\",\n          checked: currentType === \"smooth\",\n          action: () => editor.setPointType(point, \"smooth\"),\n        },\n        {\n          label: \"Symmetric\",\n          checked: currentType === \"symmetric\",\n          action: () => editor.setPointType(point, \"symmetric\"),\n        },\n      ],\n    },\n    { separator: true },\n    {\n      label: isClosed ? \"Open Subpath\" : \"Close Subpath\",\n      icon: isClosed ? \"unlink\" : \"link\",\n      enabled: editor.canToggleSubpathClosure(point),\n      action: () => editor.toggleSubpathClosure(point),\n    },\n    {\n      label: \"Set First Point\",\n      icon: \"flag\",\n      enabled: !isFirst,\n      action: () => editor.setFirstPoint(point),\n    },\n  ]);\n}\n",
+  "description": "It builds the point context menu with delete, point type, close/open subpath, and set-first-point actions."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/angular-ui__ui-router",
+  "file": "src/directives/stateDirectives.ts",
+  "name": "$StateRefDirective",
+  "ext": "ts",
+  "code": "function syncRouteLink(el: HTMLElement, router: { current: () => { path: string }; push: (path: string) => void }, path: string) {\n  const update = () => {\n    const active = router.current().path === path;\n    el.classList.toggle('active', active);\n    el.setAttribute('href', path);\n    el.setAttribute('aria-current', active ? 'page' : 'false');\n  };\n  const onClick = (e: Event) => { e.preventDefault(); router.push(path); update(); };\n  el.addEventListener('click', onClick);\n  update();\n  return () => el.removeEventListener('click', onClick);\n}\n",
+  "description": "It keeps a link or button pointing to the right state, marks it active when that state matches, and handles clicks to navigate there."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/elastic__elasticsearch-js",
+  "file": "src/sniffingTransport.ts",
+  "name": "sniff",
+  "ext": "ts",
+  "code": "async function refreshClusterNodePool(): Promise<{ success: boolean; error?: unknown }> {\n  if (refreshState.inProgress) {\n    return { success: false, error: new Error(\"refresh already in progress\") };\n  }\n  refreshState.inProgress = true;\n  try {\n    const nodes = await clusterClient.fetchNodeList();\n    await connectionPool.replaceNodes(nodes);\n    refreshState.lastRefreshedAt = Date.now();\n    return { success: true };\n  } catch (error) {\n    return { success: false, error };\n  } finally {\n    refreshState.inProgress = false;\n  }\n}\n",
+  "description": "It fetches the cluster's node list once and refreshes the connection pool, skipping if already in progress and reporting success or failure."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/grpc__grpc-node",
+  "file": "packages/grpc-js-xds/src/csds.ts",
+  "name": "getCurrentConfigList",
+  "ext": "ts",
+  "code": "function collectClientResourceStates(clients: Client[]): ClientResourceState[] {\n  const result: ClientResourceState[] = [];\n  for (const client of clients) {\n    if (!client.node) continue;\n    result.push({\n      clientId: client.id,\n      node: client.node,\n      resources: Array.from(client.resources.entries()).map(([typeUrl, entries]) => ({\n        typeUrl,\n        configs: entries.configs,\n        statuses: entries.statuses,\n      })),\n    });\n  }\n  return result;\n}\n",
+  "description": "It collects each connected client's xDS resource configs and statuses into a list, skipping clients without a node."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/leaperone__MultiPost-Extension",
+  "file": "src/background/services/api.ts",
+  "name": "ping",
+  "ext": "ts",
+  "code": "async function syncClientState(serverUrl: string, extensionVersion: string, platformInfo?: { os: string; arch: string; appVersion: string }): Promise<{ tasks: Task[]; expiredKeys: string[]; newClientId?: string }> {\n  const response = await fetch(`${serverUrl}/ping`, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify({\n      extensionVersion,\n      platform: platformInfo ?? null,\n    }),\n  });\n\n  if (!response.ok) {\n    throw new Error(`Ping failed with status ${response.status}`);\n  }\n\n  const payload = (await response.json()) as {\n    expiredKeys?: string[];\n    tasks?: Task[];\n    newClientId?: string;\n  };\n\n  const expiredKeys = payload.expiredKeys ?? [];\n  if (expiredKeys.length > 0) {\n    for (const key of expiredKeys) {\n      await keyStore.delete(key);\n    }\n  }\n\n  const tasks = payload.tasks ?? [];\n  for (const task of tasks) {\n    await taskQueue.enqueue(task);\n  }\n\n  let newClientId: string | undefined;\n  if (payload.newClientId) {\n    newClientId = payload.newClientId;\n    await clientIdStore.set(newClientId);\n  }\n\n  return { tasks, expiredKeys, newClientId };\n}\n",
+  "description": "It pings the server with the extension version and optionally platform info, then handles expired keys, new tasks, and new client IDs."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/paulmillr__chokidar",
+  "file": "src/tree.ts",
+  "name": "recordObserved",
+  "ext": "ts",
+  "code": "function recordFileIdentity(\n  file: { id: string; path: string },\n  event: { type: string; timestamp: number; source?: string } | undefined,\n  registry: Map<string, { id: string; path: string; event?: { type: string; timestamp: number; source?: string } }>,\n  nativeObservation: { isActive(): boolean },\n  triggers: { anyTriggerMatches(filePath: string): boolean },\n  flags: { shouldRecord: boolean }\n): void {\n  if (!nativeObservation.isActive()) {\n    return;\n  }\n  if (!flags.shouldRecord && !triggers.anyTriggerMatches(file.path)) {\n    return;\n  }\n  registry.set(file.id, { id: file.id, path: file.path, event });\n}\n",
+  "description": "It records a file's identity and optional event details in a map, skipping the work unless native observation is active and some trigger or flag applies."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/piitaya__lovelace-mushroom",
+  "file": "src/ha/common/color/convert-color.ts",
+  "name": "rgb2xyz",
+  "ext": "ts",
+  "code": "function rgbToLab(rgb: { r: number; g: number; b: number }): { l: number; a: number; b: number } {\n  const linearize = (c: number): number => {\n    const v = c / 255;\n    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);\n  };\n\n  const r = linearize(rgb.r);\n  const g = linearize(rgb.g);\n  const b = linearize(rgb.b);\n\n  const x = r * 0.4124564 + g * 0.3575761 + b * 0.1804375;\n  const y = r * 0.2126729 + g * 0.7151522 + b * 0.072175;\n  const z = r * 0.0193339 + g * 0.119192 + b * 0.9503041;\n\n  const xn = 0.95047;\n  const yn = 1.0;\n  const zn = 1.08883;\n\n  const f = (t: number): number => {\n    const delta = 6 / 29;\n    return t > delta ** 3 ? Math.cbrt(t) : t / (3 * delta ** 2) + 4 / 29;\n  };\n\n  const fx = f(x / xn);\n  const fy = f(y / yn);\n  const fz = f(z / zn);\n\n  return {\n    l: 116 * fy - 16,\n    a: 500 * (fx - fy),\n    b: 200 * (fy - fz),\n  };\n}\n",
+  "description": "It converts a color from RGB to CIE Lab color space so you can compare colors perceptually."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/rahuldkjain__github-profile-readme-generator",
+  "file": "src/components/ui/buy-me-coffee.tsx",
+  "name": "BuyMeACoffeeWidget",
+  "ext": "ts",
+  "code": "function useBuyMeACoffeeButton(container: HTMLElement, options: { username: string; color?: string; emoji?: string; text?: string; }) {\n  const script = document.createElement(\"script\");\n  script.src = \"https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js\";\n  script.async = true;\n  script.dataset.name = \"bmc-button\";\n  script.dataset.slug = options.username;\n  script.dataset.color = options.color ?? \"#FFDD00\";\n  script.dataset.emoji = options.emoji ?? \"☕\";\n  script.dataset.font = \"Cookie\";\n  script.dataset.text = options.text ?? \"Buy me a coffee\";\n  script.dataset.fontColor = \"#000000\";\n  script.dataset.coffeeColor = \"#ffffff\";\n  container.appendChild(script);\n\n  return () => {\n    script.remove();\n    container.innerHTML = \"\";\n  };\n}\n",
+  "description": "It loads a Buy Me a Coffee button script so visitors can tip, then cleans it up when the component goes away."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/vercel-labs__json-render",
+  "file": "packages/codegen/src/traverse.ts",
+  "name": "traverseSpec",
+  "ext": "ts",
+  "code": "function walkUiSpecTree(root: UiSpecNode, visitor: (node: UiSpecNode, depth: number) => void): void {\n  const stack: Array<{ node: UiSpecNode; depth: number }> = [{ node: root, depth: 0 }];\n  while (stack.length > 0) {\n    const { node, depth } = stack.pop()!;\n    visitor(node, depth);\n    for (let i = node.children.length - 1; i >= 0; i--) {\n      stack.push({ node: node.children[i], depth: depth + 1 });\n    }\n  }\n}\n",
+  "description": "It walks through every element of a UI spec tree from the root, calling your visitor with each one's details and depth."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/alexjlockwood__ShapeShifter",
+  "file": "src/app/modules/editor/components/propertyinput/layoutValues.ts",
+  "name": "setLayoutValue",
+  "ext": "ts",
+  "code": "function updateLayerGeometry(\n  doc: DocumentModel,\n  layerId: string,\n  geometry: { x?: number; y?: number; width?: number; height?: number }\n): DocumentModel | undefined {\n  const layer = doc.layers.find((l) => l.id === layerId);\n  if (!layer || layer.locked) {\n    return undefined;\n  }\n\n  const nextX = geometry.x ?? layer.x;\n  const nextY = geometry.y ?? layer.y;\n  const nextWidth = geometry.width ?? layer.width;\n  const nextHeight = geometry.height ?? layer.height;\n\n  if (\n    !Number.isFinite(nextX) ||\n    !Number.isFinite(nextY) ||\n    !Number.isFinite(nextWidth) ||\n    !Number.isFinite(nextHeight) ||\n    nextWidth <= 0 ||\n    nextHeight <= 0\n  ) {\n    return undefined;\n  }\n\n  const canvas = doc.canvas;\n  if (\n    nextX < 0 ||\n    nextY < 0 ||\n    nextX + nextWidth > canvas.width ||\n    nextY + nextHeight > canvas.height\n  ) {\n    return undefined;\n  }\n\n  const updatedLayer: LayerModel = {\n    ...layer,\n    x: nextX,\n    y: nextY,\n    width: nextWidth,\n    height: nextHeight,\n  };\n\n  return {\n    ...doc,\n    layers: doc.layers.map((l) => (l.id === layerId ? updatedLayer : l)),\n    revision: doc.revision + 1,\n  };\n}\n",
+  "description": "It moves or resizes a single layer to a given position or size, and returns the updated document or nothing if the change is invalid."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/angular-ui__ui-router",
+  "file": "src/directives/stateDirectives.ts",
+  "name": "$StateRefDynamicDirective",
+  "ext": "ts",
+  "code": "function bindLinkState(\n  link: HTMLAnchorElement,\n  machine: {\n    getState: () => string;\n    getAttributes: () => Record<string, string | number | boolean | undefined>;\n    getHref: (state: string, attrs: Record<string, string | number | boolean | undefined>) => string;\n    isActive: (state: string, attrs: Record<string, string | number | boolean | undefined>) => boolean;\n    send: (event: string) => void;\n    subscribe: (listener: () => void) => () => void;\n  }\n): () => void {\n  const update = () => {\n    const state = machine.getState();\n    const attrs = machine.getAttributes();\n    const href = machine.getHref(state, attrs);\n    if (link.getAttribute(\"href\") !== href) link.setAttribute(\"href\", href);\n    const active = machine.isActive(state, attrs);\n    if (link.dataset.active !== String(active)) link.dataset.active = String(active);\n    if (active) link.setAttribute(\"aria-current\", \"page\");\n    else link.removeAttribute(\"aria-current\");\n  };\n\n  const onClick = (event: MouseEvent) => {\n    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;\n    event.preventDefault();\n    machine.send(\"LINK_CLICK\");\n  };\n\n  const unsubscribe = machine.subscribe(update);\n  link.addEventListener(\"click\", onClick);\n  update();\n\n  return () => {\n    unsubscribe();\n    link.removeEventListener(\"click\", onClick);\n  };\n}\n",
+  "description": "It keeps a link's href and active state updated from evaluated state attributes, re-checking whenever states or transitions change and adding click handling."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/elastic__elasticsearch-js",
+  "file": "src/helpers.ts",
+  "name": "search",
+  "ext": "ts",
+  "code": "async function searchWithIds(index: SearchIndex, query: SearchQuery): Promise<Array<Record<string, unknown> & { id: string }>> {\n  const result = await index.search(query);\n  return result.hits.map(hit => ({ ...hit.source, id: hit.documentId }));\n}\n",
+  "description": "Runs a search, then returns each match as its source fields with the document ID attached."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/grpc__grpc-node",
+  "file": "packages/grpc-js/src/server.ts",
+  "name": "bindOneAddress",
+  "ext": "ts",
+  "code": "async function tryStartHttp2Server(address: string, port: number, options?: { cert?: any; key?: any }): Promise<{ success: true } | { success: false; error: Error }> {\n  const http2 = await import(\"node:http2\");\n  return new Promise((resolve) => {\n    let server: any;\n    try {\n      server = options?.cert && options?.key\n        ? http2.createSecureServer({ cert: options.cert, key: options.key })\n        : http2.createServer();\n    } catch (err) {\n      resolve({ success: false, error: err instanceof Error ? err : new Error(String(err)) });\n      return;\n    }\n\n    const onError = (err: Error) => {\n      server.removeListener(\"listening\", onListening);\n      resolve({ success: false, error: err });\n    };\n\n    const onListening = () => {\n      server.removeListener(\"error\", onError);\n      resolve({ success: true });\n    };\n\n    server.once(\"error\", onError);\n    server.once(\"listening\", onListening);\n\n    try {\n      server.listen({ address, port });\n    } catch (err) {\n      server.removeListener(\"error\", onError);\n      server.removeListener(\"listening\", onListening);\n      resolve({ success: false, error: err instanceof Error ? err : new Error(String(err)) });\n    }\n  });\n}\n",
+  "description": "It tries to start an HTTP/2 server on the given address and port, and reports whether it succeeded or what error occurred."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/leaperone__MultiPost-Extension",
+  "file": "src/contents/helper/common.ts",
+  "name": "waitForElement",
+  "ext": "ts",
+  "code": "function waitForElement(selector: string, timeoutMs = 5000): Promise<Element> {\n  return new Promise((resolve, reject) => {\n    const existing = document.querySelector(selector);\n    if (existing) {\n      resolve(existing);\n      return;\n    }\n\n    let settled = false;\n    const timer = setTimeout(() => {\n      if (settled) return;\n      settled = true;\n      observer.disconnect();\n      reject(new Error(`Timed out waiting for element: ${selector}`));\n    }, timeoutMs);\n\n    const observer = new MutationObserver(() => {\n      if (settled) return;\n      const el = document.querySelector(selector);\n      if (el) {\n        settled = true;\n        clearTimeout(timer);\n        observer.disconnect();\n        resolve(el);\n      }\n    });\n\n    observer.observe(document.documentElement, {\n      childList: true,\n      subtree: true,\n      attributes: true,\n    });\n  });\n}\n",
+  "description": "It waits for an element matching a CSS selector to appear in the page, resolving when found or failing after a timeout."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/paulmillr__chokidar",
+  "file": "src/index.ts",
+  "name": "validateOptions",
+  "ext": "ts",
+  "code": "function validateTimingDepthAtomic(timing: unknown, depth: unknown, atomic: unknown): void {\n  if (typeof timing !== \"number\" || !Number.isFinite(timing)) {\n    throw new Error(\"Invalid timing: must be a finite number\");\n  }\n  if (typeof depth !== \"number\" || !Number.isFinite(depth)) {\n    throw new Error(\"Invalid depth: must be a finite number\");\n  }\n  if (typeof atomic !== \"boolean\") {\n    throw new Error(\"Invalid atomic: must be a boolean\");\n  }\n}\n",
+  "description": "It checks that the timing, depth, and atomic settings have valid numbers or booleans and throws an error otherwise."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/piitaya__lovelace-mushroom",
+  "file": "src/cards/person-card/person-card.ts",
+  "name": "render",
+  "ext": "ts",
+  "code": "function renderEntityCard(\n  card: CardElement,\n  hass: HomeAssistant,\n  entityId: string | undefined,\n  config: CardConfig,\n): void {\n  card.clear();\n  if (!entityId) {\n    return;\n  }\n  const stateObj = hass.states[entityId];\n  if (!stateObj) {\n    return;\n  }\n\n  const entityDef = hass.entities?.[entityId];\n  const attrs = stateObj.attributes;\n  const displayName = config.name ?? attrs.friendly_name ?? entityId;\n  const picture = attrs.entity_picture ?? attrs.picture ?? entityDef?.picture;\n  const icon = attrs.icon ?? entityDef?.icon ?? \"mdi:help-circle\";\n  const badge =\n    attrs.badge ??\n    attrs.device_class ??\n    (entityDef?.device_class as string | undefined) ??\n    stateObj.state;\n  const stateText = hass.formatEntityState\n    ? hass.formatEntityState(stateObj)\n    : stateObj.state;\n  const unit = attrs.unit_of_measurement;\n\n  card.append(\n    card.createElement(\"div\", { class: \"entity-card\" }, [\n      card.createElement(\"div\", { class: \"entity-card__media\" }, [\n        card.createElement(\n          picture ? \"img\" : \"ha-icon\",\n          picture\n            ? { src: picture, alt: displayName }\n            : { icon },\n        ),\n      ]),\n      card.createElement(\"div\", { class: \"entity-card__info\" }, [\n        card.createElement(\"span\", { class: \"entity-card__name\" }, [displayName]),\n        card.createElement(\"span\", { class: \"entity-card__badge\" }, [badge]),\n        card.createElement(\"span\", { class: \"entity-card__state\" }, [\n          stateText + (unit ? ` ${unit}` : \"\"),\n        ]),\n      ]),\n    ]),\n  );\n}\n",
+  "description": "It renders a Home Assistant card showing an entity's picture or icon, badge, and state info, or nothing if there's no entity."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/rahuldkjain__github-profile-readme-generator",
+  "file": "src/components/ui/collapsible-section.tsx",
+  "name": "CollapsibleSection",
+  "ext": "ts",
+  "code": "function AccordionPanel({ title, children }: { title: string; children: React.ReactNode }) {\n  const [open, setOpen] = React.useState(false);\n  const contentRef = React.useRef<HTMLDivElement>(null);\n  const [height, setHeight] = React.useState(0);\n\n  React.useEffect(() => {\n    if (contentRef.current) {\n      setHeight(contentRef.current.scrollHeight);\n    }\n  }, [children, open]);\n\n  return (\n    <div style={{ border: \"1px solid #ddd\", borderRadius: 8, marginBottom: 8, overflow: \"hidden\" }}>\n      <button\n        type=\"button\"\n        onClick={() => setOpen((v) => !v)}\n        aria-expanded={open}\n        style={{\n          display: \"flex\",\n          alignItems: \"center\",\n          justifyContent: \"space-between\",\n          width: \"100%\",\n          padding: \"12px 16px\",\n          border: \"none\",\n          background: \"#f7f7f7\",\n          cursor: \"pointer\",\n          fontSize: 16,\n          fontWeight: 600,\n        }}\n      >\n        <span>{title}</span>\n        <span\n          style={{\n            display: \"inline-block\",\n            transition: \"transform 0.3s ease\",\n            transform: open ? \"rotate(90deg)\" : \"rotate(0deg)\",\n          }}\n        >\n          ▶\n        </span>\n      </button>\n      <div\n        style={{\n          maxHeight: open ? height : 0,\n          transition: \"max-height 0.3s ease\",\n          overflow: \"hidden\",\n        }}\n      >\n        <div ref={contentRef} style={{ padding: \"12px 16px\" }}>\n          {children}\n        </div>\n      </div>\n    </div>\n  );\n}\n",
+  "description": "It renders a clickable header that expands and collapses a content panel below with a rotating arrow and smooth animation."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/vercel-labs__json-render",
+  "file": "packages/react-pdf/src/contexts/validation.tsx",
+  "name": "useFieldValidation",
+  "ext": "ts",
+  "code": "function useFormField<T>(\n  validate: (value: T) => string[],\n  initialValue: T\n) {\n  let value = initialValue;\n  let touched = false;\n  let errors: string[] = [];\n\n  return {\n    get value() {\n      return value;\n    },\n    get touched() {\n      return touched;\n    },\n    getErrors() {\n      return errors;\n    },\n    setValue(next: T) {\n      value = next;\n    },\n    validate(): boolean {\n      errors = validate(value);\n      return errors.length === 0;\n    },\n    touch() {\n      touched = true;\n    },\n    clear() {\n      touched = false;\n      errors = [];\n    },\n  };\n}\n",
+  "description": "It gives a form field its own validation state, plus functions to validate, touch, and clear it and to read its errors."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/alexjlockwood__ShapeShifter",
+  "file": "src/app/modules/editor/model/guides/Guide.ts",
+  "name": "parseGuides",
+  "ext": "ts",
+  "code": "function createGuides(items: any[]): Array<{ id: string; axis: \"x\" | \"y\"; position: number }> {\n  const guides: Array<{ id: string; axis: \"x\" | \"y\"; position: number }> = [];\n  const seen = new Set<string>();\n  let counter = 0;\n  for (const item of items) {\n    if (!item || typeof item !== \"object\") continue;\n    for (const axis of [\"x\", \"y\"] as const) {\n      const value = axis === \"x\" ? item.x : item.y;\n      if (typeof value !== \"number\" || !Number.isFinite(value)) continue;\n      let id: string;\n      do {\n        id = `guide_${axis}_${counter++}`;\n      } while (seen.has(id));\n      seen.add(id);\n      guides.push({ id, axis, position: value });\n    }\n  }\n  return guides;\n}\n",
+  "description": "It turns a list into valid guide objects with a unique ID, keeping only finite numbers on an x or y axis."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/angular-ui__ui-router",
+  "file": "src/statebuilders/onEnterExitRetain.ts",
+  "name": "getStateHookBuilder",
+  "ext": "ts",
+  "code": "function invokeStateLifecycleCallback(\n  callback: ((...args: any[]) => void) | null | undefined,\n  dependencies: Record<string, unknown>,\n  state: unknown,\n  transition: (...args: any[]) => unknown\n): void {\n  if (!callback) {\n    return;\n  }\n\n  callback(dependencies, state, transition);\n}\n",
+  "description": "It wraps a state lifecycle callback, injects its dependencies plus the state and transition, and returns nothing if no callback exists."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/elastic__elasticsearch-js",
+  "file": "src/client.ts",
+  "name": "getAuth",
+  "ext": "ts",
+  "code": "function firstCredential(source: string | string[]): { username: string; password: string } | undefined {\n  const entries = Array.isArray(source) ? source : [source];\n  for (const entry of entries) {\n    try {\n      const url = new URL(entry);\n      const username = url.username;\n      const password = url.password;\n      if (username && password) {\n        return { username: decodeURIComponent(username), password: decodeURIComponent(password) };\n      }\n    } catch {\n      const match = entry.match(/^([^:@\\s]+):([^@\\s]+)@/);\n      if (match) {\n        return { username: match[1], password: match[2] };\n      }\n    }\n  }\n  return undefined;\n}\n",
+  "description": "It grabs the first username and password it finds from a URL or list of them, and returns nothing if none are complete."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/grpc__grpc-node",
+  "file": "packages/grpc-js/src/server.ts",
+  "name": "getDefaultHandler",
+  "ext": "ts",
+  "code": "function createUnimplementedStub(method: string, streaming: \"none\" | \"server\" | \"client\" | \"bidi\"): Handler {\n  const message = `Method \"${method}\" is not implemented`;\n  const fail = (): never => {\n    throw new UnimplementedError(message, method);\n  };\n\n  switch (streaming) {\n    case \"none\":\n      return {\n        type: \"unary\",\n        invoke: (_request) => fail(),\n      };\n    case \"server\":\n      return {\n        type: \"serverStream\",\n        invoke: (_request) => {\n          const stream = new ReadableStream({\n            start(controller) {\n              controller.error(new UnimplementedError(message, method));\n            },\n          });\n          return stream;\n        },\n      };\n    case \"client\":\n      return {\n        type: \"clientStream\",\n        invoke: (_stream, _onMessage, onDone) => {\n          onDone(new UnimplementedError(message, method));\n        },\n      };\n    case \"bidi\":\n      return {\n        type: \"bidiStream\",\n        invoke: (_stream, _onMessage, onDone) => {\n          onDone(new UnimplementedError(message, method));\n        },\n      };\n    default:\n      return fail();\n  }\n}\n",
+  "description": "It returns a default stub that reports the requested method as unimplemented, matching the handler's streaming type."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/leaperone__MultiPost-Extension",
+  "file": "src/sync/article/volcengine.ts",
+  "name": "ArticleVolcengine",
+  "ext": "ts",
+  "code": "async function fillDraft(draft: { title: string; content: string }, target: { setTitle(t: string): void; pasteContent(c: string): void; isAutoPublishOn(): boolean }): Promise<boolean> {\n  if (target.isAutoPublishOn()) return false;\n  target.setTitle(draft.title);\n  target.pasteContent(draft.content);\n  return true;\n}\n",
+  "description": "It fills in the article title and pastes the content into the editor, but refuses if auto-publish is on."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/paulmillr__chokidar",
+  "file": "src/index.ts",
+  "name": "unwatch",
+  "ext": "ts",
+  "code": "function unwatchPaths(watcher: FileWatcher, paths: string[]): void {\n  for (const path of paths) {\n    watcher.removeListener(path);\n    watcher.watchedPaths.delete(path);\n    watcher.pathMetadata.delete(path);\n  }\n}\n",
+  "description": "It tells the file watcher to stop watching the given paths and cleans up internal tracking for them."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/piitaya__lovelace-mushroom",
+  "file": "src/utils/info.ts",
+  "name": "computeInfoDisplay",
+  "ext": "ts",
+  "code": "function formatEntityDisplay(entity: { name: string; state?: string; updatedAt?: Date | string | number }): string {\n  const parts: string[] = [entity.name];\n\n  if (entity.state) {\n    parts.push(entity.state);\n  }\n\n  if (entity.updatedAt !== undefined) {\n    const timestamp = entity.updatedAt instanceof Date ? entity.updatedAt.getTime() : new Date(entity.updatedAt).getTime();\n    const secondsAgo = Math.floor((Date.now() - timestamp) / 1000);\n\n    if (secondsAgo < 5) {\n      parts.push(\"just now\");\n    } else if (secondsAgo < 60) {\n      parts.push(`${secondsAgo}s ago`);\n    } else if (secondsAgo < 3600) {\n      parts.push(`${Math.floor(secondsAgo / 60)}m ago`);\n    } else if (secondsAgo < 86400) {\n      parts.push(`${Math.floor(secondsAgo / 3600)}h ago`);\n    } else if (secondsAgo < 2592000) {\n      parts.push(`${Math.floor(secondsAgo / 86400)}d ago`);\n    } else if (secondsAgo < 31536000) {\n      parts.push(`${Math.floor(secondsAgo / 2592000)}mo ago`);\n    } else {\n      parts.push(`${Math.floor(secondsAgo / 31536000)}y ago`);\n    }\n  }\n\n  return parts.join(\" · \");\n}\n",
+  "description": "It picks what to show for an entity, like its name, state, or how long ago it changed, formatted as relative time when appropriate."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/rahuldkjain__github-profile-readme-generator",
+  "file": "src/hooks/use-theme.ts",
+  "name": "useTheme",
+  "ext": "ts",
+  "code": "function applyColorScheme(setting: \"light\" | \"dark\" | \"system\"): () => void {\n  const mediaQuery = window.matchMedia(\"(prefers-color-scheme: dark)\");\n\n  const resolve = (): \"light\" | \"dark\" => {\n    if (setting === \"system\") {\n      return mediaQuery.matches ? \"dark\" : \"light\";\n    }\n    return setting;\n  };\n\n  const update = () => {\n    const scheme = resolve();\n    document.documentElement.setAttribute(\"data-theme\", scheme);\n    document.documentElement.style.colorScheme = scheme;\n  };\n\n  update();\n\n  const listener = () => {\n    if (setting === \"system\") {\n      update();\n    }\n  };\n\n  mediaQuery.addEventListener(\"change\", listener);\n\n  return () => {\n    mediaQuery.removeEventListener(\"change\", listener);\n  };\n}\n",
+  "description": "It applies the user's chosen light, dark, or system color setting to the page and updates it when the system preference changes."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/vercel-labs__json-render",
+  "file": "packages/react-native/src/components/standard.tsx",
+  "name": "TextInputComponent",
+  "ext": "ts",
+  "code": "function LabeledTextInput(props: {\n  label: string;\n  value: string;\n  onChange: (value: string) => void;\n  password?: boolean;\n  keyboardType?: \"default\" | \"email-address\" | \"numeric\" | \"phone-pad\";\n  multiline?: boolean;\n  placeholder?: string;\n  disabled?: boolean;\n}) {\n  return (\n    <label style={{ display: \"flex\", flexDirection: \"column\", gap: 4 }}>\n      <span>{props.label}</span>\n      {props.multiline ? (\n        <textarea\n          value={props.value}\n          onChange={(e) => props.onChange(e.target.value)}\n          placeholder={props.placeholder}\n          disabled={props.disabled}\n          inputMode={\n            props.keyboardType === \"numeric\"\n              ? \"numeric\"\n              : props.keyboardType === \"phone-pad\"\n                ? \"tel\"\n                : props.keyboardType === \"email-address\"\n                  ? \"email\"\n                  : \"text\"\n          }\n        />\n      ) : (\n        <input\n          type={props.password ? \"password\" : \"text\"}\n          value={props.value}\n          onChange={(e) => props.onChange(e.target.value)}\n          placeholder={props.placeholder}\n          disabled={props.disabled}\n          inputMode={\n            props.keyboardType === \"numeric\"\n              ? \"numeric\"\n              : props.keyboardType === \"phone-pad\"\n                ? \"tel\"\n                : props.keyboardType === \"email-address\"\n                  ? \"email\"\n                  : \"text\"\n          }\n        />\n      )}\n    </label>\n  );\n}\n",
+  "description": "It renders a labeled text input box that can be bound to a value and customized for things like passwords, keyboard type, and multiline entry."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/alexjlockwood__ShapeShifter",
+  "file": "src/app/modules/editor/components/contextmenu/contextMenuSelection.ts",
+  "name": "getContextMenuSelection",
+  "ext": "ts",
+  "code": "function selectLayerOnClick(\n  clickedLayerId: string,\n  currentSelection: LayerSelection,\n  layerTree: LayerTree\n): LayerSelection | undefined {\n  const layer = layerTree.findById(clickedLayerId);\n  if (!layer) return undefined;\n\n  const isAlreadySelected = currentSelection.has(clickedLayerId);\n  const hasSelectedParent = layerTree\n    .getAncestors(clickedLayerId)\n    .some((ancestor) => currentSelection.has(ancestor.id));\n\n  if (isAlreadySelected || hasSelectedParent) return undefined;\n\n  return currentSelection.withOnly(layer);\n}\n",
+  "description": "It returns the clicked layer as a new single-item set, or nothing if that layer is already selected, missing, or grouped under a selected parent."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/angular-ui__ui-router",
+  "file": "src/templateFactory.ts",
+  "name": "makeComponentTemplate",
+  "ext": "ts",
+  "code": "function buildComponentTemplate(tag: string, bindings: Record<string, string>, attrs: Record<string, string>): string {\n  const parts: string[] = [];\n  for (const [name, expr] of Object.entries(bindings)) {\n    parts.push(`${name}=\"\\${${expr}}\"`);\n  }\n  for (const [name, value] of Object.entries(attrs)) {\n    parts.push(`${name}=\"${value.replace(/\"/g, '&quot;')}\"`);\n  }\n  const attrsStr = parts.length ? ' ' + parts.join(' ') : '';\n  return `<${tag}${attrsStr}></${tag}>`;\n}\n",
+  "description": "It builds a template string that instantiates a component, wiring its bindings to resolve data and any matching attributes from the surrounding view."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/grpc__grpc-node",
+  "file": "packages/proto-loader/bin/proto-loader-gen-types.ts",
+  "name": "getTypeNamePermissive",
+  "ext": "ts",
+  "code": "function mapProtoFieldToTsInputType(field: ProtoField, ctx: GenContext): string {\n  const { repeated, optional, type, typeName, mapKey, mapValue } = field;\n\n  if (field.isMap && mapKey && mapValue) {\n    const k = scalarTsInputType(mapKey.type);\n    const v = typeNameToTsInput(typeNameToField(mapValue), ctx);\n    return `{ [key: ${k}]: ${v} }`;\n  }\n\n  let base: string;\n  if (type === 'message' || type === 'enum') {\n    base = ctx.resolveTypeReference(typeName!);\n  } else if (type === 'group') {\n    base = ctx.resolveTypeReference(typeName!);\n  } else {\n    base = scalarTsInputType(type);\n  }\n\n  if (repeated) {\n    return `(${base})[]`;\n  }\n  if (optional) {\n    return `${base} | undefined`;\n  }\n  return base;\n}\n",
+  "description": "It maps a protobuf field type to the TypeScript type string used for generated input interfaces."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/leaperone__MultiPost-Extension",
+  "file": "src/background/services/trust-domain.ts",
+  "name": "manageTrustedDomains",
+  "ext": "ts",
+  "code": "async function manageTrustedDomain(id?: string): Promise<TrustedDomain[]> {\n  const res = await fetch(id ? `/api/trusted-domains/${id}` : \"/api/trusted-domains\", {\n    method: id ? \"DELETE\" : \"GET\",\n    headers: { \"Content-Type\": \"application/json\" },\n  });\n  if (!res.ok) throw new Error(`Request failed with status ${res.status}`);\n  return (await res.json()) as TrustedDomain[];\n}\n",
+  "description": "It fetches the saved list of trusted domains or deletes one by its ID, sending back the result."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/paulmillr__chokidar",
+  "file": "src/policy.ts",
+  "name": "cancelPath",
+  "ext": "ts",
+  "code": "function cancelPendingFileOperations(filePath: string): void {\n  for (const [id, timer] of pendingTimers.entries()) {\n    if (timer.filePath === filePath) {\n      clearTimeout(timer.handle);\n      pendingTimers.delete(id);\n    }\n  }\n  pendingWrites.removeWhere((w) => w.filePath === filePath);\n  throttler.cancel((op) => op.target === filePath);\n  debouncer.cancel((op) => op.target === filePath);\n  inflightOperations.abort(filePath);\n}\n",
+  "description": "It cancels all pending timers, writes, and throttled operations for a given file path so nothing fires later."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/piitaya__lovelace-mushroom",
+  "file": "src/cards/chips-card/chips-card-editor.ts",
+  "name": "render",
+  "ext": "ts",
+  "code": "function ChipCardConfigEditor(props: {\n  card: ChipCardConfig;\n  editingChipIndex: number | null;\n  onClose: () => void;\n  onChangeCard: (card: ChipCardConfig) => void;\n  onEditChip: (index: number) => void;\n  onDoneEditingChip: () => void;\n}) {\n  const { card, editingChipIndex, onClose, onChangeCard, onEditChip, onDoneEditingChip } = props;\n\n  if (editingChipIndex !== null) {\n    const chip = card.chips[editingChipIndex];\n    return React.createElement(\n      \"div\",\n      { className: \"chip-sub-editor\" },\n      React.createElement(\"h3\", null, `Edit chip: ${chip.label}`),\n      React.createElement(\"label\", null, \"Label\"),\n      React.createElement(\"input\", {\n        value: chip.label,\n        onChange: (e: React.ChangeEvent<HTMLInputElement>) => {\n          const chips = card.chips.slice();\n          chips[editingChipIndex] = { ...chip, label: e.target.value };\n          onChangeCard({ ...card, chips });\n        },\n      }),\n      React.createElement(\"label\", null, \"Color\"),\n      React.createElement(\"input\", {\n        type: \"color\",\n        value: chip.color,\n        onChange: (e: React.ChangeEvent<HTMLInputElement>) => {\n          const chips = card.chips.slice();\n          chips[editingChipIndex] = { ...chip, color: e.target.value };\n          onChangeCard({ ...card, chips });\n        },\n      }),\n      React.createElement(\"label\", null, \"Icon\"),\n      React.createElement(\"input\", {\n        value: chip.icon ?? \"\",\n        onChange: (e: React.ChangeEvent<HTMLInputElement>) => {\n          const chips = card.chips.slice();\n          chips[editingChipIndex] = { ...chip, icon: e.target.value || undefined };\n          onChangeCard({ ...card, chips });\n        },\n      }),\n      React.createElement(\n        \"button\",\n        { type: \"button\", onClick: onDoneEditingChip },\n        \"Done\"\n      )\n    );\n  }\n\n  return React.createElement(\n    \"div\",\n    { className: \"chip-card-config\" },\n    React.createElement(\"h3\", null, \"Chip card settings\"),\n    React.createElement(\"label\", null, \"Alignment\"),\n    React.createElement(\n      \"select\",\n      {\n        value: card.alignment,\n        onChange: (e: React.ChangeEvent<HTMLSelectElement>) =>\n          onChangeCard({ ...card, alignment: e.target.value as ChipCardConfig[\"alignment\"] }),\n      },\n      React.createElement(\"option\", { value: \"left\" }, \"Left\"),\n      React.createElement(\"option\", { value: \"center\" }, \"Center\"),\n      React.createElement(\"option\", { value: \"right\" }, \"Right\"),\n      React.createElement(\"option\", { value: \"space-between\" }, \"Space between\")\n    ),\n    React.createElement(\"label\", null, \"Chips\"),\n    React.createElement(\n      \"ul\",\n      { className: \"chip-list\" },\n      card.chips.map((chip, index) =>\n        React.createElement(\n          \"li\",\n          { key: chip.id, className: \"chip-list-item\" },\n          React.createElement(\"span\", { style: { color: chip.color } }, chip.label),\n          React.createElement(\n            \"button\",\n            { type: \"button\", onClick: () => onEditChip(index) },\n            \"Edit\"\n          ),\n          React.createElement(\n            \"button\",\n            {\n              type: \"button\",\n              onClick: () => {\n                const chips = card.chips.slice();\n                chips.splice(index, 1);\n                onChangeCard({ ...card, chips });\n              },\n            },\n            \"Remove\"\n          )\n        )\n      )\n    ),\n    React.createElement(\n      \"button\",\n      {\n        type: \"button\",\n        onClick: () =>\n          onChangeCard({\n            ...card,\n            chips: [\n              ...card.chips,\n              { id: `chip-${Date.now()}`, label: \"New chip\", color: \"#888888\" },\n            ],\n          }),\n      },\n      \"Add chip\"\n    ),\n    React.createElement(\"button\", { type: \"button\", onClick: onClose }, \"Close\")\n  );\n}\n",
+  "description": "It shows a config screen for editing a chip card's alignment and chip list, or a sub-editor when editing an individual chip."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/rahuldkjain__github-profile-readme-generator",
+  "file": "src/hooks/use-local-storage.ts",
+  "name": "useLocalStorage",
+  "ext": "ts",
+  "code": "import { useState, useEffect, useCallback } from \"react\";\n\nfunction usePersistedState<T>(key: string, defaultValue: T): [T, (value: T | ((prev: T) => T)) => void] {\n  const [state, setState] = useState<T>(() => {\n    try {\n      const raw = window.localStorage.getItem(key);\n      return raw !== null ? (JSON.parse(raw) as T) : defaultValue;\n    } catch {\n      return defaultValue;\n    }\n  });\n\n  useEffect(() => {\n    try {\n      window.localStorage.setItem(key, JSON.stringify(state));\n    } catch {\n      // ignore write errors\n    }\n  }, [key, state]);\n\n  const setPersisted = useCallback((value: T | ((prev: T) => T)) => {\n    setState((prev) => {\n      const next = typeof value === \"function\" ? (value as (p: T) => T)(prev) : value;\n      try {\n        window.localStorage.setItem(key, JSON.stringify(next));\n      } catch {\n        // ignore write errors\n      }\n      return next;\n    });\n  }, [key]);\n\n  return [state, setPersisted];\n}\n",
+  "description": "It's a React hook that loads a saved value from browser storage, keeps it in state, and saves updates."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/vercel-labs__json-render",
+  "file": "packages/svelte/src/utils.svelte.ts",
+  "name": "flatToTree",
+  "ext": "ts",
+  "code": "function buildTreeAndMap<T extends { id: string; parentId: string | null }>(\n  elements: T[]\n): { root: T & { children: (T & { children: any[] })[] }; map: Map<string, T & { children: any[] }> } {\n  const map = new Map<string, T & { children: any[] }>();\n  for (const el of elements) {\n    map.set(el.id, { ...el, children: [] });\n  }\n  let root: T & { children: any[] } | undefined;\n  for (const el of elements) {\n    const node = map.get(el.id)!;\n    if (el.parentId === null || el.parentId === undefined) {\n      if (root) {\n        throw new Error(`Multiple roots found: ${root.id}, ${el.id}`);\n      }\n      root = node;\n    } else {\n      const parent = map.get(el.parentId);\n      if (!parent) {\n        throw new Error(`Parent not found for ${el.id}: ${el.parentId}`);\n      }\n      parent.children.push(node);\n    }\n  }\n  if (!root) {\n    throw new Error(\"No root found\");\n  }\n  return { root, map };\n}\n",
+  "description": "It takes a flat list of elements with parent references and converts it into a tree structure with a root and a lookup map."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/alexjlockwood__ShapeShifter",
+  "file": "src/app/modules/editor/scripts/algorithms/AutoAwesome.ts",
+  "name": "getSplitTimes",
+  "ext": "ts",
+  "code": "function computeSplitTimings(command: Command, others: Command[]): number[] {\n  const projected = others.map((other) => projectOnto(command, other));\n  const increasing = projected.every((value, i) => i === 0 || value > projected[i - 1]);\n  if (increasing) return projected;\n  const distances = command.points.map((p) => p.distance);\n  const total = distances.reduce((a, b) => a + b, 0);\n  return distances.map((d) => (total === 0 ? 0 : d / total));\n}\n",
+  "description": "It works out split timings for one command by projecting onto the other commands, falling back to proportional distances if those aren't increasing."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/angular-ui__ui-router",
+  "file": "src/legacy/resolveService.ts",
+  "name": "resolve",
+  "ext": "ts",
+  "code": "async function resolveDependencies<L extends Record<string, unknown>, F extends Record<string, (...args: any[]) => any>>(\n  locals: L,\n  functions: F\n): Promise<{ [K in keyof F]: Awaited<ReturnType<F[K]>> }> {\n  type Result = { [K in keyof F]: Awaited<ReturnType<F[K]>> };\n  type Scope = L & { [K in keyof F]?: Awaited<ReturnType<F[K]>> };\n  const cache: Partial<Result> = {};\n  const resolving = new Set<keyof F>();\n  const warnings: string[] = [];\n\n  const hasInjectedParams = (fn: Function): boolean => {\n    const meta = Reflect.getMetadata?.(\"inject\", fn);\n    return Array.isArray(meta) && meta.length > 0;\n  };\n\n  const getInjectedParams = (fn: Function): Array<{ name: string; optional?: boolean }> => {\n    const meta = Reflect.getMetadata?.(\"inject\", fn);\n    return Array.isArray(meta) ? meta : [];\n  };\n\n  const stubFor = (name: string, optional: boolean): unknown => {\n    if (!optional) warnings.push(`Unresolved required dependency: ${name}`);\n    return { __stub: name };\n  };\n\n  const resolveFunction = async (name: keyof F, stack: Array<string>): Promise<unknown> => {\n    if (name in cache) return cache[name as keyof Result];\n    if (resolving.has(name)) {\n      throw new Error(`Circular dependency detected: ${[...stack, String(name)].join(\" -> \")}`);\n    }\n    resolving.add(name);\n    try {\n      const fn = functions[name];\n      const params = hasInjectedParams(fn)\n        ? await Promise.all(\n            getInjectedParams(fn).map(async (param) => {\n              if (param.name in locals) return (locals as any)[param.name];\n              if (param.name in functions) return resolveFunction(param.name as keyof F, [...stack, String(name)]);\n              return stubFor(param.name, !!param.optional);\n            })\n          )\n        : [];\n      const value = await fn(...params);\n      cache[name as keyof Result] = value as any;\n      return value;\n    } finally {\n      resolving.delete(name);\n    }\n  };\n\n  const result = {} as Result;\n  await Promise.all(\n    (Object.keys(functions) as Array<keyof F>).map(async (key) => {\n      (result as any)[key] = await resolveFunction(key, []);\n    })\n  );\n  if (warnings.length) console.warn(warnings.join(\"\\n\"));\n  return result;\n}\n",
+  "description": "It takes some functions and locals, resolves the functions' injected dependencies, and returns a promise of the resulting values as an object."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/grpc__grpc-node",
+  "file": "packages/grpc-js/src/channelz.ts",
+  "name": "GetServerSockets",
+  "ext": "ts",
+  "code": "async function getServerSessionSocketsPage(\n  serverId: string,\n  page: number,\n  pageSize: number\n): Promise<{ server: Server; sockets: SessionSocket[]; total: number } | { error: \"not_found\" }> {\n  const server = await serverRepository.findById(serverId);\n  if (!server) {\n    return { error: \"not_found\" };\n  }\n  const offset = page * pageSize;\n  const [sockets, total] = await Promise.all([\n    sessionSocketRepository.findByServerId(serverId, { limit: pageSize, offset }),\n    sessionSocketRepository.countByServerId(serverId),\n  ]);\n  return { server, sockets, total };\n}\n",
+  "description": "It looks up a server by ID and returns a page of its session sockets, or a not-found error."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/leaperone__MultiPost-Extension",
+  "file": "src/contents/helper/weibo.ts",
+  "name": "handleWeiboVideoUpload",
+  "ext": "ts",
+  "code": "async function clickWeiboVideoUploadButton(page: WeiboPage): Promise<boolean> {\n  try {\n    const pending = page.getPendingUpload();\n    if (pending) {\n      await pending.cancel();\n      page.clearPendingUpload();\n    }\n    const button = await page.findElement('weibo.video.upload.button');\n    if (!button || !(await button.isVisible()) || !(await button.isEnabled())) {\n      return false;\n    }\n    await button.click();\n    const started = await page.waitForUploadDialog({ timeout: 3000 });\n    return started;\n  } catch {\n    return false;\n  }\n}\n",
+  "description": "It tries to click the Weibo video upload button, replacing any previous pending upload, and reports back whether it worked."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/paulmillr__chokidar",
+  "file": "src/reconcile.ts",
+  "name": "candidateIgnored",
+  "ext": "ts",
+  "code": "function isIgnored(filePath: string, project: Project): boolean {\n  let current: string | null = filePath;\n  while (current) {\n    if (project.ignoreMatcher.matches(current) || project.ignoredPaths.has(current)) {\n      return true;\n    }\n    const parent = project.pathResolver.parentOf(current);\n    current = parent === current ? null : parent;\n  }\n  return false;\n}\n",
+  "description": "It checks whether a file or any of its parent folders should be ignored, returning true at the first match."
+ },
+ {
+  "bench": "typescript-short",
+  "repo": "typescript/piitaya__lovelace-mushroom",
+  "file": "src/cards/light-card/light-card.ts",
+  "name": "renderActiveControl",
+  "ext": "ts",
+  "code": "function renderActiveSlider(control: \"brightness\" | \"colorTemperature\" | \"color\", entity: { brightness?: number; colorTemperature?: number; color?: { hue: number; saturation: number }; setBrightness?: (v: number) => void; setColorTemperature?: (v: number) => void; setColor?: (c: { hue: number; saturation: number }) => void }): HTMLElement {\n  const wrapper = document.createElement(\"div\");\n  wrapper.className = \"active-slider\";\n\n  if (control === \"brightness\") {\n    const input = document.createElement(\"input\");\n    input.type = \"range\";\n    input.min = \"0\";\n    input.max = \"100\";\n    input.value = String(entity.brightness ?? 0);\n    input.addEventListener(\"input\", () => entity.setBrightness?.(Number(input.value)));\n    wrapper.appendChild(input);\n  } else if (control === \"colorTemperature\") {\n    const input = document.createElement(\"input\");\n    input.type = \"range\";\n    input.min = \"153\";\n    input.max = \"500\";\n    input.value = String(entity.colorTemperature ?? 250);\n    input.addEventListener(\"input\", () => entity.setColorTemperature?.(Number(input.value)));\n    wrapper.appendChild(input);\n  } else {\n    const hue = document.createElement(\"input\");\n    hue.type = \"range\";\n    hue.min = \"0\";\n    hue.max = \"360\";\n    hue.value = String(entity.color?.hue ?? 0);\n    const sat = document.createElement(\"input\");\n    sat.type = \"range\";\n    sat.min = \"0\";\n    sat.max = \"100\";\n    sat.value = String(entity.color?.saturation ?? 0);\n    const update = () => entity.setColor?.({ hue: Number(hue.value), saturation: Number(sat.value) });\n    hue.addEventListener(\"input\", update);\n    sat.addEventListener(\"input\", update);\n    wrapper.appendChild(hue);\n    wrapper.appendChild(sat);\n  }\n\n  return wrapper;\n}\n",
+  "description": "It shows the right slider for the active control—brightness, color temperature, or color—using the entity's data."
+ }
+]

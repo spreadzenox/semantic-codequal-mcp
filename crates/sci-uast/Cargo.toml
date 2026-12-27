@@ -1,0 +1,13 @@
+[package]
+name = "sci-uast"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "One syntax tree, one vocabulary, for every language sci reads"
+
+[dependencies]
+serde.workspace = true
+tree-sitter.workspace = true
+stacker = "0.1"
+rustix = { workspace = true, features = ["time"] }

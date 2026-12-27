@@ -1,0 +1,452 @@
+[
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/ChampSim__ChampSim",
+  "file": "prefetcher/ip_stride/ip_stride.cc",
+  "name": "prefetcher_cache_operate",
+  "ext": "cpp",
+  "code": "void updateStridePrefetch(uint64_t pc, uint64_t addr, uint32_t size) {\n    auto it = strideTable.find(pc);\n    if (it == strideTable.end()) {\n        StrideEntry entry;\n        entry.lastAddr = addr;\n        entry.lastSize = size;\n        entry.stride = 0;\n        entry.confidence = 0;\n        entry.lastPrefetchAddr = 0;\n        strideTable[pc] = entry;\n        return;\n    }\n    StrideEntry& e = it->second;\n    int64_t currentStride = static_cast<int64_t>(addr) - static_cast<int64_t>(e.lastAddr);\n    if (currentStride == e.stride && currentStride != 0) {\n        if (e.confidence < 3) e.confidence++;\n    } else {\n        e.stride = currentStride;\n        e.confidence = 0;\n    }\n    e.lastAddr = addr;\n    e.lastSize = size;\n    if (e.confidence >= 2 && e.stride != 0) {\n        uint64_t nextAddr = addr;\n        for (int i = 1; i <= prefetchDistance; i++) {\n            nextAddr = static_cast<uint64_t>(static_cast<int64_t>(nextAddr) + e.stride);\n            if (nextAddr == e.lastPrefetchAddr) break;\n            if (!cache.isInCache(nextAddr)) {\n                cache.issuePrefetch(nextAddr, size);\n            }\n        }\n        e.lastPrefetchAddr = static_cast<uint64_t>(static_cast<int64_t>(addr) + static_cast<int64_t>(e.stride) * prefetchDistance);\n    }\n}\n",
+  "description": "It tracks each instruction's memory access stride and starts prefetching ahead when the same stride repeats, updating the table each time."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/Fields2Cover__Fields2Cover",
+  "file": "include/fields2cover/types/Geometry_impl.hpp",
+  "name": "buildGeometryFromGEOS",
+  "ext": "cpp",
+  "code": "OGRGeometry* ConvertGEOSResultToOGR(GEOSGeometry* geosGeom, const OGRSpatialReference* srs, OGRBoolean* ok)\n{\n    if (ok) *ok = FALSE;\n    if (geosGeom == nullptr)\n        return nullptr;\n\n    OGRGeometry* ogrGeom = nullptr;\n    OGRErr err = OGRGeometryFactory::createFromGEOS(\n        reinterpret_cast<GEOSContextHandle_t>(OGRGeometryFactory::getGEOSGeometryFactoryContext()),\n        geosGeom, &ogrGeom);\n    if (err != OGRERR_NONE || ogrGeom == nullptr)\n    {\n        GEOSGeom_destroy_r(\n            reinterpret_cast<GEOSContextHandle_t>(OGRGeometryFactory::getGEOSGeometryFactoryContext()),\n            geosGeom);\n        return nullptr;\n    }\n\n    if (srs != nullptr)\n    {\n        const OGRSpatialReference* geomSRS = ogrGeom->getSpatialReference();\n        if (geomSRS == nullptr || geomSRS->IsSame(srs))\n            ogrGeom->assignSpatialReference(srs);\n    }\n\n    if (wkbFlatten(ogrGeom->getGeometryType()) == wkbCurvePolygon ||\n        wkbFlatten(ogrGeom->getGeometryType()) == wkbCompoundCurve ||\n        wkbFlatten(ogrGeom->getGeometryType()) == wkbCurve)\n    {\n        OGRGeometry* rebuilt = ogrGeom->getLinearGeometry();\n        if (rebuilt != nullptr)\n        {\n            delete ogrGeom;\n            ogrGeom = rebuilt;\n        }\n    }\n\n    GEOSGeom_destroy_r(\n        reinterpret_cast<GEOSContextHandle_t>(OGRGeometryFactory::getGEOSGeometryFactoryContext()),\n        geosGeom);\n\n    if (ok) *ok = TRUE;\n    return ogrGeom;\n}\n",
+  "description": "It turns a GEOS geometry result back into an OGR geometry, copies the spatial reference when compatible, rebuilds curves, and cleans up the GEOS input."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/GothenburgBitFactory__taskwarrior",
+  "file": "src/feedback.cpp",
+  "name": "renderAttribute",
+  "ext": "cpp",
+  "code": "std::string convertEpochToDate(const std::string& value, ColumnType type, const std::string& format = \"\", bool isDateColumn = false) {\n    if (!isDateColumn || type != ColumnType::DATE) return value;\n    try {\n        std::stoll(value);\n    } catch (...) {\n        return value;\n    }\n    long long epoch = std::stoll(value);\n    std::string fmt = format.empty() ? Configuration::instance().getDateFormat() : format;\n    if (fmt.empty()) fmt = \"%Y-%m-%d\";\n    std::time_t t = static_cast<std::time_t>(epoch);\n    std::tm tm{};\n#ifdef _WIN32\n    localtime_s(&tm, &t);\n#else\n    localtime_r(&t, &tm);\n#endif\n    char buf[256];\n    std::strftime(buf, sizeof(buf), fmt.c_str(), &tm);\n    return std::string(buf);\n}\n",
+  "description": "It converts epoch values to dates for date columns using the configured or given format, leaving other values unchanged."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/TriAxis-Games__RealtimeMeshComponent",
+  "file": "Source/RealtimeMeshComponent/Private/RenderProxy/RealtimeMeshLODProxy.cpp",
+  "name": "CompactTombstonedSlots",
+  "ext": "cpp",
+  "code": "void CompactSlots(Registry& registry) {\n    auto& slots = registry.slots;\n    auto& tracked_indices = registry.tracked_indices;\n    auto& slot_map = registry.slot_map;\n\n    std::vector<size_t> remap(slots.size(), SIZE_MAX);\n    size_t write = 0;\n    for (size_t read = 0; read < slots.size(); ++read) {\n        if (slots[read].marked_for_deletion) continue;\n        remap[read] = write;\n        if (write != read) {\n            slots[write] = std::move(slots[read]);\n        }\n        ++write;\n    }\n    slots.resize(write);\n\n    for (auto& idx : tracked_indices) {\n        if (idx != SIZE_MAX && idx < remap.size() && remap[idx] != SIZE_MAX) {\n            idx = remap[idx];\n        }\n    }\n\n    slot_map.clear();\n    for (size_t i = 0; i < slots.size(); ++i) {\n        slot_map[slots[i].id] = i;\n    }\n}\n",
+  "description": "It removes the marked-for-deletion slots, shifts the remaining ones down, updates the tracked indices, and rebuilds the map."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/acidanthera__MacHyperVSupport",
+  "file": "MacHyperVSupport/CPU/HyperVCPU.cpp",
+  "name": "probe",
+  "ext": "cpp",
+  "code": "void blockHighNumberedCpusOnOldTiger() {\n    if (!isOldTigerSystem()) return;\n    unsigned int ncpu = getCpuCount();\n    if (ncpu <= 2) return;\n    for (unsigned int i = 2; i < ncpu; ++i) {\n        CpuObject* cpu = CpuObject::lookup(i);\n        if (cpu && !cpu->isBlocked()) {\n            cpu->setBlocked(true);\n            cpu->setLoadEligible(false);\n        }\n    }\n}\n",
+  "description": "On old Tiger systems only, it blocks high-numbered CPUs from loading so too many CPU objects don't stall or panic boot."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/collin80__SavvyCAN",
+  "file": "scriptingwindow.cpp",
+  "name": "saveAsScript",
+  "ext": "cpp",
+  "code": "void saveScriptToFile(Editor& editor, Project& project) {\n    std::string path = editor.promptPath(\"Choose where to save the script\");\n    if (path.empty()) return;\n    if (path.size() < 3 || path.substr(path.size() - 3) != \".js\") {\n        path += \".js\";\n    }\n    std::string text = editor.getText();\n    project.writeFile(path, text);\n}\n",
+  "description": "It prompts you to choose where to save the script in the editor, adds a .js extension if needed, and writes the text to that file."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/google__benchmark",
+  "file": "src/benchmark_runner.cc",
+  "name": "DoNIterations",
+  "ext": "cpp",
+  "code": "double RunBenchmarkAcrossThreads(int numThreads, int iterations, Benchmark& bench) {\n    std::vector<std::thread> threads;\n    std::vector<double> times(numThreads, 0.0);\n    std::vector<CounterResults> counters(numThreads);\n    std::mutex mtx;\n    threads.reserve(numThreads);\n    for (int t = 0; t < numThreads; ++t) {\n        threads.emplace_back([&, t]() {\n            auto start = std::chrono::high_resolution_clock::now();\n            CounterResults localCounters = bench.runIterations(iterations);\n            auto end = std::chrono::high_resolution_clock::now();\n            double elapsed = std::chrono::duration<double>(end - start).count();\n            std::lock_guard<std::mutex> lock(mtx);\n            times[t] = elapsed;\n            counters[t] = localCounters;\n        });\n    }\n    for (auto& th : threads) th.join();\n    bench.aggregateCounters(counters);\n    double chosen = times[0];\n    for (int t = 1; t < numThreads; ++t) {\n        if (times[t] > chosen) chosen = times[t];\n    }\n    return chosen;\n}\n",
+  "description": "It runs the benchmark's iterations across all threads, collects the timing and counter results safely, and returns the chosen running time."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/jbeder__yaml-cpp",
+  "file": "src/binary.cpp",
+  "name": "DecodeBase64",
+  "ext": "cpp",
+  "code": "std::optional<std::vector<uint8_t>> decodeBase64(const std::string& input) {\n    static const int8_t table[256] = {\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,62,-1,-1,-1,63,\n        52,53,54,55,56,57,58,59,60,61,-1,-1,-1,-1,-1,-1,\n        -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,10,11,12,13,14,\n        15,16,17,18,19,20,21,22,23,24,25,-1,-1,-1,-1,-1,\n        -1,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,\n        41,42,43,44,45,46,47,48,49,50,51,-1,-1,-1,-1,-1,\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,\n        -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1\n    };\n\n    std::vector<uint8_t> out;\n    uint32_t buffer = 0;\n    int bits = 0;\n    bool padded = false;\n    int padCount = 0;\n\n    for (unsigned char c : input) {\n        if (c == ' ' || c == '\\t' || c == '\\n' || c == '\\r' || c == '\\f' || c == '\\v') continue;\n        if (c == '=') {\n            padded = true;\n            ++padCount;\n            if (padCount > 2) return std::nullopt;\n            continue;\n        }\n        if (padded) return std::nullopt;\n        int v = table[c];\n        if (v < 0) return std::nullopt;\n        buffer = (buffer << 6) | static_cast<uint32_t>(v);\n        bits += 6;\n        if (bits >= 8) {\n            bits -= 8;\n            out.push_back(static_cast<uint8_t>((buffer >> bits) & 0xFF));\n        }\n    }\n\n    if (bits >= 6) return std::nullopt;\n    if (padCount > 0) {\n        int totalSymbols = ((int)out.size() * 8 + bits) / 6;\n        if (padCount == 1 && totalSymbols % 4 != 3) return std::nullopt;\n        if (padCount == 2 && totalSymbols % 4 != 2) return std::nullopt;\n    }\n    return out;\n}\n",
+  "description": "It converts a Base64-encoded text string into the raw bytes it represents, skipping whitespace and returning nothing for invalid input."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/lkimuk__ReArk",
+  "file": "src/core/HyleDecompiler.cpp",
+  "name": "composeLayeredAppIcon",
+  "ext": "cpp",
+  "code": "bool mergeIconLayers(const IconLayer& background, const IconLayer& foreground, const std::string& outputPath)\n{\n    if (background.image.empty() || foreground.image.empty() || outputPath.empty())\n        return false;\n\n    const int targetWidth = std::max(background.image.width, foreground.image.width);\n    const int targetHeight = std::max(background.image.height, foreground.image.height);\n    if (targetWidth <= 0 || targetHeight <= 0)\n        return false;\n\n    Image canvas(targetWidth, targetHeight);\n    canvas.fill(Color(0, 0, 0, 0));\n\n    auto drawLayer = [&](const Image& src, double scale, int width, int height) -> bool\n    {\n        const int srcW = src.width;\n        const int srcH = src.height;\n        if (srcW <= 0 || srcH <= 0)\n            return false;\n\n        const double aspect = static_cast<double>(srcW) / static_cast<double>(srcH);\n        int dstW, dstH;\n        if (aspect >= 1.0)\n        {\n            dstW = width;\n            dstH = std::max(1, static_cast<int>(std::round(width / aspect)));\n        }\n        else\n        {\n            dstH = height;\n            dstW = std::max(1, static_cast<int>(std::round(height * aspect)));\n        }\n\n        dstW = std::max(1, static_cast<int>(std::round(dstW * scale)));\n        dstH = std::max(1, static_cast<int>(std::round(dstH * scale)));\n\n        const int offsetX = (width - dstW) / 2;\n        const int offsetY = (height - dstH) / 2;\n\n        Image scaled = src.resized(dstW, dstH, ResizeFilter::Cubic);\n        canvas.blend(scaled, offsetX, offsetY);\n        return true;\n    };\n\n    if (!drawLayer(background.image, 1.0, targetWidth, targetHeight))\n        return false;\n    if (!drawLayer(foreground.image, 1.0, targetWidth, targetHeight))\n        return false;\n\n    return canvas.saveAsPng(outputPath);\n}\n",
+  "description": "It merges an app icon's background and foreground image layers into one transparent PNG, keeping each layer's aspect ratio."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/primihub__primihub",
+  "file": "src/primihub/kernel/pir-acc/SIGMA/src/util/uintarith.h",
+  "name": "and_uint",
+  "ext": "cpp",
+  "code": "void bitwiseAndArrays(const uint64_t* a, const uint64_t* b, uint64_t* out, size_t count) {\n    for (size_t i = 0; i < count; ++i) {\n        out[i] = a[i] & b[i];\n    }\n}\n",
+  "description": "It bitwise ANDs two arrays of 64-bit integers element by element, storing each result in a third array."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/ChampSim__ChampSim",
+  "file": "btb/basic_btb/return_stack.cc",
+  "name": "calibrate_call_size",
+  "ext": "cpp",
+  "code": "void record_call_size(CallSite* site)\n{\n    if (!site || !site->return_target)\n        return;\n    uintptr_t call_addr = reinterpret_cast<uintptr_t>(site->address);\n    uintptr_t ret_addr = reinterpret_cast<uintptr_t>(site->return_target);\n    if (ret_addr <= call_addr) {\n        log_warning(\"call return target goes backwards at 0x%llx\",\n                    static_cast<unsigned long long>(call_addr));\n        site->size = 0;\n        return;\n    }\n    site->size = ret_addr - call_addr;\n}\n",
+  "description": "It estimates and records the size of a call instruction by comparing its address with the return target, warning if the return goes backwards."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/Fields2Cover__Fields2Cover",
+  "file": "src/fields2cover/headland_generator/constant_headland.cpp",
+  "name": "generateHeadlandSwaths",
+  "ext": "cpp",
+  "code": "std::vector<Swath> generateHeadlandSwaths(const Field& field, double swathWidth, int count, bool shrinkFromOutside)\n{\n    std::vector<Swath> swaths;\n    if (count <= 0 || swathWidth <= 0.0) return swaths;\n\n    if (shrinkFromOutside)\n    {\n        Boundary current = field.boundary();\n        for (int i = 0; i < count; ++i)\n        {\n            Boundary next = current.offsetInward(swathWidth);\n            if (next.empty() || next.area() < 1e-9) break;\n            Swath s;\n            s.outer = current;\n            s.inner = next;\n            s.index = i;\n            swaths.push_back(s);\n            current = next;\n        }\n    }\n    else\n    {\n        Boundary innermost = field.innermostBoundary(swathWidth, count);\n        if (innermost.empty()) return swaths;\n        Boundary current = innermost;\n        for (int i = 0; i < count; ++i)\n        {\n            Boundary next = current.offsetOutward(swathWidth);\n            if (next.empty()) break;\n            Swath s;\n            s.inner = current;\n            s.outer = next;\n            s.index = i;\n            swaths.push_back(s);\n            current = next;\n        }\n    }\n\n    return swaths;\n}\n",
+  "description": "It generates a list of headland swaths by shrinking the field inward from the outside or growing them from the innermost one."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/GothenburgBitFactory__taskwarrior",
+  "file": "src/CLI2.cpp",
+  "name": "demotion",
+  "ext": "cpp",
+  "code": "void normalize_options(Args& args, Config& config) {\n    if (args.current == \"add\" || args.current == \"log\") {\n        for (std::size_t i = 0; i < args.items.size(); ++i) {\n            const std::string& item = args.items[i];\n            if (!item.empty() && item[0] == '-' && item.size() > 1) {\n                if (item == \"-n\" || item == \"-N\") {\n                    args.items[i] = \"no\";\n                } else if (item == \"-y\" || item == \"-Y\") {\n                    args.items[i] = \"yes\";\n                } else if (item == \"-d\" || item == \"-D\") {\n                    args.items[i] = \"dry-run\";\n                } else if (item == \"-v\" || item == \"-V\") {\n                    args.items[i] = \"verbose\";\n                } else {\n                    args.items[i] = item.substr(1);\n                }\n            }\n        }\n    }\n    for (auto it = args.items.begin(); it != args.items.end();) {\n        if (it->find('=') != std::string::npos) {\n            std::size_t eq = it->find('=');\n            std::string key = it->substr(0, eq);\n            std::string value = it->substr(eq + 1);\n            if (!key.empty()) {\n                config.set(key, value);\n                it = args.items.erase(it);\n                continue;\n            }\n        }\n        ++it;\n    }\n}\n",
+  "description": "It turns negative options after add or log into words and moves name-value pairs into config, removing those pairs."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/TriAxis-Games__RealtimeMeshComponent",
+  "file": "Source/RealtimeMeshComponent/Private/Core/RealtimeMeshDataStream.cpp",
+  "name": "ConformStream",
+  "ext": "cpp",
+  "code": "void resizeStreamToReference(DataStream& stream, const DataStream& reference, const Row& defaultValue) {\n    std::size_t targetRows = reference.rowCount();\n    std::size_t currentRows = stream.rowCount();\n\n    if (currentRows < targetRows) {\n        for (std::size_t i = currentRows; i < targetRows; ++i) {\n            stream.appendRow(defaultValue);\n        }\n    } else if (currentRows > targetRows) {\n        while (stream.rowCount() > targetRows) {\n            stream.removeLastRow();\n        }\n    }\n\n    std::size_t targetColumns = reference.columnCount();\n    std::size_t currentColumns = stream.columnCount();\n\n    if (currentColumns != targetColumns) {\n        stream.resizeColumns(targetColumns, defaultValue);\n    }\n}\n",
+  "description": "It resizes a linked data stream to match its reference stream, filling any new rows with a default value."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/acidanthera__MacHyperVSupport",
+  "file": "MacHyperVSupport/ACPIFixup/HyperVACPIFixup.cpp",
+  "name": "acpiWalkCallback",
+  "ext": "cpp",
+  "code": "acpi_status WalkDevicesSkipUnsupported(acpi_handle obj, u32 level, void* ctx, void** ret)\n{\n    WalkContext* wc = static_cast<WalkContext*>(ctx);\n    char path[256] = {0};\n    if (ACPI_SUCCESS(acpi_get_name(obj, ACPI_FULL_PATHNAME, (acpi_buffer*)&(acpi_buffer){sizeof(path), path}))) {\n        if (strstr(path, \"ACPI0007\")) {\n            return AE_OK;\n        }\n    }\n    return wc->original(obj, level, wc->original_ctx, ret);\n}\n",
+  "description": "It skips unsupported ACPI0007 devices during the walk and passes everything else to the original callback."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/collin80__SavvyCAN",
+  "file": "dbc/dbc_encode.cpp",
+  "name": "place",
+  "ext": "cpp",
+  "code": "void writeSignalRaw(Signal& sig, uint64_t rawValue, uint32_t bitLength, uint32_t startBit)\n{\n    if (bitLength == 0 || bitLength > 64)\n        throw std::invalid_argument(\"invalid bit length\");\n    if (startBit >= sig.byteLength * 8)\n        throw std::out_of_range(\"start bit out of range\");\n\n    uint32_t requiredBytes = (startBit + bitLength + 7) / 8;\n    if (requiredBytes > sig.byteLength)\n    {\n        sig.bytes.resize(requiredBytes, 0);\n        sig.byteLength = requiredBytes;\n    }\n\n    for (uint32_t i = 0; i < bitLength; ++i)\n    {\n        uint32_t pos = startBit + i;\n        uint32_t byteIdx = pos / 8;\n        uint32_t bitIdx = pos % 8;\n        if ((rawValue >> i) & 1ULL)\n            sig.bytes[byteIdx] |= static_cast<uint8_t>(1u << bitIdx);\n        else\n            sig.bytes[byteIdx] &= static_cast<uint8_t>(~(1u << bitIdx));\n    }\n}\n",
+  "description": "It validates the bit length and start position, grows the buffer if needed, and writes the raw value into the signal's bits."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/google__benchmark",
+  "file": "src/benchmark_register.h",
+  "name": "AddPowers",
+  "ext": "cpp",
+  "code": "size_t appendPowers(std::vector<long long>& out, long long multiplier, long long lower, long long upper) {\n    size_t start = out.size();\n    if (multiplier == 0) {\n        if (0 >= lower && 0 <= upper) out.push_back(0);\n        return start;\n    }\n    long long value = 1;\n    if (multiplier < 0) {\n        while (value > upper || value < lower) {\n            if (value > upper && value < lower) break;\n            value *= multiplier;\n            if (value > upper) break;\n        }\n    }\n    while (value < lower) {\n        value *= multiplier;\n        if (multiplier > 0 && value > upper) return start;\n        if (multiplier < 0 && value > upper && value < lower) return start;\n    }\n    while (value >= lower && value <= upper) {\n        out.push_back(value);\n        value *= multiplier;\n        if (value > upper && multiplier > 0) break;\n        if (multiplier < 0 && (value > upper || value < lower)) break;\n    }\n    return start;\n}\n",
+  "description": "It appends to the vector all powers of a multiplier that fall within the given range, then returns where they start."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/jbeder__yaml-cpp",
+  "file": "src/scantoken.cpp",
+  "name": "ScanDirective",
+  "ext": "cpp",
+  "code": "Token parseDirective(const std::string& input) {\n    size_t pos = 0;\n    while (pos < input.size() && !std::isspace(static_cast<unsigned char>(input[pos]))) {\n        ++pos;\n    }\n    Token token;\n    token.name = input.substr(0, pos);\n    while (pos < input.size()) {\n        while (pos < input.size() && std::isspace(static_cast<unsigned char>(input[pos]))) {\n            ++pos;\n        }\n        if (pos >= input.size()) break;\n        size_t start = pos;\n        while (pos < input.size() && !std::isspace(static_cast<unsigned char>(input[pos]))) {\n            ++pos;\n        }\n        token.parameters.push_back(input.substr(start, pos - start));\n    }\n    return token;\n}\n",
+  "description": "It reads a directive line, splitting it into a name and whitespace-separated parameters, then stores it as a token."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/lkimuk__ReArk",
+  "file": "src/controller/AgentSettings.cpp",
+  "name": "saveProviderSettings",
+  "ext": "cpp",
+  "code": "bool saveProviderSettings() {\n    const Provider* selectedProvider = nullptr;\n    for (const auto& provider : ProviderRegistry::getAvailableProviders()) {\n        if (provider.isSelected()) {\n            selectedProvider = &provider;\n            break;\n        }\n    }\n    if (!selectedProvider) {\n        return false;\n    }\n\n    const std::string& providerId = selectedProvider->id();\n    AppSettings::setValue(\"provider.baseUrl\", selectedProvider->baseUrl());\n    AppSettings::setValue(\"provider.model\", selectedProvider->selectedModel());\n    AppSettings::setValue(\"provider.requiresApiKey\", selectedProvider->requiresApiKey());\n\n    if (selectedProvider->requiresApiKey()) {\n        std::string apiKey = CredentialVault::retrieve(providerId + \".apiKey\");\n        AppSettings::setValue(\"provider.securedApiKey\", ApiKeyProtector::seal(apiKey));\n    } else {\n        AppSettings::setValue(\"provider.securedApiKey\", std::string());\n    }\n\n    return true;\n}\n",
+  "description": "It saves the selected provider's base URL, model, API key requirement, and secured API key into the app settings, returning false if no provider is chosen."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/primihub__primihub",
+  "file": "src/primihub/data_store/sqlite/sqlite_driver.cc",
+  "name": "initCursor",
+  "ext": "cpp",
+  "code": "Cursor runQueryFromConnectionString(const std::string& connectionString, const std::string& sql)\n{\n    ConnectionConfig cfg = ConnectionConfig::parse(connectionString);\n    Database db = Database::open(cfg);\n    QueryBuilder qb;\n    qb.setSql(sql);\n    qb.setTimeout(cfg.queryTimeoutSeconds);\n    qb.setMaxRows(cfg.defaultMaxRows);\n    std::string built = qb.build();\n    return db.execute(built).cursor();\n}\n",
+  "description": "It splits a connection string, opens a database, builds a query, and returns a cursor for it."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/ChampSim__ChampSim",
+  "file": "src/ptw.cc",
+  "name": "step_translation",
+  "ext": "cpp",
+  "code": "std::optional<TranslationRequest> enqueueTranslation(const TranslationRequest& request) {\n    TranslationBuilder builder;\n    builder.setSourceText(request.text);\n    builder.setSourceLanguage(request.sourceLang);\n    builder.setTargetLanguage(request.targetLang);\n    if (request.format) builder.setFormat(*request.format);\n    TranslationRequest built = builder.build();\n    if (translationQueue.enqueue(built)) {\n        return request;\n    }\n    return std::nullopt;\n}\n",
+  "description": "It builds a translation request, queues it, and returns the original request if that succeeds, otherwise nothing."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/Fields2Cover__Fields2Cover",
+  "file": "src/fields2cover/route_planning/route_planner_base.cpp",
+  "name": "transformSolutionToRoute",
+  "ext": "cpp",
+  "code": "std::vector<Swath> BuildRoute(const std::vector<RouteId>& ids, const Graph& graph) {\n    std::vector<Swath> route;\n    if (ids.empty()) return route;\n\n    auto swathOf = [&](RouteId id) { return Swath{id, graph.startOf(id), graph.endOf(id)}; };\n    auto flip = [](Swath s) { std::swap(s.start, s.end); s.reversed = !s.reversed; return s; };\n    auto cost = [](const Swath& a, const Swath& b) {\n        return distance(a.end, b.start);\n    };\n\n    std::vector<Swath> pool;\n    for (auto id : ids) pool.push_back(swathOf(id));\n\n    Swath current = pool.front();\n    pool.erase(pool.begin());\n    route.push_back(current);\n\n    while (!pool.empty()) {\n        std::size_t best = 0;\n        bool bestFlip = false;\n        double bestCost = -1.0;\n        for (std::size_t i = 0; i < pool.size(); ++i) {\n            double fwd = cost(route.back(), pool[i]);\n            double rev = cost(route.back(), flip(pool[i]));\n            if (bestCost < 0 || fwd < bestCost) { bestCost = fwd; best = i; bestFlip = false; }\n            if (rev < bestCost) { bestCost = rev; best = i; bestFlip = true; }\n        }\n        Swath next = pool[best];\n        if (bestFlip) next = flip(next);\n        route.push_back(next);\n        pool.erase(pool.begin() + best);\n    }\n    return route;\n}\n",
+  "description": "It converts a sequence of route IDs into a route of swaths, flipping them if needed and connecting the shortest paths between them."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/GothenburgBitFactory__taskwarrior",
+  "file": "src/Eval.cpp",
+  "name": "evaluateInfixExpression",
+  "ext": "cpp",
+  "code": "double processExpression(const std::string& source, ExprContext& ctx)\n{\n    std::vector<Token> tokens = lexer::tokenize(source);\n    if (tokens.empty())\n        throw std::runtime_error(\"empty expression\");\n\n    size_t expectOperand = 1;\n    int depth = 0;\n    for (const Token& t : tokens)\n    {\n        if (t.kind == TokenKind::Number)\n        {\n            if (!expectOperand)\n                throw std::runtime_error(\"unexpected number\");\n            expectOperand = 0;\n        }\n        else if (t.kind == TokenKind::Identifier)\n        {\n            if (!expectOperand)\n                throw std::runtime_error(\"unexpected identifier\");\n            expectOperand = 0;\n        }\n        else if (t.kind == TokenKind::LParen)\n        {\n            if (!expectOperand)\n                throw std::runtime_error(\"unexpected '('\");\n            ++depth;\n        }\n        else if (t.kind == TokenKind::RParen)\n        {\n            if (expectOperand || depth == 0)\n                throw std::runtime_error(\"unexpected ')'\");\n            --depth;\n        }\n        else if (t.kind == TokenKind::Operator)\n        {\n            if (expectOperand && !(t.text == \"-\" || t.text == \"+\"))\n                throw std::runtime_error(\"unexpected operator\");\n            if (!expectOperand)\n                expectOperand = 1;\n        }\n        else\n            throw std::runtime_error(\"unknown token\");\n    }\n    if (expectOperand || depth != 0)\n        throw std::runtime_error(\"incomplete expression\");\n\n    std::vector<Token> output;\n    std::vector<Token> stack;\n    for (const Token& t : tokens)\n    {\n        if (t.kind == TokenKind::Number || t.kind == TokenKind::Identifier)\n        {\n            output.push_back(t);\n        }\n        else if (t.kind == TokenKind::Operator)\n        {\n            while (!stack.empty() && stack.back().kind == TokenKind::Operator &&\n                   precedence(stack.back().text) >= precedence(t.text) &&\n                   associativity(t.text) == Associativity::Left)\n            {\n                output.push_back(stack.back());\n                stack.pop_back();\n            }\n            stack.push_back(t);\n        }\n        else if (t.kind == TokenKind::LParen)\n        {\n            stack.push_back(t);\n        }\n        else if (t.kind == TokenKind::RParen)\n        {\n            while (!stack.empty() && stack.back().kind != TokenKind::LParen)\n            {\n                output.push_back(stack.back());\n                stack.pop_back();\n            }\n            if (stack.empty())\n                throw std::runtime_error(\"mismatched parentheses\");\n            stack.pop_back();\n        }\n    }\n    while (!stack.empty())\n    {\n        if (stack.back().kind == TokenKind::LParen)\n            throw std::runtime_error(\"mismatched parentheses\");\n        output.push_back(stack.back());\n        stack.pop_back();\n    }\n\n    std::vector<double> values;\n    for (const Token& t : output)\n    {\n        if (t.kind == TokenKind::Number)\n        {\n            values.push_back(std::stod(t.text));\n        }\n        else if (t.kind == TokenKind::Identifier)\n        {\n            values.push_back(ctx.resolveValue(t.text));\n        }\n        else if (t.kind == TokenKind::Operator)\n        {\n            if (values.size() < 2 && !(t.text == \"-\" || t.text == \"+\"))\n                throw std::runtime_error(\"insufficient operands\");\n            if (values.size() < 2)\n            {\n                double a = values.back();\n                values.pop_back();\n                values.push_back(t.text == \"-\" ? -a : +a);\n            }\n            else\n            {\n                double b = values.back(); values.pop_back();\n                double a = values.back(); values.pop_back();\n                if (t.text == \"+\") values.push_back(a + b);\n                else if (t.text == \"-\") values.push_back(a - b);\n                else if (t.text == \"*\") values.push_back(a * b);\n                else if (t.text == \"/\")\n                {\n                    if (b == 0.0) throw std::runtime_error(\"division by zero\");\n                    values.push_back(a / b);\n                }\n                else if (t.text == \"%\")\n                {\n                    if (b == 0.0) throw std::runtime_error(\"division by zero\");\n                    values.push_back(std::fmod(a, b));\n                }\n                else if (t.text == \"^\")\n                    values.push_back(std::pow(a, b));\n                else\n                    throw std::runtime_error(\"unknown operator\");\n            }\n        }\n    }\n    if (values.size() != 1)\n        throw std::runtime_error(\"malformed postfix\");\n\n    ctx.setLastResult(values.back());\n    return values.back();\n}\n",
+  "description": "It tokenizes an infix expression, checks its syntax, converts it to postfix, then evaluates that postfix form and stores the result."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/TriAxis-Games__RealtimeMeshComponent",
+  "file": "Source/RealtimeMeshComponent/Private/RealtimeMeshCollisionLibrary.cpp",
+  "name": "CookConvexHull",
+  "ext": "cpp",
+  "code": "void CookHullConvexShape(ConvexHullShape& hull)\n{\n    if (hull.cookedConvexShape != nullptr)\n        return;\n\n    const Mat4& transform = hull.transform;\n    hull.cookedVertices.clear();\n    hull.cookedVertices.reserve(hull.vertices.size());\n\n    for (const Vec3& v : hull.vertices)\n    {\n        hull.cookedVertices.push_back(transform.TransformPoint(v));\n    }\n\n    hull.cookedConvexShape = PhysicsFactory::CreateConvexShape(hull.cookedVertices.data(),\n                                                              static_cast<int>(hull.cookedVertices.size()),\n                                                              hull.margin);\n}\n",
+  "description": "It bakes the hull's transform into its vertices and caches the cooked convex shape, skipping the work if it's already cooked."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/acidanthera__MacHyperVSupport",
+  "file": "MacHyperVSupport/InterruptController/HyperVInterruptController.cpp",
+  "name": "init",
+  "ext": "cpp",
+  "code": "int setup_interrupt_controller(InterruptController* controller, PlatformDevice* platform,\n                               unsigned int vector_count, unsigned int lock_count)\n{\n    int result = controller->allocate_vectors(vector_count);\n    if (result != 0)\n        return result;\n\n    result = controller->allocate_locks(lock_count);\n    if (result != 0) {\n        controller->release_vectors();\n        return result;\n    }\n\n    result = platform->register_device(controller);\n    if (result != 0) {\n        controller->release_locks();\n        controller->release_vectors();\n        return result;\n    }\n\n    result = controller->start_service();\n    if (result != 0) {\n        platform->unregister_device(controller);\n        controller->release_locks();\n        controller->release_vectors();\n        return result;\n    }\n\n    return 0;\n}\n",
+  "description": "It sets up the interrupt controller by allocating the requested number of vectors and locks, then registers it with the platform and starts its service."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/collin80__SavvyCAN",
+  "file": "bus_protocols/dtc_decode.cpp",
+  "name": "decodeKwp",
+  "ext": "cpp",
+  "code": "void ParseTroubleCodes(const std::vector<uint8_t>& reply, std::vector<TroubleCode>& out) {\n    for (size_t i = 0; i + 2 <= reply.size(); i += 3) {\n        uint8_t hi = reply[i];\n        uint8_t lo = reply[i + 1];\n        uint8_t status = reply[i + 2];\n        if (hi == 0x00 && lo == 0x00) continue;\n        TroubleCode tc;\n        tc.code = (static_cast<uint16_t>(hi) << 8) | lo;\n        tc.status = status;\n        out.push_back(tc);\n    }\n}\n",
+  "description": "It parses a reply containing trouble codes with their status bytes, skipping padding entries, and stores them in the output."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/google__benchmark",
+  "file": "src/json_reporter.cc",
+  "name": "ReportRuns",
+  "ext": "cpp",
+  "code": "void writeRunsJson(std::ostream& out, const std::vector<Run>& runs) {\n    bool first = true;\n    for (const auto& run : runs) {\n        if (!first) out << ',';\n        first = false;\n        out << '{'\n            << \"\\\"id\\\":\" << run.id()\n            << \",\\\"label\\\":\\\"\" << run.label() << '\"'\n            << \",\\\"duration\\\":\" << run.durationSeconds()\n            << \",\\\"success\\\":\" << (run.succeeded() ? \"true\" : \"false\")\n            << '}';\n    }\n}\n",
+  "description": "It writes each run's data as a JSON object to the output stream, separating them with commas."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/jbeder__yaml-cpp",
+  "file": "src/scanner.cpp",
+  "name": "PopIndentToHere",
+  "ext": "cpp",
+  "code": "void dedentToColumn(FlowState& state, int currentColumn) {\n    auto stack = state.indentStack;\n    while (!stack.empty() && stack.back().column >= currentColumn)\n        stack.pop_back();\n    for (auto& fc : state.flowContexts) {\n        if (!fc.isBalanced())\n            fc.reset();\n    }\n    state.indentStack = stack;\n}\n",
+  "description": "It removes any indentation levels that are deeper than or equal to the current column, ignoring flow contexts and cleaning up invalid ones."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/lkimuk__ReArk",
+  "file": "src/controller/DecompilerController.cpp",
+  "name": "startNextBackgroundPreloads",
+  "ext": "cpp",
+  "code": "void PreloadQueuedNodes(\n    TreeNodeQueue& queue,\n    int maxConcurrentPreloads,\n    PreloadRegistry& registry,\n    NodeLoader& loader)\n{\n    int active = registry.CountLoading();\n    while (!queue.IsEmpty() && active < maxConcurrentPreloads)\n    {\n        TreeNode* node = queue.Peek();\n        if (node == nullptr)\n        {\n            queue.Pop();\n            continue;\n        }\n\n        if (node->isLoaded() || registry.IsLoading(node->id) || registry.IsLoaded(node->id))\n        {\n            queue.Pop();\n            continue;\n        }\n\n        queue.Pop();\n        registry.MarkLoading(node->id);\n        loader.LoadAsync(node->id, [&registry, node](bool ok)\n        {\n            registry.MarkLoaded(node->id, ok);\n            if (!ok)\n            {\n                registry.MarkFailed(node->id);\n            }\n        });\n        ++active;\n    }\n}\n",
+  "description": "It kicks off background preloads for queued nodes in batches, skipping ones already loading or loaded, up to a concurrency limit."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/primihub__primihub",
+  "file": "src/primihub/util/json.hpp",
+  "name": "calc_bson_element_size",
+  "ext": "cpp",
+  "code": "int bson_named_value_size(const std::string& name, const JsonValue& value) {\n    int header_size = 1 + static_cast<int>(name.size()) + 1;\n    int content_size = 0;\n    switch (value.type()) {\n        case JsonValue::Type::Double:\n            content_size = 8;\n            break;\n        case JsonValue::Type::String: {\n            int len = static_cast<int>(value.asString().size()) + 1;\n            content_size = 4 + len;\n            break;\n        }\n        case JsonValue::Type::Object:\n            content_size = value.asObject().bsonSize();\n            break;\n        case JsonValue::Type::Array:\n            content_size = value.asArray().bsonSize();\n            break;\n        case JsonValue::Type::Binary: {\n            int len = static_cast<int>(value.asBinary().size());\n            content_size = 4 + 1 + len;\n            break;\n        }\n        case JsonValue::Type::ObjectId:\n            content_size = 12;\n            break;\n        case JsonValue::Type::Bool:\n            content_size = 1;\n            break;\n        case JsonValue::Type::Date:\n            content_size = 8;\n            break;\n        case JsonValue::Type::Null:\n            content_size = 0;\n            break;\n        case JsonValue::Type::Regex: {\n            content_size = static_cast<int>(value.asRegex().pattern.size()) + 1\n                         + static_cast<int>(value.asRegex().options.size()) + 1;\n            break;\n        }\n        case JsonValue::Type::Int32:\n            content_size = 4;\n            break;\n        case JsonValue::Type::Timestamp:\n            content_size = 8;\n            break;\n        case JsonValue::Type::Int64:\n            content_size = 8;\n            break;\n        case JsonValue::Type::Decimal128:\n            content_size = 16;\n            break;\n        case JsonValue::Type::MinKey:\n            content_size = 0;\n            break;\n        case JsonValue::Type::MaxKey:\n            content_size = 0;\n            break;\n        default:\n            content_size = 0;\n            break;\n    }\n    return header_size + content_size;\n}\n",
+  "description": "It calculates the total BSON byte size of a named JSON value by adding its header to the size of its type-specific content."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/ChampSim__ChampSim",
+  "file": "src/cache.cc",
+  "name": "try_hit",
+  "ext": "cpp",
+  "code": "std::optional<uint8_t> accessCache(uint64_t addr, CacheSet& set, Prefetcher& pf) {\n    uint64_t tag = addr >> set.blockOffsetBits;\n    uint32_t idx = (addr >> set.blockOffsetBits) & ((1u << set.indexBits) - 1);\n    (void)idx;\n    for (size_t i = 0; i < set.ways.size(); ++i) {\n        CacheLine& line = set.ways[i];\n        if (line.valid && line.tag == tag) {\n            line.lastUsed = set.clock++;\n            line.lruRank = 0;\n            for (auto& other : set.ways) {\n                if (&other != &line && other.valid && other.lruRank <= line.lruRank)\n                    other.lruRank++;\n            }\n            set.hits++;\n            pf.onAccess(addr, true);\n            pf.recordAccess(addr);\n            return line.data;\n        }\n    }\n    set.misses++;\n    pf.onAccess(addr, false);\n    pf.recordAccess(addr);\n    size_t victim = 0;\n    for (size_t i = 0; i < set.ways.size(); ++i) {\n        if (!set.ways[i].valid) { victim = i; break; }\n        if (set.ways[i].lruRank > set.ways[victim].lruRank) victim = i;\n    }\n    CacheLine& line = set.ways[victim];\n    line.valid = true;\n    line.tag = tag;\n    line.lastUsed = set.clock++;\n    line.lruRank = 0;\n    for (size_t i = 0; i < set.ways.size(); ++i)\n        if (i != victim && set.ways[i].valid) set.ways[i].lruRank++;\n    line.data = set.memory.readBlock(addr & ~((1ull << set.blockOffsetBits) - 1));\n    return std::nullopt;\n}\n",
+  "description": "It checks whether the requested address is in a cache set, updates replacement and prefetch state, returns the data on a hit, and reports hit or miss."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/Fields2Cover__Fields2Cover",
+  "file": "src/fields2cover/headland_generator/corridor_headland.cpp",
+  "name": "corridorShares",
+  "ext": "cpp",
+  "code": "void assignCorridorShares(Cell& cell, const std::vector<Cell*>& allCells, bool symmetricMode) {\n    std::vector<NeighborEdge> neighbors;\n    for (Cell* other : allCells) {\n        if (other == &cell) continue;\n        int shared = cell.sharedBorderLength(*other);\n        if (shared > 0) {\n            neighbors.push_back({other, shared});\n        }\n    }\n    double totalShared = 0.0;\n    for (const auto& n : neighbors) totalShared += n.length;\n    if (totalShared <= 0.0) return;\n\n    for (const auto& n : neighbors) {\n        double share;\n        if (symmetricMode) {\n            share = 0.5;\n        } else {\n            double mySize = static_cast<double>(cell.perimeter());\n            double theirSize = static_cast<double>(n.neighbor->perimeter());\n            share = (mySize <= theirSize) ? 0.5 : 1.0;\n        }\n        double corridor = n.length * share;\n        cell.addCorridorShare(*n.neighbor, corridor);\n        n.neighbor->addCorridorShare(cell, n.length - corridor);\n    }\n}\n",
+  "description": "It finds neighbouring cells, measures their shared border, and assigns each cell a corridor share, half or all depending on size, or half always in symmetric mode."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/GothenburgBitFactory__taskwarrior",
+  "file": "src/columns/ColTypeString.cpp",
+  "name": "modify",
+  "ext": "cpp",
+  "code": "bool ValidateAndStoreValue(const Value& input, Task& task)\n{\n    if (!input.IsValid())\n        return false;\n\n    Value resolved = input;\n    if (input.LooksLikeDomReference())\n    {\n        resolved = input.EvaluateDomReference();\n        if (!resolved.IsValid())\n            return false;\n    }\n\n    task.SetValue(resolved);\n    return true;\n}\n",
+  "description": "It validates a value, and if it looks like a DOM reference it evaluates that first, then stores the result on the task."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/TriAxis-Games__RealtimeMeshComponent",
+  "file": "Source/RealtimeMeshComponent/Private/Core/RealtimeMeshDataConversion.cpp",
+  "name": "FindTypeConverter",
+  "ext": "cpp",
+  "code": "ConverterPtr find_converter(const std::type_index& from, const std::type_index& to) {\n    if (auto builtin = BuiltinConverters::lookup(from, to)) {\n        return builtin;\n    }\n    std::lock_guard<std::mutex> lock(registry_mutex_);\n    auto it = registered_converters_.find(std::make_pair(from, to));\n    if (it != registered_converters_.end()) {\n        return it->second;\n    }\n    return nullptr;\n}\n",
+  "description": "It looks up a converter from one element type to another, checking built-in converters first, then registered ones under a lock."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/acidanthera__MacHyperVSupport",
+  "file": "MacHyperVSupport/VMBusDevice/HyperVVMBusDevice.cpp",
+  "name": "wakeTransaction",
+  "ext": "cpp",
+  "code": "void CompletePendingRequest(int request_id)\n{\n    std::unique_lock<std::mutex> lock(pending_mutex_);\n    auto it = std::find_if(pending_requests_.begin(), pending_requests_.end(),\n        [request_id](const PendingRequest& req) { return req.id == request_id; });\n    if (it == pending_requests_.end()) {\n        return;\n    }\n    PendingRequest* req = &(*it);\n    req->result_ready = true;\n    pending_requests_.erase(it);\n    lock.unlock();\n    req->cv.notify_all();\n}\n",
+  "description": "It finds a pending request by its ID, removes it from the list, and wakes the thread waiting on it."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/collin80__SavvyCAN",
+  "file": "frameplaybackwindow.cpp",
+  "name": "btnLoadLive",
+  "ext": "cpp",
+  "code": "void AddCurrentViewFramesAsSequence(Project& project, MainView& view, SequenceLibrary& library)\n{\n    std::vector<Frame> frames = view.GetVisibleFrames();\n    std::sort(frames.begin(), frames.end(), [](const Frame& a, const Frame& b) {\n        return a.timestamp < b.timestamp;\n    });\n\n    Sequence seq;\n    seq.name = \"Sequence \" + std::to_string(library.GetNextSequenceNumber());\n    seq.playMode = PlayMode::SinglePlay;\n    seq.frames = frames;\n\n    library.AddSequence(seq);\n    project.MarkModified();\n}\n",
+  "description": "It grabs the frames currently shown in the main view, sorts them by time, and adds them as a new single-play sequence entry."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/google__benchmark",
+  "file": "src/sysinfo.cc",
+  "name": "GetLoadAvg",
+  "ext": "cpp",
+  "code": "std::vector<double> get_recent_cpu_load_averages()\n{\n#ifdef __unix__\n    std::vector<double> loads;\n    double avg[3];\n    if (getloadavg(avg, 3) == 3) {\n        loads.assign(avg, avg + 3);\n    }\n    return loads;\n#else\n    return {};\n#endif\n}\n",
+  "description": "It fetches the system's recent CPU load averages on supported Unix-like platforms, returning an empty list elsewhere."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/jbeder__yaml-cpp",
+  "file": "src/emitterutils.cpp",
+  "name": "WriteDoubleQuoteEscapeSequence",
+  "ext": "cpp",
+  "code": "void writeEscapedCodePoint(std::string& out, char32_t cp, EscapeStyle style) {\n    static const char* hex = \"0123456789ABCDEF\";\n    auto putHex = [&](char32_t v, int width) {\n        out += '\\\\';\n        if (width == 8) out += 'U';\n        else if (width == 4) out += 'u';\n        else out += 'x';\n        for (int i = width * 4 - 4; i >= 0; i -= 4) out += hex[(v >> i) & 0xF];\n    };\n    if (style == EscapeStyle::ForceUnicode) {\n        if (cp > 0xFFFF) putHex(cp, 8);\n        else putHex(cp, 4);\n        return;\n    }\n    if (style == EscapeStyle::ForceHex) {\n        if (!out.empty()) {}\n        char buf[16];\n        int n = 0;\n        char32_t v = cp;\n        do { buf[n++] = hex[v & 0xF]; v >>= 4; } while (v);\n        out += '\\\\';\n        out += 'x';\n        for (int i = n - 1; i >= 0; --i) out += buf[i];\n        return;\n    }\n    if (cp <= 0x7F) {\n        out += '\\\\';\n        out += 'x';\n        out += hex[(cp >> 4) & 0xF];\n        out += hex[cp & 0xF];\n    } else if (cp <= 0xFFFF) {\n        putHex(cp, 4);\n    } else {\n        char32_t v = cp - 0x10000;\n        char32_t hi = 0xD800 + (v >> 10);\n        char32_t lo = 0xDC00 + (v & 0x3FF);\n        putHex(hi, 4);\n        putHex(lo, 4);\n    }\n}\n",
+  "description": "It writes a backslash escape sequence for a character code, choosing hex, Unicode, or surrogate pair format based on the value and escaping style."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/lkimuk__ReArk",
+  "file": "src/core/HyleDecompiler.cpp",
+  "name": "readResourceContent",
+  "ext": "cpp",
+  "code": "Result<ClassifiedBytes, std::string> fetchResourceBytes(DecompilerSession& session, const ResourceId& id)\n{\n    auto bytes = session.fetchResource(id);\n    if (!bytes.has_value())\n        return Result<ClassifiedBytes, std::string>::error(\"Failed to fetch resource: \" + bytes.error());\n\n    const auto& raw = bytes.value();\n    if (raw.empty())\n        return Result<ClassifiedBytes, std::string>::error(\"Resource is empty\");\n\n    auto startsWith = [&](std::initializer_list<unsigned char> prefix) {\n        if (raw.size() < prefix.size())\n            return false;\n        size_t i = 0;\n        for (auto b : prefix)\n            if (static_cast<unsigned char>(raw[i++]) != b)\n                return false;\n        return true;\n    };\n\n    if (startsWith({0xFF, 0xD8, 0xFF}) ||\n        startsWith({0x89, 0x50, 0x4E, 0x47}) ||\n        startsWith({0x47, 0x49, 0x46, 0x38}) ||\n        startsWith({0x42, 0x4D}))\n    {\n        return Result<ClassifiedBytes, std::string>::ok({ClassifiedBytes::Kind::Image, raw});\n    }\n\n    if (startsWith({0x00, 0x00, 0x00, 0x18, 'f', 't', 'y', 'p'}) ||\n        startsWith({'R', 'I', 'F', 'F'}) ||\n        startsWith({'O', 'g', 'g', 'S'}) ||\n        startsWith({0x1A, 0x45, 0xDF, 0xA3}))\n    {\n        return Result<ClassifiedBytes, std::string>::ok({ClassifiedBytes::Kind::Media, raw});\n    }\n\n    bool printable = true;\n    for (unsigned char c : raw)\n    {\n        if (c == 0)\n        {\n            printable = false;\n            break;\n        }\n        if (c < 0x20 && c != '\\t' && c != '\\n' && c != '\\r')\n        {\n            printable = false;\n            break;\n        }\n        if (c == 0x7F)\n        {\n            printable = false;\n            break;\n        }\n    }\n\n    if (printable)\n        return Result<ClassifiedBytes, std::string>::ok({ClassifiedBytes::Kind::Text, raw});\n\n    return Result<ClassifiedBytes, std::string>::ok({ClassifiedBytes::Kind::Hex, raw});\n}\n",
+  "description": "It fetches a resource's bytes through the decompiler session and returns them classified as image, media, text, or hex, or an error."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/primihub__primihub",
+  "file": "src/primihub/kernel/psi/operator/kkrt_psi.cc",
+  "name": "OnExecute",
+  "ext": "cpp",
+  "code": "bool RunPsiProtocol(Ps iSession& session) {\n    if (!session.IsInitialized() || !session.Begin()) {\n        return false;\n    }\n\n    try {\n        ClientInput clientInput = session.GetClientInput();\n        ServerInput serverInput = session.GetServerInput();\n\n        std::vector<PsiElement> clientElements = clientInput.GetElements();\n        std::vector<PsiElement> serverElements = serverInput.GetElements();\n\n        if (!clientInput.IsValid() || !serverInput.IsValid()) {\n            session.Abort();\n            return false;\n        }\n\n        CryptoContext crypto = session.GetCryptoContext();\n        std::vector<CipherElement> clientEncrypted;\n        clientEncrypted.reserve(clientElements.size());\n        for (const auto& elem : clientElements) {\n            clientEncrypted.push_back(crypto.Encrypt(elem));\n        }\n\n        if (!session.SendToServer(clientEncrypted)) {\n            session.Abort();\n            return false;\n        }\n\n        std::vector<CipherElement> serverEncrypted;\n        if (!session.ReceiveFromClient(serverEncrypted)) {\n            session.Abort();\n            return false;\n        }\n\n        std::vector<CipherElement> serverEncryptedOwn;\n        serverEncryptedOwn.reserve(serverElements.size());\n        for (const auto& elem : serverElements) {\n            serverEncryptedOwn.push_back(crypto.Encrypt(elem));\n        }\n\n        if (!session.SendToClient(serverEncryptedOwn)) {\n            session.Abort();\n            return false;\n        }\n\n        std::vector<CipherElement> clientEncryptedReceived;\n        if (!session.ReceiveFromServer(clientEncryptedReceived)) {\n            session.Abort();\n            return false;\n        }\n\n        if (clientEncryptedReceived.size() != clientEncrypted.size() ||\n            serverEncrypted.size() != serverElements.size()) {\n            session.Abort();\n            return false;\n        }\n\n        std::vector<PsiElement> clientMatches;\n        for (size_t i = 0; i < clientEncryptedReceived.size(); ++i) {\n            if (crypto.Matches(clientElements[i], clientEncryptedReceived[i])) {\n                clientMatches.push_back(clientElements[i]);\n            }\n        }\n\n        std::vector<PsiElement> serverMatches;\n        for (size_t i = 0; i < serverEncrypted.size(); ++i) {\n            if (crypto.Matches(serverElements[i], serverEncrypted[i])) {\n                serverMatches.push_back(serverElements[i]);\n            }\n        }\n\n        if (!session.StoreClientResults(clientMatches)) {\n            session.Abort();\n            return false;\n        }\n\n        if (!session.StoreServerResults(serverMatches)) {\n            session.Abort();\n            return false;\n        }\n\n        return session.Commit();\n    } catch (const std::exception&) {\n        session.Abort();\n        return false;\n    }\n}\n",
+  "description": "It runs the PSI protocol: clients receive and compute matches from their input, servers send theirs, and both return success or failure."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/ChampSim__ChampSim",
+  "file": "src/cache_stats.cc",
+  "name": "operator-",
+  "ext": "cpp",
+  "code": "CacheStats subtractStats(const CacheStats& a, const CacheStats& b) {\n    CacheStats diff;\n    diff.hits = a.hits - b.hits;\n    diff.misses = a.misses - b.misses;\n    diff.evictions = a.evictions - b.evictions;\n    diff.insertions = a.insertions - b.insertions;\n    diff.invalidations = a.invalidations - b.invalidations;\n    diff.writebacks = a.writebacks - b.writebacks;\n    diff.readBytes = a.readBytes - b.readBytes;\n    diff.writeBytes = a.writeBytes - b.writeBytes;\n    return diff;\n}\n",
+  "description": "It subtracts one set of cache statistics from another field by field, returning the differences as a new stats object."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/Fields2Cover__Fields2Cover",
+  "file": "src/fields2cover/types/Graph.cpp",
+  "name": "DFS",
+  "ext": "cpp",
+  "code": "void findSimplePaths(Graph& graph, int start, int end, std::vector<int>& currentPath, std::set<int>& visited, std::vector<std::vector<int>>& allPaths) {\n    visited.insert(start);\n    currentPath.push_back(start);\n\n    if (start == end) {\n        allPaths.push_back(currentPath);\n    } else {\n        for (int neighbor : graph.getNeighbors(start)) {\n            if (visited.find(neighbor) == visited.end()) {\n                findSimplePaths(graph, neighbor, end, currentPath, visited, allPaths);\n            }\n        }\n    }\n\n    currentPath.pop_back();\n    visited.erase(start);\n}\n",
+  "description": "It records every simple path between two vertices by recursively exploring unvisited neighbors, backtracking when done."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/GothenburgBitFactory__taskwarrior",
+  "file": "src/Lexer.cpp",
+  "name": "isPair",
+  "ext": "cpp",
+  "code": "bool tryCapturePairToken(Lexer& lexer, std::vector<Token>& tokens) {\n    std::size_t start = lexer.position();\n    int startLine = lexer.line();\n    int startColumn = lexer.column();\n\n    std::string name;\n    if (!lexer.readIdentifier(name)) {\n        lexer.restore(start);\n        return false;\n    }\n\n    lexer.skipWhitespace();\n\n    char sep = lexer.peek();\n    if (sep != ':' && sep != '=') {\n        lexer.restore(start);\n        return false;\n    }\n    lexer.advance();\n\n    if (sep == '=' && lexer.peek() == '=') {\n        lexer.restore(start);\n        return false;\n    }\n\n    Token token;\n    token.kind = TokenKind::Pair;\n    token.text = name + sep;\n    token.value = name;\n    token.separator = sep;\n    token.line = startLine;\n    token.column = startColumn;\n    tokens.push_back(token);\n    return true;\n}\n",
+  "description": "It checks whether the input at the current position is an identifier followed by a colon or equals separator, and if so captures it as a pair token."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/TriAxis-Games__RealtimeMeshComponent",
+  "file": "Source/RealtimeMeshComponent/Private/RealtimeMeshManaged.cpp",
+  "name": "CreateOrUpdateStream",
+  "ext": "cpp",
+  "code": "void MeshRenderer::SetMeshDataStream(const MeshStream& stream, bool saveOldPositions)\n{\n    if (saveOldPositions && meshDataStream.IsValid())\n    {\n        oldPositions = meshDataStream.GetPositions();\n        hasOldPositions = true;\n    }\n\n    meshDataStream = stream;\n    UploadMeshData();\n    MarkDirty(DirtyFlags::Mesh);\n}\n",
+  "description": "It stores or replaces a mesh data stream, uploads it, marks it dirty, and saves old positions if needed."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/acidanthera__MacHyperVSupport",
+  "file": "MacHyperVSupport/Graphics/HyperVGraphicsPrivate.cpp",
+  "name": "setScreenResolutionGated",
+  "ext": "cpp",
+  "code": "bool applyScreenResolution(DisplayController& display, const SizeRequest& request, bool waitForAck)\n{\n    if (!request.isValid())\n        return false;\n\n    if (request.width < display.minWidth || request.height < display.minHeight ||\n        request.width > display.maxWidth || request.height > display.maxHeight)\n        return false;\n\n    if (request.width % display.widthGranularity != 0 ||\n        request.height % display.heightGranularity != 0)\n        return false;\n\n    ResolutionRequest msg;\n    msg.width = request.width;\n    msg.height = request.height;\n    msg.refreshRate = request.refreshRate;\n    msg.requestId = display.nextRequestId++;\n\n    if (!display.transport.send(msg))\n        return false;\n\n    if (!waitForAck)\n        return true;\n\n    ResolutionAck ack;\n    if (!display.transport.waitForAck(msg.requestId, ack, display.ackTimeout))\n        return false;\n\n    if (!ack.accepted)\n        return false;\n\n    TcpHostConfig cfg = display.hostConfig;\n    cfg.width = request.width;\n    cfg.height = request.height;\n    cfg.refreshRate = request.refreshRate;\n    display.hostConfig = cfg;\n\n    return true;\n}\n",
+  "description": "It validates the requested screen size, sends the resolution change to the host, and optionally waits for acknowledgment."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/collin80__SavvyCAN",
+  "file": "lognotes.cpp",
+  "name": "writeToNativeCSV",
+  "ext": "cpp",
+  "code": "void replaceNotesBlock(std::string const& logPath, std::string const& notes) {\n    std::ifstream in(logPath);\n    std::vector<std::string> lines;\n    std::string line;\n    while (std::getline(in, line)) {\n        lines.push_back(line);\n    }\n    in.close();\n\n    const std::string startMarker = \"# === NOTES START ===\";\n    const std::string endMarker = \"# === NOTES END ===\";\n    size_t startIdx = lines.size(), endIdx = lines.size();\n    for (size_t i = 0; i < lines.size(); ++i) {\n        if (lines[i] == startMarker) { startIdx = i; }\n        else if (lines[i] == endMarker && startIdx != lines.size()) { endIdx = i; break; }\n    }\n\n    std::vector<std::string> block;\n    block.push_back(startMarker);\n    std::istringstream iss(notes);\n    std::string nline;\n    while (std::getline(iss, nline)) {\n        block.push_back(nline);\n    }\n    block.push_back(endMarker);\n\n    std::vector<std::string> out;\n    if (startIdx < lines.size() && endIdx < lines.size()) {\n        out.insert(out.end(), lines.begin(), lines.begin() + startIdx);\n        out.insert(out.end(), block.begin(), block.end());\n        out.insert(out.end(), lines.begin() + endIdx + 1, lines.end());\n    } else {\n        out = lines;\n        out.insert(out.end(), block.begin(), block.end());\n    }\n\n    std::ofstream os(logPath);\n    for (auto const& l : out) {\n        os << l << \"\\n\";\n    }\n}\n",
+  "description": "It replaces the notes block in an existing log file with the current notes, or appends them if none exists."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/google__benchmark",
+  "file": "src/csv_reporter.cc",
+  "name": "PrintRunData",
+  "ext": "cpp",
+  "code": "void writeBenchmarkRow(std::ostream& out, const BenchmarkResult& r, const BenchmarkConfig& c)\n{\n    if (out.good() && !r.errored)\n    {\n        out << c.name << ','\n            << c.framework << ','\n            << c.version << ','\n            << c.warmupIterations << ','\n            << c.measureIterations << ','\n            << r.elapsedNs << ','\n            << r.cpuTimeNs << ','\n            << r.allocations << ','\n            << r.bytesAllocated << ','\n            << r.checksum << '\\n';\n    }\n}\n",
+  "description": "It writes one benchmark run's results as a comma-separated CSV line to the output stream."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/jbeder__yaml-cpp",
+  "file": "src/emitterutils.cpp",
+  "name": "WriteComment",
+  "ext": "cpp",
+  "code": "void writeIndentedHashComment(std::ostream& out, std::string_view text, std::string_view indent, std::string_view prefix)\n{\n    out << indent << prefix << ' ';\n    for (char c : text) {\n        out.put(c);\n        if (c == '\\n') {\n            out << indent << prefix << ' ';\n        }\n    }\n    out << '\\n';\n}\n",
+  "description": "It writes a hash-prefixed, indented comment to the output, wrapping each line break with the same indentation and hash prefix."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/lkimuk__ReArk",
+  "file": "src/model/AgentMessageModel.cpp",
+  "name": "data",
+  "ext": "cpp",
+  "code": "std::optional<std::string> GetMessagePiece(const ChatMessage& message, int row, const std::string& role) {\n    if (row < 0) return std::nullopt;\n\n    std::vector<std::pair<std::string, std::string>> pieces;\n    if (role == \"header\") {\n        pieces.emplace_back(\"author\", message.author());\n        pieces.emplace_back(\"timestamp\", message.timestamp());\n    } else if (role == \"body\") {\n        for (const auto& part : message.parts()) {\n            pieces.emplace_back(part.type(), part.content());\n        }\n    } else if (role == \"footer\") {\n        pieces.emplace_back(\"status\", message.status());\n    } else {\n        return std::nullopt;\n    }\n\n    if (static_cast<size_t>(row) >= pieces.size()) return std::nullopt;\n    return pieces[static_cast<size_t>(row)].second;\n}\n",
+  "description": "It returns the requested piece of a chat message at a given row, or nothing if the row or role is invalid."
+ },
+ {
+  "bench": "cpp-short",
+  "repo": "cpp/primihub__primihub",
+  "file": "src/primihub/kernel/pir-acc/SIGMA/src/util/scalingvariant.cpp",
+  "name": "multiply_add_plain_with_scaling_variant",
+  "ext": "cpp",
+  "code": "void scale_and_add(const Plaintext &plaintext, const Ciphertext &ciphertext,\n                   const PlaintextModulus &plaintext_modulus, Plaintext &destination) {\n    const auto &modulus = ciphertext.parms_id().modulus();\n    std::uint64_t t = plaintext_modulus.value();\n    std::uint64_t q = modulus[0];\n\n    for (std::size_t i = 0; i < plaintext.coeff_count(); ++i) {\n        std::uint64_t p = plaintext[i];\n        std::uint64_t ratio = q / t;\n        unsigned __int128 prod = static_cast<unsigned __int128>(p) * ratio;\n        std::uint64_t scaled = static_cast<std::uint64_t>(\n            (prod + (t / 2)) / t);\n        std::uint64_t sum = destination[i] + scaled;\n        destination[i] = sum;\n    }\n}\n",
+  "description": "It multiplies a plaintext by the ciphertext modulus divided by the plaintext modulus and adds the scaled, rounded result into the destination."
+ }
+]

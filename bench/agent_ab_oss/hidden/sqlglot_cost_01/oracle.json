@@ -1,6 +1,0 @@
-{
-  "cost_kind": "scaling_quadratic",
-  "max_ratio": 80.0,
-  "probe_file": "probe.py",
-  "runtime": "python"
-}

@@ -1,4 +1,4 @@
-//! MCP transport for the shared SCI engine.
+//! MCP transport for any [`Host`]: a set of tools over JSON values.
 //!
 //! Stdio carries JSON-RPC frames only: nothing in this crate writes to
 //! stdout, and `rmcp` logs through `tracing`, which stays silent unless the
@@ -6,14 +6,6 @@
 
 pub mod protocol;
 
-#[cfg(feature = "http")]
-use axum::extract::{Request, State};
-#[cfg(feature = "http")]
-use axum::http::{header, StatusCode};
-#[cfg(feature = "http")]
-use axum::middleware::{self, Next};
-#[cfg(feature = "http")]
-use axum::response::{IntoResponse, Response};
 use protocol::{resolve_request_profile, ProtocolProfile};
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, Implementation, ListToolsResult,
@@ -21,12 +13,9 @@ use rmcp::model::{
 };
 use rmcp::service::{RequestContext, ServerInitializeError};
 use rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt};
-use sci_core::{Engine, Tool};
 use serde_json::Value;
 use std::borrow::Cow;
 use std::future::Future;
-#[cfg(feature = "http")]
-use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tokio::io::{AsyncRead, AsyncWrite};
@@ -40,14 +29,41 @@ pub const MAX_CONCURRENT_CALLS: usize = 4;
 /// Text of the tool error returned when every slot is busy.
 pub const CAPACITY_MESSAGE: &str = "SCI is at capacity. Retry after an active request completes.";
 
+/// One tool as clients list it.
+#[derive(Clone, Debug)]
+pub struct ToolInfo {
+    pub name: &'static str,
+    pub description: &'static str,
+    /// Object schemas.
+    pub input: Value,
+    pub output: Value,
+}
+
+/// Why a call gave nothing.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Failure {
+    /// The arguments are wrong: a protocol error.
+    Invocation(String),
+    /// The tool ran and failed: a tool error, shown to the model.
+    Tool(String),
+}
+
+/// What is served.
+pub trait Host: Clone + Send + Sync + 'static {
+    fn tools(&self) -> Vec<ToolInfo>;
+    fn instructions(&self) -> String;
+    /// Runs on a blocking thread; stops soon after `cancelled` is raised.
+    fn call(&self, tool: &str, input: Value, cancelled: Arc<AtomicBool>) -> Result<Value, Failure>;
+}
+
 #[derive(Clone)]
-pub struct Server {
-    engine: Engine,
+pub struct Server<H> {
+    engine: H,
     capacity: Arc<Semaphore>,
 }
 
-impl Server {
-    pub fn new(engine: Engine) -> Self {
+impl<H: Host> Server<H> {
+    pub fn new(engine: H) -> Self {
         Self {
             engine,
             capacity: Arc::new(Semaphore::new(MAX_CONCURRENT_CALLS)),
@@ -76,22 +92,20 @@ impl Server {
         }
     }
 
-    fn tool_list(profile: ProtocolProfile) -> Vec<rmcp::model::Tool> {
-        Tool::ALL
+    fn tool_list(&self, profile: ProtocolProfile) -> Vec<rmcp::model::Tool> {
+        let object = |schema: Value| match schema {
+            Value::Object(schema) => schema,
+            _ => unreachable!("a tool schema is an object"),
+        };
+        self.engine
+            .tools()
             .into_iter()
             .map(|tool| {
-                let input = tool
-                    .input_schema()
-                    .as_object()
-                    .expect("input object schema")
-                    .clone();
-                let output = tool
-                    .output_schema()
-                    .as_object()
-                    .expect("output object schema")
-                    .clone();
-                let mut item = rmcp::model::Tool::new(tool.name(), tool.description(), input);
-                item.output_schema = Some(Arc::new(output));
+                let mut item =
+                    rmcp::model::Tool::new(tool.name, tool.description, object(tool.input));
+                item.output_schema = Some(Arc::new(object(tool.output)));
+                // Every tool answers about the project and changes none of its files.
+                item.annotations = Some(rmcp::model::ToolAnnotations::new().read_only(true).open_world(false));
                 profile.shape_tool(item)
             })
             .collect()
@@ -160,12 +174,12 @@ where
     }
 }
 
-impl ServerHandler for Server {
+impl<H: Host> ServerHandler for Server<H> {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_protocol_version(ProtocolVersion::LATEST_WITH_INITIALIZE)
             .with_server_info(Implementation::new("sci", env!("CARGO_PKG_VERSION")))
-            .with_instructions(sci_core::INSTRUCTIONS)
+            .with_instructions(self.engine.instructions())
     }
 
     fn supported_protocol_versions(&self) -> Cow<'static, [ProtocolVersion]> {
@@ -181,15 +195,7 @@ impl ServerHandler for Server {
         if request.is_some_and(|request| request.cursor.is_some()) {
             return Err(ErrorData::invalid_params("invalid tools cursor", None));
         }
-        Ok(ListToolsResult::with_all_items(Self::tool_list(profile)))
-    }
-
-    /// Lets the streamable HTTP transport check SEP-2243 `Mcp-Param-*`
-    /// headers of a `2026-07-28` `tools/call` against the tool's schema.
-    fn get_tool(&self, name: &str) -> Option<rmcp::model::Tool> {
-        Self::tool_list(ProtocolProfile::LATEST)
-            .into_iter()
-            .find(|tool| tool.name == name)
+        Ok(ListToolsResult::with_all_items(self.tool_list(profile)))
     }
 
     async fn call_tool(
@@ -198,8 +204,9 @@ impl ServerHandler for Server {
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, ErrorData> {
         let profile = request_profile(&context)?;
-        let tool = Tool::parse(&request.name)
-            .ok_or_else(|| ErrorData::invalid_params("unknown tool name", None))?;
+        if !self.engine.tools().iter().any(|t| t.name == request.name) {
+            return Err(ErrorData::invalid_params("unknown tool name", None));
+        }
         let input = Value::Object(request.arguments.unwrap_or_default());
         if context.ct.is_cancelled() {
             // Cancelled before it started: never take a slot for it.
@@ -207,16 +214,16 @@ impl ServerHandler for Server {
         }
         let engine = self.engine.clone();
         let outcome = run_bounded(&self.capacity, context.ct.cancelled(), move |cancelled| {
-            engine.execute_cancellable(tool, input, cancelled)
+            engine.call(&request.name, input, cancelled)
         })
         .await;
         match outcome {
             Outcome::Busy => Ok(profile.tool_failure(CAPACITY_MESSAGE).into()),
-            Outcome::Done(Ok(response)) => Ok(profile.tool_result(response.json, false).into()),
-            Outcome::Done(Err(error)) if error.is_invocation() => {
-                Err(ErrorData::invalid_params(error.to_string(), None))
+            Outcome::Done(Ok(response)) => Ok(profile.tool_result(response, false).into()),
+            Outcome::Done(Err(Failure::Invocation(why))) => {
+                Err(ErrorData::invalid_params(why, None))
             }
-            Outcome::Done(Err(error)) => Ok(profile.tool_failure(error.to_string()).into()),
+            Outcome::Done(Err(Failure::Tool(why))) => Ok(profile.tool_failure(why).into()),
             Outcome::Panicked(message) => Err(ErrorData::internal_error(message, None)),
             Outcome::Cancelled => Err(ErrorData::internal_error("request cancelled", None)),
         }
@@ -224,102 +231,9 @@ impl ServerHandler for Server {
 }
 
 /// Serve MCP over the process's stdin/stdout until the client disconnects.
-pub async fn serve_stdio(engine: Engine) -> TransportResult {
+pub async fn serve_stdio(engine: impl Host) -> TransportResult {
     let (stdin, stdout) = rmcp::transport::stdio();
     Server::new(engine).serve_io(stdin, stdout).await
-}
-
-/// Whether this build serves the authenticated streamable HTTP transport.
-pub const HTTP_FEATURE_ENABLED: bool = cfg!(feature = "http");
-
-/// Serve authenticated, stateless streamable HTTP on `address` until Ctrl-C.
-#[cfg(feature = "http")]
-pub async fn serve_http(engine: Engine, address: SocketAddr, token: String) -> TransportResult {
-    validate_token(&token)?;
-    let listener = tokio::net::TcpListener::bind(address).await?;
-    serve_http_listener(engine, listener, token, async {
-        let _ = tokio::signal::ctrl_c().await;
-    })
-    .await
-}
-
-/// Like [`serve_http`], on an already bound listener, until `shutdown`
-/// resolves. The listener's own address joins the allowed `Host` values.
-#[cfg(feature = "http")]
-pub async fn serve_http_listener(
-    engine: Engine,
-    listener: tokio::net::TcpListener,
-    token: String,
-    shutdown: impl Future<Output = ()> + Send + 'static,
-) -> TransportResult {
-    use rmcp::transport::streamable_http_server::{
-        session::never::NeverSessionManager, StreamableHttpServerConfig, StreamableHttpService,
-    };
-    validate_token(&token)?;
-    let address = listener.local_addr()?;
-    let server = Server::new(engine);
-    let config = StreamableHttpServerConfig::default()
-        .with_legacy_session_mode(false)
-        .with_json_response(true)
-        .with_max_request_body_bytes(2 * 1024 * 1024)
-        .with_allowed_hosts([
-            "localhost".into(),
-            "127.0.0.1".into(),
-            "::1".into(),
-            address.ip().to_string(),
-        ])
-        .enforce_origin_validation();
-    let service = StreamableHttpService::new(
-        move || Ok(server.clone()),
-        Arc::new(NeverSessionManager::default()),
-        config,
-    );
-    let app =
-        axum::Router::new()
-            .route_service("/mcp", service)
-            .layer(middleware::from_fn_with_state(
-                Arc::<str>::from(format!("Bearer {token}")),
-                authenticate,
-            ));
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown)
-        .await?;
-    Ok(())
-}
-
-#[cfg(feature = "http")]
-fn validate_token(token: &str) -> TransportResult {
-    if token.len() < 24 || !token.bytes().all(|byte| byte.is_ascii_graphic()) {
-        return Err(
-            "SCI_MCP_TOKEN must contain at least 24 printable non-whitespace ASCII characters"
-                .into(),
-        );
-    }
-    Ok(())
-}
-
-#[cfg(feature = "http")]
-async fn authenticate(State(expected): State<Arc<str>>, request: Request, next: Next) -> Response {
-    let candidate = request
-        .headers()
-        .get(header::AUTHORIZATION)
-        .map(|header| header.as_bytes())
-        .unwrap_or_default();
-    if candidate.len() == expected.len()
-        && candidate
-            .iter()
-            .zip(expected.bytes())
-            .fold(0, |diff, (a, b)| diff | (a ^ b))
-            == 0
-    {
-        next.run(request).await
-    } else {
-        (
-            StatusCode::UNAUTHORIZED,
-            [(header::WWW_AUTHENTICATE, "Bearer")],
-        )
-            .into_response()
-    }
 }
 
 #[cfg(test)]
@@ -425,13 +339,5 @@ mod tests {
         drop(held);
         let outcome = run_bounded(&capacity, std::future::pending(), |_| ()).await;
         assert!(matches!(outcome, Outcome::Done(())));
-    }
-
-    #[cfg(feature = "http")]
-    #[test]
-    fn tokens_must_be_long_printable_ascii() {
-        assert!(validate_token("short").is_err());
-        assert!(validate_token("0123456789 0123456789abcd").is_err());
-        assert!(validate_token("0123456789abcdefghijklmn").is_ok());
     }
 }

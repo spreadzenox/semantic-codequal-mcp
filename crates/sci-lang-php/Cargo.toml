@@ -1,0 +1,11 @@
+[package]
+name = "sci-lang-php"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Php for the universal tree"
+
+[dependencies]
+sci-uast.workspace = true
+tree-sitter-php.workspace = true

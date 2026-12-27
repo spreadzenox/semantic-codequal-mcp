@@ -1,0 +1,4 @@
+# `users(:ben)`: one accessor for every table with fixtures.
+module ActiveRecord::TestFixtures
+  def active_record_fixture_accessor: (*untyped) -> untyped
+end

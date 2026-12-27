@@ -1,0 +1,62 @@
+{
+ "python": {
+  "repo": "Canary330/xiaotian",
+  "commit": "07f8aa0b27f488ca3acd960750fb2071c93246b4",
+  "license": "MIT",
+  "bytes": 332995
+ },
+ "typescript": {
+  "repo": "openfoodfacts/openfoodfacts-js",
+  "commit": "7049823e7a765f09a8549e07451eb68a2cf178e9",
+  "license": "Apache-2.0",
+  "bytes": 1076548
+ },
+ "javascript": {
+  "repo": "google-marketing-solutions/google-analytics-utilities",
+  "commit": "a8874cc671ba4f1a4c0223d52e5df842fda39e7e",
+  "license": "Apache-2.0",
+  "bytes": 294237
+ },
+ "go": {
+  "repo": "tailscale/gomodfs",
+  "commit": "2d87cbfe1859859a4613de33669d027a54f5a9a4",
+  "license": "BSD-3-Clause",
+  "bytes": 498595
+ },
+ "rust": {
+  "repo": "mogons/post-quantum-cryptography-rs",
+  "commit": "bea5b19f61f397827b90fd8627e6a337b09ca4c8",
+  "license": "BSD-3-Clause",
+  "bytes": 587291
+ },
+ "c": {
+  "repo": "ecewo/ecewo",
+  "commit": "2b81bc64861b6f1c13866941cf9b8b86610c40f3",
+  "license": "MIT",
+  "bytes": 403236
+ },
+ "cpp": {
+  "repo": "dcleblanc/SafeInt",
+  "commit": "463de496bfa343de1ddba29ac5a1f5e123e8825a",
+  "license": "MIT",
+  "bytes": 1337446
+ },
+ "csharp": {
+  "repo": "SebastianStehle/mjml-net",
+  "commit": "4ab99a42a8f11a0f4820f8fd58d1a19b51e9611f",
+  "license": "MIT",
+  "bytes": 480392
+ },
+ "ruby": {
+  "repo": "Shopify/spoom",
+  "commit": "fcc958376f885c2ac4b165dd6b73204d148eab0d",
+  "license": "MIT",
+  "bytes": 1020479
+ },
+ "php": {
+  "repo": "cloudflare/Cloudflare-WordPress",
+  "commit": "aa578f9433cbeb696dfd8580df7d6a37604c78af",
+  "license": "BSD-3-Clause",
+  "bytes": 381818
+ }
+}

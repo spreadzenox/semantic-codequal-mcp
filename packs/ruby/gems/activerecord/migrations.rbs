@@ -1,0 +1,14 @@
+# A migration hands what it does not know to the connection.
+class ActiveRecord::Migration
+  include ActiveRecord::ConnectionAdapters::SchemaStatements
+  include ActiveRecord::ConnectionAdapters::DatabaseStatements
+  # `def self.up` of old migrations.
+  extend ActiveRecord::ConnectionAdapters::SchemaStatements
+  extend ActiveRecord::ConnectionAdapters::DatabaseStatements
+  def self.[]: (untyped) -> singleton(ActiveRecord::Migration)
+end
+
+class ActiveRecord::Schema < ActiveRecord::Migration
+  def self.[]: (untyped) -> singleton(ActiveRecord::Schema)
+  def self.define: (**untyped) { () [self: ActiveRecord::Schema] -> untyped } -> untyped
+end

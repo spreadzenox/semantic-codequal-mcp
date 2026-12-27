@@ -1,0 +1,78 @@
+# `delegate_to` and `delegate_not_to` write `to` and `not_to`; `enable_expect` writes the rest.
+module RSpec::Mocks::ExampleMethods
+  def allow: (untyped) -> RSpec::Mocks::AllowanceTarget
+  def allow_any_instance_of: (untyped) -> RSpec::Mocks::AnyInstanceAllowanceTarget
+  def expect_any_instance_of: (untyped) -> RSpec::Mocks::AnyInstanceExpectationTarget
+  def receive: (untyped) ?{ (?) -> untyped } -> RSpec::Mocks::Matchers::Receive
+  def receive_messages: (untyped) -> RSpec::Mocks::Matchers::ReceiveMessages
+  def receive_message_chain: (*untyped, **untyped) ?{ (?) -> untyped } -> RSpec::Mocks::Matchers::ReceiveMessageChain
+end
+module RSpec::Mocks::ExampleMethods::ExpectHost
+  def expect: (untyped) -> RSpec::Mocks::ExpectationTarget
+end
+class BasicObject
+  def should_receive: (untyped, ?untyped) ?{ (?) -> untyped } -> RSpec::Mocks::MessageExpectation
+  def should_not_receive: (untyped) ?{ (?) -> untyped } -> RSpec::Mocks::MessageExpectation
+  def stub: (untyped, ?untyped) ?{ (?) -> untyped } -> RSpec::Mocks::MessageExpectation
+  def unstub: (untyped) -> untyped
+  def stub_chain: (*untyped) ?{ (?) -> untyped } -> untyped
+  def as_null_object: () -> self
+  def null_object?: () -> bool
+  def received_message?: (untyped, *untyped) ?{ (?) -> untyped } -> bool
+end
+class Class
+  def any_instance: () -> RSpec::Mocks::AnyInstance::Recorder
+end
+class RSpec::Mocks::AllowanceTarget
+  def to: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+  def not_to: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+  def to_not: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+end
+class RSpec::Mocks::AnyInstanceAllowanceTarget
+  def to: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+  def not_to: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+  def to_not: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+end
+class RSpec::Mocks::AnyInstanceExpectationTarget
+  def to: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+  def not_to: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+  def to_not: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+end
+module RSpec::Mocks::ExpectationTargetMethods
+  def to: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+  def not_to: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+  def to_not: (untyped, *untyped) ?{ (?) -> untyped } -> untyped
+end
+# Recorded, then played back on the real expectation.
+class RSpec::Mocks::Matchers::Receive
+  def and_return: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def and_invoke: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def and_call_original: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def and_wrap_original: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def and_raise: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def and_throw: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def and_yield: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def exactly: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def at_least: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def at_most: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def times: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def time: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def never: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def once: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def twice: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def thrice: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def with: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def ordered: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+end
+class RSpec::Mocks::Matchers::HaveReceived
+  def exactly: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def at_least: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def at_most: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def times: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def time: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def once: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def twice: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def thrice: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def with: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+  def ordered: (*untyped, **untyped) ?{ (?) -> untyped } -> self
+end

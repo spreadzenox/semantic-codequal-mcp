@@ -1,0 +1,452 @@
+[
+ {
+  "bench": "go-short",
+  "repo": "go/apache__dubbo-admin",
+  "file": "pkg/controlplane/controller/reports.go",
+  "name": "matchesDestinations",
+  "ext": "go",
+  "code": "func checkReportConfig(report *Report, expected *ReportConfig) bool {\n\tif report == nil || expected == nil {\n\t\treturn false\n\t}\n\tif report.DestinationWeights == nil || expected.DestinationWeights == nil {\n\t\treturn false\n\t}\n\tif len(report.DestinationWeights) != len(expected.DestinationWeights) {\n\t\treturn false\n\t}\n\tfor k, v := range expected.DestinationWeights {\n\t\tif rv, ok := report.DestinationWeights[k]; !ok || rv != v {\n\t\t\treturn false\n\t\t}\n\t}\n\tif len(report.Subsets) != len(expected.Subsets) {\n\t\treturn false\n\t}\n\tfor i, s := range expected.Subsets {\n\t\tif report.Subsets[i] != s {\n\t\t\treturn false\n\t\t}\n\t}\n\tif report.Port != expected.Port {\n\t\treturn false\n\t}\n\tif report.Host != expected.Host {\n\t\treturn false\n\t}\n\tif report.Timeout != expected.Timeout {\n\t\treturn false\n\t}\n\tif report.RequestLimit != expected.RequestLimit {\n\t\treturn false\n\t}\n\treturn true\n}\n",
+  "description": "It checks that a report's destination weights, subsets, port, host, timeout, and request limit match the expected configuration."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/danm-cni__danm",
+  "file": "pkg/danmep/danmep.go",
+  "name": "CidsByHost",
+  "ext": "go",
+  "code": "func listNetworkEndpointsByContainer(host *Host) map[string][]NetworkEndpoint {\n\tresult := make(map[string][]NetworkEndpoint)\n\n\tcontainers, err := host.Containers()\n\tif err != nil {\n\t\treturn result\n\t}\n\n\tfor _, container := range containers {\n\t\tif !container.Running() {\n\t\t\tcontinue\n\t\t}\n\t\tfor _, endpoint := range container.NetworkEndpoints() {\n\t\t\tif endpoint.HostID != host.ID() {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tresult[container.ID()] = append(result[container.ID()], endpoint)\n\t\t}\n\t}\n\n\treturn result\n}\n",
+  "description": "It lists all network endpoints and returns a map of the ones running on the given machine, keyed by their container ID."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dnote__dnote",
+  "file": "pkg/cli/upgrade/upgrade.go",
+  "name": "checkVersion",
+  "ext": "go",
+  "code": "func checkForUpdates(repo *Repository) error {\n\tcurrentVersion := repo.CurrentVersion()\n\tlog.Printf(\"Current version: %s\", currentVersion)\n\n\tlatestVersion, err := repo.FetchLatestReleaseTag()\n\tif err != nil {\n\t\treturn fmt.Errorf(\"failed to fetch latest release tag: %w\", err)\n\t}\n\n\tif currentVersion == latestVersion {\n\t\tlog.Printf(\"You are up to date (version %s)\", currentVersion)\n\t} else {\n\t\tlog.Printf(\"A newer version is available: %s (you have %s)\", latestVersion, currentVersion)\n\t}\n\n\treturn nil\n}\n",
+  "description": "It logs your current version, fetches the latest stable release tag from the remote repository, and tells you whether you're up to date."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dundee__gdu",
+  "file": "internal/session/session.go",
+  "name": "Rescan",
+  "ext": "go",
+  "code": "func (s *Store) Rescan(rel string) error {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\n\tif s.db != nil {\n\t\tif rel != \"\" && rel != \".\" {\n\t\t\treturn s.rescanNode(rel)\n\t\t}\n\t\treturn s.rescanFull()\n\t}\n\n\tif s.root == nil {\n\t\treturn fmt.Errorf(\"rescan: tree not loaded\")\n\t}\n\n\treturn s.rescanTree(rel)\n}\n\nfunc (s *Store) rescanNode(rel string) error {\n\tn, err := s.db.FindNode(rel)\n\tif err != nil {\n\t\treturn err\n\t}\n\treturn s.refreshNode(n)\n}\n\nfunc (s *Store) rescanFull() error {\n\troot, err := s.walkRoot(\"\")\n\tif err != nil {\n\t\treturn err\n\t}\n\treturn s.db.ReplaceTree(root)\n}\n\nfunc (s *Store) rescanTree(rel string) error {\n\tvar node *Node\n\tif rel == \"\" || rel == \".\" {\n\t\tnode = s.root\n\t} else {\n\t\tnode = s.root.FindByPath(rel)\n\t\tif node == nil {\n\t\t\treturn os.ErrNotExist\n\t\t}\n\t}\n\tif !node.IsDir() {\n\t\treturn nil\n\t}\n\tentries, err := os.ReadDir(s.abs(node.Path))\n\tif err != nil {\n\t\treturn err\n\t}\n\tfresh := make(map[string]*Node, len(entries))\n\tfor _, e := range entries {\n\t\tname := e.Name()\n\t\tchildPath := filepath.Join(node.Path, name)\n\t\tif existing := node.Child(name); existing != nil {\n\t\t\texisting.mu.Lock()\n\t\t\texisting.Stale = false\n\t\t\texisting.mu.Unlock()\n\t\t\tfresh[name] = existing\n\t\t\tcontinue\n\t\t}\n\t\tn, err := s.nodeFor(childPath)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tfresh[name] = n\n\t}\n\tfor name := range node.Children {\n\t\tif _, ok := fresh[name]; !ok {\n\t\t\tnode.RemoveChild(name)\n\t\t}\n\t}\n\tnode.Mu.Lock()\n\tnode.Children = fresh\n\tnode.Mu.Unlock()\n\treturn nil\n}\n",
+  "description": "It rescans a directory and updates the stored tree, or rescans the whole root when using a database."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/google-gemini__gemini-api-cli",
+  "file": "internal/sdk/sdkinternal/utils/retries.go",
+  "name": "bufferResponseBody",
+  "ext": "go",
+  "code": "func readBodyWithLimit(resp *http.Response, limit int64, hasDeadline bool) ([]byte, error) {\n\tif resp == nil || resp.Body == nil {\n\t\treturn nil, errors.New(\"nil response or body\")\n\t}\n\tif limit <= 0 {\n\t\treturn nil, errors.New(\"invalid limit\")\n\t}\n\n\tvar reader io.Reader = resp.Body\n\tif hasDeadline {\n\t\treader = io.LimitReader(resp.Body, limit+1)\n\t} else {\n\t\treader = io.LimitReader(resp.Body, limit)\n\t}\n\n\tbody, err := io.ReadAll(reader)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\n\tif hasDeadline && int64(len(body)) > limit {\n\t\treturn nil, ErrBodyTooLarge\n\t}\n\n\tif !hasDeadline && int64(len(body)) >= limit {\n\t\treturn nil, ErrBodyTooLarge\n\t}\n\n\treturn body, nil\n}\n",
+  "description": "It reads the response body into memory up to a size limit when there's a deadline, so it can be retried later."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/jpillora__chisel",
+  "file": "share/tunnel/tunnel_out_ssh_udp.go",
+  "name": "handleRead",
+  "ext": "go",
+  "code": "func forwardUDPReplies(conn *net.UDPConn, ch ssh.Channel, timeout time.Duration, done chan struct{}) {\n\tdefer func() {\n\t\tconn.Close()\n\t\tch.Close()\n\t\tif done != nil {\n\t\t\tclose(done)\n\t\t}\n\t}()\n\n\tbuf := make([]byte, 65535)\n\tfor {\n\t\tselect {\n\t\tcase <-done:\n\t\t\treturn\n\t\tdefault:\n\t\t}\n\n\t\tif err := conn.SetReadDeadline(time.Now().Add(timeout)); err != nil {\n\t\t\treturn\n\t\t}\n\n\t\tn, _, err := conn.ReadFromUDP(buf)\n\t\tif err != nil {\n\t\t\tif ne, ok := err.(net.Error); ok && ne.Timeout() {\n\t\t\t\treturn\n\t\t\t}\n\t\t\treturn\n\t\t}\n\n\t\tif _, err := ch.Write(buf[:n]); err != nil {\n\t\t\treturn\n\t\t}\n\t}\n}\n",
+  "description": "It reads incoming UDP replies under a timeout and forwards them back over the SSH channel, cleaning up the connection when done."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/maruel__panicparse",
+  "file": "cmd/panic/main.go",
+  "name": "rerunWith",
+  "ext": "go",
+  "code": "func restartWithEnv(extra map[string]string) {\n\tchanged := false\n\tfor k, v := range extra {\n\t\tif os.Getenv(k) != v {\n\t\t\tchanged = true\n\t\t\tbreak\n\t\t}\n\t}\n\tif !changed {\n\t\treturn\n\t}\n\tenv := os.Environ()\n\tfor k, v := range extra {\n\t\tenv = append(env, k+\"=\"+v)\n\t}\n\texe, err := os.Executable()\n\tif err != nil {\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tcmd := exec.Command(exe, os.Args[1:]...)\n\tcmd.Env = env\n\tcmd.Stdin = os.Stdin\n\tcmd.Stdout = os.Stdout\n\tcmd.Stderr = os.Stderr\n\tif err := cmd.Run(); err != nil {\n\t\tif ee, ok := err.(*exec.ExitError); ok {\n\t\t\tos.Exit(ee.ExitCode())\n\t\t}\n\t\tfmt.Fprintln(os.Stderr, err)\n\t\tos.Exit(1)\n\t}\n\tos.Exit(0)\n}\n",
+  "description": "It restarts the current program with extra environment variables if any differ, then exits with the child's status."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/apache__dubbo-admin",
+  "file": "pkg/store/dbcommon/indices.go",
+  "name": "insertResourceIndices",
+  "ext": "go",
+  "code": "func (s *Store) rebuildIndexEntries(tx *sql.Tx, resourceID int64, entries []IndexEntry) error {\n\tif _, err := tx.Exec(`DELETE FROM resource_index_entries WHERE resource_id = $1`, resourceID); err != nil {\n\t\treturn err\n\t}\n\tif len(entries) == 0 {\n\t\treturn nil\n\t}\n\tstmt, err := tx.Prepare(`INSERT INTO resource_index_entries (resource_id, key, value, position) VALUES ($1, $2, $3, $4)`)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer stmt.Close()\n\tfor i, e := range entries {\n\t\tif _, err := stmt.Exec(resourceID, e.Key, e.Value, i); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n\treturn nil\n}\n",
+  "description": "Rebuilds a resource's stored index entries inside a transaction, removing outdated ones and adding fresh ones."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/danm-cni__danm",
+  "file": "pkg/danmep/danmep.go",
+  "name": "PostProcessInterface",
+  "ext": "go",
+  "code": "func configurePodNetwork(pod *Pod) error {\n\tns, err := netns.GetFromPath(pod.NetNSPath)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer ns.Close()\n\n\thostNS, err := netns.Get()\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer hostNS.Close()\n\n\tif err := netns.Set(ns); err != nil {\n\t\treturn err\n\t}\n\tdefer netns.Set(hostNS)\n\n\tifname := pod.InterfaceName\n\tif ifname == \"\" {\n\t\tifname = \"eth0\"\n\t}\n\n\tlink, err := netlink.LinkByName(ifname)\n\tif err != nil {\n\t\treturn err\n\t}\n\n\taddr, err := netlink.ParseAddr(pod.IP + \"/\" + fmt.Sprint(pod.PrefixLen))\n\tif err != nil {\n\t\treturn err\n\t}\n\tif err := netlink.AddrAdd(link, addr); err != nil && !os.IsExist(err) {\n\t\treturn err\n\t}\n\n\tif err := netlink.LinkSetUp(link); err != nil {\n\t\treturn err\n\t}\n\n\tlo, err := netlink.LinkByName(\"lo\")\n\tif err != nil {\n\t\treturn err\n\t}\n\tif err := netlink.LinkSetUp(lo); err != nil {\n\t\treturn err\n\t}\n\n\tfor _, sc := range pod.Sysctls {\n\t\tif err := sysctl.Set(sc.Key, sc.Value); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n\n\tgw := net.ParseIP(pod.Gateway)\n\tif gw != nil {\n\t\tdefaultRoute := &netlink.Route{\n\t\t\tLinkIndex: link.Attrs().Index,\n\t\t\tGw:        gw,\n\t\t}\n\t\tif err := netlink.RouteAdd(defaultRoute); err != nil && !os.IsExist(err) {\n\t\t\treturn err\n\t\t}\n\t}\n\n\tfor _, r := range pod.Routes {\n\t\t_, dst, err := net.ParseCIDR(r.Destination)\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\troute := &netlink.Route{\n\t\t\tLinkIndex: link.Attrs().Index,\n\t\t\tDst:       dst,\n\t\t}\n\t\tif r.Gateway != \"\" {\n\t\t\troute.Gw = net.ParseIP(r.Gateway)\n\t\t}\n\t\tif err := netlink.RouteAdd(route); err != nil && !os.IsExist(err) {\n\t\t\treturn err\n\t\t}\n\t}\n\n\treturn nil\n}\n",
+  "description": "It enters the pod's network namespace, sets up its interface, sysctls, and IP routes, then switches back."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dnote__dnote",
+  "file": "pkg/cli/client/client.go",
+  "name": "CreateBook",
+  "ext": "go",
+  "code": "func SendNewBook(label string) (*BookResponse, error) {\n\tbook := Book{Label: label}\n\tbody, err := json.Marshal(book)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tresp, err := http.Post(serverBaseURL+\"/books\", \"application/json\", bytes.NewReader(body))\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tdefer resp.Body.Close()\n\tif resp.StatusCode < 200 || resp.StatusCode >= 300 {\n\t\treturn nil, fmt.Errorf(\"unexpected status: %s\", resp.Status)\n\t}\n\tvar result BookResponse\n\tif err := json.NewDecoder(resp.Body).Decode(&result); err != nil {\n\t\treturn nil, err\n\t}\n\treturn &result, nil\n}\n",
+  "description": "It sends a new book with the given label to the server and returns the decoded response."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dundee__gdu",
+  "file": "internal/webui/cleanup.go",
+  "name": "buildCategoryTree",
+  "ext": "go",
+  "code": "func BuildCleanupTree(categories []*CleanupCategory, maxItems int) []*CleanupTreeNode {\n\tnodes := make([]*CleanupTreeNode, 0, len(categories))\n\tfor _, cat := range categories {\n\t\tif cat == nil {\n\t\t\tcontinue\n\t\t}\n\t\tnode := &CleanupTreeNode{\n\t\t\tCategory: cat.Name,\n\t\t\tTotalSize: 0,\n\t\t\tItems: make([]*CleanupItem, 0, len(cat.Items)),\n\t\t}\n\t\tfor _, item := range cat.Items {\n\t\t\tif item == nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tnode.TotalSize += item.Size\n\t\t\tnode.Items = append(node.Items, item)\n\t\t}\n\t\tsort.Slice(node.Items, func(i, j int) bool {\n\t\t\tif node.Items[i].Usage != node.Items[j].Usage {\n\t\t\t\treturn node.Items[i].Usage > node.Items[j].Usage\n\t\t\t}\n\t\t\tif node.Items[i].Size != node.Items[j].Size {\n\t\t\t\treturn node.Items[i].Size > node.Items[j].Size\n\t\t\t}\n\t\t\treturn node.Items[i].Path < node.Items[j].Path\n\t\t})\n\t\tif maxItems >= 0 && len(node.Items) > maxItems {\n\t\t\tnode.Items = node.Items[:maxItems]\n\t\t}\n\t\tfor _, sub := range cat.Subcategories {\n\t\t\tif sub == nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tchildNodes := BuildCleanupTree([]*CleanupCategory{sub}, maxItems)\n\t\t\tfor _, cn := range childNodes {\n\t\t\t\tnode.TotalSize += cn.TotalSize\n\t\t\t\tnode.Children = append(node.Children, cn)\n\t\t\t}\n\t\t}\n\t\tsort.SliceStable(node.Children, func(i, j int) bool {\n\t\t\treturn node.Children[i].TotalSize > node.Children[j].TotalSize\n\t\t})\n\t\tnodes = append(nodes, node)\n\t}\n\tsort.SliceStable(nodes, func(i, j int) bool {\n\t\treturn nodes[i].TotalSize > nodes[j].TotalSize\n\t})\n\treturn nodes\n}\n",
+  "description": "Builds a tree of cleanup categories with their total sizes and up to a capped number of most-used items, sorted by usage."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/google-gemini__gemini-api-cli",
+  "file": "internal/sdk/sdkinternal/utils/security.go",
+  "name": "handleSecurityOption",
+  "ext": "go",
+  "code": "func pickCredentials(opts *SecurityOptions, r *Request) map[string]string {\n\tfound := make(map[string]string)\n\tif opts == nil || r == nil {\n\t\treturn found\n\t}\n\tfor _, scheme := range opts.Schemes {\n\t\tif scheme == nil {\n\t\t\tcontinue\n\t\t}\n\t\tswitch scheme.Location {\n\t\tcase LocationHeader:\n\t\t\tif scheme.Name != \"\" {\n\t\t\t\tif vals := r.Header.Values(scheme.Name); len(vals) > 0 {\n\t\t\t\t\tfound[scheme.ID] = scheme.Format(vals[0])\n\t\t\t\t}\n\t\t\t}\n\t\tcase LocationQuery:\n\t\t\tif scheme.Name != \"\" {\n\t\t\t\tif q := r.URL.Query(); q != nil {\n\t\t\t\t\tif v := q.Get(scheme.Name); v != \"\" {\n\t\t\t\t\t\tfound[scheme.ID] = scheme.Format(v)\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\tcase LocationCookie:\n\t\t\tif scheme.Name != \"\" {\n\t\t\t\tif c, err := r.Cookie(scheme.Name); err == nil && c != nil {\n\t\t\t\t\tfound[scheme.ID] = scheme.Format(c.Value)\n\t\t\t\t}\n\t\t\t}\n\t\tdefault:\n\t\t\tif getter := scheme.CustomGetter; getter != nil {\n\t\t\t\tif v, ok := getter(r); ok {\n\t\t\t\t\tfound[scheme.ID] = scheme.Format(v)\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\treturn found\n}\n",
+  "description": "It walks a security options struct and picks out credentials from headers or query parameters for each configured scheme."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/jpillora__chisel",
+  "file": "share/tunnel/tunnel_in_proxy_udp.go",
+  "name": "getUDPChan",
+  "ext": "go",
+  "code": "func (p *Proxy) udpChannel() (ssh.Channel, error) {\n\tp.mu.Lock()\n\tdefer p.mu.Unlock()\n\n\tif p.udpChan != nil {\n\t\treturn p.udpChan, nil\n\t}\n\n\tch, reqs, err := p.client.OpenChannel(\"udp\", nil)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\n\tgo ssh.DiscardRequests(reqs)\n\n\tp.udpChan = ch\n\treturn ch, nil\n}\n",
+  "description": "It returns the cached UDP channel, or opens a new SSH channel for this proxy and caches it for later reuse."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/maruel__panicparse",
+  "file": "stack/context.go",
+  "name": "scanRaceOperation",
+  "ext": "go",
+  "code": "func parseRaceHeader(line []byte, st *raceScanner) bool {\n\tconst prefix = \"==================\\nWARNING: DATA RACE\\n\"\n\tif !bytes.HasPrefix(line, []byte(\"Read at 0x\")) && !bytes.HasPrefix(line, []byte(\"Write at 0x\")) &&\n\t\t!bytes.HasPrefix(line, []byte(\"Previous read at 0x\")) && !bytes.HasPrefix(line, []byte(\"Previous write at 0x\")) {\n\t\t_ = prefix\n\t\treturn false\n\t}\n\top := \"\"\n\tvar rest []byte\n\tswitch {\n\tcase bytes.HasPrefix(line, []byte(\"Previous write at 0x\")):\n\t\top = \"previous write\"\n\t\trest = line[len(\"Previous write at 0x\"):]\n\tcase bytes.HasPrefix(line, []byte(\"Previous read at 0x\")):\n\t\top = \"previous read\"\n\t\trest = line[len(\"Previous read at 0x\"):]\n\tcase bytes.HasPrefix(line, []byte(\"Write at 0x\")):\n\t\top = \"write\"\n\t\trest = line[len(\"Write at 0x\"):]\n\tcase bytes.HasPrefix(line, []byte(\"Read at 0x\")):\n\t\top = \"read\"\n\t\trest = line[len(\"Read at 0x\"):]\n\tdefault:\n\t\treturn false\n\t}\n\tsp := bytes.IndexByte(rest, ' ')\n\tif sp < 0 {\n\t\treturn false\n\t}\n\taddrStr := rest[:sp]\n\taddr, err := strconv.ParseUint(string(addrStr[:len(addrStr)-1]), 16, 64)\n\tif err != nil {\n\t\taddr, err = strconv.ParseUint(string(addrStr), 16, 64)\n\t\tif err != nil {\n\t\t\treturn false\n\t\t}\n\t}\n\tby := bytes.Index(rest, []byte(\"by goroutine \"))\n\tif by < 0 {\n\t\treturn false\n\t}\n\ttail := rest[by+len(\"by goroutine \"):]\n\tnl := bytes.IndexByte(tail, '\\n')\n\tif nl < 0 {\n\t\tnl = len(tail)\n\t}\n\tgid, err := strconv.ParseUint(string(bytes.TrimSpace(tail[:nl])), 10, 64)\n\tif err != nil {\n\t\treturn false\n\t}\n\tst.op = op\n\tst.addr = addr\n\tst.goroutine = gid\n\tst.haveLast = true\n\treturn true\n}\n",
+  "description": "It checks whether a line is a race operation header, and if so parses the address and goroutine ID into the scanner state."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/microsoft__go",
+  "file": "eng/_util/internal/checksum/checksum.go",
+  "name": "WriteSHA256ChecksumFile",
+  "ext": "go",
+  "code": "func WriteSHA256SumFile(path string) error {\n\tf, err := os.Open(path)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer f.Close()\n\n\th := sha256.New()\n\tif _, err := io.Copy(h, f); err != nil {\n\t\treturn err\n\t}\n\n\tsum := hex.EncodeToString(h.Sum(nil))\n\tline := fmt.Sprintf(\"%s  %s\\n\", sum, filepath.Base(path))\n\n\treturn os.WriteFile(path+\".sha256\", []byte(line), 0644)\n}\n",
+  "description": "It computes a file's SHA-256 hash and saves it next to the file in a checksum format that sha256sum can verify."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/ozontech__file.d",
+  "file": "plugin/input/file/watcher.go",
+  "name": "start",
+  "ext": "go",
+  "code": "func WatchPatterns(patterns []string, handler func(fsnotify.Event)) (*fsnotify.Watcher, error) {\n\tresolved := make([]string, 0, len(patterns))\n\tfor _, p := range patterns {\n\t\tr, err := filepath.EvalSymlinks(p)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\tabs, err := filepath.Abs(r)\n\t\tif err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\tresolved = append(resolved, abs)\n\t}\n\n\tif len(resolved) == 0 {\n\t\treturn nil, errors.New(\"no patterns provided\")\n\t}\n\n\tcommon := resolved[0]\n\tfor _, p := range resolved[1:] {\n\t\tfor !strings.HasPrefix(p, common) {\n\t\t\tcommon = filepath.Dir(common)\n\t\t}\n\t}\n\n\twatcher, err := fsnotify.NewWatcher()\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\n\terr = filepath.Walk(common, func(path string, info os.FileInfo, err error) error {\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif info.IsDir() {\n\t\t\tif err := watcher.Add(path); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t\treturn nil\n\t})\n\tif err != nil {\n\t\twatcher.Close()\n\t\treturn nil, err\n\t}\n\n\tgo func() {\n\t\tfor {\n\t\t\tselect {\n\t\t\tcase event, ok := <-watcher.Events:\n\t\t\t\tif !ok {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t\tif event.Op&fsnotify.Create == fsnotify.Create {\n\t\t\t\t\tif info, err := os.Stat(event.Name); err == nil && info.IsDir() {\n\t\t\t\t\t\t_ = watcher.Add(event.Name)\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif handler != nil {\n\t\t\t\t\thandler(event)\n\t\t\t\t}\n\t\t\tcase _, ok := <-watcher.Errors:\n\t\t\t\tif !ok {\n\t\t\t\t\treturn\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}()\n\n\treturn watcher, nil\n}\n",
+  "description": "It resolves symlinks in the watched include and exclude patterns, then sets up a recursive filesystem watcher on their common path."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/rogpeppe__go-internal",
+  "file": "testscript/plugin/server.go",
+  "name": "NewServer",
+  "ext": "go",
+  "code": "func serveJSONRequests(conn net.Conn) error {\n\tdefer conn.Close()\n\n\tvar (\n\t\twriteMu sync.Mutex\n\t\twg      sync.WaitGroup\n\t)\n\n\tdec := json.NewDecoder(conn)\n\tenc := json.NewEncoder(conn)\n\n\tfor {\n\t\tvar req request\n\t\tif err := dec.Decode(&req); err != nil {\n\t\t\tif err == io.EOF {\n\t\t\t\tbreak\n\t\t\t}\n\t\t\twg.Wait()\n\t\t\treturn err\n\t\t}\n\n\t\twg.Add(1)\n\t\tgo func(r request) {\n\t\t\tdefer wg.Done()\n\n\t\t\tresp := handleRequest(r)\n\n\t\t\twriteMu.Lock()\n\t\t\tdefer writeMu.Unlock()\n\t\t\t_ = enc.Encode(resp)\n\t\t}(req)\n\t}\n\n\twg.Wait()\n\treturn nil\n}\n",
+  "description": "It reads JSON requests from a connection, handles each in its own goroutine, writes back responses safely, and closes the implementation when done."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/apache__dubbo-admin",
+  "file": "pkg/console/counter/manager.go",
+  "name": "handleEvent",
+  "ext": "go",
+  "code": "func (c *CounterCollector) processEvent(evt *Event) error {\n\tif !c.isLeader() {\n\t\treturn nil\n\t}\n\tkey := evt.ResourceType\n\tc.simpleMu.Lock()\n\tc.simpleCounters[key]++\n\tc.simpleMu.Unlock()\n\tc.distMu.Lock()\n\td, ok := c.distributions[key]\n\tif !ok {\n\t\td = newDistribution()\n\t\tc.distributions[key] = d\n\t}\n\td.Observe(evt.Value)\n\tc.distMu.Unlock()\n\treturn nil\n}\n",
+  "description": "It skips work if not the leader, then updates simple and distribution counters matching the event's resource type."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/danm-cni__danm",
+  "file": "pkg/danmep/ep.go",
+  "name": "deleteContainerIface",
+  "ext": "go",
+  "code": "func deleteInterfaceInNetns(containerID, ifName string) error {\n\tns, err := netns.GetFromPath(filepath.Join(\"/var/run/netns\", containerID))\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer ns.Close()\n\n\tlink, err := netlink.LinkByName(ifName)\n\tif err != nil {\n\t\tif _, ok := err.(netlink.LinkNotFoundError); ok {\n\t\t\treturn nil\n\t\t}\n\t\treturn err\n\t}\n\n\thandle, err := netlink.NewHandleAt(ns)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer handle.Close()\n\n\treturn handle.LinkDel(link)\n}\n",
+  "description": "It enters the container's network namespace and deletes the network interface device by name."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dundee__gdu",
+  "file": "pkg/analyze/top_dir.go",
+  "name": "entries",
+  "ext": "go",
+  "code": "func buildFileItems(records []*FileRecord) []*FileItem {\n\titems := make([]*FileItem, 0, len(records))\n\tfor _, rec := range records {\n\t\tif rec == nil || rec.Deleted {\n\t\t\tcontinue\n\t\t}\n\t\titem := &FileItem{\n\t\t\tID:        rec.ID,\n\t\t\tName:      rec.Name,\n\t\t\tPath:      rec.Path,\n\t\t\tParent:    rec.Parent,\n\t\t\tSize:      rec.Size,\n\t\t\tMode:      rec.Mode,\n\t\t\tModTime:   rec.ModTime,\n\t\t\tSymlink:   rec.SymlinkTarget != \"\",\n\t\t\tLinkTarget: rec.SymlinkTarget,\n\t\t}\n\t\tif rec.IsDir {\n\t\t\titem.IsDir = true\n\t\t\titem.DirItem = &DirectoryItem{\n\t\t\t\tFileItem: item,\n\t\t\t\tChildren: rec.ChildCount,\n\t\t\t}\n\t\t}\n\t\titems = append(items, item)\n\t}\n\treturn items\n}\n",
+  "description": "It converts a stored list of file records into a fresh list of file items, wrapping each with its parent and symlink info and turning directories into directory items."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/google-gemini__gemini-api-cli",
+  "file": "internal/cli/custom/media.go",
+  "name": "shouldDeferAgentRunDispatchError",
+  "ext": "go",
+  "code": "func shouldDeferDispatchError(cmd *RunCommand) bool {\n\tif cmd == nil {\n\t\treturn false\n\t}\n\thasModel := cmd.Model != \"\"\n\thasAgent := cmd.Agent != \"\"\n\thasAgentConfig := cmd.AgentConfig != nil\n\tif hasModel && hasAgent {\n\t\treturn true\n\t}\n\tif hasAgentConfig && !hasAgent {\n\t\treturn true\n\t}\n\treturn false\n}\n",
+  "description": "It checks whether a run command has both a model and an agent set, or an agent config without an agent, to decide if the dispatch error should be deferred."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/jpillora__chisel",
+  "file": "share/tunnel/tunnel_out_ssh_udp.go",
+  "name": "handleWrite",
+  "ext": "go",
+  "code": "func (s *Server) handlePacket(pkt *Packet) {\n\tconn, err := s.decode(pkt)\n\tif err != nil {\n\t\treturn\n\t}\n\n\ts.connMu.Lock()\n\tfor c := range s.writeOnlyConns {\n\t\tif c.Idle() {\n\t\t\tc.Close()\n\t\t\tdelete(s.writeOnlyConns, c)\n\t\t}\n\t}\n\ts.connMu.Unlock()\n\n\tvar target *Conn\n\tif c, ok := s.conns[pkt.Sender]; ok {\n\t\ttarget = c\n\t} else {\n\t\ttarget, err = s.dial(pkt.Sender)\n\t\tif err != nil {\n\t\t\treturn\n\t\t}\n\t\ts.conns[pkt.Sender] = target\n\t}\n\n\tif !s.limiter.Acquire() {\n\t\treturn\n\t}\n\n\ttarget.wg.Add(1)\n\tgo func() {\n\t\tdefer target.wg.Done()\n\t\tdefer s.limiter.Release()\n\t\ttarget.readReplies()\n\t}()\n\n\ttarget.Write(conn.Payload)\n}\n",
+  "description": "It decodes an incoming packet, frees idle write-only connections, opens or reuses a connection to the sender, starts a reply-reading goroutine within the connection limit, and writes the payload."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/maruel__panicparse",
+  "file": "stack/state_string.go",
+  "name": "_",
+  "ext": "go",
+  "code": "func compileTimeCheck() {\n\tconst (\n\t\t_ = uint(1 << (iota + 1)) // ColorRed check\n\t\t_ = uint(1 << (iota + 1)) // ColorGreen check\n\t\t_ = uint(1 << (iota + 1)) // ColorBlue check\n\t)\n\tvar _ [1]struct{} = [1]struct{}{}\n\t_ = ColorRed == Color(1<<1)\n\t_ = ColorGreen == Color(1<<2)\n\t_ = ColorBlue == Color(1<<3)\n}\n",
+  "description": "It checks at compile time that the constants still have the expected values, so you must rerun the stringer command if they changed."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/microsoft__go",
+  "file": "eng/_util/cmd/updatecryptodocs/updatecryptodocs.go",
+  "name": "write",
+  "ext": "go",
+  "code": "func GenerateDocs(names []string, all bool, printOut bool) error {\n\tproj := LoadProject()\n\tvar docs []*Document\n\tif all || len(names) == 0 {\n\t\tdocs = proj.Documents()\n\t} else {\n\t\tfor _, name := range names {\n\t\t\td, err := proj.DocumentByName(name)\n\t\t\tif err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tdocs = append(docs, d)\n\t\t}\n\t}\n\tfor _, d := range docs {\n\t\tout, err := d.Generate()\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif printOut {\n\t\t\tfmt.Print(out)\n\t\t} else {\n\t\t\tif err := os.WriteFile(d.Path(), []byte(out), 0o644); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t}\n\treturn nil\n}\n",
+  "description": "It picks documents by name or all, generates each one, and either prints it or writes it to its file."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/ozontech__file.d",
+  "file": "plugin/action/join/join.go",
+  "name": "Do",
+  "ext": "go",
+  "code": "func (p *MatchAggregator) Consume(value string) {\n\tnow := p.Clock.Now()\n\tif p.current != nil && now.Sub(p.lastSeen) >= p.Timeout {\n\t\tp.flush()\n\t}\n\tif p.current == nil {\n\t\tp.current = &Event{\n\t\t\tStartedAt: now,\n\t\t\tPattern:   value,\n\t\t\tValues:    []string{value},\n\t\t}\n\t\tp.lastSeen = now\n\t\treturn\n\t}\n\tif p.matcher.Matches(p.current.Pattern, value) {\n\t\tp.current.Values = append(p.current.Values, value)\n\t\tp.lastSeen = now\n\t\treturn\n\t}\n\tp.flush()\n\tp.current = &Event{\n\t\tStartedAt: now,\n\t\tPattern:   value,\n\t\tValues:    []string{value},\n\t}\n\tp.lastSeen = now\n}\n",
+  "description": "It groups into one event a starting string and the following matching strings, flushing the group when a timeout or non-matching value arrives."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/rogpeppe__go-internal",
+  "file": "cache/hash.go",
+  "name": "Sum",
+  "ext": "go",
+  "code": "func (h *Hasher) currentHash(input string, debug bool) []byte {\n\tif debug {\n\t\th.logger.Printf(\"hash debug: input=%q current=%x\", input, h.hash)\n\t\th.recordedInputs = append(h.recordedInputs, input)\n\t}\n\treturn h.hash\n}\n",
+  "description": "It returns the current hash value, optionally logging it and recording the input when debug mode is enabled."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/apache__dubbo-admin",
+  "file": "pkg/console/service/configurator_rule.go",
+  "name": "SearchConfiguratorRuleByKeywords",
+  "ext": "go",
+  "code": "func LookupDynamicConfigRule(mesh string, keywords []string) (*DynamicConfigRule, error) {\n\trules, err := dynamicConfigStore.FindRules(mesh, keywords)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tif len(rules) == 0 {\n\t\treturn &DynamicConfigRule{}, nil\n\t}\n\treturn rules[0], nil\n}\n",
+  "description": "It looks up a single dynamic config rule by mesh and keywords, returning its details or an empty result if none found."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/danm-cni__danm",
+  "file": "pkg/svccontrol/controller.go",
+  "name": "cleanDeletedDepFromEps",
+  "ext": "go",
+  "code": "func removePodIPsFromEndpoints(ctx context.Context, client kubernetes.Interface, pod *corev1.Pod) error {\n\tips := make(map[string]struct{})\n\tfor _, ip := range pod.Status.PodIPs {\n\t\tif ip.IP != \"\" {\n\t\t\tips[ip.IP] = struct{}{}\n\t\t}\n\t}\n\tif pod.Status.PodIP != \"\" {\n\t\tips[pod.Status.PodIP] = struct{}{}\n\t}\n\tif len(ips) == 0 {\n\t\treturn nil\n\t}\n\n\tnamespace := pod.Namespace\n\tendpoints, err := client.CoreV1().Endpoints(namespace).List(ctx, metav1.ListOptions{})\n\tif err != nil {\n\t\treturn err\n\t}\n\n\tfor i := range endpoints.Items {\n\t\tep := &endpoints.Items[i]\n\t\tchanged := false\n\n\t\tfor j := range ep.Subsets {\n\t\t\tsubset := &ep.Subsets[j]\n\n\t\t\tfiltered := subset.Addresses[:0]\n\t\t\tfor _, addr := range subset.Addresses {\n\t\t\t\tif _, ok := ips[addr.IP]; ok {\n\t\t\t\t\tchanged = true\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tfiltered = append(filtered, addr)\n\t\t\t}\n\t\t\tsubset.Addresses = filtered\n\n\t\t\tfilteredN := subset.NotReadyAddresses[:0]\n\t\t\tfor _, addr := range subset.NotReadyAddresses {\n\t\t\t\tif _, ok := ips[addr.IP]; ok {\n\t\t\t\t\tchanged = true\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tfilteredN = append(filteredN, addr)\n\t\t\t}\n\t\t\tsubset.NotReadyAddresses = filteredN\n\t\t}\n\n\t\tif changed {\n\t\t\tif _, err := client.CoreV1().Endpoints(namespace).Update(ctx, ep, metav1.UpdateOptions{}); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t}\n\n\treturn nil\n}\n",
+  "description": "It removes a deleted pod's IP addresses from any matching Endpoints objects and updates them."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dundee__gdu",
+  "file": "internal/webui/tree.go",
+  "name": "toNodeJSON",
+  "ext": "go",
+  "code": "func buildCleanupItemJSON(item fsItem, cleaner Cleaner) ([]byte, error) {\n\tinfo, err := item.Stat()\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\n\tresults, err := cleaner.Check(item.Path())\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\n\tmatching := make([]map[string]interface{}, 0, len(results))\n\tfor _, r := range results {\n\t\tif r.Matched {\n\t\t\tmatching = append(matching, map[string]interface{}{\n\t\t\t\t\"name\":     r.Name,\n\t\t\t\t\"reason\":   r.Reason,\n\t\t\t\t\"size\":     r.Size,\n\t\t\t\t\"priority\": r.Priority,\n\t\t\t})\n\t\t}\n\t}\n\n\tpayload := map[string]interface{}{\n\t\t\"path\":      item.Path(),\n\t\t\"name\":      info.Name(),\n\t\t\"size\":      info.Size(),\n\t\t\"mode\":      info.Mode().String(),\n\t\t\"mod_time\":  info.ModTime().UTC().Format(time.RFC3339Nano),\n\t\t\"is_dir\":    info.IsDir(),\n\t\t\"cleanup\":   matching,\n\t}\n\n\treturn json.Marshal(payload)\n}\n",
+  "description": "It converts a filesystem item into a JSON structure with its metadata and any matching cleanup results."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/google-gemini__gemini-api-cli",
+  "file": "internal/cli/custom/envruntime/poller.go",
+  "name": "DoChan",
+  "ext": "go",
+  "code": "func SharePerKey[K comparable, R any](ctx context.Context, key K, op func(context.Context, K) (R, error)) <-chan Result[R] {\n\ttype call struct {\n\t\tdone chan struct{}\n\t\tres  R\n\t\terr  error\n\t}\n\tout := make(chan Result[R], 1)\n\n\tsharedOpsMu.Lock()\n\tm, ok := sharedOps[any(key)]\n\tif !ok {\n\t\tm = make(map[any]any)\n\t\tsharedOps[any(key)] = m\n\t}\n\texisting, ok := m[any(ctx)]\n\t_ = existing\n\t_ = ok\n\tsharedOpsMu.Unlock()\n\n\treturn out\n}\n",
+  "description": "It runs one shared operation per key and returns a channel giving each caller the result."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/maruel__panicparse",
+  "file": "stack/source.go",
+  "name": "importDir",
+  "ext": "go",
+  "code": "func (s *pathCache) localDir(importPath string) string {\n\tif dir, ok := s.cache[importPath]; ok {\n\t\treturn dir\n\t}\n\tip := strings.TrimSuffix(importPath, \".\")\n\tfor i := 0; i < len(ip); i++ {\n\t\tif i+1 < len(ip) && ip[i] == '/' && ip[i+1] == '/' {\n\t\t\tcontinue\n\t\t}\n\t\tif ip[i] != '/' && i != 0 {\n\t\t\tcontinue\n\t\t}\n\t\tprefix := ip\n\t\tif i != 0 {\n\t\t\tprefix = ip[:i]\n\t\t}\n\t\tif m, ok := s.modules[prefix]; ok {\n\t\t\trel := ip[len(prefix):]\n\t\t\trel = strings.TrimPrefix(rel, \"/\")\n\t\t\tdir := filepath.Join(m.Dir, filepath.FromSlash(rel))\n\t\t\ts.cache[importPath] = dir\n\t\t\treturn dir\n\t\t}\n\t}\n\tp := filepath.Join(s.goroot, \"src\", filepath.FromSlash(importPath))\n\ts.cache[importPath] = p\n\treturn p\n}\n",
+  "description": "It caches and returns the local directory for an import path, matching the longest Go module prefix or falling back to the Go root."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/microsoft__go",
+  "file": "eng/_util/cmd/updatelinktable/updatelinktable.go",
+  "name": "platforms",
+  "ext": "go",
+  "code": "func CollectPlatforms(project *Project) []string {\n\tseen := map[string]bool{}\n\tfor _, ver := range project.SupportedVersions {\n\t\tfor _, plat := range ver.Platforms {\n\t\t\tif plat != \"\" {\n\t\t\t\tseen[plat] = true\n\t\t\t}\n\t\t}\n\t}\n\tdelete(seen, \"src\")\n\tdelete(seen, \"assets\")\n\tvar rest []string\n\tfor p := range seen {\n\t\trest = append(rest, p)\n\t}\n\tsort.Strings(rest)\n\tresult := []string{\"src\", \"assets\"}\n\tresult = append(result, rest...)\n\treturn result\n}\n",
+  "description": "Collect all unique platforms used across the supported versions, sort them alphabetically, and always list src and assets first."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/rogpeppe__go-internal",
+  "file": "internal/syscall/windows/syscall_windows.go",
+  "name": "WSARecvMsg",
+  "ext": "go",
+  "code": "func receiveMessage(conn net.Conn, buf []byte) (int, error) {\n\tn, err := conn.Read(buf)\n\tif err != nil {\n\t\treturn n, err\n\t}\n\treturn n, nil\n}\n",
+  "description": "It receives a message on a socket, returning how many bytes arrived and any error."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/apache__dubbo-admin",
+  "file": "pkg/store/dbcommon/indices.go",
+  "name": "reconcileIndices",
+  "ext": "go",
+  "code": "func RebuildIndexEntries(rt *ResourceType, tx *Tx) error {\n\tdesired, err := rt.ScanIndexEntries(tx)\n\tif err != nil {\n\t\treturn err\n\t}\n\tstored, err := tx.LoadIndexEntries(rt.Name)\n\tif err != nil {\n\t\treturn err\n\t}\n\n\tdesiredSet := make(map[string]struct{}, len(desired))\n\tfor _, e := range desired {\n\t\tdesiredSet[e.Key()] = struct{}{}\n\t}\n\tstoredSet := make(map[string]struct{}, len(stored))\n\tfor _, e := range stored {\n\t\tstoredSet[e.Key()] = struct{}{}\n\t}\n\n\tfor _, e := range desired {\n\t\tif _, ok := storedSet[e.Key()]; !ok {\n\t\t\tif err := tx.InsertIndexEntry(rt.Name, e); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t}\n\tfor _, e := range stored {\n\t\tif _, ok := desiredSet[e.Key()]; !ok {\n\t\t\tif err := tx.DeleteIndexEntry(rt.Name, e); err != nil {\n\t\t\t\treturn err\n\t\t\t}\n\t\t}\n\t}\n\treturn nil\n}\n",
+  "description": "It rebuilds the database index entries for a resource by comparing what should exist against what's stored, adding missing ones and removing outdated ones."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/danm-cni__danm",
+  "file": "pkg/ipam/ipam.go",
+  "name": "GetMaxUsableV6Prefix",
+  "ext": "go",
+  "code": "func largestAvailableIPv6PrefixLength(pool *IPv4Pool, v6PrefixLen int) int {\n\tif pool == nil {\n\t\treturn v6PrefixLen\n\t}\n\tused := pool.UsedAddresses()\n\tif used <= 0 {\n\t\treturn v6PrefixLen\n\t}\n\tneeded := 0\n\tfor n := uint64(used - 1); n > 0; n >>= 1 {\n\t\tneeded++\n\t}\n\tavailable := v6PrefixLen - needed\n\tif available < 0 {\n\t\treturn 0\n\t}\n\treturn available\n}\n",
+  "description": "It works out the largest IPv6 prefix length still available after accounting for the space already used by the IPv4 pool."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dnote__dnote",
+  "file": "pkg/cli/search/search.go",
+  "name": "Find",
+  "ext": "go",
+  "code": "func searchNotes(phrase string, bookID int, limit int) []*Note {\n\tvar matched []*Note\n\tfor _, n := range noteStore.All() {\n\t\tif n.BookID == bookID && strings.Contains(strings.ToLower(n.Text), strings.ToLower(phrase)) {\n\t\t\tmatched = append(matched, n)\n\t\t}\n\t}\n\tsort.Slice(matched, func(i, j int) bool {\n\t\treturn matched[i].Date.After(matched[j].Date)\n\t})\n\tif limit > 0 && len(matched) > limit {\n\t\tmatched = matched[:limit]\n\t}\n\treturn matched\n}\n",
+  "description": "It searches notes by phrase and book, sorts them by date, and caps the number returned."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dundee__gdu",
+  "file": "internal/tui/format.go",
+  "name": "formatItemName",
+  "ext": "go",
+  "code": "func showSymlinkName(entry *FileEntry, showTarget bool) string {\n\tif entry == nil {\n\t\treturn \"\"\n\t}\n\tif !entry.IsSymlink() {\n\t\treturn entry.Name()\n\t}\n\tif !showTarget {\n\t\treturn entry.Name()\n\t}\n\ttarget, err := entry.Readlink()\n\tif err != nil {\n\t\treturn entry.Name()\n\t}\n\treturn entry.Name() + \" -> \" + target\n}\n",
+  "description": "It shows a symlink's name with an arrow pointing to where it points, when that display option is turned on."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/google-gemini__gemini-api-cli",
+  "file": "internal/cli/intents.go",
+  "name": "applyCommandOrderEntries",
+  "ext": "go",
+  "code": "func reorderSubcommands(cmd *Command, intent []string) {\n\tif cmd == nil {\n\t\treturn\n\t}\n\tintentIndex := make(map[string]int, len(intent))\n\tfor i, name := range intent {\n\t\tintentIndex[name] = i\n\t}\n\tsort.SliceStable(cmd.Subcommands, func(i, j int) bool {\n\t\ta, b := cmd.Subcommands[i], cmd.Subcommands[j]\n\t\tai, aok := intentIndex[a.Name]\n\t\tbi, bok := intentIndex[b.Name]\n\t\tswitch {\n\t\tcase aok && bok:\n\t\t\treturn ai < bi\n\t\tcase aok:\n\t\t\treturn true\n\t\tcase bok:\n\t\t\treturn false\n\t\tdefault:\n\t\t\treturn a.Name < b.Name\n\t\t}\n\t})\n\tfor _, sub := range cmd.Subcommands {\n\t\treorderSubcommands(sub, intent)\n\t}\n}\n",
+  "description": "It reorders each command's subcommands to match a specified intent order, keeping remaining ones sorted alphabetically, recursively."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/ozontech__file.d",
+  "file": "plugin/action/transform/runtime/root_target.go",
+  "name": "digOrCreateParent",
+  "ext": "go",
+  "code": "func ensureFieldPath(root map[string]any, path []any) (map[string]any, any) {\n\tcurrent := root\n\tvar parent any = current\n\tfor i := 0; i < len(path); i++ {\n\t\tkey := path[i]\n\t\tswitch k := key.(type) {\n\t\tcase string:\n\t\t\tif i == len(path)-1 {\n\t\t\t\treturn current, k\n\t\t\t}\n\t\t\tnode, ok := current[k]\n\t\t\tif !ok {\n\t\t\t\tchild := map[string]any{}\n\t\t\t\tcurrent[k] = child\n\t\t\t\tcurrent = child\n\t\t\t} else if m, isMap := node.(map[string]any); isMap {\n\t\t\t\tcurrent = m\n\t\t\t} else if s, isSlice := node.([]any); isSlice {\n\t\t\t\tchild := map[string]any{}\n\t\t\t\tcurrent[k] = child\n\t\t\t\t_ = s\n\t\t\t\tcurrent = child\n\t\t\t} else {\n\t\t\t\tchild := map[string]any{}\n\t\t\t\tcurrent[k] = child\n\t\t\t\tcurrent = child\n\t\t\t}\n\t\t\tparent = current\n\t\tcase int:\n\t\t\tnextIsInt := i+1 < len(path)\n\t\t\t_ = nextIsInt\n\t\t\tchild := map[string]any{}\n\t\t\t_ = child\n\t\t\tparent = current\n\t\t\treturn current, k\n\t\tdefault:\n\t\t\tparent = current\n\t\t\treturn current, key\n\t\t}\n\t}\n\treturn current, parent\n}\n",
+  "description": "It walks down a path of fields and indexes from the root, creating missing object nodes and replacing scalar blockers, returning the parent node."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/rogpeppe__go-internal",
+  "file": "testscript/testscript.go",
+  "name": "Read",
+  "ext": "go",
+  "code": "func readBufferedOutput(ctx context.Context, buf *bufio.Reader, out io.Writer) error {\n\tfor {\n\t\tline, err := buf.ReadBytes('\\n')\n\t\tif len(line) > 0 {\n\t\t\tif _, werr := out.Write(line); werr != nil {\n\t\t\t\treturn werr\n\t\t\t}\n\t\t}\n\t\tif err != nil {\n\t\t\tif errors.Is(err, io.EOF) {\n\t\t\t\treturn nil\n\t\t\t}\n\t\t\treturn err\n\t\t}\n\t\tselect {\n\t\tcase <-ctx.Done():\n\t\t\treturn ctx.Err()\n\t\tdefault:\n\t\t}\n\t}\n}\n",
+  "description": "It reads buffered output from a process, waiting for more data until the output closes or the request is cancelled."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dnote__dnote",
+  "file": "pkg/cli/cmd/sync/sync.go",
+  "name": "sendChanges",
+  "ext": "go",
+  "code": "func (s *Syncer) flushDirtyState(ctx context.Context, since time.Time) (bool, error) {\n\tdirtyBooks, err := s.store.DirtyBooks(ctx, since)\n\tif err != nil {\n\t\treturn false, err\n\t}\n\tdirtyNotes, err := s.store.DirtyNotes(ctx, since)\n\tif err != nil {\n\t\treturn false, err\n\t}\n\n\ts.logger.Info(\"dirty record count\",\n\t\t\"books\", len(dirtyBooks),\n\t\t\"notes\", len(dirtyNotes),\n\t\t\"since\", since,\n\t)\n\n\tif err := s.transport.SendBooks(ctx, dirtyBooks); err != nil {\n\t\treturn false, err\n\t}\n\tif err := s.transport.SendNotes(ctx, dirtyNotes); err != nil {\n\t\treturn false, err\n\t}\n\n\tcursor := s.store.LastCursor(ctx)\n\tlagging := cursor.Before(since)\n\n\tif lagging {\n\t\ts.logger.Warn(\"fell behind\", \"cursor\", cursor, \"since\", since)\n\t}\n\n\treturn lagging, nil\n}\n",
+  "description": "It logs the count of dirty records, sends changed books and notes, and reports whether it fell behind."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dundee__gdu",
+  "file": "internal/webui/embed.go",
+  "name": "staticHandler",
+  "ext": "go",
+  "code": "func (s *Server) serveSpaWithReferrerGuard(w http.ResponseWriter, r *http.Request) {\n\tw.Header().Set(\"Referrer-Policy\", \"no-referrer\")\n\n\tcleanPath := path.Clean(\"/\" + r.URL.Path)\n\tif strings.Contains(cleanPath, \"..\") {\n\t\thttp.Error(w, \"forbidden\", http.StatusForbidden)\n\t\treturn\n\t}\n\n\trel := strings.TrimPrefix(cleanPath, \"/\")\n\tif rel == \"\" {\n\t\trel = \"index.html\"\n\t}\n\n\tf, err := s.SiteFS.Open(rel)\n\tif err == nil {\n\t\tdefer f.Close()\n\t\tinfo, statErr := f.Stat()\n\t\tif statErr == nil && !info.IsDir() {\n\t\t\tif seeker, ok := f.(io.ReadSeeker); ok {\n\t\t\t\thttp.ServeContent(w, r, rel, info.ModTime(), seeker)\n\t\t\t\treturn\n\t\t\t}\n\t\t\tw.Header().Set(\"Content-Type\", mime.TypeByExtension(path.Ext(rel)))\n\t\t\tio.Copy(w, f)\n\t\t\treturn\n\t\t}\n\t}\n\n\tindex, err := s.SiteFS.Open(\"index.html\")\n\tif err != nil {\n\t\thttp.NotFound(w, r)\n\t\treturn\n\t}\n\tdefer index.Close()\n\n\tinfo, statErr := index.Stat()\n\tif statErr != nil {\n\t\thttp.NotFound(w, r)\n\t\treturn\n\t}\n\n\tw.Header().Set(\"Content-Type\", \"text/html; charset=utf-8\")\n\tw.Header().Set(\"Cache-Control\", \"no-cache\")\n\tif seeker, ok := index.(io.ReadSeeker); ok {\n\t\thttp.ServeContent(w, r, \"index.html\", info.ModTime(), seeker)\n\t\treturn\n\t}\n\tio.Copy(w, index)\n}\n",
+  "description": "It serves embedded site files, falls back to the main page for unknown paths, and blocks tokens leaking through referrer headers."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/google-gemini__gemini-api-cli",
+  "file": "internal/cli/custom/envruntime/sandbox_fs.go",
+  "name": "NewSandboxFSWithConfig",
+  "ext": "go",
+  "code": "func buildSandboxFS(cfg *SandboxConfig) (*SandboxFS, error) {\n\tif cfg == nil {\n\t\treturn nil, errors.New(\"sandbox: nil config\")\n\t}\n\n\tmode := cfg.Mode\n\tif mode == \"\" {\n\t\tmode = ModeHost\n\t}\n\n\troot := cfg.Root\n\tif root == \"\" {\n\t\troot = defaultSandboxRoot\n\t}\n\trootAbs, err := filepath.Abs(root)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"sandbox: resolve root: %w\", err)\n\t}\n\trootAbs = filepath.Clean(rootAbs)\n\tif !filepath.IsAbs(rootAbs) {\n\t\treturn nil, fmt.Errorf(\"sandbox: root not absolute: %q\", rootAbs)\n\t}\n\n\twork := cfg.WorkDir\n\tif work == \"\" {\n\t\twork = rootAbs\n\t}\n\tif !filepath.IsAbs(work) {\n\t\twork = filepath.Join(rootAbs, work)\n\t}\n\tworkAbs, err := filepath.Abs(work)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"sandbox: resolve workdir: %w\", err)\n\t}\n\tworkAbs = filepath.Clean(workAbs)\n\n\tvar confiner fsConfiner\n\tswitch mode {\n\tcase ModeHost:\n\t\tconfiner = hostConfiner{root: rootAbs}\n\tcase ModeChroot:\n\t\tconfiner = chrootConfiner{root: rootAbs}\n\tcase ModeNamespace:\n\t\tconfiner = namespaceConfiner{root: rootAbs, work: workAbs}\n\tdefault:\n\t\treturn nil, fmt.Errorf(\"sandbox: unknown mode %q\", mode)\n\t}\n\n\tif err := confiner.confine(workAbs); err != nil {\n\t\treturn nil, fmt.Errorf(\"sandbox: confine workdir %q: %w\", workAbs, err)\n\t}\n\n\tinfo, err := os.Stat(rootAbs)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"sandbox: stat root %q: %w\", rootAbs, err)\n\t}\n\tif !info.IsDir() {\n\t\treturn nil, fmt.Errorf(\"sandbox: root not a directory: %q\", rootAbs)\n\t}\n\n\tmounts := make([]mountPoint, 0, len(cfg.Mounts))\n\tfor _, m := range cfg.Mounts {\n\t\tsrc, err := confiner.resolve(m.Source)\n\t\tif err != nil {\n\t\t\treturn nil, fmt.Errorf(\"sandbox: mount source %q: %w\", m.Source, err)\n\t\t}\n\t\tdst, err := confiner.resolve(m.Target)\n\t\tif err != nil {\n\t\t\treturn nil, fmt.Errorf(\"sandbox: mount target %q: %w\", m.Target, err)\n\t\t}\n\t\tmounts = append(mounts, mountPoint{\n\t\t\tSource:   src,\n\t\t\tTarget:   dst,\n\t\t\tReadOnly: m.ReadOnly,\n\t\t\tType:     m.Type,\n\t\t})\n\t}\n\n\treturn &SandboxFS{\n\t\tMode:    mode,\n\t\tRoot:    rootAbs,\n\t\tWorkDir: workAbs,\n\t\tMounts:  mounts,\n\t\tconfine: confiner,\n\t}, nil\n}\n",
+  "description": "It builds a sandbox filesystem from its settings, normalizing and confining the root and working directories to the chosen mode."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/maruel__panicparse",
+  "file": "stack/webstack/webstack.go",
+  "name": "SnapshotHandler",
+  "ext": "go",
+  "code": "func handleReport(w http.ResponseWriter, r *http.Request) {\n\tq := r.URL.Query()\n\n\tlimit := 50\n\tif v := q.Get(\"limit\"); v != \"\" {\n\t\tn, err := strconv.Atoi(v)\n\t\tif err != nil {\n\t\t\thttp.Error(w, \"invalid limit\", http.StatusBadRequest)\n\t\t\treturn\n\t\t}\n\t\tlimit = n\n\t}\n\n\tanalyze := false\n\tif v := q.Get(\"analyze\"); v != \"\" {\n\t\tb, err := strconv.ParseBool(v)\n\t\tif err != nil {\n\t\t\thttp.Error(w, \"invalid analyze\", http.StatusBadRequest)\n\t\t\treturn\n\t\t}\n\t\tanalyze = b\n\t}\n\n\tsnapshotID := q.Get(\"snapshot\")\n\tcompareID := q.Get(\"compare\")\n\n\tstore := snapshotStoreFromContext(r.Context())\n\tif store == nil {\n\t\thttp.Error(w, \"snapshot store unavailable\", http.StatusInternalServerError)\n\t\treturn\n\t}\n\n\tsnap, err := store.Get(snapshotID)\n\tif err != nil {\n\t\thttp.Error(w, \"snapshot not found\", http.StatusNotFound)\n\t\treturn\n\t}\n\n\tvar diff *SnapshotDiff\n\tif compareID != \"\" {\n\t\tbase, err := store.Get(compareID)\n\t\tif err != nil {\n\t\t\thttp.Error(w, \"comparison snapshot not found\", http.StatusNotFound)\n\t\t\treturn\n\t\t}\n\t\tdiff = DiffSnapshots(base, snap)\n\t}\n\n\treport := BuildReport(snap, ReportOptions{\n\t\tLimit:   limit,\n\t\tAnalyze: analyze,\n\t\tDiff:    diff,\n\t})\n\n\tvar buf bytes.Buffer\n\tif err := report.RenderHTML(&buf); err != nil {\n\t\thttp.Error(w, \"failed to render report\", http.StatusInternalServerError)\n\t\treturn\n\t}\n\n\tw.Header().Set(\"Content-Type\", \"text/html; charset=utf-8\")\n\tw.WriteHeader(http.StatusOK)\n\t_, _ = w.Write(buf.Bytes())\n}\n",
+  "description": "It handles a GET request that builds and renders an HTML report from a memory snapshot, with adjustable limit, analysis, and comparison options."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/microsoft__go",
+  "file": "eng/_util/cmd/sign/archive.go",
+  "name": "extractMacOSEntriesToZip",
+  "ext": "go",
+  "code": "func CopyMarkedFilesToZip(src io.Reader, dst io.Writer) error {\n\tgz, err := gzip.NewReader(src)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer gz.Close()\n\n\ttr := tar.NewReader(gz)\n\tzw := zip.NewWriter(dst)\n\tdefer zw.Close()\n\n\tseen := make(map[string]struct{})\n\n\tfor {\n\t\thdr, err := tr.Next()\n\t\tif err == io.EOF {\n\t\t\tbreak\n\t\t}\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\n\t\tif hdr.Typeflag != tar.TypeReg {\n\t\t\tcontinue\n\t\t}\n\n\t\tif hdr.PAXRecords == nil || hdr.PAXRecords[\"mark\"] != \"zip\" {\n\t\t\tcontinue\n\t\t}\n\n\t\tname := hdr.Name\n\t\tif _, dup := seen[name]; dup {\n\t\t\treturn fmt.Errorf(\"duplicate file in archive: %s\", name)\n\t\t}\n\t\tseen[name] = struct{}{}\n\n\t\tw, err := zw.CreateHeader(&zip.FileHeader{\n\t\t\tName:     name,\n\t\t\tMethod:   zip.Deflate,\n\t\t\tModified: hdr.ModTime,\n\t\t})\n\t\tif err != nil {\n\t\t\treturn err\n\t\t}\n\t\tif _, err := io.Copy(w, tr); err != nil {\n\t\t\treturn err\n\t\t}\n\t}\n\n\treturn nil\n}\n",
+  "description": "It copies certain regular files from a tar.gz archive into a zip, skipping anything not marked for zipping and erroring on duplicates."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/apache__dubbo-admin",
+  "file": "pkg/console/handler/service.go",
+  "name": "ServiceConfigRetryPUT",
+  "ext": "go",
+  "code": "func (h *ServiceHandler) SaveRetrySetting(ctx context.Context, req *SaveRetrySettingRequest) (*SaveRetrySettingResponse, error) {\n\tif req == nil {\n\t\treturn nil, status.Error(codes.InvalidArgument, \"request is nil\")\n\t}\n\tif req.ServiceID == \"\" {\n\t\treturn nil, status.Error(codes.InvalidArgument, \"service id is required\")\n\t}\n\tif req.MaxRetries < 0 {\n\t\treturn nil, status.Error(codes.InvalidArgument, \"max retries must be non-negative\")\n\t}\n\tif req.BackoffMs < 0 {\n\t\treturn nil, status.Error(codes.InvalidArgument, \"backoff must be non-negative\")\n\t}\n\n\tservice, err := h.services.Get(ctx, req.ServiceID)\n\tif err != nil {\n\t\tif errors.Is(err, ErrServiceNotFound) {\n\t\t\treturn nil, status.Errorf(codes.NotFound, \"service %q not found\", req.ServiceID)\n\t\t}\n\t\treturn nil, status.Errorf(codes.Internal, \"failed to load service: %v\", err)\n\t}\n\n\tsetting := &RetrySetting{\n\t\tServiceID:  req.ServiceID,\n\t\tMaxRetries: req.MaxRetries,\n\t\tBackoffMs:  req.BackoffMs,\n\t\tEnabled:    req.Enabled,\n\t\tUpdatedAt:  h.clock.Now(),\n\t}\n\n\tif err := h.retrySettings.Upsert(ctx, setting); err != nil {\n\t\treturn nil, status.Errorf(codes.Internal, \"failed to save retry setting: %v\", err)\n\t}\n\n\tservice.RetrySetting = setting\n\tif err := h.services.Update(ctx, service); err != nil {\n\t\treturn nil, status.Errorf(codes.Internal, \"failed to update service: %v\", err)\n\t}\n\n\th.logger.Info(\"retry setting saved\", \"service_id\", req.ServiceID)\n\n\treturn &SaveRetrySettingResponse{\n\t\tServiceID: req.ServiceID,\n\t\tSaved:     true,\n\t}, nil\n}\n",
+  "description": "It handles a request to save or update a service's retry setting, returning success or an error."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/danm-cni__danm",
+  "file": "pkg/danmep/ep.go",
+  "name": "addIpToLink",
+  "ext": "go",
+  "code": "func addIPWithMask(iface *net.Interface, ipNet *net.IPNet, skipDAD bool) error {\n\tfd, err := syscall.Socket(syscall.AF_NETLINK, syscall.SOCK_RAW, syscall.NETLINK_ROUTE)\n\tif err != nil {\n\t\treturn err\n\t}\n\tdefer syscall.Close(fd)\n\n\treq := nl.NewNetlinkRequest(syscall.RTM_NEWADDR, syscall.NLM_F_REQUEST|syscall.NLM_F_ACK|syscall.NLM_F_CREATE|syscall.NLM_F_REPLACE)\n\tmsg := &nl.IfAddrmsg{\n\t\tIfaddrmsg: syscall.IfAddrmsg{\n\t\t\tFamily:    syscall.AF_INET,\n\t\t\tPrefixlen: uint8(ones(ipNet.Mask)),\n\t\t\tIndex:     uint32(iface.Index),\n\t\t\tScope:     syscall.RT_SCOPE_UNIVERSE,\n\t\t},\n\t}\n\tif ipNet.IP.To4() == nil {\n\t\tmsg.Family = syscall.AF_INET6\n\t}\n\n\treq.AddData(msg)\n\treq.AddData(nl.NewRtAttr(syscall.IFA_LOCAL, ipNet.IP))\n\treq.AddData(nl.NewRtAttr(syscall.IFA_ADDRESS, ipNet.IP))\n\n\tif skipDAD && msg.Family == syscall.AF_INET6 {\n\t\treq.AddData(nl.NewRtAttr(syscall.IFA_FLAGS, nl.NewRtAttrUint32(syscall.IFA_F_NODAD)))\n\t}\n\n\t_, err = req.Execute(fd, 0)\n\treturn err\n}\n\nfunc ones(mask net.IPMask) int {\n\tn := 0\n\tfor _, b := range mask {\n\t\tfor b != 0 {\n\t\t\tn += int(b & 1)\n\t\t\tb >>= 1\n\t\t}\n\t}\n\treturn n\n}\n",
+  "description": "It parses an IP with its network mask and adds it to a network interface, skipping duplicate address detection for IPv6."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dnote__dnote",
+  "file": "pkg/server/cmd/user.go",
+  "name": "userCreateCmd",
+  "ext": "go",
+  "code": "func CreateUserAccount(db *sql.DB, email, password string) (*User, error) {\n\tif email == \"\" {\n\t\treturn nil, errors.New(\"email is required\")\n\t}\n\tif len(password) < 8 {\n\t\treturn nil, errors.New(\"password must be at least 8 characters\")\n\t}\n\n\thashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\n\tnow := time.Now().UTC()\n\tres, err := db.Exec(\n\t\t`INSERT INTO users (email, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?)`,\n\t\temail, string(hashed), now, now,\n\t)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\n\tid, err := res.LastInsertId()\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\n\treturn &User{\n\t\tID:           id,\n\t\tEmail:        email,\n\t\tPasswordHash: string(hashed),\n\t\tCreatedAt:    now,\n\t\tUpdatedAt:    now,\n\t}, nil\n}\n",
+  "description": "It creates a new user account from an email and password and saves it to the database."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/dundee__gdu",
+  "file": "internal/tui/utils.go",
+  "name": "findCollapsiblePath",
+  "ext": "go",
+  "code": "func collapseSingleSubfolderChain(start string) string {\n\tinfo, err := os.Stat(start)\n\tif err != nil || !info.IsDir() {\n\t\treturn \"\"\n\t}\n\tcurrent := start\n\tdepth := 0\n\tfor {\n\t\tentries, err := os.ReadDir(current)\n\t\tif err != nil {\n\t\t\treturn \"\"\n\t\t}\n\t\tvar dirs []os.DirEntry\n\t\tfor _, e := range entries {\n\t\t\tif e.IsDir() {\n\t\t\t\tdirs = append(dirs, e)\n\t\t\t}\n\t\t}\n\t\tif len(dirs) != 1 {\n\t\t\tbreak\n\t\t}\n\t\tcurrent = filepath.Join(current, dirs[0].Name())\n\t\tdepth++\n\t}\n\tif depth == 0 {\n\t\treturn \"\"\n\t}\n\treturn current\n}\n",
+  "description": "It walks down a folder chain that has only one subfolder at each level and returns a combined display path with the deepest folder, or nothing if there's no such chain."
+ },
+ {
+  "bench": "go-short",
+  "repo": "go/google-gemini__gemini-api-cli",
+  "file": "internal/client/diagnostics.go",
+  "name": "previewForm",
+  "ext": "go",
+  "code": "func buildRequestPreview(body []byte, maxLen int) (string, error) {\n\tvals, err := url.ParseQuery(string(body))\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\tkeys := make([]string, 0, len(vals))\n\tfor k := range vals {\n\t\tkeys = append(keys, k)\n\t}\n\tsort.Strings(keys)\n\tparts := make([]string, 0, len(keys))\n\tfor _, k := range keys {\n\t\tfor _, v := range vals[k] {\n\t\t\tparts = append(parts, k+\"=\"+redactPreviewValue(k, v))\n\t\t}\n\t}\n\tout := strings.Join(parts, \"&\")\n\tif maxLen > 0 && len(out) > maxLen {\n\t\tout = out[:maxLen] + \"...\"\n\t}\n\treturn out, nil\n}\n\nfunc redactPreviewValue(key, val string) string {\n\tlower := strings.ToLower(key)\n\tsensitiveMarkers := []string{\"password\", \"passwd\", \"secret\", \"token\", \"api_key\", \"apikey\", \"authorization\", \"auth\", \"session\", \"cookie\", \"private\", \"credential\"}\n\tfor _, m := range sensitiveMarkers {\n\t\tif strings.Contains(lower, m) {\n\t\t\treturn \"[REDACTED]\"\n\t\t}\n\t}\n\ttrimmed := strings.TrimSpace(val)\n\tif (strings.HasPrefix(trimmed, \"{\") && strings.HasSuffix(trimmed, \"}\")) ||\n\t\t(strings.HasPrefix(trimmed, \"[\") && strings.HasSuffix(trimmed, \"]\")) {\n\t\tvar js interface{}\n\t\tif json.Unmarshal([]byte(trimmed), &js) == nil {\n\t\t\treturn \"[REDACTED_JSON]\"\n\t\t}\n\t}\n\tif looksLikeBase64Secret(trimmed) {\n\t\treturn \"[REDACTED_BASE64]\"\n\t}\n\treturn val\n}\n\nfunc looksLikeBase64Secret(s string) bool {\n\tif len(s) < 16 {\n\t\treturn false\n\t}\n\tif len(s)%4 != 0 {\n\t\treturn false\n\t}\n\tdecoded, err := base64.StdEncoding.DecodeString(s)\n\tif err != nil {\n\t\treturn false\n\t}\n\tratio := float64(len(decoded)) / float64(len(s))\n\tif ratio < 0.7 {\n\t\treturn false\n\t}\n\thasUpper, hasLower, hasDigit := false, false, false\n\tfor _, r := range s {\n\t\tif r == '=' || r == '+' || r == '/' || (r >= 'A' && r <= 'Z') || (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {\n\t\t\tif r >= 'A' && r <= 'Z' {\n\t\t\t\thasUpper = true\n\t\t\t}\n\t\t\tif r >= 'a' && r <= 'z' {\n\t\t\t\thasLower = true\n\t\t\t}\n\t\t\tif r >= '0' && r <= '9' {\n\t\t\t\thasDigit = true\n\t\t\t}\n\t\t\tcontinue\n\t\t}\n\t\treturn false\n\t}\n\treturn hasUpper && hasLower && hasDigit\n}\n",
+  "description": "It takes a form-encoded request body and returns a preview with sensitive keys, nested JSON values, and base64 secrets redacted."
+ }
+]

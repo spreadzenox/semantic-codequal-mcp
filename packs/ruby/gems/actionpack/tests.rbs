@@ -1,0 +1,25 @@
+# Set by `setup_controller_request_and_response` and after each request.
+module ActionController::TestCase::Behavior
+  @controller: ActionController::Base
+  @request: ActionController::TestRequest
+  @response: ActionDispatch::TestResponse
+end
+module ActionDispatch::TestProcess
+  def session: () -> ActionDispatch::Request::Session
+  def flash: () -> ActionDispatch::Flash::FlashHash
+  def cookies: () -> ActionDispatch::Cookies::CookieJar
+end
+module ActionDispatch::Integration::Runner
+  @controller: ActionController::Base
+  @request: ActionDispatch::Request
+  @response: ActionDispatch::TestResponse
+  def session: () -> ActionDispatch::Request::Session
+  def flash: () -> ActionDispatch::Flash::FlashHash
+end
+class ActionController::Metal
+  def session: () -> ActionDispatch::Request::Session
+end
+class ActionController::Base
+  def logger: () -> ActiveSupport::Logger
+  def self.logger: () -> ActiveSupport::Logger
+end

@@ -1,0 +1,5 @@
+# `$log` until the plugin has a level of its own.
+$log: Fluent::Log
+module Fluent::PluginLoggerMixin
+  def log: () -> Fluent::Log
+end

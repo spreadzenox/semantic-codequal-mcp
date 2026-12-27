@@ -1,0 +1,16 @@
+[package]
+name = "sci-lang-rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Rust for the universal tree"
+autotests = false
+
+[dependencies]
+sci-uast.workspace = true
+tree-sitter-rust.workspace = true
+
+# `tests/everything.rs` is read by the adapter, never compiled.
+[[test]]
+name = "rust"

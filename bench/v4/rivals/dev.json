@@ -1,0 +1,102 @@
+{
+ "python": [
+  {
+   "name": "ChiefGyk3D__Clouds-Against-Humanity",
+   "lines": 11626
+  },
+  {
+   "name": "Huanshere__VideoLingo",
+   "lines": 12544
+  }
+ ],
+ "typescript": [
+  {
+   "name": "paulmillr__chokidar",
+   "lines": 4832
+  },
+  {
+   "name": "Vanessa219__vditor",
+   "lines": 18801
+  }
+ ],
+ "javascript": [
+  {
+   "name": "i18next__react-i18next",
+   "lines": 5984
+  },
+  {
+   "name": "BrowserSync__browser-sync",
+   "lines": 16201
+  }
+ ],
+ "go": [
+  {
+   "name": "maruel__panicparse",
+   "lines": 7617
+  },
+  {
+   "name": "dundee__gdu",
+   "lines": 22016
+  }
+ ],
+ "rust": [
+  {
+   "name": "bensadeh__tailspin",
+   "lines": 8571
+  },
+  {
+   "name": "orhun__ratty",
+   "lines": 21780
+  }
+ ],
+ "c": [
+  {
+   "name": "canokeys__canokey-core",
+   "lines": 26060
+  },
+  {
+   "name": "kovidgoyal__html5-parser",
+   "lines": 35919
+  }
+ ],
+ "cpp": [
+  {
+   "name": "ChampSim__ChampSim",
+   "lines": 14759
+  },
+  {
+   "name": "GothenburgBitFactory__taskwarrior",
+   "lines": 35851
+  }
+ ],
+ "csharp": [
+  {
+   "name": "HMBSbige__NatTypeTester",
+   "lines": 6843
+  },
+  {
+   "name": "KirillOsenkov__XmlParser",
+   "lines": 25663
+  }
+ ],
+ "ruby": [
+  {
+   "name": "binarylogic__authlogic",
+   "lines": 5365
+  },
+  {
+   "name": "rubygems__rubygems.org",
+   "lines": 34277
+  }
+ ],
+ "php": [
+  {
+   "name": "Ocramius__ProxyManager",
+   "lines": 7578
+  },
+  {
+   "name": "webonyx__graphql-php",
+   "lines": 32547
+  }
+ ]
+}
