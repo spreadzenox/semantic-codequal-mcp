@@ -380,13 +380,13 @@
   "source": "bench/v4/repair, fourth wave, 27 repositories never seen, writer frozen before"
  },
  "live.none": {
-  "en": "68 of 77",
-  "fr": "68 sur 77",
-  "source": "bench/v4/run.py and report.py"
+  "en": "28 of 31",
+  "fr": "28 sur 31",
+  "source": "bench/v4/run_codex.py and codex_report.py"
  },
  "live.sci": {
-  "en": "70 of 77",
-  "fr": "70 sur 77",
-  "source": "bench/v4/run.py and report.py"
+  "en": "30 of 31",
+  "fr": "30 sur 31",
+  "source": "bench/v4/run_codex.py and codex_report.py"
  }
 }

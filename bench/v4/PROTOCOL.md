@@ -266,3 +266,30 @@ Written on 27 December 2026, before the published v4.0.0 was asked anything of w
 - **`sci slow`**: 12 alerts on the 42 projects. 9 of the 18 are still told, with the 4 useful ones, 5 of taste and none of the 4 wrong ones. 3 are new, all in one test, read as taste: 4 useful of 12. The filter was chosen after the first reading and on these alerts: this is not a rate for other code.
 - `sci slow --all` tells 714, among them 30 of the 40 and the 5 useful ones; about 680 were never read, and were not.
 - The new alerts were to be read among others already read. The reader had seen those verdicts while checking that the places were the same, so the three were read alone and no agreement is given.
+
+## Fifth run: Codex, with the published program
+
+Written on 27 December 2026, before its first trial. The fourth run used an earlier build, and its replay on the published program leaves 30 of 77 trials unsettled: its counts cannot be given for v4.0.0. This run measures the published program.
+
+- **Tasks**: the 31 hard sealed tasks of the fourth run (`hard.jsonl` in `sealed.sha256`), the same prompt. They are not new: the makers have seen counts on them, never the tasks. Nothing was changed in the product since.
+- **Agent**: Codex CLI 0.177.4 on a ChatGPT plan, `gpt-6.1-terra`, effort `medium`, in both arms: the model and the effort that the owner of this machine uses. One configuration for both arms, `codex.toml`. One trial per task and arm: 62.
+- **Arms**: `none`; `installed`, exactly what `sci init codex` of the published v4.0.0 (SHA-256 beginning 9e7a4783a616) leaves: the tools, the hooks, the text in `AGENTS.md`. The project and these two hooks are trusted in the agent's configuration, in both arms, as a user does on opening the project. The index is made before the agent starts; its time is inside the seconds and also given apart.
+- **Isolation**: the sandbox of the other runs, a home and a `CODEX_HOME` of its own for each trial. Codex alone reaches the hosts of its model, through a proxy that opens nothing else; its commands run in its own sandbox, without network, and can read neither the login nor the proxy. Web search, plugins, applications and browser are off. The login is bound, not copied; each text is searched for its tokens before it is kept.
+- **Main figure**: trials that reused in `installed` minus in `none`, paired by task, 95 % range by resampling the tasks. Both counts are given. Same rule of reuse as before (`judge.py`). With 31 pairs only a large difference can be told from chance: a range that holds 0 is reported as "no difference shown", whatever the sign.
+- **Beside it**: trials where the list given with the request holds the function to reuse (same file, same last name); time and tokens per arm (means, and medians for the time); trials cut by the clock (2,400 seconds), which count as they stand, no reuse if nothing was written; how often the agent asked `sci` itself.
+- **Reading**: every trial that the resolver does not count as reuse is read by the judge without the arm (`reading.py`, identical codes once): written again, omitted, or an equivalent function called, which counts as reuse. The count without this reading is given too.
+- **Order**: tasks in a drawn order; the two arms of a task one after the other, which first is drawn. Two tasks side by side at most.
+- **Run again, counted apart**: a trial that ended by an error of the client, of the server or of the plan's quota, or where the hook was not called at the request, or where the tools or the text did not reach the model. Never for what the agent did. Four failures in a row on one trial stop the run.
+- **Stop**: all trials done, or half of the plan's week used. When the window of five hours is full the run waits for its reset. If it stops early only tasks finished in both arms are counted.
+- **Pilot**, not counted: two public tasks, both arms (one of them once more for the plumbing). In `installed` the list, the tools and the text stood in the messages the model received before its first answer, the hook was called at the request and at the write, and the agent called the tools before and after writing. No outcome of the pilot changed a rule.
+
+**Outcome**, 27 December 2026, v4.0.0 as published (`results/agents-5.json`). 62 trials, none cut by the clock, none run again.
+
+- **Reuse**: 30 of 31 with `sci`, 28 of 31 without, +6 points (0 to +16). The range touches 0: no difference shown. Two tasks were won, none lost, 28 reused in both arms and one in neither. Without the reading, 27 against 25, the same difference.
+- **Reading**: 8 codes for the 10 trials that the resolver does not count, read without the arm. 6 trials call an equivalent function (3 in each arm), 4 write the thing again (3 without, 1 with).
+- **The list given with the request** was said in 29 trials of 31 and holds the function to reuse in 2; both had reused without it too.
+- **Cost**: 35.0 seconds on average against 27.7, +7.3 (+5.2 to +9.4), 1.1 of them for the index; medians 31.0 and 25.7. Input tokens 119,724 against 96,467, +24 %, most of them cached; output tokens 1,004 against 847, +19 %.
+- **Codex asked `sci` itself** in all 31 trials, before writing, and ran `check_diff` after. No call of the hook failed. The hook refused a write in 4 trials, never showing the function of the task; whether these refusals were right was not read.
+- Counted after seeing the results: the answers to the agent's own questions hold the function to reuse in 5 trials, and in 2 others show the code of a function that calls it. One of the two tasks won is among these 2; in the other nothing that `sci` said named the function, so that one may be chance.
+- Again the tasks left little room: without help Codex reused in 90 % of them.
+- The run took 28 % of a window of five hours at its end, pilot included, and 5 % of the week.

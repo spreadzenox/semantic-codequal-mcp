@@ -17,7 +17,7 @@ CALLS = "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per 
 AGAIN = "bench/v4/train_rewrite.py, the 695 rewrites never learnt from"
 TOLD = "bench/v4/results/chances-and-proofs.json, 140 alerts of `check` on repositories kept closed until then"
 FIX = "bench/v4/repair, fourth wave, 27 repositories never seen, writer frozen before"
-LIVE = "bench/v4/run.py and report.py"
+LIVE = "bench/v4/run_codex.py and codex_report.py"
 FIGURES = {
     "version": ("4.0.0", "Cargo.toml"),
     "size.binary": ("75 MB", "release build, Linux x86-64"), "size.archive": ("46 MB", "release files"),
@@ -43,7 +43,7 @@ FIGURES = {
     "slow.useful": ("one in four", "blind reading, 18 alerts of the last round"),
     "hook.time": ("0.15 s", "sci hook, index warm, this repository"),
     "fix.passed": ("196", FIX), "fix.covered": ("212", FIX), "fix.pct": ("92 %", FIX),
-    "live.none": ("68 of 77", LIVE), "live.sci": ("70 of 77", LIVE),
+    "live.none": ("28 of 31", LIVE), "live.sci": ("30 of 31", LIVE),
 }
 WORDS = {"one in four": "sur quatre"}
 

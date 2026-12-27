@@ -1,0 +1,48 @@
+# The agent's own configuration in the runs with Codex, the same file in both arms (run_codex.py).
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
+approval_policy = "never"
+web_search = "disabled"
+check_for_update_on_startup = false
+default_permissions = "trial"
+
+# What a user accepts by opening the project: the project, and the two hooks that `sci init codex` writes.
+[projects."/work"]
+trust_level = "trusted"
+
+[hooks.state."/work/.codex/hooks.json:pre_tool_use:0:0"]
+enabled = true
+trusted_hash = "sha256:20e0f4eb83de9eb52495686d6749d1ff4c7a7f7c9983d12943d25ba7cb2f411e"
+
+[hooks.state."/work/.codex/hooks.json:user_prompt_submit:0:0"]
+enabled = true
+trusted_hash = "sha256:44cf9218277a0fcfe922191190bb2938e200639d5c2f8bb7c1e5eebb5a98393b"
+
+# Codex's ordinary sandbox (writes in the project, no network), which also hides the login and the way out.
+[permissions.trial]
+extends = ":workspace"
+
+[permissions.trial.filesystem]
+"/home/agent/.codex/auth.json" = "deny"
+"/run/door" = "deny"
+
+[permissions.trial.network]
+enabled = false
+
+# What needs the account, a screen or the network.
+[features]
+apps = false
+plugins = false
+remote_plugin = false
+browser_use = false
+browser_use_external = false
+in_app_browser = false
+computer_use = false
+image_generation = false
+daemon_auto_start = false
+
+[analytics]
+enabled = false
+
+[history]
+persistence = "none"

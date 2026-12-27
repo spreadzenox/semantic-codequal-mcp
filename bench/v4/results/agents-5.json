@@ -1,0 +1,218 @@
+{
+ "about": "Experiment 5: Codex CLI 0.177.4 on the 31 hard sealed tasks of experiment 4, without the product and with what `sci init codex` of the published v4.0.0 leaves. One trial per task and arm. Seconds were measured on a shared machine, two tasks side by side.",
+ "model": [
+  "gpt-6.1-terra"
+ ],
+ "effort": "medium",
+ "tasks in both arms": 31,
+ "trials left out, without their pair": 0,
+ "reused": {
+  "none": 28,
+  "installed": 30
+ },
+ "reused, resolver only": {
+  "none": 25,
+  "installed": 27
+ },
+ "reuse": {
+  "none": {
+   "value": 0.903,
+   "interval": [
+    0.774,
+    1.0
+   ],
+   "trials": 31
+  },
+  "installed": {
+   "value": 0.968,
+   "interval": [
+    0.903,
+    1.0
+   ],
+   "trials": 31,
+   "minus none": [
+    0.065,
+    [
+     0.0,
+     0.161
+    ]
+   ]
+  }
+ },
+ "reuse, resolver only": {
+  "none": {
+   "value": 0.806,
+   "interval": [
+    0.677,
+    0.935
+   ],
+   "trials": 31
+  },
+  "installed": {
+   "value": 0.871,
+   "interval": [
+    0.742,
+    0.968
+   ],
+   "trials": 31,
+   "minus none": [
+    0.065,
+    [
+     0.0,
+     0.161
+    ]
+   ]
+  }
+ },
+ "tasks": {
+  "both": 28,
+  "with only": 2,
+  "neither": 1
+ },
+ "how": {
+  "none": {
+   "direct": 24,
+   "none": 6,
+   "by name": 1
+  },
+  "installed": {
+   "direct": 26,
+   "none": 4,
+   "by name": 1
+  }
+ },
+ "read": {
+  "none": {
+   "equivalent": 3,
+   "rewritten": 3
+  },
+  "installed": {
+   "equivalent": 3,
+   "rewritten": 1
+  }
+ },
+ "nothing written": {
+  "none": 0,
+  "installed": 0
+ },
+ "cut by the clock": {
+  "none": 0,
+  "installed": 0
+ },
+ "run again, not counted": {},
+ "seconds": {
+  "mean": {
+   "none": {
+    "value": 27.729,
+    "interval": [
+     24.132,
+     32.194
+    ],
+    "trials": 31
+   },
+   "installed": {
+    "value": 35.01,
+    "interval": [
+     30.552,
+     40.155
+    ],
+    "trials": 31,
+    "minus none": [
+     7.281,
+     [
+      5.239,
+      9.426
+     ]
+    ]
+   }
+  },
+  "median": {
+   "none": 25.7,
+   "installed": 31.0
+  },
+  "index before the agent, mean": 1.1
+ },
+ "tokens": {
+  "input": {
+   "none": 96467,
+   "installed": 119724,
+   "difference": [
+    23257.839,
+    [
+     8856.548,
+     38306.258
+    ]
+   ]
+  },
+  "cached": {
+   "none": 85637,
+   "installed": 105528,
+   "difference": [
+    19891.065,
+    [
+     6424.387,
+     34266.581
+    ]
+   ]
+  },
+  "output": {
+   "none": 847,
+   "installed": 1004,
+   "difference": [
+    157.387,
+    [
+     77.29,
+     245.097
+    ]
+   ]
+  },
+  "reasoning": {
+   "none": 55,
+   "installed": 60,
+   "difference": [
+    5.774,
+    [
+     -6.613,
+     19.258
+    ]
+   ]
+  }
+ },
+ "searched before writing": {
+  "none": 31,
+  "installed": 29
+ },
+ "tasks won by installed": [
+  {
+   "helper in the list": false,
+   "in an answer": false,
+   "in the code of an answer": true
+  },
+  {
+   "helper in the list": false,
+   "in an answer": false,
+   "in the code of an answer": false
+  }
+ ],
+ "installed": {
+  "trials": 31,
+  "a list was said": 29,
+  "list seen in what the model received": 29,
+  "helper in the list": 2,
+  "helper in the list, reused": 2,
+  "a refusal": 4,
+  "helper in a refusal": 0,
+  "helper in a note": 0,
+  "asked sci itself": 31,
+  "asked sci itself before writing": 31,
+  "calls of sci": {
+   "sci.find_existing_implementation": 32,
+   "sci.check_diff": 32
+  },
+  "helper in an answer to the agent, before writing": 5,
+  "helper called in the code of an answer, not itself found": 2,
+  "check_diff told something": 1,
+  "hook failures": 0,
+  "hook calls": 67
+ }
+}

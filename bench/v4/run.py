@@ -137,8 +137,8 @@ def lay(task, arm, conf, where, table, files):
     return listed
 
 
-def init(sci, repo, home):
-    subprocess.run(["unshare", "-rn", str(sci), "init", "opencode", "--repo", str(repo)], check=True, capture_output=True, env={"HOME": str(home), "PATH": "/usr/bin:/bin"})
+def init(sci, repo, home, client="opencode"):
+    subprocess.run(["unshare", "-rn", str(sci), "init", client, "--repo", str(repo)], check=True, capture_output=True, env={"HOME": str(home), "PATH": "/usr/bin:/bin"})
 
 
 def opencode(config, tag, model):

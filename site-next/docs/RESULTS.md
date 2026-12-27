@@ -256,24 +256,26 @@ Scripts: `bench/v4/repair`.
 
 | Run | Tasks | No help | One sentence in `AGENTS.md` | With sci | Difference, 95 % range |
 |---|---|---|---|---|---|
-| **What `sci init` installs**, three models | 31 hard ones, ten languages | {n:live.none} | | **{n:live.sci}** | +4 points (−4 to +13) |
+| **Version 4.0.0 as published**, Codex with gpt-6.1-terra | 31 hard ones, ten languages | {n:live.none} | | **{n:live.sci}** | +6 points (0 to +16) |
+| A build made before the release, three models | the same 31 | 68 of 77 | | 70 of 77 | +4 (−4 to +13) |
 | of which DeepSeek V4.1 Flash | 31 | 28 | 29 | 29 | +3 (0 to +10) |
 | of which MiniMax M3.1 Flash | 31 | 26 | | 28 | +6 (0 to +16) |
 | of which Qwen4 35B, abliterated | 15 | 14 | | 13 | −7 (−27 to +13) |
 | An earlier version, automatic messages only, two models | 18 in Python | 40 of 54 | | 47 of 54 | +13 (−2 to +28) |
 
-- **These runs used a build made before the release.** Every call of the 77 runs with sci was sent again to version 4.0.0: 47 runs would get the same answers all along, and 42 of these had reused the function. The others got at least one different answer, most often another library function in a list. So for 4.0.0 this is not a measured score: between 42 and 72 of 77.
-- We had announced +15 points for the first line. The range excludes it.
+- **Version 4.0.0.** Two tasks won with sci, none lost, 28 done in both cases, one in neither. The range touches zero: no difference shown, by the rule written before. sci probably caused one of the two wins; in the other, nothing it said named the function.
+- **What it costs.** 35 s per task instead of 28, 24 % more tokens read and 19 % more written. Codex called sci by itself in all 31 runs. The list given with the request held the right function in 2.
+- **The earlier build.** We had announced +15 points for the three models; the range excludes it. Their 77 runs with sci were sent again to version 4.0.0: only 47 would get the same answers all along, so 70 of 77 is not a score of this version.
 - These agents already find the function alone nearly nine times in ten, so there is little to gain.
-- The request never held a word of the function's name. In that case the list sci gives held the right function 5 times in 77. It was reused the 5 times.
+- The request never held a word of the function's name. In that case the list of the earlier build held the right function 5 times in 77. It was reused the 5 times.
 - One sentence, "look for an existing function first", did as well as sci with the one model we tried it on.
-- Reuse was measured, not whether the code is right. Ten runs were cut at 40 minutes. An AI model read the unclear cases.
+- Reuse was measured, not whether the code is right. Ten runs of the earlier build were cut at 40 minutes, none of version 4.0.0. An AI model read the unclear cases.
 
-Scripts: `bench/v4/run.py`, `bench/v4/report.py`. Protocol, written before the runs: `bench/v4/PROTOCOL.md`.
+Scripts: `bench/v4/run_codex.py`, `bench/v4/codex_report.py`, `bench/v4/run.py`, `bench/v4/report.py`, `bench/v4/again.py`. Protocol, written before the runs: `bench/v4/PROTOCOL.md`.
 
 ## 9. What failed
 
-- **Making agents reuse more.** See above: no proven effect. The target was 98 %; with sci they were at 91 %, on a build made before the release.
+- **Making agents reuse more.** See above: no proven effect. The target was 98 %; with sci, Codex is at 97 % (30 of 31), and at 90 % without it.
 - **Slow code.** Three rounds of alerts on projects never seen: a reader would have acted on 1 of 30, 3 of 17, then 4 of 18. The target was one in two. On the projects of the last round, the published version gives 12 alerts and keeps those 4; its filter was chosen on these very alerts, so that is no rate for other code. `sci slow` stays for who asks, and nothing is announced by default.
 - **The library targets**: the right function in the first five answers {n:libs.top5} of the time for 80 %, and 42 % of the standard calls of C++ described, for 80 %.
 - **Proving that two functions are equal** covers few real duplicates: most real copies differ by a constant or a name, so they are truly not equal. sci says on which input they differ instead.

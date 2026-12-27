@@ -105,7 +105,7 @@ Comparées aux compilateurs et à des programmes suivis pendant leur exécution,
 
 **Vitesse.** Sur quatre cœurs, 1 million de lignes est lu en 8 à 10 s la première fois, et 4 millions en 32 à 41 s. Une modification coûte ensuite 0,2 s, et une demande attend au plus 0,3 s sur 1 million de lignes, 0,9 s sur 4 millions, 95 fois sur 100.
 
-**De vrais agents.** Sur 31 tâches difficiles et trois modèles, la réutilisation de la fonction existante passe de {n:live.none} essais sans sci à {n:live.sci} avec, sur une version d'avant la sortie : aucun effet prouvé. Une phrase dans `AGENTS.md` a fait aussi bien avec le modèle essayé.
+**De vrais agents.** Avec cette version, Codex réutilise la fonction existante dans {n:live.sci} tâches difficiles, contre {n:live.none} sans sci : trop peu de tâches pour montrer une différence. Il met 7 s de plus par tâche et lit 24 % de tokens en plus. Trois autres modèles, sur une version d'avant la sortie : aucun effet prouvé non plus, et une phrase dans `AGENTS.md` a fait aussi bien avec le modèle essayé.
 
 ## Comment ça marche
 
