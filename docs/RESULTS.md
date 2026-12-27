@@ -226,7 +226,7 @@ Scripts: `bench/v4/scale.py`, `bench/v4/robust.py`, `bench/v4/rivals/before.py`,
 - Between the two rounds, one rule was added: every word of each copy must be in the helper or in its arguments, or the correction is refused.
 - C and Rust rest on 10 and 5 corrections: little. C++ is under 80 %, so there `--apply` needs `--check "<your build or tests>"`.
 - With all the corrections of a repository together, 17 of 27 repositories passed their tests.
-- Two of the failures, and one more once everything was applied, were not refused by the compiler or the interpreter: only the tests saw them. Run your tests. The causes of the 16 failures were corrected after this round, so the build published is a little newer than the one measured.
+- Two of the failures, and one more once everything was applied, were not refused by the compiler or the interpreter: only the tests saw them. Run your tests. The causes of the 16 failures were corrected after this round. On the same 27 repositories, the version published proposes 210 corrections; tests cover 198 of them and all 198 pass. As these failures guided the work, the figure to keep for other code is 92 %.
 - It removes little: 0.6 % of the lines with `--all`, 0.04 % with the usual bar. We hoped for 10 %.
 
 Scripts: `bench/v4/repair`.
