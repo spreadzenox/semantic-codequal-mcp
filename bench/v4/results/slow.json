@@ -6,13 +6,53 @@
    "read": 18,
    "useful": 4,
    "taste": 10,
-   "wrong": 4
+   "wrong": 4,
+   "by language": {
+    "php": {
+     "read": 8,
+     "useful": 0
+    },
+    "ruby": {
+     "read": 5,
+     "useful": 3
+    },
+    "python": {
+     "read": 5,
+     "useful": 1
+    }
+   }
   },
   "only in the larger mode": {
    "read": 22,
    "useful": 1,
    "taste": 16,
-   "wrong": 5
+   "wrong": 5,
+   "by language": {
+    "python": {
+     "read": 11,
+     "useful": 1
+    },
+    "csharp": {
+     "read": 1,
+     "useful": 0
+    },
+    "ruby": {
+     "read": 3,
+     "useful": 0
+    },
+    "typescript": {
+     "read": 3,
+     "useful": 0
+    },
+    "php": {
+     "read": 2,
+     "useful": 0
+    },
+    "javascript": {
+     "read": 2,
+     "useful": 0
+    }
+   }
   }
  },
  "sci slow": {

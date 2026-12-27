@@ -1,0 +1,1306 @@
+{
+ "halves": [
+  "dev",
+  "sealed"
+ ],
+ "languages": {
+  "Python": {
+   "dev": {
+    "repositories": 10,
+    "files": 1757,
+    "not read": {},
+    "crashes": 0,
+    "trees": 1757,
+    "trees without an unread zone": 1744,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 1756,
+    "damaged, crashes": 0,
+    "damaged, slow": 2,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 101302,
+    "calls, exact target": 90734,
+    "standard calls": 44416,
+    "standard calls described": 41580,
+    "questions": {
+     "long": [
+      50,
+      50
+     ],
+     "short": [
+      50,
+      45
+     ]
+    },
+    "run": 1395,
+    "run, two results at least": 901,
+    "run, the same text": 494,
+    "slow places told": 0,
+    "slow places told with --all": 8,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "sealed": {
+    "repositories": 10,
+    "files": 1453,
+    "not read": {},
+    "crashes": 0,
+    "trees": 1456,
+    "trees without an unread zone": 1456,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 1455,
+    "damaged, crashes": 0,
+    "damaged, slow": 0,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 103266,
+    "calls, exact target": 89950,
+    "standard calls": 42270,
+    "standard calls described": 38552,
+    "questions": {},
+    "run": 1404,
+    "run, two results at least": 880,
+    "run, the same text": 524,
+    "slow places told": 0,
+    "slow places told with --all": 4,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "together": {
+    "repositories": 20,
+    "files": 3210,
+    "not read": {},
+    "crashes": 0,
+    "trees": 3213,
+    "trees without an unread zone": 3200,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 3211,
+    "damaged, crashes": 0,
+    "damaged, slow": 2,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 204568,
+    "calls, exact target": 180684,
+    "standard calls": 86686,
+    "standard calls described": 80132,
+    "questions": {
+     "long": [
+      50,
+      50
+     ],
+     "short": [
+      50,
+      45
+     ]
+    },
+    "run": 2799,
+    "run, two results at least": 1781,
+    "run, the same text": 1018,
+    "slow places told": 0,
+    "slow places told with --all": 12,
+    "commands": 18,
+    "commands wrong": []
+   },
+   "questions never read": {
+    "long": [
+     13,
+     13
+    ],
+    "short": [
+     13,
+     13
+    ],
+    "repositories": 2
+   },
+   "votes": {
+    "pairs": 80,
+    "repositories": 9,
+    "would reuse": 0.594,
+    "rules": 0.731,
+    "told": 0.759,
+    "told minus rules, 95 % range": [
+     -0.101,
+     0.162
+    ]
+   },
+   "cost": {
+    "times of the basic operations": "measured on its runtime",
+    "functions of the tests that must be told": 21,
+    "alerts read blind": 5,
+    "useful": 1
+   }
+  },
+  "TypeScript": {
+   "dev": {
+    "repositories": 10,
+    "files": 3128,
+    "not read": {},
+    "crashes": 0,
+    "trees": 3258,
+    "trees without an unread zone": 3258,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 3242,
+    "damaged, crashes": 0,
+    "damaged, slow": 2,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 137054,
+    "calls, exact target": 123032,
+    "standard calls": 37261,
+    "standard calls described": 30958,
+    "questions": {
+     "long": [
+      49,
+      47
+     ],
+     "short": [
+      50,
+      41
+     ]
+    },
+    "run": 1399,
+    "run, two results at least": 931,
+    "run, the same text": 468,
+    "slow places told": 0,
+    "slow places told with --all": 7,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "sealed": {
+    "repositories": 10,
+    "files": 2997,
+    "not read": {},
+    "crashes": 0,
+    "trees": 3414,
+    "trees without an unread zone": 3412,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 3411,
+    "damaged, crashes": 1,
+    "damaged, slow": 1,
+    "repositories whose calls crash": 1,
+    "repositories whose calls never end": 0,
+    "calls": 102830,
+    "calls, exact target": 88747,
+    "standard calls": 20654,
+    "standard calls described": 16962,
+    "questions": {},
+    "run": 1476,
+    "run, two results at least": 1117,
+    "run, the same text": 359,
+    "slow places told": 0,
+    "slow places told with --all": 12,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "together": {
+    "repositories": 20,
+    "files": 6125,
+    "not read": {},
+    "crashes": 0,
+    "trees": 6672,
+    "trees without an unread zone": 6670,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 6653,
+    "damaged, crashes": 1,
+    "damaged, slow": 3,
+    "repositories whose calls crash": 1,
+    "repositories whose calls never end": 0,
+    "calls": 239884,
+    "calls, exact target": 211779,
+    "standard calls": 57915,
+    "standard calls described": 47920,
+    "questions": {
+     "long": [
+      49,
+      47
+     ],
+     "short": [
+      50,
+      41
+     ]
+    },
+    "run": 2875,
+    "run, two results at least": 2048,
+    "run, the same text": 827,
+    "slow places told": 0,
+    "slow places told with --all": 19,
+    "commands": 18,
+    "commands wrong": []
+   },
+   "questions never read": {
+    "long": [
+     10,
+     10
+    ],
+    "short": [
+     10,
+     10
+    ],
+    "repositories": 2
+   },
+   "votes": {
+    "pairs": 95,
+    "repositories": 10,
+    "would reuse": 0.5,
+    "rules": 0.604,
+    "told": 0.7,
+    "told minus rules, 95 % range": [
+     -0.019,
+     0.266
+    ]
+   },
+   "cost": {
+    "times of the basic operations": "those of JavaScript",
+    "functions of the tests that must be told": 11,
+    "alerts read blind": 0,
+    "useful": 0
+   }
+  },
+  "JavaScript": {
+   "dev": {
+    "repositories": 10,
+    "files": 1387,
+    "not read": {
+     "NotText": 1
+    },
+    "crashes": 0,
+    "trees": 1410,
+    "trees without an unread zone": 1409,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 1416,
+    "damaged, crashes": 0,
+    "damaged, slow": 4,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 58986,
+    "calls, exact target": 42758,
+    "standard calls": 11438,
+    "standard calls described": 9976,
+    "questions": {
+     "long": [
+      50,
+      50
+     ],
+     "short": [
+      50,
+      49
+     ]
+    },
+    "run": 1358,
+    "run, two results at least": 858,
+    "run, the same text": 500,
+    "slow places told": 0,
+    "slow places told with --all": 3,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "sealed": {
+    "repositories": 10,
+    "files": 2226,
+    "not read": {},
+    "crashes": 0,
+    "trees": 2281,
+    "trees without an unread zone": 2279,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 2280,
+    "damaged, crashes": 0,
+    "damaged, slow": 2,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 108547,
+    "calls, exact target": 82337,
+    "standard calls": 33549,
+    "standard calls described": 29994,
+    "questions": {},
+    "run": 1488,
+    "run, two results at least": 902,
+    "run, the same text": 586,
+    "slow places told": 0,
+    "slow places told with --all": 7,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "together": {
+    "repositories": 20,
+    "files": 3613,
+    "not read": {
+     "NotText": 1
+    },
+    "crashes": 0,
+    "trees": 3691,
+    "trees without an unread zone": 3688,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 3696,
+    "damaged, crashes": 0,
+    "damaged, slow": 6,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 167533,
+    "calls, exact target": 125095,
+    "standard calls": 44987,
+    "standard calls described": 39970,
+    "questions": {
+     "long": [
+      50,
+      50
+     ],
+     "short": [
+      50,
+      49
+     ]
+    },
+    "run": 2846,
+    "run, two results at least": 1760,
+    "run, the same text": 1086,
+    "slow places told": 0,
+    "slow places told with --all": 10,
+    "commands": 18,
+    "commands wrong": []
+   },
+   "questions never read": {
+    "long": [
+     7,
+     7
+    ],
+    "short": [
+     6,
+     6
+    ],
+    "repositories": 1
+   },
+   "votes": null,
+   "cost": {
+    "times of the basic operations": "measured on its runtime",
+    "functions of the tests that must be told": 0,
+    "alerts read blind": 0,
+    "useful": 0
+   }
+  },
+  "Go": {
+   "dev": {
+    "repositories": 10,
+    "files": 2183,
+    "not read": {},
+    "crashes": 0,
+    "trees": 2751,
+    "trees without an unread zone": 2747,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 2751,
+    "damaged, crashes": 0,
+    "damaged, slow": 1,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 144955,
+    "calls, exact target": 139837,
+    "standard calls": 63584,
+    "standard calls described": 61241,
+    "questions": {
+     "long": [
+      50,
+      45
+     ],
+     "short": [
+      50,
+      42
+     ]
+    },
+    "run": 1471,
+    "run, two results at least": 944,
+    "run, the same text": 527,
+    "slow places told": 0,
+    "slow places told with --all": 9,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "sealed": {
+    "repositories": 10,
+    "files": 1516,
+    "not read": {},
+    "crashes": 0,
+    "trees": 1523,
+    "trees without an unread zone": 1523,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 1522,
+    "damaged, crashes": 0,
+    "damaged, slow": 1,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 122480,
+    "calls, exact target": 112780,
+    "standard calls": 57098,
+    "standard calls described": 55173,
+    "questions": {},
+    "run": 1395,
+    "run, two results at least": 1010,
+    "run, the same text": 384,
+    "slow places told": 0,
+    "slow places told with --all": 9,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "together": {
+    "repositories": 20,
+    "files": 3699,
+    "not read": {},
+    "crashes": 0,
+    "trees": 4274,
+    "trees without an unread zone": 4270,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 4273,
+    "damaged, crashes": 0,
+    "damaged, slow": 2,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 267435,
+    "calls, exact target": 252617,
+    "standard calls": 120682,
+    "standard calls described": 116414,
+    "questions": {
+     "long": [
+      50,
+      45
+     ],
+     "short": [
+      50,
+      42
+     ]
+    },
+    "run": 2866,
+    "run, two results at least": 1954,
+    "run, the same text": 911,
+    "slow places told": 0,
+    "slow places told with --all": 18,
+    "commands": 18,
+    "commands wrong": []
+   },
+   "questions never read": {
+    "long": [
+     13,
+     12
+    ],
+    "short": [
+     13,
+     10
+    ],
+    "repositories": 2
+   },
+   "votes": {
+    "pairs": 42,
+    "repositories": 9,
+    "would reuse": 0.548,
+    "rules": 0.612,
+    "told": 0.587,
+    "told minus rules, 95 % range": [
+     -0.231,
+     0.073
+    ]
+   },
+   "cost": {
+    "times of the basic operations": "measured on its runtime",
+    "functions of the tests that must be told": 5,
+    "alerts read blind": 0,
+    "useful": 0
+   }
+  },
+  "Rust": {
+   "dev": {
+    "repositories": 10,
+    "files": 1467,
+    "not read": {},
+    "crashes": 0,
+    "trees": 1477,
+    "trees without an unread zone": 1475,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 1482,
+    "damaged, crashes": 0,
+    "damaged, slow": 2,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 215476,
+    "calls, exact target": 207493,
+    "standard calls": 92517,
+    "standard calls described": 75523,
+    "questions": {
+     "long": [
+      50,
+      47
+     ],
+     "short": [
+      50,
+      42
+     ]
+    },
+    "run": 1483,
+    "run, two results at least": 901,
+    "run, the same text": 582,
+    "slow places told": 0,
+    "slow places told with --all": 3,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "sealed": {
+    "repositories": 10,
+    "files": 2130,
+    "not read": {},
+    "crashes": 0,
+    "trees": 2217,
+    "trees without an unread zone": 2160,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 2194,
+    "damaged, crashes": 1,
+    "damaged, slow": 6,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 1,
+    "calls": 203755,
+    "calls, exact target": 189443,
+    "standard calls": 106377,
+    "standard calls described": 88775,
+    "questions": {},
+    "run": 1455,
+    "run, two results at least": 890,
+    "run, the same text": 565,
+    "slow places told": 0,
+    "slow places told with --all": 11,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "together": {
+    "repositories": 20,
+    "files": 3597,
+    "not read": {},
+    "crashes": 0,
+    "trees": 3694,
+    "trees without an unread zone": 3635,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 3676,
+    "damaged, crashes": 1,
+    "damaged, slow": 8,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 1,
+    "calls": 419231,
+    "calls, exact target": 396936,
+    "standard calls": 198894,
+    "standard calls described": 164298,
+    "questions": {
+     "long": [
+      50,
+      47
+     ],
+     "short": [
+      50,
+      42
+     ]
+    },
+    "run": 2938,
+    "run, two results at least": 1791,
+    "run, the same text": 1147,
+    "slow places told": 0,
+    "slow places told with --all": 14,
+    "commands": 18,
+    "commands wrong": []
+   },
+   "questions never read": {
+    "long": [
+     13,
+     13
+    ],
+    "short": [
+     13,
+     13
+    ],
+    "repositories": 2
+   },
+   "votes": {
+    "pairs": 75,
+    "repositories": 9,
+    "would reuse": 0.413,
+    "rules": 0.514,
+    "told": 0.601,
+    "told minus rules, 95 % range": [
+     -0.08,
+     0.202
+    ]
+   },
+   "cost": {
+    "times of the basic operations": "measured on its runtime",
+    "functions of the tests that must be told": 4,
+    "alerts read blind": 0,
+    "useful": 0
+   }
+  },
+  "C": {
+   "dev": {
+    "repositories": 10,
+    "files": 1325,
+    "not read": {
+     "NotText": 3
+    },
+    "crashes": 0,
+    "trees": 1353,
+    "trees without an unread zone": 1346,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 1377,
+    "damaged, crashes": 0,
+    "damaged, slow": 0,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 95404,
+    "calls, exact target": 94753,
+    "standard calls": 9091,
+    "standard calls described": 7413,
+    "questions": {
+     "long": [
+      50,
+      50
+     ],
+     "short": [
+      50,
+      46
+     ]
+    },
+    "run": 1456,
+    "run, two results at least": 916,
+    "run, the same text": 540,
+    "slow places told": 0,
+    "slow places told with --all": 0,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "sealed": {
+    "repositories": 10,
+    "files": 1432,
+    "not read": {
+     "NotText": 14
+    },
+    "crashes": 0,
+    "trees": 1457,
+    "trees without an unread zone": 1417,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 1456,
+    "damaged, crashes": 1,
+    "damaged, slow": 0,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 113264,
+    "calls, exact target": 111188,
+    "standard calls": 17435,
+    "standard calls described": 10924,
+    "questions": {},
+    "run": 1419,
+    "run, two results at least": 952,
+    "run, the same text": 467,
+    "slow places told": 0,
+    "slow places told with --all": 1,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "together": {
+    "repositories": 20,
+    "files": 2757,
+    "not read": {
+     "NotText": 17
+    },
+    "crashes": 0,
+    "trees": 2810,
+    "trees without an unread zone": 2763,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 2833,
+    "damaged, crashes": 1,
+    "damaged, slow": 0,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 208668,
+    "calls, exact target": 205941,
+    "standard calls": 26526,
+    "standard calls described": 18337,
+    "questions": {
+     "long": [
+      50,
+      50
+     ],
+     "short": [
+      50,
+      46
+     ]
+    },
+    "run": 2875,
+    "run, two results at least": 1868,
+    "run, the same text": 1007,
+    "slow places told": 0,
+    "slow places told with --all": 1,
+    "commands": 18,
+    "commands wrong": []
+   },
+   "questions never read": {
+    "long": [
+     13,
+     13
+    ],
+    "short": [
+     13,
+     13
+    ],
+    "repositories": 2
+   },
+   "votes": {
+    "pairs": 100,
+    "repositories": 9,
+    "would reuse": 0.48,
+    "rules": 0.477,
+    "told": 0.66,
+    "told minus rules, 95 % range": [
+     -0.045,
+     0.279
+    ]
+   },
+   "cost": {
+    "times of the basic operations": "those of Rust",
+    "functions of the tests that must be told": 0,
+    "alerts read blind": 0,
+    "useful": 0
+   }
+  },
+  "C++": {
+   "dev": {
+    "repositories": 10,
+    "files": 2627,
+    "not read": {
+     "NotText": 21
+    },
+    "crashes": 0,
+    "trees": 2634,
+    "trees without an unread zone": 2626,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 2663,
+    "damaged, crashes": 0,
+    "damaged, slow": 5,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 209860,
+    "calls, exact target": 195949,
+    "standard calls": 20306,
+    "standard calls described": 8466,
+    "questions": {
+     "long": [
+      50,
+      50
+     ],
+     "short": [
+      50,
+      45
+     ]
+    },
+    "run": 1441,
+    "run, two results at least": 705,
+    "run, the same text": 736,
+    "slow places told": 0,
+    "slow places told with --all": 0,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "sealed": {
+    "repositories": 10,
+    "files": 1865,
+    "not read": {},
+    "crashes": 0,
+    "trees": 1873,
+    "trees without an unread zone": 1821,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 1860,
+    "damaged, crashes": 0,
+    "damaged, slow": 4,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 173943,
+    "calls, exact target": 151811,
+    "standard calls": 25338,
+    "standard calls described": 13923,
+    "questions": {},
+    "run": 1465,
+    "run, two results at least": 732,
+    "run, the same text": 733,
+    "slow places told": 0,
+    "slow places told with --all": 2,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "together": {
+    "repositories": 20,
+    "files": 4492,
+    "not read": {
+     "NotText": 21
+    },
+    "crashes": 0,
+    "trees": 4507,
+    "trees without an unread zone": 4447,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 4523,
+    "damaged, crashes": 0,
+    "damaged, slow": 9,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 383803,
+    "calls, exact target": 347760,
+    "standard calls": 45644,
+    "standard calls described": 22389,
+    "questions": {
+     "long": [
+      50,
+      50
+     ],
+     "short": [
+      50,
+      45
+     ]
+    },
+    "run": 2906,
+    "run, two results at least": 1437,
+    "run, the same text": 1469,
+    "slow places told": 0,
+    "slow places told with --all": 2,
+    "commands": 18,
+    "commands wrong": []
+   },
+   "questions never read": {
+    "long": [
+     13,
+     13
+    ],
+    "short": [
+     13,
+     13
+    ],
+    "repositories": 2
+   },
+   "votes": {
+    "pairs": 152,
+    "repositories": 10,
+    "would reuse": 0.441,
+    "rules": 0.485,
+    "told": 0.533,
+    "told minus rules, 95 % range": [
+     -0.03,
+     0.173
+    ]
+   },
+   "cost": {
+    "times of the basic operations": "those of Rust",
+    "functions of the tests that must be told": 2,
+    "alerts read blind": 0,
+    "useful": 0
+   }
+  },
+  "C#": {
+   "dev": {
+    "repositories": 10,
+    "files": 2738,
+    "not read": {},
+    "crashes": 0,
+    "trees": 2762,
+    "trees without an unread zone": 2761,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 2770,
+    "damaged, crashes": 0,
+    "damaged, slow": 1,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 92202,
+    "calls, exact target": 87803,
+    "standard calls": 33366,
+    "standard calls described": 28087,
+    "questions": {
+     "long": [
+      50,
+      48
+     ],
+     "short": [
+      50,
+      45
+     ]
+    },
+    "run": 1453,
+    "run, two results at least": 930,
+    "run, the same text": 522,
+    "slow places told": 0,
+    "slow places told with --all": 1,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "sealed": {
+    "repositories": 10,
+    "files": 2763,
+    "not read": {
+     "NotText": 4
+    },
+    "crashes": 0,
+    "trees": 2771,
+    "trees without an unread zone": 2771,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 2770,
+    "damaged, crashes": 0,
+    "damaged, slow": 2,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 99092,
+    "calls, exact target": 87107,
+    "standard calls": 26053,
+    "standard calls described": 19654,
+    "questions": {},
+    "run": 1411,
+    "run, two results at least": 721,
+    "run, the same text": 690,
+    "slow places told": 4,
+    "slow places told with --all": 11,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "together": {
+    "repositories": 20,
+    "files": 5501,
+    "not read": {
+     "NotText": 4
+    },
+    "crashes": 0,
+    "trees": 5533,
+    "trees without an unread zone": 5532,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 5540,
+    "damaged, crashes": 0,
+    "damaged, slow": 3,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 191294,
+    "calls, exact target": 174910,
+    "standard calls": 59419,
+    "standard calls described": 47741,
+    "questions": {
+     "long": [
+      50,
+      48
+     ],
+     "short": [
+      50,
+      45
+     ]
+    },
+    "run": 2864,
+    "run, two results at least": 1651,
+    "run, the same text": 1212,
+    "slow places told": 4,
+    "slow places told with --all": 12,
+    "commands": 18,
+    "commands wrong": []
+   },
+   "questions never read": {
+    "long": [
+     13,
+     13
+    ],
+    "short": [
+     13,
+     13
+    ],
+    "repositories": 2
+   },
+   "votes": {
+    "pairs": 51,
+    "repositories": 10,
+    "would reuse": 0.549,
+    "rules": 0.767,
+    "told": 0.697,
+    "told minus rules, 95 % range": [
+     -0.143,
+     0.058
+    ]
+   },
+   "cost": {
+    "times of the basic operations": "measured on its runtime",
+    "functions of the tests that must be told": 4,
+    "alerts read blind": 0,
+    "useful": 0
+   }
+  },
+  "Ruby": {
+   "dev": {
+    "repositories": 10,
+    "files": 5867,
+    "not read": {},
+    "crashes": 0,
+    "trees": 6370,
+    "trees without an unread zone": 6365,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 6381,
+    "damaged, crashes": 0,
+    "damaged, slow": 0,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 244337,
+    "calls, exact target": 216698,
+    "standard calls": 19631,
+    "standard calls described": 17356,
+    "questions": {
+     "long": [
+      50,
+      44
+     ],
+     "short": [
+      50,
+      39
+     ]
+    },
+    "run": 1472,
+    "run, two results at least": 704,
+    "run, the same text": 768,
+    "slow places told": 0,
+    "slow places told with --all": 1,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "sealed": {
+    "repositories": 10,
+    "files": 1823,
+    "not read": {},
+    "crashes": 0,
+    "trees": 1837,
+    "trees without an unread zone": 1835,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 1955,
+    "damaged, crashes": 0,
+    "damaged, slow": 0,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 1,
+    "calls": 122570,
+    "calls, exact target": 95951,
+    "standard calls": 15873,
+    "standard calls described": 13841,
+    "questions": {},
+    "run": 1461,
+    "run, two results at least": 888,
+    "run, the same text": 573,
+    "slow places told": 0,
+    "slow places told with --all": 1,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "together": {
+    "repositories": 20,
+    "files": 7690,
+    "not read": {},
+    "crashes": 0,
+    "trees": 8207,
+    "trees without an unread zone": 8200,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 8336,
+    "damaged, crashes": 0,
+    "damaged, slow": 0,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 1,
+    "calls": 366907,
+    "calls, exact target": 312649,
+    "standard calls": 35504,
+    "standard calls described": 31197,
+    "questions": {
+     "long": [
+      50,
+      44
+     ],
+     "short": [
+      50,
+      39
+     ]
+    },
+    "run": 2933,
+    "run, two results at least": 1592,
+    "run, the same text": 1341,
+    "slow places told": 0,
+    "slow places told with --all": 2,
+    "commands": 18,
+    "commands wrong": []
+   },
+   "questions never read": {
+    "long": [
+     13,
+     13
+    ],
+    "short": [
+     13,
+     13
+    ],
+    "repositories": 2
+   },
+   "votes": {
+    "pairs": 56,
+    "repositories": 4,
+    "would reuse": 0.536,
+    "rules": 0.592,
+    "told": 0.573,
+    "told minus rules, 95 % range": [
+     -0.135,
+     0.484
+    ]
+   },
+   "cost": {
+    "times of the basic operations": "measured on its runtime",
+    "functions of the tests that must be told": 7,
+    "alerts read blind": 5,
+    "useful": 3
+   }
+  },
+  "PHP": {
+   "dev": {
+    "repositories": 10,
+    "files": 1667,
+    "not read": {},
+    "crashes": 0,
+    "trees": 2250,
+    "trees without an unread zone": 2248,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 2245,
+    "damaged, crashes": 0,
+    "damaged, slow": 9,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 54702,
+    "calls, exact target": 53305,
+    "standard calls": 10711,
+    "standard calls described": 10194,
+    "questions": {
+     "long": [
+      50,
+      46
+     ],
+     "short": [
+      50,
+      43
+     ]
+    },
+    "run": 1476,
+    "run, two results at least": 891,
+    "run, the same text": 585,
+    "slow places told": 0,
+    "slow places told with --all": 9,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "sealed": {
+    "repositories": 10,
+    "files": 2034,
+    "not read": {},
+    "crashes": 0,
+    "trees": 2137,
+    "trees without an unread zone": 2127,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 2137,
+    "damaged, crashes": 3,
+    "damaged, slow": 5,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 30271,
+    "calls, exact target": 27374,
+    "standard calls": 10157,
+    "standard calls described": 8697,
+    "questions": {},
+    "run": 1454,
+    "run, two results at least": 896,
+    "run, the same text": 558,
+    "slow places told": 0,
+    "slow places told with --all": 4,
+    "commands": 9,
+    "commands wrong": []
+   },
+   "together": {
+    "repositories": 20,
+    "files": 3701,
+    "not read": {},
+    "crashes": 0,
+    "trees": 4387,
+    "trees without an unread zone": 4375,
+    "invalid trees": 0,
+    "same twice": true,
+    "damaged files": 4382,
+    "damaged, crashes": 3,
+    "damaged, slow": 14,
+    "repositories whose calls crash": 0,
+    "repositories whose calls never end": 0,
+    "calls": 84973,
+    "calls, exact target": 80679,
+    "standard calls": 20868,
+    "standard calls described": 18891,
+    "questions": {
+     "long": [
+      50,
+      46
+     ],
+     "short": [
+      50,
+      43
+     ]
+    },
+    "run": 2930,
+    "run, two results at least": 1787,
+    "run, the same text": 1143,
+    "slow places told": 0,
+    "slow places told with --all": 13,
+    "commands": 18,
+    "commands wrong": []
+   },
+   "questions never read": {
+    "long": [
+     13,
+     13
+    ],
+    "short": [
+     11,
+     11
+    ],
+    "repositories": 2
+   },
+   "votes": {
+    "pairs": 47,
+    "repositories": 8,
+    "would reuse": 0.574,
+    "rules": 0.577,
+    "told": 0.581,
+    "told minus rules, 95 % range": [
+     -0.128,
+     0.087
+    ]
+   },
+   "cost": {
+    "times of the basic operations": "measured on its runtime",
+    "functions of the tests that must be told": 8,
+    "alerts read blind": 8,
+    "useful": 0
+   }
+  }
+ }
+}

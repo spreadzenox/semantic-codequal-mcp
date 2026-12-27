@@ -293,3 +293,70 @@ Written on 27 December 2026, before its first trial. The fourth run used an earl
 - Counted after seeing the results: the answers to the agent's own questions hold the function to reuse in 5 trials, and in 2 others show the code of a function that calls it. One of the two tasks won is among these 2; in the other nothing that `sci` said named the function, so that one may be chance.
 - Again the tasks left little room: without help Codex reused in 90 % of them.
 - The run took 28 % of a window of five hours at its end, pilot included, and 5 % of the week.
+
+## The contract on twenty repositories
+
+Written on 27 December 2026, before anything of the contract was run on a sealed repository. The plan asks for nine points on at least 20 pinned repositories per language; `contract.md` had the ten that may be read while building. The other ten of `corpus.json` are now measured the same way, by the judge, on this machine. The sealed repositories are not new to the project: their commits and their calls served earlier readings, and counts of these were given to the makers.
+
+- **Program**: v4.0.0 as published (SHA-256 beginning 9e7a4783a616) for the commands; the examples built by the public repository from the same files (`crates/` and `packs/` have the same digest as the tag). Both halves are measured again, one language after the other, with the same settings; only the time given to the damaged files is longer than in the public run (300 seconds a language and a half), because this machine is slower.
+- **What is kept**: counts, for each half and for both, in `contract.json`. No repository, file or function of the sealed half is named.
+- **Passed or missed**, for each language on the 20 together: 0 crash (reading, trees, damaged files); at least 99.9 % of the files read (a file that is not text is not counted); exact target at least 70 % of the calls; at least 80 % of the calls of the standard library have a described function; 9 commands of 9 on one repository of each half. The half never read is given beside: a language that passes on 20 and misses on the sealed half is said to.
+- **Point 5, search.** There is no blind rewrite on the sealed half, and none is written now. The questions on repositories never read are the 241 of `rivals/unseen-questions.json`: 19 repositories outside the corpus, 26 questions a language, 20 in TypeScript, 13 in JavaScript. The original is among the first five, a draft given. Passed only if three shares are at least 80 %: long questions of the first half, short ones, and the questions never read, both lengths together. So this point is not measured on 20 repositories but on 11 or 12, and 13 or 20 questions are few. Their result with an earlier build is known to all.
+- **Point 6, model against rules.** On the first half, `pair.txt` as it is: repositories left out of the training. On the sealed half, all pairs that two models voted on in the earlier readings and that the published program still tells, each with the chance it tells now; average precision of that chance against the rules (renamed copies first, then the share of common pieces), a pair that one model of two would reuse counting for half. By language from 30 pairs, else only all together. Passed if what is told is above the rules on both; a range of the difference that holds 0 is said. These pairs were chosen because some build of sci told them: the rules are compared on their order only, not on what they would have found.
+- **Point 8, cost.** The plan asks for a catalogue checked by measurement, without a threshold. What exists is said for each language, and what does not. The number of places that `sci slow` tells on the 20 repositories is counted; none is read.
+- **After**: nothing is tuned and no rule changes, whatever comes out. A step that fails on this machine for want of memory or time is run again and said.
+
+Added on 27 December 2026, 11:10 UTC, after three halves (Python, both; TypeScript, the first) and in the middle of a fourth: the reader of calls stopped with an error on one sealed repository in TypeScript, and the script with it. Such a stop is a crash of the program: it counts under "0 crash", which had only named reading, trees and damaged files, and the shares of points 3 and 4 are then those of the other repositories. The calls of each repository are now read apart, so that one does not hide the others. The same command of the published program (`sci callers`) stops on that repository too; `index`, `check`, `find`, `duplicates`, `slow` and the hook do not.
+
+Added on 27 December 2026, 12:20 UTC, after five languages but for the end of the sealed half in Rust, before C, C++, C#, Ruby and PHP: the reader of calls never ends on one sealed repository in Rust (stopped after fifty minutes; ten repositories together take under four minutes elsewhere). A repository not finished after 20 minutes counts under "0 crash" like one that stops with an error, and the shares of points 3 and 4 are those of the others. `sci callers` does not end on it either; `index`, `find`, `duplicates` and `slow` do.
+
+**Outcome**, 27 December 2026, v4.0.0 as published, the 200 repositories (each half in `results/contract-4.0.0.json`, votes in `results/votes.json`; `results/contract.md` has since been measured again in part with 4.0.1, see the next section).
+
+| Language | 0 crash | Files read ≥ 99.9 % | Exact target ≥ 70 % | Standard calls ≥ 80 % | First five ≥ 80 % (11 or 12 repositories, not 20) | Model above rules | 9 commands of 9, twice |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Python | passed | passed | passed | passed | passed | passed | passed |
+| TypeScript | **missed** | passed | passed | passed | passed | passed | passed |
+| JavaScript | passed | passed | passed | passed | passed | not judged alone | passed |
+| Go | passed | passed | passed | passed | passed | **missed** | passed |
+| Rust | **missed** | passed | passed | passed | passed | passed | passed |
+| C | **missed** | passed | passed | **missed**, 69.1 % | passed | passed | passed |
+| C++ | passed | passed | passed | **missed**, 49.1 % | passed | passed | passed |
+| C# | passed | passed | passed | passed, 80.3 % | passed | **missed** | passed |
+| Ruby | **missed** | passed | passed | passed | **missed**, short 78 % | **missed** | passed |
+| PHP | **missed** | passed | passed | passed | passed | passed | passed |
+
+Python alone passes the seven. JavaScript passes the six it can be judged on.
+
+- **The half never read is worse, and that is where every crash is.** The first half has none in any language. Exact targets are lower on the sealed half in nine languages of ten: Ruby 78.3 % against 88.7, C# 87.9 against 95.2, PHP 90.4 against 97.4, C++ 87.3 against 93.4, and one to four and a half points in the others; JavaScript is higher (75.9 against 72.5). All stay above 70 %. C# passes on standard calls with the 20 but misses on the sealed half alone (75.4 %), mostly constructors.
+- **Crashes on undamaged repositories, three of 200**, all in `sci callers`, which the other commands do not share: it stops with an error on one in TypeScript, and never ends on one in Rust and one in Ruby. The shares of points 3 and 4 leave these three out.
+- **Crashes on damaged files**, 47,123 read: one in TypeScript and one in Rust, from the same two faults; one in C, where the product names the file as failed and goes on; three in PHP, on damaged JavaScript files, which gave no answer in 60 seconds. These three are slow and not endless as far as was seen: damage had made them 1.5 MB long, the one timed to its end took 269 seconds, and the product refuses all three as generated or too large. The rule set before counts them.
+- **Slow cases**, 12 seconds or more for a damaged file and those linked with it, on a loaded machine: 47. No threshold.
+- **Point 5**: with the draft, the questions never read are found in 13 of 13 (JavaScript), 20 of 20 (TypeScript), 26 of 26 (Python, Rust, C, C++, C#, Ruby), 24 of 24 (PHP) and 22 of 26 (Go). In PHP two more drafts are not counted, because sci read no function in them; as misses they make 24 of 26. Ruby misses on the short questions of the first half.
+- **Point 6**: on repositories left out of the training the model is above the rules in the ten languages. On voted pairs of the sealed half, all together (718 pairs), what is told is above the rules, 0.615 against 0.551, difference +0.001 to +0.129. By language no difference is shown, up or down: every range holds 0. Go, C# and Ruby are below the rules (0.587 against 0.612, 0.697 against 0.767, 0.573 against 0.592). JavaScript has 20 pairs, too few.
+- **Point 8**: no catalogue of the cost of library functions exists, so this point is not measured in any language. Times of the basic operations are measured in seven; TypeScript takes those of JavaScript, C and C++ those of Rust. No test holds a function that must be told in C, nor in JavaScript itself. The last blind reading had alerts in three languages only: 1 useful of 5 in Python, 3 of 5 in Ruby, 0 of 8 in PHP.
+- Nothing was tuned after. The faults found are being repaired for a later version; this table stays that of v4.0.0.
+
+## Version 4.0.1 against the published one
+
+Written on 27 December 2026, before anything was run on 4.0.1. It repairs the four stops found above and is said to change nothing else. The sealed repositories showed these four: on them, "0 crash" for 4.0.1 says that the repairs hold, not that no other crash exists.
+
+- **The three repositories that stopped `sci callers`**: do they finish, in how long, with what share of exact targets.
+- **Calls** (`same_calls.py`): every call of the 200 repositories, both builds, one run each. What differs is counted by language and half. In Ruby v4.0.0 is known to differ from itself from one run to the next, so it is also compared with itself, and the difference between builds is read against that.
+- **Damaged files**: the cases that crashed, gave no answer in 60 seconds or took 12 seconds or more, same seeds, with the files that were linked with them where these can be made again.
+- **Contract**: points 1 to 4 and 9 again with 4.0.1 on the 20 repositories, damaged files included, same rules and thresholds. The other points stay those of v4.0.0; they may be said of 4.0.1 only if the next check finds the same answers.
+- **Other answers** (`same_answers.py`): two repositories of each half and language, the smallest and the third smallest: `index`, `duplicates`, `slow`, `find`, the hook and `check`, compared whole, times aside.
+- **Agents**: the 744 writes of `same_hook.py` and the calls to `sci` recorded in the 31 trials of Codex (`same_codex.py`), both builds on the same state of the repository.
+- A difference is told, whatever it is; nothing is changed after.
+
+Added on 27 December 2026, 15:00 UTC, after Python, TypeScript and half of JavaScript: ten calls of JavaScript differ, and v4.0.0 varies by itself there too. So every repository where a call differs, in any language, is resolved ten times by each build (`same_noise.py`), and a call counts as changed when nothing that 4.0.1 says of it was ever said by v4.0.0. This replaces the single comparison of v4.0.0 with itself in Ruby.
+
+**Outcome**, 27 December 2026, 4.0.1 built from the commit of the version (`results/same-4.0.1.json`; `results/contract.md` and `.json`: columns 1 to 4 and 9 are 4.0.1, columns 5 to 8 v4.0.0).
+
+- **The three repositories** finish: `sci callers` takes 2.4 s (TypeScript), 7.6 s (Rust) and 0.8 s (Ruby) the first time. Exact targets there: 77.7, 69.1 and 87.3 %.
+- **Calls**: 2,534,296 compared, on the 197 repositories that v4.0.0 finishes. 105 differ in one run of each. After ten runs of each, 4 are changed, all in one Ruby repository of the first half where two classes cross their aliases, as the repair intends; three of the four are now right and were wrong, the fourth was not settled. The others are given alike by v4.0.0 in some run.
+- **Noise**: in the 17 repositories run ten times, v4.0.0 varies by itself on 246 calls, in Ruby (213), C++ (23), JavaScript (8) and C (2). 4.0.1 varies too. A repository that varies rarely may have been missed.
+- **Damaged files**: no crash in ten languages. The faults in TypeScript, Rust and C are gone, on the batches that fail with v4.0.0. The three damaged JavaScript files of PHP still take 98 to 254 seconds alone, as before, so PHP misses again by the rule of 60 seconds; the product refuses these files. The 47 slow cases take as long with both builds; on a quieter machine 3 or 4 of them reach 12 seconds.
+- **Contract, on 20 repositories**: "0 crash" is passed in nine languages and missed in PHP for that reason. The repairs were made for faults these repositories showed, so this says that they hold, not that no other exists. The other verdicts do not move. With the three repositories counted, exact targets are 87.3 % in TypeScript (88.3 without), 92.4 % in Rust (94.7) and 85.3 % in Ruby (85.2); on the sealed half alone 84.6, 88.9 and 79.3 %. Standard calls: C 69.1 % and C++ 49.1 % still miss. Commands: 18 of 18 in every language.
+- **Python, TypeScript and Rust pass the seven thresholds**, points 5 and 6 being those of v4.0.0.
+- **Other answers**: 40 repositories, 630 answers, all identical. This is why the figures of v4.0.0 on search, model, execution and slow code are said of 4.0.1.
+- **Agents**: 741 writes through the hook, none answered otherwise (the earlier 744 were another draw of the same kind); the 131 calls of the 31 trials of Codex, none answered otherwise.

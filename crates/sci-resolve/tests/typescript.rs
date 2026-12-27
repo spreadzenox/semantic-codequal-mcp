@@ -300,3 +300,10 @@ fn definitions_that_need_themselves_end() {
         last_call(&[("main.ts", main)]);
     }
 }
+
+/// `super` names a class here and a function in the other languages.
+#[test]
+fn a_class_above_what_super_answers() {
+    let main = "class A { make() { return A } run() {} }\nclass B extends A { build() { return class extends super.make() {} } }\nnew B().run()";
+    assert_eq!(last_call(&[("main.ts", main)]), "main.A.run");
+}

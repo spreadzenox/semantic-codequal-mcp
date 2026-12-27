@@ -99,7 +99,7 @@ Everything below was measured on public repositories, each pinned to a commit: [
 
 | C | PHP | Go | Rust | C# | C++ | TypeScript | Python | Ruby | JavaScript |
 |---|---|---|---|---|---|---|---|---|---|
-| 99.3 % | 97.4 % | 96.5 % | 96.3 % | 95.2 % | 93.4 % | 89.8 % | 89.6 % | 88.7 % | 72.5 % |
+| 98.7 % | 94.9 % | 94.5 % | 92.4 % | 91.4 % | 90.6 % | 87.3 % | 88.3 % | 85.3 % | 74.7 % |
 
 Checked against the compilers and against programs traced while they run: 99 to 100 % of these targets are right.
 
@@ -129,7 +129,7 @@ The index lives in `.git/sci-v4`. Delete it whenever you like.
 - **Nearly half of the duplicate report is not worth merging**: of 69 read, 54 % are useful (39 to 68 %). What sci finds less likely is counted at the end, and shown by `--all`.
 - **Libraries**: the right function is in the first five answers 76 % of the time. Functions of the standard libraries are found best; those of small packages are seldom sure enough to be announced.
 - **`sci slow` is off by default**: on projects never seen, readers would have acted on one in four alerts. It is a lead for who asks.
-- **`sci fix`** proposes few corrections, and only sure ones; run your tests. On 27 repositories it had never seen, 196 of the 212 corrections that tests cover passed them (92 %). C++ is at 12 of 21: there, `--apply` needs `--check`. It refuses files with changes not committed.
+- **`sci fix`** proposes few corrections, and only sure ones; run your tests. On 30 repositories nobody here had used, 195 of the 207 corrections that tests cover passed them (94 %); nine in ten were in test code. C++ was at 12 of 21 before and could not be measured again: there, `--apply` needs `--check`. It refuses files with changes not committed.
 - **JavaScript and TypeScript without types** are where most unknown calls are.
 - Judged by the author's side: readers were AI models, blind to the tool, not people.
 - Linux and macOS, x86-64 and arm64. No Windows build.

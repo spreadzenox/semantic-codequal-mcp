@@ -10,7 +10,7 @@ inputs:
   version:
     description: sci release to install, without the leading v.
     required: false
-    default: "4.0.0"
+    default: "4.0.1"
   base:
     description: Commit the change is compared to. Defaults to the pull request base.
     required: false

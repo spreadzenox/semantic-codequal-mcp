@@ -129,7 +129,7 @@ The index lives in `.git/sci-v4`. Delete it whenever you like.
 - **Nearly half of the duplicate report is not worth merging**: of 69 read, 54 % are useful (39 to 68 %). What sci finds less likely is counted at the end, and shown by `--all`.
 - **Libraries**: the right function is in the first five answers {n:libs.top5} of the time. Functions of the standard libraries are found best; those of small packages are seldom sure enough to be announced.
 - **`sci slow` is off by default**: on projects never seen, readers would have acted on {n:slow.useful} alerts. It is a lead for who asks.
-- **`sci fix`** proposes few corrections, and only sure ones; run your tests. On 27 repositories it had never seen, {n:fix.passed} of the {n:fix.covered} corrections that tests cover passed them ({n:fix.pct}). C++ is at 12 of 21: there, `--apply` needs `--check`. It refuses files with changes not committed.
+- **`sci fix`** proposes few corrections, and only sure ones; run your tests. On 30 repositories nobody here had used, {n:fix.passed} of the {n:fix.covered} corrections that tests cover passed them ({n:fix.pct}); nine in ten were in test code. C++ was at 12 of 21 before and could not be measured again: there, `--apply` needs `--check`. It refuses files with changes not committed.
 - **JavaScript and TypeScript without types** are where most unknown calls are.
 - Judged by the author's side: readers were AI models, blind to the tool, not people.
 - Linux and macOS, x86-64 and arm64. No Windows build.

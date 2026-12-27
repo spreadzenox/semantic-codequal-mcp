@@ -83,19 +83,7 @@ fn read(adapter: &dyn Adapter, source: &str, cpp: bool) -> Tree {
         }
     }
     let mut tree = cx.b.finish();
-    // The repaired text may be one byte longer, or cover half a character.
-    let whole = |mut at: u32| {
-        at = at.min(end as u32);
-        while !source.is_char_boundary(at as usize) {
-            at -= 1;
-        }
-        at
-    };
-    for node in &mut tree.nodes {
-        (node.start, node.end) = (whole(node.start), whole(node.end));
-    }
-    for (from, to) in &mut tree.unread {
-        (*from, *to) = (whole(*from), whole(*to));
-    }
+    // The repaired text may be one byte longer.
+    tree.fit(source);
     tree
 }

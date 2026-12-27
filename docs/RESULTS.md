@@ -1,4 +1,4 @@
-# Results of version 4.0.0
+# Results of version 4.0.1
 
 What was measured, on what, by which script, and what failed. Scripts are in [`bench/v4`](../bench/v4) and `crates/*/examples`.
 
@@ -15,6 +15,7 @@ What was measured, on what, by which script, and what failed. Scripts are in [`b
 7. [Corrections](#7-corrections)
 8. [Real agents](#8-real-agents)
 9. [What failed](#9-what-failed)
+10. [What was tried where a target was missed](#10-what-was-tried-where-a-target-was-missed)
 
 ## 1. Finding a function written again
 
@@ -121,15 +122,17 @@ Scripts: `bench/v4/train_pair.py`, `bench/v4/train_rewrite.py`, `bench/v4/train_
 
 ## 3. Knowing where a call goes
 
-Share of all calls of ten repositories per language, those to standard and installed libraries included, whose exact target is known.
+Share of all calls of twenty repositories per language, half of them never opened while sci was built, those to standard and installed libraries included, whose exact target is known.
 
 | C | PHP | Go | Rust | C# | C++ | TypeScript | Python | Ruby | JavaScript |
 |---|---|---|---|---|---|---|---|---|---|
-| 99.3 % | 97.4 % | 96.5 % | 96.3 % | 95.2 % | 93.4 % | 89.8 % | 89.6 % | 88.7 % | 72.5 % |
+| 98.7 % | 94.9 % | 94.5 % | 92.4 % | 91.4 % | 90.6 % | 87.3 % | 88.3 % | 85.3 % | 74.7 % |
 
-TypeScript counts the `.ts` and `.tsx` files. With the JavaScript files of the same ten repositories, most of them in one project, the share is 76.3 %.
+TypeScript counts the `.ts` and `.tsx` files. With the JavaScript files of the first ten repositories, most of them in one project, the share is 76.3 %.
 
-Every point measured on the ten languages, from files that crash the reader (none) to the commands of the product: [`contract.md`](../bench/v4/results/contract.md).
+Every point measured on the ten languages, from files that crash the reader to the commands of the product: [`contract.md`](../bench/v4/results/contract.md).
+
+**What the closed repositories showed.** Version 4.0.0 had no crash on the hundred repositories that could be read while building. On the hundred others, `callers` never answered in three (one crash in TypeScript, two endless loops, in Rust and in Ruby), and of 47,123 files damaged on purpose, 3 crashed the reader and 3 gave no answer within a minute. Version 4.0.1 repairs the three repositories and the three crashes. The three slow files, JavaScript of 1.5 MB, still take 98 to 254 s when they are read directly; `sci` skips them, as generated or too large. Nothing else changes: on the 197 other repositories, 2.5 million calls, four answers really changed, all in one Ruby repository where two aliases stand for each other. The other commands, 741 writes sent to the hook and the 31 Codex tasks got the same answers, so the figures measured on 4.0.0 hold for 4.0.1. The table counts the three repaired repositories, which is why TypeScript and Rust are a little lower than they were without them.
 
 Version 3 knew 12.4 % of them in Python and read no type in the other languages.
 
@@ -165,13 +168,13 @@ An earlier round on thirty repositories, with every tool and setting tried, is i
 
 ## 5. Libraries
 
-The standard libraries of the ten languages are described inside the program. Share of the calls to them, in ten repositories per language, that fall on a function it describes; the target was 80 %:
+The standard libraries of the ten languages are described inside the program. Share of the calls to them, in the same twenty repositories per language, that fall on a function it describes; the target was 80 %:
 
-| Go | PHP | Python | Ruby | JavaScript | C# | TypeScript | Rust | C | C++ |
+| Go | Python | PHP | JavaScript | Ruby | TypeScript | Rust | C# | C | C++ |
 |---|---|---|---|---|---|---|---|---|---|
-| 96 % | 95 % | 94 % | 88 % | 87 % | 84 % | 83 % | 82 % | 82 % | **42 %** |
+| 96 % | 92 % | 91 % | 89 % | 88 % | 83 % | 82 % | 80 % | **69 %** | **49 %** |
 
-C++ is under the target: constructors, `begin`, `end`, `size`, `push_back` and `c_str` are left out on purpose, because no agent needs to be told they exist.
+C and C++ are under the target. In C it is mostly `assert`: 6,504 of the 8,189 calls left out; the ten repositories read while building gave 82 %, which is why it was not seen before. In C++, constructors, `begin`, `end`, `size`, `push_back` and `c_str` are left out on purpose, because no agent needs to be told they exist.
 
 Of 2,134 popular packages, 1,855 can be read when they are installed.
 
@@ -203,11 +206,11 @@ A machine of GitHub Actions with four cores that does nothing else. The ten lang
 | Who calls this? | 2.7 s, 436 MB | 12 s, 981 MB | 28 s, 2.4 GB |
 | Whole duplicate report | 0.5 s | 3.5 s | 12 s |
 
-The same measure on the build of the day before, on another machine of the same kind, gave 4.2, 9.5 and 41 s for the first index: count on a quarter more or less.
+The same measure on the build of the day before, on another machine of the same kind, gave 4.2, 9.5 and 41 s for the first index; version 4.0.1, on a third one, 3.0, 5.8 and 22 s. What is measured here did not change between these versions, so the difference is the machine. The table is version 4.0.0.
 
 One single Rust project of 456,000 lines is the heaviest case for "who calls this?": 2 GB.
 
-Killed twenty-five times in the middle of its first index at one million lines, it gave the same answers afterwards every time, and lost under two seconds of work.
+Killed twenty-five times in the middle of its first index at one million lines, it gave the same answers afterwards every time, and lost under two seconds of work. Version 4.0.1 was put through it again, with the same result.
 
 Against the other tools: one draft asked about in 100,000 lines of Python, in seconds of processor, the program started again each time.
 
@@ -228,27 +231,29 @@ Scripts: `bench/v4/scale.py`, `bench/v4/robust.py`, `bench/v4/rivals/before.py`,
 
 `sci fix --apply --all` on repositories it had never seen, with the code of `sci fix` frozen before each round. Each correction is applied alone, then the tests of the project run. A correction counts only when a test runs the lines it changes.
 
-| Language | Round 3, 20 repositories: passed / failed | Round 4, 27 others: passed / failed | not covered |
-|---|---|---|---|
-| Python | 10 / 2 | 37 / 0 | 0 |
-| Ruby | 39 / 0 | 32 / 0 | 0 |
-| Go | not measured | 25 / 1 | 4 |
-| C# | 8 / 7 | 24 / 3 | 1 |
-| JavaScript | 49 / 2 | 21 / 0 | 0 |
-| TypeScript | 6 / 0 | 18 / 0 | 0 |
-| PHP | 16 / 1 | 14 / 1 | 1 |
-| C++ | 7 / 54 | 12 / 9 | 4 |
-| C | 47 / 7 | 8 / 2 | 0 |
-| Rust | 8 / 8 | 5 / 0 | 5 |
-| **All** | 190 / 81 (70 %) | **196 / 16 (92 %)** | 15 |
+| Language | Round 3, 20 repositories: passed / failed | Round 4, 27 others | **Round 5, version 4.0.0, 30 others** | not covered |
+|---|---|---|---|---|
+| Python | 10 / 2 | 37 / 0 | 31 / 2 | 1 |
+| Ruby | 39 / 0 | 32 / 0 | 19 / 2 | 0 |
+| Go | not measured | 25 / 1 | 20 / 0 | 3 |
+| C# | 8 / 7 | 24 / 3 | 16 / 0 | 3 |
+| JavaScript | 49 / 2 | 21 / 0 | 38 / 0 | 10 |
+| TypeScript | 6 / 0 | 18 / 0 | 20 / 0 | 3 |
+| PHP | 16 / 1 | 14 / 1 | 28 / 3 | 3 |
+| C++ | 7 / 54 | 12 / 9 | 4 / 0, too few | 16 |
+| C | 47 / 7 | 8 / 2 | 4 / 1 | 1 |
+| Rust | 8 / 8 | 5 / 0 | 15 / 4 | 5 |
+| **All** | 190 / 81 (70 %) | 196 / 16 (92 %) | **195 / 12 (94 %, 90 to 98)** | 45 |
 
-- Between the two rounds, one rule was added: every word of each copy must be in the helper or in its arguments, or the correction is refused.
-- C and Rust rest on 10 and 5 corrections: little. C++ is under 80 %, so there `--apply` needs `--check "<your build or tests>"`.
-- With all the corrections of a repository together, 17 of 27 repositories passed their tests.
-- Two of the failures, and one more once everything was applied, were not refused by the compiler or the interpreter: only the tests saw them. Run your tests. The causes of the 16 failures were corrected after this round. On the same 27 repositories, the version published proposes 210 corrections; tests cover 198 of them and all 198 pass. As these failures guided the work, the figure to keep for other code is 92 %.
-- It removes little: 0.6 % of the lines with `--all`, 0.04 % with the usual bar. We hoped for 10 %.
+- **Round 5 is the figure of this version.** Its thirty repositories were drawn by lot by a judge who built nothing here. The list was frozen before the run, which was made once. With the usual bar, without `--all`: 55 of 60.
+- **Most of it is test code**: 181 of the 207. In the rest, 24 of 26.
+- **C++ is not measured there**: the coverage marks broke two builds. Three of its 16 uncovered corrections do fail; counted as such, the total is 195 of 210. Two of them compile and are plainly wrong, because overloads were confused. In C++ `--apply` needs `--check "<your build or tests>"`.
+- **Rust** is at 79 % in this round, 20 of 24 with the one before: use `--check` there too.
+- **What fails**: a helper or a type not imported where it is now used (5 of 12), a variable the helper cannot see (3), and four others. Eight of the twelve stop the build or the loading of a file; four are only seen by the tests. Run your tests.
+- **With all the corrections of a repository together**, 19 of 29 repositories passed their tests; on the thirtieth, sci had not finished after 400 seconds.
+- **It removes little**: 0.6 % of the lines with `--all`, 0.13 % with the usual bar. We hoped for 10 %.
 
-Scripts: `bench/v4/repair`.
+Scripts, rule and causes of each failure: [`bench/v4/repair`](../bench/v4/repair/README.md).
 
 ## 8. Real agents
 
@@ -277,7 +282,54 @@ Scripts: `bench/v4/run_codex.py`, `bench/v4/codex_report.py`, `bench/v4/run.py`,
 
 - **Making agents reuse more.** See above: no proven effect. The target was 98 %; with sci, Codex is at 97 % (30 of 31), and at 90 % without it.
 - **Slow code.** Three rounds of alerts on projects never seen: a reader would have acted on 1 of 30, 3 of 17, then 4 of 18. The target was one in two. On the projects of the last round, the published version gives 12 alerts and keeps those 4; its filter was chosen on these very alerts, so that is no rate for other code. `sci slow` stays for who asks, and nothing is announced by default.
-- **The library targets**: the right function in the first five answers 76 % of the time for 80 %, and 42 % of the standard calls of C++ described, for 80 %.
+- **The library targets**: the right function in the first five answers 76 % of the time for 80 %, and 49 % of the standard calls of C++ and 69 % of those of C described, for 80 %.
 - **Proving that two functions are equal** covers few real duplicates: most real copies differ by a constant or a name, so they are truly not equal. sci says on which input they differ instead.
 - **Vectors from a large model** were tried and left out: on drafts, the small table does as well.
 - **The former model of copies** gave 2 % to a true rewrite, because it had only learnt copies. This is why there is a second one.
+
+## 10. What was tried where a target was missed
+
+Each line is one approach, measured. In bold, the one that came from an idea meant to break with the others, most often a paper or a model less than two months old.
+
+**The right function of a library, 80 % in the first five.** On the same questions, by the best of each:
+
+| Approach | Result | Kept |
+|---|---|---|
+| The declarations of each library read like the repository, ranked by trees | 61 % | replaced |
+| A model of 0.6 billion weights, fine-tuned, then distilled into a network of 0.3 million | 75 %, now 76 % | yes |
+| A second model that reads the question and the function together | 29 %, against 50 % for the first at that step | no |
+| **Questions people asked for a function, as extra vectors** ([arXiv 2612.04768](https://arxiv.org/abs/2612.04768)) | worse on libraries never learnt from | no |
+
+**As good as a large model at finding a function**, right one in the first five, from a detailed draft, a short draft, a detailed request, a short request (349 or 350 of each). CodeRankEmbed: 323, 302, 330, 318.
+
+| Approach | Result | Kept |
+|---|---|---|
+| Words and structure, no model | 327, 269, 304, 229 | as the base |
+| **A table of word pieces without a network**, after a model published on 28 November 2026 | 329, 288, 318, 290 | replaced |
+| Our own table, and a small reader of the best answers | 331, 307, 327, 304 | yes |
+| Ordering the answers by the chance announced | 623 in the first five of 700, against 638 | no |
+
+**Right nine times in ten when it says 90 %**, on closed repositories for all but the third:
+
+| Approach | Result | Kept |
+|---|---|---|
+| The share seen at each level of evidence | said 90 %, right 62 % | no |
+| Set again on 4,392 real pairs | said 60 %, right 17 to 23 % | no |
+| **Running the unlikely candidates too** | 5 % more useful alerts, 25 % asked | in part |
+| Set again with one weight per repository | said 45 %, right 39 %; said 55 %, right 43 % | replaced |
+| A network that reads both functions, its opinion averaged with the trees | said 45 %, right 46 %; said 57 %, right 54 % | yes |
+
+**Half of the duplicates shown equal by running them**, from a chance of 0.50 unless said:
+
+| Approach | Result | Kept |
+|---|---|---|
+| Running functions, "equal" whenever the results agree | 51 %, but 13 of 80 pairs with other texts were wrong | no |
+| **Running a copied piece as a function, its free variables as parameters** ([arXiv 2611.10545](https://arxiv.org/abs/2611.10545)) | the only way to run copied pieces | yes |
+| Two different outcomes at least, and what differs must have run | 41 %, 5 of 80 wrong | yes |
+| Code without a branch accepted when its value was seen to count | 43 %, 3 of 191 wrong at the end | yes |
+
+**Agents that reuse 98 % of the time**: one sentence in `AGENTS.md`, a list with the request, a note, **a refusal of the write with the code of the original**, then all that `sci init` installs. None had a proven effect (section 8).
+
+**Slow code, five useful alerts in ten**: three rounds, the last two after new filters, with **alerts only where a correction was run and timed**: 1 of 30, 3 of 17, 4 of 18.
+
+**C++ and Ruby, the weakest languages of the contract while building**: the official declarations read by the same reader as the repository; type engines made by others, which know fewer targets than ours in Python (78 % against 87 %) and were kept as judges; **writing the missing signatures by reading the packages that have none**, which took Ruby from 5 % to 88 % of known targets.

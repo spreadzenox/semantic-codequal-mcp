@@ -807,9 +807,10 @@ pub fn item(cx: &mut Cx<'_>, node: ts::Node<'_>, role: Role, scope: Scope<'_>) {
         }
         "concatenated_string" => {
             let parts = named(node);
-            let source = cx.source;
+            // In bytes: a string cut by a line break may end inside a character.
+            let source = cx.source.as_bytes();
             let text = |n: &ts::Node<'_>| {
-                n.kind() != "identifier" && source[..n.end_byte()].ends_with('"')
+                n.kind() != "identifier" && source[..n.end_byte()].ends_with(b"\"")
             };
             if parts.iter().all(text) {
                 cx.literal(role, node, Op::Str);

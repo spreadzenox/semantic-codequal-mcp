@@ -36,7 +36,9 @@ impl Adapter for Go {
                 cx.close();
             }
         }
-        cx.b.finish()
+        let mut out = cx.b.finish();
+        out.fit(source);
+        out
     }
 
     fn module(&self, cx: &mut Cx<'_>, root: ts::Node<'_>) {

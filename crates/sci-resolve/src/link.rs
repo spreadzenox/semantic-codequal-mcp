@@ -372,7 +372,8 @@ impl Project {
         let mut children: HashMap<Id, Vec<Id>> = HashMap::new();
         {
             let eval = Eval::new(&p);
-            for (u, unit) in p.units.iter().enumerate().filter(|(i, u)| !u.library || p.rules[*i].narrows) {
+            // The scripts have their own evaluator: `Ex::Super` names a class there, a function here.
+            for (u, unit) in p.units.iter().enumerate().filter(|(i, u)| u.script.is_none() && (!u.library || p.rules[*i].narrows)) {
                 for (c, class) in unit.classes.iter().enumerate() {
                     let id = Id { unit: u as u32, item: c as u32 };
                     for base in class.mixed.iter().map(|m| &m.1).chain(&class.bases) {

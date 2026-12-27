@@ -99,7 +99,7 @@ Tout est mesuré sur des dépôts publics figés à un commit : [`corpus.json`](
 
 | C | PHP | Go | Rust | C# | C++ | TypeScript | Python | Ruby | JavaScript |
 |---|---|---|---|---|---|---|---|---|---|
-| 99,3 % | 97,4 % | 96,5 % | 96,3 % | 95,2 % | 93,4 % | 89,8 % | 89,6 % | 88,7 % | 72,5 % |
+| 98,7 % | 94,9 % | 94,5 % | 92,4 % | 91,4 % | 90,6 % | 87,3 % | 88,3 % | 85,3 % | 74,7 % |
 
 Comparées aux compilateurs et à des programmes suivis pendant leur exécution, 99 à 100 % de ces cibles sont justes.
 
@@ -129,7 +129,7 @@ L'index vit dans `.git/sci-v4`. Effacez-le quand vous voulez.
 - **Près de la moitié du rapport des doublons ne mérite pas d'être réunie** : sur 69 lues, 54 % sont utiles (39 à 68 %). Ce que sci trouve moins probable est compté à la fin, et montré par `--all`.
 - **Librairies** : la bonne fonction est dans les cinq premières réponses 76 % du temps. Celles des librairies standard sont les mieux trouvées ; celles des petits paquets sont rarement assez sûres pour être annoncées.
 - **`sci slow` n'annonce rien de lui-même** : sur des projets jamais vus, un lecteur aurait agi sur une alerte sur quatre. C'est une piste pour qui la demande.
-- **`sci fix`** propose peu de corrections, seulement les sûres ; lancez vos tests. Sur 27 dépôts jamais vus, 196 des 212 corrections couvertes par des tests les ont passés (92 %). Le C++ est à 12 sur 21 : là, `--apply` demande `--check`. Il refuse les fichiers dont les changements ne sont pas enregistrés dans git.
+- **`sci fix`** propose peu de corrections, seulement les sûres ; lancez vos tests. Sur 30 dépôts que personne ici n'avait utilisés, 195 des 207 corrections couvertes par des tests les ont passés (94 %) ; neuf sur dix étaient dans du code de test. Le C++ était à 12 sur 21 et n'a pas pu être remesuré : là, `--apply` demande `--check`. Il refuse les fichiers dont les changements ne sont pas enregistrés dans git.
 - **JavaScript et TypeScript sans types** concentrent la plupart des appels inconnus.
 - Jugé du côté de l'auteur : les lecteurs étaient des modèles d'IA qui ignoraient l'outil jugé, pas des personnes.
 - Linux et macOS, x86-64 et arm64. Pas de version Windows.

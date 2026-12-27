@@ -133,6 +133,26 @@ impl Tree {
         }
     }
 
+    /// Every place inside `source` and between two characters: a grammar may stop
+    /// inside one, and what reads the text of a node would stop there.
+    pub fn fit(&mut self, source: &str) {
+        let end = source.len() as u32;
+        let whole = |at: &mut u32| {
+            *at = (*at).min(end);
+            while !source.is_char_boundary(*at as usize) {
+                *at -= 1;
+            }
+        };
+        for node in &mut self.nodes {
+            whole(&mut node.start);
+            whole(&mut node.end);
+        }
+        for (from, to) in &mut self.unread {
+            whole(from);
+            whole(to);
+        }
+    }
+
     /// The contract of an adapter: preorder sizes, spans inside the parent's
     /// file, required children present, names where a kind needs one.
     pub fn check(&self) -> Result<(), Vec<Fault>> {

@@ -1,7 +1,7 @@
 {
  "version": {
-  "en": "4.0.0",
-  "fr": "4.0.0",
+  "en": "4.0.1",
+  "fr": "4.0.1",
   "source": "Cargo.toml"
  },
  "size.binary": {
@@ -224,60 +224,110 @@
   "fr": "0,858",
   "source": "same, language held out"
  },
- "calls.c": {
-  "en": "99.3 %",
-  "fr": "99,3 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
- },
- "calls.php": {
-  "en": "97.4 %",
-  "fr": "97,4 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
- },
- "calls.go": {
-  "en": "96.5 %",
-  "fr": "96,5 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
- },
- "calls.rust": {
-  "en": "96.3 %",
-  "fr": "96,3 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
- },
- "calls.csharp": {
-  "en": "95.2 %",
-  "fr": "95,2 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
- },
- "calls.cpp": {
-  "en": "93.4 %",
-  "fr": "93,4 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
- },
- "calls.python": {
-  "en": "89.6 %",
-  "fr": "89,6 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
- },
- "calls.ruby": {
-  "en": "88.7 %",
-  "fr": "88,7 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
- },
- "calls.typescript": {
-  "en": "89.8 %",
-  "fr": "89,8 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
- },
  "calls.typescript.all": {
   "en": "76.3 %",
   "fr": "76,3 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
+  "source": "examples/resolve_bench.rs, the first ten repositories"
+ },
+ "calls.python": {
+  "en": "88.3 %",
+  "fr": "88,3 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "std.python": {
+  "en": "92 %",
+  "fr": "92 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "calls.typescript": {
+  "en": "87.3 %",
+  "fr": "87,3 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "std.typescript": {
+  "en": "83 %",
+  "fr": "83 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
  },
  "calls.javascript": {
-  "en": "72.5 %",
-  "fr": "72,5 %",
-  "source": "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
+  "en": "74.7 %",
+  "fr": "74,7 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "std.javascript": {
+  "en": "89 %",
+  "fr": "89 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "calls.go": {
+  "en": "94.5 %",
+  "fr": "94,5 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "std.go": {
+  "en": "96 %",
+  "fr": "96 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "calls.rust": {
+  "en": "92.4 %",
+  "fr": "92,4 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "std.rust": {
+  "en": "82 %",
+  "fr": "82 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "calls.c": {
+  "en": "98.7 %",
+  "fr": "98,7 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "std.c": {
+  "en": "69 %",
+  "fr": "69 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "calls.cpp": {
+  "en": "90.6 %",
+  "fr": "90,6 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "std.cpp": {
+  "en": "49 %",
+  "fr": "49 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "calls.csharp": {
+  "en": "91.4 %",
+  "fr": "91,4 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "std.csharp": {
+  "en": "80 %",
+  "fr": "80 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "calls.ruby": {
+  "en": "85.3 %",
+  "fr": "85,3 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "std.ruby": {
+  "en": "88 %",
+  "fr": "88 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "calls.php": {
+  "en": "94.9 %",
+  "fr": "94,9 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
+ },
+ "std.php": {
+  "en": "91 %",
+  "fr": "91 %",
+  "source": "bench/v4/results/contract.json, 20 repositories per language"
  },
  "dup.sci": {
   "en": "54 %",
@@ -365,19 +415,19 @@
   "source": "sci hook, index warm, this repository"
  },
  "fix.passed": {
-  "en": "196",
-  "fr": "196",
-  "source": "bench/v4/repair, fourth wave, 27 repositories never seen, writer frozen before"
+  "en": "195",
+  "fr": "195",
+  "source": "bench/v4/repair/results-5.json, 30 repositories never seen, version 4.0.0"
  },
  "fix.covered": {
-  "en": "212",
-  "fr": "212",
-  "source": "bench/v4/repair, fourth wave, 27 repositories never seen, writer frozen before"
+  "en": "207",
+  "fr": "207",
+  "source": "bench/v4/repair/results-5.json, 30 repositories never seen, version 4.0.0"
  },
  "fix.pct": {
-  "en": "92 %",
-  "fr": "92 %",
-  "source": "bench/v4/repair, fourth wave, 27 repositories never seen, writer frozen before"
+  "en": "94 %",
+  "fr": "94 %",
+  "source": "bench/v4/repair/results-5.json, 30 repositories never seen, version 4.0.0"
  },
  "live.none": {
   "en": "28 of 31",

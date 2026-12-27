@@ -682,7 +682,7 @@ dependencies = [
 
 [[package]]
 name = "sci-app"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-dup",
  "sci-engine",
@@ -702,7 +702,7 @@ dependencies = [
 
 [[package]]
 name = "sci-dup"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "blake3",
  "sci-langs",
@@ -715,7 +715,7 @@ dependencies = [
 
 [[package]]
 name = "sci-engine"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "blake3",
  "postcard",
@@ -735,7 +735,7 @@ dependencies = [
 
 [[package]]
 name = "sci-find"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-langs",
  "sci-resolve",
@@ -746,7 +746,7 @@ dependencies = [
 
 [[package]]
 name = "sci-fix"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-dup",
  "sci-engine",
@@ -763,7 +763,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-c"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-uast",
  "tree-sitter-c",
@@ -772,7 +772,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-csharp"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-uast",
  "tree-sitter-c-sharp",
@@ -780,7 +780,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-go"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-uast",
  "tree-sitter-go",
@@ -788,7 +788,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-php"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-uast",
  "tree-sitter-php",
@@ -796,7 +796,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-python"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-uast",
  "tree-sitter-python",
@@ -804,7 +804,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-ruby"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-uast",
  "tree-sitter-ruby",
@@ -812,7 +812,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-rust"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-uast",
  "tree-sitter-rust",
@@ -820,7 +820,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-typescript"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-uast",
  "tree-sitter-javascript",
@@ -829,7 +829,7 @@ dependencies = [
 
 [[package]]
 name = "sci-langs"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-lang-c",
  "sci-lang-csharp",
@@ -845,7 +845,7 @@ dependencies = [
 
 [[package]]
 name = "sci-libs"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "blake3",
  "memmap2",
@@ -866,7 +866,7 @@ dependencies = [
 
 [[package]]
 name = "sci-mcp"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "rmcp",
  "serde_json",
@@ -875,7 +875,7 @@ dependencies = [
 
 [[package]]
 name = "sci-meaning"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "matrixmultiply",
  "serde_json",
@@ -884,7 +884,7 @@ dependencies = [
 
 [[package]]
 name = "sci-resolve"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-langs",
  "sci-uast",
@@ -895,7 +895,7 @@ dependencies = [
 
 [[package]]
 name = "sci-run"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-langs",
  "sci-uast",
@@ -906,7 +906,7 @@ dependencies = [
 
 [[package]]
 name = "sci-slow"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "sci-langs",
  "sci-run",
@@ -917,7 +917,7 @@ dependencies = [
 
 [[package]]
 name = "sci-uast"
-version = "4.0.0"
+version = "4.0.1"
 dependencies = [
  "rustix",
  "serde",

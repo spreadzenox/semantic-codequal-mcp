@@ -1,0 +1,144 @@
+{
+ "about": "`features` is the example of sci-engine. The rules are those of both/settle.py: renamed copies first, then the share of common pieces. `--check` and `--find`: what the published program answered (announced.py collect, find). Only pairs that some build told were ever voted on, so the rules are not asked what they would have told by themselves.",
+ "left out": {
+  "no longer told": 67,
+  "not found by features": 24
+ },
+ "all": {
+  "pairs": 718,
+  "repositories": 83,
+  "would reuse": 0.506,
+  "rules": 0.551,
+  "told": 0.615,
+  "told minus rules, 95 % range": [
+   0.001,
+   0.129
+  ]
+ },
+ "told by check": {
+  "pairs": 542,
+  "repositories": 81,
+  "would reuse": 0.525,
+  "rules": 0.534,
+  "told": 0.598,
+  "told minus rules, 95 % range": [
+   -0.015,
+   0.136
+  ]
+ },
+ "told by find only": {
+  "pairs": 176,
+  "repositories": 58,
+  "would reuse": 0.449,
+  "rules": 0.624,
+  "told": 0.656,
+  "told minus rules, 95 % range": [
+   -0.048,
+   0.128
+  ]
+ },
+ "by language": {
+  "c": {
+   "pairs": 100,
+   "repositories": 9,
+   "would reuse": 0.48,
+   "rules": 0.477,
+   "told": 0.66,
+   "told minus rules, 95 % range": [
+    -0.045,
+    0.279
+   ]
+  },
+  "cpp": {
+   "pairs": 152,
+   "repositories": 10,
+   "would reuse": 0.441,
+   "rules": 0.485,
+   "told": 0.533,
+   "told minus rules, 95 % range": [
+    -0.03,
+    0.173
+   ]
+  },
+  "csharp": {
+   "pairs": 51,
+   "repositories": 10,
+   "would reuse": 0.549,
+   "rules": 0.767,
+   "told": 0.697,
+   "told minus rules, 95 % range": [
+    -0.143,
+    0.058
+   ]
+  },
+  "go": {
+   "pairs": 42,
+   "repositories": 9,
+   "would reuse": 0.548,
+   "rules": 0.612,
+   "told": 0.587,
+   "told minus rules, 95 % range": [
+    -0.231,
+    0.073
+   ]
+  },
+  "php": {
+   "pairs": 47,
+   "repositories": 8,
+   "would reuse": 0.574,
+   "rules": 0.577,
+   "told": 0.581,
+   "told minus rules, 95 % range": [
+    -0.128,
+    0.087
+   ]
+  },
+  "python": {
+   "pairs": 80,
+   "repositories": 9,
+   "would reuse": 0.594,
+   "rules": 0.731,
+   "told": 0.759,
+   "told minus rules, 95 % range": [
+    -0.101,
+    0.162
+   ]
+  },
+  "ruby": {
+   "pairs": 56,
+   "repositories": 4,
+   "would reuse": 0.536,
+   "rules": 0.592,
+   "told": 0.573,
+   "told minus rules, 95 % range": [
+    -0.135,
+    0.484
+   ]
+  },
+  "rust": {
+   "pairs": 75,
+   "repositories": 9,
+   "would reuse": 0.413,
+   "rules": 0.514,
+   "told": 0.601,
+   "told minus rules, 95 % range": [
+    -0.08,
+    0.202
+   ]
+  },
+  "typescript": {
+   "pairs": 95,
+   "repositories": 10,
+   "would reuse": 0.5,
+   "rules": 0.604,
+   "told": 0.7,
+   "told minus rules, 95 % range": [
+    -0.019,
+    0.266
+   ]
+  }
+ },
+ "too few": {
+  "javascript": 20
+ }
+}

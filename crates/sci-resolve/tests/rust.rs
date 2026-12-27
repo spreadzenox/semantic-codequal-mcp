@@ -391,6 +391,10 @@ fn nothing_loops() {
         "fn main() { let f = |x| x(x); f(f) }",
         "fn main() { let mut x = None; x = Some(x); x.f() }",
         "const A: [u8; B] = A; const B: usize = A.len(); fn main() { A.f() }",
+        "trait S { type W; } fn f<Z: S>(z: Z) where Z::W: S<W = Z::W> { z.g() }",
+        "trait S { type W; } fn f<Z: S, Y: S>(z: Z, y: Y) where Z::W: S<W = Y::W>, Y::W: S<W = Z::W> { z.g() }",
+        "trait S { type W; type V; fn w(self) -> Self::W; } fn f<Z: S>(z: Z) where Z::W: S<W = Z::V>, Z::V: S<V = Z::W, W = Z::V> { z.w().w().g() }",
+        "trait S { type W; fn w(self) -> Self::W; } fn f<Z: S>(z: Z) where Z::W: S, <Z::W as S>::W: S<W = Option<Z::W>> { z.w().w().w().w().g() }",
     ] {
         last_call(&[("src/main.rs", source)]);
     }

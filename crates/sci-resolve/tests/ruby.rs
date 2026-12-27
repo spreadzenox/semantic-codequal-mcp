@@ -292,3 +292,15 @@ fn modules_that_include_each_other_end() {
     let all: String = (0..10).map(module).collect();
     check(&format!("{all}class A\n  include M1\n  def f\n    g\n    f9\n  end\nend"), "M9.f9");
 }
+
+/// Two names that stand for each other, once in a library and once in the project.
+#[test]
+fn aliases_that_cross_end() {
+    let core = "class Hash\n  def has_key?: (untyped) -> bool\n  alias key? has_key?\nend\n";
+    let main = |more: &str| format!("module Loose\n  def soft\n    self.key?(1)\n  end\nend\nclass Hash\n  include Loose\n  class Odd < Hash\n    include Loose\n  end\nend\nclass Soft\n  include Loose\n  alias has_key? key?\nend\n{more}");
+    last_call(&[("core.rbs", core), ("main.rb", &main(""))]);
+    // Eight names in a circle, in twenty classes.
+    let circle: String = (0..8).map(|i| format!("  alias n{i} n{}\n", (i + 1) % 8)).collect();
+    let heirs: String = (0..20).map(|i| format!("class S{i}\n  include Loose\n{circle}end\n")).collect();
+    last_call(&[("core.rbs", core), ("main.rb", &main(&format!("{heirs}module Loose\n  def all = self.n0\nend\n")))]);
+}

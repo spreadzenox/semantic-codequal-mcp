@@ -6,6 +6,8 @@ use crate::link::Why;
 use std::sync::Arc;
 
 const DEEP: u32 = 7;
+/// Associated types looked up for one function: 53,000 at most in ten real projects.
+const LOOKUPS: u32 = 1_000_000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -56,6 +58,9 @@ pub struct Solver<'c, 'p> {
     /// What the function may assume.
     pub env: Vec<Pred>,
     deep: u32,
+    /// Associated types being looked up: `Z::Wide: Shape<Wide = Z::Wide>` asks for itself.
+    asked: Vec<(u32, Args)>,
+    lookups: u32,
 }
 
 pub fn is_int(n: Num) -> bool {
@@ -88,6 +93,8 @@ impl<'c, 'p> Solver<'c, 'p> {
             pending: Vec::new(),
             env: Vec::new(),
             deep: 0,
+            asked: Vec::new(),
+            lookups: 0,
         }
     }
 
@@ -653,6 +660,21 @@ impl<'c, 'p> Solver<'c, 'p> {
 
     /// `<args[0] as Trait>::assoc`
     pub fn project(&mut self, assoc: u32, all: &Args) -> Gave {
+        let question = (assoc, self.deep_args(all));
+        if self.asked.contains(&question) {
+            return Gave::Rigid;
+        }
+        self.lookups += 1;
+        if self.lookups > LOOKUPS {
+            return Gave::This(Ty::Unknown(Why::Deep));
+        }
+        self.asked.push(question);
+        let out = self.projected(assoc, all);
+        self.asked.pop();
+        out
+    }
+
+    fn projected(&mut self, assoc: u32, all: &Args) -> Gave {
         let t = self.c.w.assocs[assoc as usize].0;
         let this = self.shallow(&all[0]);
         let this = if let Ty::Assoc(..) = this {

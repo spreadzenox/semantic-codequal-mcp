@@ -10,7 +10,7 @@ pub fn spelled(cx: &Cx<'_>, node: ts::Node<'_>) -> String {
     let mut stack = vec![node];
     while let Some(next) = stack.pop() {
         if next.kind() == "comment" {
-            out.extend(cx.source[at..next.start_byte()].split_whitespace());
+            out.extend(cx.source.get(at..next.start_byte()).unwrap_or("").split_whitespace());
             at = next.end_byte();
         } else {
             let mut cursor = next.walk();
@@ -18,7 +18,7 @@ pub fn spelled(cx: &Cx<'_>, node: ts::Node<'_>) -> String {
             stack.extend(kids.into_iter().rev());
         }
     }
-    out.extend(cx.source[at..node.end_byte()].split_whitespace());
+    out.extend(cx.source.get(at..node.end_byte()).unwrap_or("").split_whitespace());
     out
 }
 

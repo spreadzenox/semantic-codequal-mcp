@@ -13,13 +13,27 @@ NEW = "bench/v4/rivals/results/unseen.md, 241 rewrites in 19 repositories nobody
 NEAR = "bench/v4/rivals/results/unseen.md, the 11 repositories of these 19 where every tool was asked"
 CLEAN = "bench/v4/rivals/results/clean.md, the same 19 repositories"
 SEARCH = "bench/v4/rivals/results/rewrites.md, 683 rewrites of the search bench"
-CALLS = "examples/resolve_bench.rs on bench/v4/corpus.json, 10 repositories per language"
+CALLS = "bench/v4/results/contract.json, 20 repositories per language"
 AGAIN = "bench/v4/train_rewrite.py, the 695 rewrites never learnt from"
 TOLD = "bench/v4/results/chances-and-proofs.json, 140 alerts of `check` on repositories kept closed until then"
-FIX = "bench/v4/repair, fourth wave, 27 repositories never seen, writer frozen before"
+FIX = "bench/v4/repair/results-5.json, 30 repositories never seen, version 4.0.0"
 LIVE = "bench/v4/run_codex.py and codex_report.py"
+
+
+def contract():
+    """The share of calls with a known target, and of standard calls described, per language."""
+    found = {}
+    path = pathlib.Path(__file__).resolve().parent.parent / "bench/v4/results/contract.json"
+    for name, halves in json.loads(path.read_text())["languages"].items():
+        key = {"C#": "csharp", "C++": "cpp"}.get(name, name.lower())
+        count = lambda what: sum(halves[half][what] for half in ("dev", "sealed"))
+        found[f"calls.{key}"] = (f"{100 * count('calls, exact target') / count('calls'):.1f} %", CALLS)
+        found[f"std.{key}"] = (f"{100 * count('standard calls described') / count('standard calls'):.0f} %", CALLS)
+    return found
+
+
 FIGURES = {
-    "version": ("4.0.0", "Cargo.toml"),
+    "version": ("4.0.1", "Cargo.toml"),
     "size.binary": ("75 MB", "release build, Linux x86-64"), "size.archive": ("46 MB", "release files"),
     "find.long.sci": ("325", SEARCH), "find.long.n": ("342", SEARCH), "find.short.sci": ("302", SEARCH), "find.short.n": ("341", SEARCH),
     "find.long.semble": ("265", SEARCH), "find.short.semble": ("202", SEARCH), "find.long.jscpd": ("238", SEARCH), "find.short.jscpd": ("149", SEARCH),
@@ -33,8 +47,8 @@ FIGURES = {
     "find.pct": ("92 %", NEW),
     "again.before": ("0.21", AGAIN), "again.now": ("0.73", AGAIN), "told.45": ("46 %", TOLD), "told.55": ("54 %", TOLD),
     "pair.model": ("0.863", "bench/v4/train_pair.py, repositories held out"), "pair.rules": ("0.705", "same"), "pair.unseen": ("0.858", "same, language held out"),
-    **{f"calls.{k}": (v, CALLS) for k, v in {"c": "99.3 %", "php": "97.4 %", "go": "96.5 %", "rust": "96.3 %", "csharp": "95.2 %", "cpp": "93.4 %",
-                                             "python": "89.6 %", "ruby": "88.7 %", "typescript": "89.8 %", "typescript.all": "76.3 %", "javascript": "72.5 %"}.items()},
+    "calls.typescript.all": ("76.3 %", "examples/resolve_bench.rs, the first ten repositories"),
+    **contract(),
     "dup.sci": ("54 %", CLEAN), "dup.cbm": ("58 %", CLEAN), "dup.pmd": ("46 %", CLEAN), "dup.jscpd": ("13 %", CLEAN),
     "dup.told.sci": ("251", CLEAN), "dup.told.cbm": ("145", CLEAN), "dup.told.pmd": ("301", CLEAN), "dup.told.jscpd": ("971", CLEAN),
     "dup.found.sci": ("140", CLEAN), "dup.found.cbm": ("78", CLEAN), "dup.found.pmd": ("120", CLEAN), "dup.found.jscpd": ("122", CLEAN),
@@ -42,7 +56,7 @@ FIGURES = {
     "meaning.size": ("8.7 MB", "crates/sci-meaning/src"),
     "slow.useful": ("one in four", "blind reading, 18 alerts of the last round"),
     "hook.time": ("0.15 s", "sci hook, index warm, this repository"),
-    "fix.passed": ("196", FIX), "fix.covered": ("212", FIX), "fix.pct": ("92 %", FIX),
+    "fix.passed": ("195", FIX), "fix.covered": ("207", FIX), "fix.pct": ("94 %", FIX),
     "live.none": ("28 of 31", LIVE), "live.sci": ("30 of 31", LIVE),
 }
 WORDS = {"one in four": "sur quatre"}

@@ -41,7 +41,9 @@ pub trait Adapter {
                 cx.b.close();
             }
         }
-        cx.b.finish()
+        let mut out = cx.b.finish();
+        out.fit(source);
+        out
     }
 }
 

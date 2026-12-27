@@ -39,6 +39,10 @@ pub(super) struct World {
     strict: bool,
 }
 
+/// Aliases followed for one question. `key?` may be `has_key?` here and the other
+/// way round in an heir: every turn asks all the heirs again.
+const ALIASES: u32 = 1_000;
+
 type OwnLine = Arc<(Vec<(Id, bool, Arc<[Ty]>)>, bool, Vec<Name>)>;
 
 #[derive(Default)]
@@ -61,6 +65,9 @@ pub(super) struct Memo {
     /// times some were asked: ten modules that include each other have a million orders.
     partial: RefCell<HashMap<Id, Arc<Line>>>,
     asked: Cell<u32>,
+    /// Aliases being followed, and how many were since the first of them.
+    aliases: RefCell<Vec<(Id, bool, Name)>>,
+    followed: Cell<u32>,
 }
 
 fn is_ruby(unit: &Unit) -> bool {
@@ -615,6 +622,18 @@ impl Eval<'_> {
         join(list.into_iter().map(|i| Ty::Fn(Arc::new([i]), receiver.clone())).collect())
     }
 
+    /// Whether this alias is worth following: not from itself, nor for ever.
+    fn rb_follows(&self, class: Id, own: bool, name: &str) -> bool {
+        let mut all = self.ruby.aliases.borrow_mut();
+        let count = if all.is_empty() { 0 } else { self.ruby.followed.get() + 1 };
+        self.ruby.followed.set(count);
+        if count > ALIASES || all.iter().any(|(c, o, n)| *c == class && *o == own && **n == *name) {
+            return false;
+        }
+        all.push((class, own, name.into()));
+        true
+    }
+
     fn rb_in(&self, u: u32, class: Id, own: bool, name: &str, receiver: &Ty) -> Option<Ty> {
         let table = if own { &self.rb().own } else { &self.rb().objects };
         let ids = table.get(&class)?.get(name)?;
@@ -623,10 +642,11 @@ impl Eval<'_> {
             let decl = self.p.function(ids[0]);
             if decl.flags & ALIAS != 0 {
                 if let Ex::Symbol(old) = &decl.ret {
-                    if **old != *name && self.depth.get() < MAX_DEPTH {
+                    if **old != *name && self.depth.get() < MAX_DEPTH && self.rb_follows(class, own, name) {
                         self.depth.set(self.depth.get() + 1);
                         let ty = self.rb_member(u, receiver, old);
                         self.depth.set(self.depth.get() - 1);
+                        self.ruby.aliases.borrow_mut().pop();
                         if matches!(ty, Ty::Fn(..)) {
                             return Some(ty);
                         }

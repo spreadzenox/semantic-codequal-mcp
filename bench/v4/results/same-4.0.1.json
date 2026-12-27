@@ -1,0 +1,289 @@
+{
+ "about": "Version 4.0.1 (18b5d97) against v4.0.0 as published. Counts only. Rules and reading in PROTOCOL.md, 'Version 4.0.1 against the published one'.",
+ "calls, one run each": {
+  "python": {
+   "dev": {
+    "repositories": 10,
+    "calls": 101302,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   },
+   "sealed": {
+    "repositories": 10,
+    "calls": 103266,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   }
+  },
+  "typescript": {
+   "dev": {
+    "repositories": 10,
+    "calls": 137054,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   },
+   "sealed": {
+    "repositories": 10,
+    "calls": 127411,
+    "other": 0,
+    "gone": 0,
+    "come": 0,
+    "before: crash": 1
+   }
+  },
+  "javascript": {
+   "dev": {
+    "repositories": 10,
+    "calls": 58986,
+    "other": 10,
+    "gone": 0,
+    "come": 0
+   },
+   "sealed": {
+    "repositories": 10,
+    "calls": 108547,
+    "other": 1,
+    "gone": 0,
+    "come": 0
+   }
+  },
+  "go": {
+   "dev": {
+    "repositories": 10,
+    "calls": 144955,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   },
+   "sealed": {
+    "repositories": 10,
+    "calls": 122480,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   }
+  },
+  "rust": {
+   "dev": {
+    "repositories": 10,
+    "calls": 215476,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   },
+   "sealed": {
+    "repositories": 10,
+    "calls": 245592,
+    "other": 0,
+    "gone": 0,
+    "come": 0,
+    "before: never ends": 1
+   }
+  },
+  "c": {
+   "dev": {
+    "repositories": 10,
+    "calls": 95404,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   },
+   "sealed": {
+    "repositories": 10,
+    "calls": 113264,
+    "other": 2,
+    "gone": 0,
+    "come": 0
+   }
+  },
+  "cpp": {
+   "dev": {
+    "repositories": 10,
+    "calls": 209860,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   },
+   "sealed": {
+    "repositories": 10,
+    "calls": 173943,
+    "other": 11,
+    "gone": 0,
+    "come": 0
+   }
+  },
+  "csharp": {
+   "dev": {
+    "repositories": 10,
+    "calls": 92202,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   },
+   "sealed": {
+    "repositories": 10,
+    "calls": 99092,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   }
+  },
+  "ruby": {
+   "dev": {
+    "repositories": 10,
+    "calls": 244337,
+    "other": 60,
+    "gone": 0,
+    "come": 0
+   },
+   "sealed": {
+    "repositories": 10,
+    "calls": 137312,
+    "other": 21,
+    "gone": 0,
+    "come": 0,
+    "before: never ends": 1
+   }
+  },
+  "php": {
+   "dev": {
+    "repositories": 10,
+    "calls": 54702,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   },
+   "sealed": {
+    "repositories": 10,
+    "calls": 30271,
+    "other": 0,
+    "gone": 0,
+    "come": 0
+   }
+  }
+ },
+ "where a call differs, ten runs of each": {
+  "javascript dev": {
+   "repositories": 2,
+   "calls": 9237,
+   "differ in one run": 10,
+   "v4.0.0 varies by itself": 8,
+   "after varies by itself": 8,
+   "said by the second build only": 1
+  },
+  "javascript sealed": {
+   "repositories": 1,
+   "calls": 15775,
+   "differ in one run": 1
+  },
+  "c sealed": {
+   "repositories": 1,
+   "calls": 3400,
+   "differ in one run": 2,
+   "v4.0.0 varies by itself": 2,
+   "after varies by itself": 2
+  },
+  "cpp sealed": {
+   "repositories": 1,
+   "calls": 25878,
+   "differ in one run": 11,
+   "v4.0.0 varies by itself": 23
+  },
+  "ruby dev": {
+   "repositories": 5,
+   "calls": 174937,
+   "differ in one run": 60,
+   "v4.0.0 varies by itself": 161,
+   "after varies by itself": 47,
+   "said by the second build only": 8,
+   "never the same": 4
+  },
+  "ruby sealed": {
+   "repositories": 7,
+   "calls": 94403,
+   "differ in one run": 21,
+   "v4.0.0 varies by itself": 52,
+   "after varies by itself": 47,
+   "said by the second build only": 10
+  }
+ },
+ "slow damaged files, alone": {
+  "cases": 47,
+  "v4.0.0": {
+   "seconds, all": 497,
+   "longest": 25.8,
+   "12 s or more": 4
+  },
+  "4.0.1": {
+   "seconds, all": 479,
+   "longest": 21.1,
+   "12 s or more": 3
+  }
+ },
+ "slow damaged files, with eleven others": {
+  "cases": 47,
+  "v4.0.0": {
+   "seconds, all": 526,
+   "longest": 27.8,
+   "12 s or more": 4
+  },
+  "4.0.1": {
+   "seconds, all": 514,
+   "longest": 23.3,
+   "12 s or more": 4
+  }
+ },
+ "other answers": {
+  "repositories": 40,
+  "answers": {
+   "index": {
+    "same": 40
+   },
+   "duplicates": {
+    "same": 40
+   },
+   "slow": {
+    "same": 40
+   },
+   "find, words": {
+    "same": 160
+   },
+   "find, a draft": {
+    "same": 155
+   },
+   "hook": {
+    "same": 155
+   },
+   "check": {
+    "same": 40
+   }
+  }
+ },
+ "hook": {
+  "writes": 741,
+  "refused": 350,
+  "note": 215,
+  "silent": 176,
+  "answered otherwise": 0
+ },
+ "codex": {
+  "trials": 31,
+  "calls": {
+   "hook, request": {
+    "same": 31,
+    "ended with an error in both": 0
+   },
+   "hook, write": {
+    "same": 36,
+    "ended with an error in both": 0
+   },
+   "tool": {
+    "same": 64,
+    "ended with an error in both": 0
+   }
+  }
+ }
+}

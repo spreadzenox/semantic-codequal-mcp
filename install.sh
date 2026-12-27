@@ -11,7 +11,7 @@
 # Nothing else is changed: no shell profile is edited, no service is started.
 set -eu
 
-version=4.0.0
+version=4.0.1
 dir="${HOME}/.local/bin"
 from=""
 repository="spreadzenox/semantic-codequal-mcp"

@@ -90,7 +90,7 @@ fn children(cx: &mut Cx<'_>, node: ts::Node<'_>) {
 /// White space between two tags is layout, not text.
 fn text(cx: &mut Cx<'_>, run: Option<(usize, usize)>) {
     let Some((start, end)) = run else { return };
-    let whole = &cx.source[start..end];
+    let whole = cx.source.get(start..end).unwrap_or("");
     let text = whole.trim();
     if !text.is_empty() {
         let start = start + whole.len() - whole.trim_start().len();

@@ -129,7 +129,7 @@ L'index vit dans `.git/sci-v4`. Effacez-le quand vous voulez.
 - **Près de la moitié du rapport des doublons ne mérite pas d'être réunie** : sur 69 lues, 54 % sont utiles (39 à 68 %). Ce que sci trouve moins probable est compté à la fin, et montré par `--all`.
 - **Librairies** : la bonne fonction est dans les cinq premières réponses {n:libs.top5} du temps. Celles des librairies standard sont les mieux trouvées ; celles des petits paquets sont rarement assez sûres pour être annoncées.
 - **`sci slow` n'annonce rien de lui-même** : sur des projets jamais vus, un lecteur aurait agi sur une alerte {n:slow.useful}. C'est une piste pour qui la demande.
-- **`sci fix`** propose peu de corrections, seulement les sûres ; lancez vos tests. Sur 27 dépôts jamais vus, {n:fix.passed} des {n:fix.covered} corrections couvertes par des tests les ont passés ({n:fix.pct}). Le C++ est à 12 sur 21 : là, `--apply` demande `--check`. Il refuse les fichiers dont les changements ne sont pas enregistrés dans git.
+- **`sci fix`** propose peu de corrections, seulement les sûres ; lancez vos tests. Sur 30 dépôts que personne ici n'avait utilisés, {n:fix.passed} des {n:fix.covered} corrections couvertes par des tests les ont passés ({n:fix.pct}) ; neuf sur dix étaient dans du code de test. Le C++ était à 12 sur 21 et n'a pas pu être remesuré : là, `--apply` demande `--check`. Il refuse les fichiers dont les changements ne sont pas enregistrés dans git.
 - **JavaScript et TypeScript sans types** concentrent la plupart des appels inconnus.
 - Jugé du côté de l'auteur : les lecteurs étaient des modèles d'IA qui ignoraient l'outil jugé, pas des personnes.
 - Linux et macOS, x86-64 et arm64. Pas de version Windows.
