@@ -1,0 +1,15 @@
+name: try
+on: pull_request
+permissions: { contents: read }
+jobs:
+  sci:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-24.04, macos-15] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: sci
+        uses: spreadzenox/semantic-codequal-mcp@v4
+      - run: |
+          echo "alerts ${{ steps.sci.outputs.alerts }}"
+          head -c 1500 "${{ steps.sci.outputs.report }}"
