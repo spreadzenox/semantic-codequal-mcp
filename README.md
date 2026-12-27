@@ -105,7 +105,7 @@ Checked against the compilers and against programs traced while they run: 99 to 
 
 **Speed.** On four cores, 1 million lines are read in 8 to 10 s the first time and 4 million in 32 to 41 s. An edit then costs 0.2 s, and a request waits at most 0.3 s on 1 million lines, 0.9 s on 4 million, 95 times in 100.
 
-**Real agents.** With this version, Codex reused the existing function in 30 of 31 hard tasks, against 28 of 31 without sci: too few tasks to show a difference. It took 7 s more per task and read 24 % more tokens. Three other models, on a build made before the release: no proven effect either, and one sentence in `AGENTS.md` did as well with the model we tried.
+**Real agents.** With version 4, Codex reused the existing function in 61 of 62 trials on hard tasks, against 56 of 62 without sci: the difference is not proven. It took 7 s more per task and read 22 % more tokens. Three other models, on a build made before the release: no proven effect either, and one sentence in `AGENTS.md` did as well with the model we tried.
 
 ## How it works
 

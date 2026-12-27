@@ -16,7 +16,7 @@ SEARCH = "bench/v4/rivals/results/rewrites.md, 683 rewrites of the search bench"
 CALLS = "bench/v4/results/contract.json, 20 repositories per language"
 AGAIN = "bench/v4/train_rewrite.py, the 695 rewrites never learnt from"
 TOLD = "bench/v4/results/chances-and-proofs.json, 140 alerts of `check` on repositories kept closed until then"
-FIX = "bench/v4/repair/results-5.json, 30 repositories never seen, version 4.0.0"
+FIX = "bench/v4/repair/results-5-4.0.1.json, 30 repositories never seen, version 4.0.1"
 LIVE = "bench/v4/run_codex.py and codex_report.py"
 
 
@@ -57,7 +57,7 @@ FIGURES = {
     "slow.useful": ("one in four", "blind reading, 18 alerts of the last round"),
     "hook.time": ("0.15 s", "sci hook, index warm, this repository"),
     "fix.passed": ("195", FIX), "fix.covered": ("207", FIX), "fix.pct": ("94 %", FIX),
-    "live.none": ("28 of 31", LIVE), "live.sci": ("30 of 31", LIVE),
+    "live.none": ("56 of 62", LIVE), "live.sci": ("61 of 62", LIVE),
 }
 WORDS = {"one in four": "sur quatre"}
 

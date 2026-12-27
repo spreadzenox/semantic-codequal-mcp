@@ -294,6 +294,28 @@ Written on 27 December 2026, before its first trial. The fourth run used an earl
 - Again the tasks left little room: without help Codex reused in 90 % of them.
 - The run took 28 % of a window of five hours at its end, pilot included, and 5 % of the week.
 
+## Sixth run: Codex again, with version 4.0.1
+
+Written on 27 December 2026, before its first trial. The goal asks for figures of the final program, which is now 4.0.1. It was already known that the 131 calls to `sci` recorded in the fifth run get the same answers from 4.0.1 as from v4.0.0 (`same_codex.py`), and that the fifth run showed no difference of reuse: 30 of 31 against 28 of 31, +6 points (0 to +16). This run is a repetition, not a search for another result.
+
+- **Program**: `sci` 4.0.1 of the public release (SHA-256 beginning b669120247a0). `sci init codex` leaves the same files as v4.0.0.
+- **All the rest is that of the fifth run**: the 31 tasks, the prompt, the model and effort, `codex.toml`, both arms, one trial per task and arm, the sandbox, the drawn order (the same draw), two tasks side by side at most, the judge, and the rules for what is run again and for stopping. The model behind the name may have changed since this morning without our knowing.
+- **Two figures, both given**: this run alone, as before; then both runs together, 62 pairs on the same 31 tasks. Together, a task drawn again brings its trials of both runs, whole, because two trials of one task are not two tasks. **A difference is said to be shown only if the 95 % range of the two together excludes zero**; a range that touches it does not. The two programs are pooled because their answers are the same, as said above.
+- **Reading**: as before, each code that the resolver does not count, without the arm, identical codes once. The reader is the same and has read the codes of the fifth run.
+- **Beside it**: seconds and input tokens per task, whether Codex called `sci` itself, refusals and whether one showed the function of the task, void trials.
+- Run once. Whatever comes out is given, and no third series is added because of it.
+
+**Outcome**, 27 December 2026, 4.0.1 as released (`results/agents-6.json`). 62 trials, no void, none cut by the clock.
+
+- **Reuse, this run**: 31 of 31 with `sci`, 28 of 31 without, +10 points (0 to +23). **Both runs together**, 62 pairs: 61 with, 56 without, +8 points (0 to +18). The range touches 0: **no difference shown**. By the resolver alone: 27 against 25 in this run, +6 points in both together (-2 to +18).
+- **It all rests on three tasks of 31.** The same three fail without `sci` in both runs; with it they fail once in six trials. The other 28 are reused in every trial of both arms. So the second run repeats the first more than it adds to it, and with three tasks this range cannot leave 0 on the low side.
+- **Reading**: 9 codes for the 10 trials that the resolver does not count, without the arm, the labels fixed before any count was seen. 7 call an equivalent function (4 with, 3 without), 3 write the thing again (all without). Eight codes were of a kind already read in the fifth run and have the same label. The ninth, new, calls an existing class that calls the function: it counts by the rule, and was in the arm with `sci`. Read otherwise, this run gives 30 against 28 and both together 60 against 56, +6 points (-2 to +18).
+- **What `sci` had said on the three tasks won**: the function to reuse was in an answer to Codex in one. In the two others nothing it said named it, so these may be chance.
+- **The list given with the request** was said in 29 trials and holds the function in 2, both reused without it too.
+- **Cost**: 34.1 seconds on average against 27.6, +6.5 (+4.2 to +9.1); medians 30.9 and 27.7. Input tokens 113,056 against 93,599, +21 %, most of them cached; output 1,007 against 879, +15 %. Both runs together: +6.9 seconds (+5.1 to +8.9), +21,358 input tokens (+11,907 to +31,649), +22 %.
+- **Codex asked `sci` itself** in all 31 trials, before writing, and ran `check_diff` in 30. No call of the hook failed. It refused a write in 2 trials, never showing the function of the task; whether these refusals were right was not read.
+- The week of the plan went from 6 to 9 %, other uses of the account included.
+
 ## The contract on twenty repositories
 
 Written on 27 December 2026, before anything of the contract was run on a sealed repository. The plan asks for nine points on at least 20 pinned repositories per language; `contract.md` had the ten that may be read while building. The other ten of `corpus.json` are now measured the same way, by the judge, on this machine. The sealed repositories are not new to the project: their commits and their calls served earlier readings, and counts of these were given to the makers.

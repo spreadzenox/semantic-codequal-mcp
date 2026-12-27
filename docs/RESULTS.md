@@ -231,7 +231,7 @@ Scripts: `bench/v4/scale.py`, `bench/v4/robust.py`, `bench/v4/rivals/before.py`,
 
 `sci fix --apply --all` on repositories it had never seen, with the code of `sci fix` frozen before each round. Each correction is applied alone, then the tests of the project run. A correction counts only when a test runs the lines it changes.
 
-| Language | Round 3, 20 repositories: passed / failed | Round 4, 27 others | **Round 5, version 4.0.0, 30 others** | not covered |
+| Language | Round 3, 20 repositories: passed / failed | Round 4, 27 others | **Round 5, version 4 as published, 30 others** | not covered |
 |---|---|---|---|---|
 | Python | 10 / 2 | 37 / 0 | 31 / 2 | 1 |
 | Ruby | 39 / 0 | 32 / 0 | 19 / 2 | 0 |
@@ -245,7 +245,7 @@ Scripts: `bench/v4/scale.py`, `bench/v4/robust.py`, `bench/v4/rivals/before.py`,
 | Rust | 8 / 8 | 5 / 0 | 15 / 4 | 5 |
 | **All** | 190 / 81 (70 %) | 196 / 16 (92 %) | **195 / 12 (94 %, 90 to 98)** | 45 |
 
-- **Round 5 is the figure of this version.** Its thirty repositories were drawn by lot by a judge who built nothing here. The list was frozen before the run, which was made once. With the usual bar, without `--all`: 55 of 60.
+- **Round 5 is the figure of this version.** Its thirty repositories were drawn by lot by a judge who built nothing here. The list was frozen before the run, made once with version 4.0.0, then once with 4.0.1: the same corrections, with the same outcome for each. With the usual bar, without `--all`: 55 of 60.
 - **Most of it is test code**: 181 of the 207. In the rest, 24 of 26.
 - **C++ is not measured there**: the coverage marks broke two builds. Three of its 16 uncovered corrections do fail; counted as such, the total is 195 of 210. Two of them compile and are plainly wrong, because overloads were confused. In C++ `--apply` needs `--check "<your build or tests>"`.
 - **Rust** is at 79 % in this round, 20 of 24 with the one before: use `--check` there too.
@@ -261,26 +261,28 @@ Scripts, rule and causes of each failure: [`bench/v4/repair`](../bench/v4/repair
 
 | Run | Tasks | No help | One sentence in `AGENTS.md` | With sci | Difference, 95 % range |
 |---|---|---|---|---|---|
-| **Version 4.0.0 as published**, Codex with gpt-6.1-terra | 31 hard ones, ten languages | 28 of 31 | | **30 of 31** | +6 points (0 to +16) |
+| **Version 4 as published**, Codex with gpt-6.1-terra, both series | 31 hard ones, ten languages, twice | 56 of 62 | | **61 of 62** | +8 points (0 to +18) |
+| of which version 4.0.1 | the same 31 | 28 | | 31 | +10 (0 to +23) |
+| of which version 4.0.0 | the same 31 | 28 | | 30 | +6 (0 to +16) |
 | A build made before the release, three models | the same 31 | 68 of 77 | | 70 of 77 | +4 (−4 to +13) |
 | of which DeepSeek V4.1 Flash | 31 | 28 | 29 | 29 | +3 (0 to +10) |
 | of which MiniMax M3.1 Flash | 31 | 26 | | 28 | +6 (0 to +16) |
 | of which Qwen4 35B, abliterated | 15 | 14 | | 13 | −7 (−27 to +13) |
 | An earlier version, automatic messages only, two models | 18 in Python | 40 of 54 | | 47 of 54 | +13 (−2 to +28) |
 
-- **Version 4.0.0.** Two tasks won with sci, none lost, 28 done in both cases, one in neither. The range touches zero: no difference shown, by the rule written before. sci probably caused one of the two wins; in the other, nothing it said named the function.
-- **What it costs.** 35 s per task instead of 28, 24 % more tokens read and 19 % more written. Codex called sci by itself in all 31 runs. The list given with the request held the right function in 2.
+- **The published version.** The range touches zero: no difference shown, by the rule written before. Everything rests on three tasks, the same in both series: always failed without sci, failed once in six trials with it. The other 28 are done every time in both cases, so the second series mostly repeats the first. Of the five wins, what sci said named the function in two at most. One of the 61 is a class that calls the function in its turn: counted the other way, it is 60 against 56, +6 points (−2 to +18).
+- **What it costs.** 35 s per task instead of 28, and 22 % more tokens read. Codex called sci by itself in all 62 runs. The list given with the request held the right function in 2 runs of each series.
 - **The earlier build.** We had announced +15 points for the three models; the range excludes it. Their 77 runs with sci were sent again to version 4.0.0: only 47 would get the same answers all along, so 70 of 77 is not a score of this version.
 - These agents already find the function alone nearly nine times in ten, so there is little to gain.
 - The request never held a word of the function's name. In that case the list of the earlier build held the right function 5 times in 77. It was reused the 5 times.
 - One sentence, "look for an existing function first", did as well as sci with the one model we tried it on.
-- Reuse was measured, not whether the code is right. Ten runs of the earlier build were cut at 40 minutes, none of version 4.0.0. An AI model read the unclear cases.
+- Reuse was measured, not whether the code is right. Ten runs of the earlier build were cut at 40 minutes, none of the published version. An AI model read the unclear cases.
 
 Scripts: `bench/v4/run_codex.py`, `bench/v4/codex_report.py`, `bench/v4/run.py`, `bench/v4/report.py`, `bench/v4/again.py`. Protocol, written before the runs: `bench/v4/PROTOCOL.md`.
 
 ## 9. What failed
 
-- **Making agents reuse more.** See above: no proven effect. The target was 98 %; with sci, Codex is at 97 % (30 of 31), and at 90 % without it.
+- **Making agents reuse more.** See above: no proven effect. The target was 98 %, without the agent calling sci. With sci, Codex is at 98 % (61 of 62), but it called sci itself each time, and it is at 90 % without it.
 - **Slow code.** Three rounds of alerts on projects never seen: a reader would have acted on 1 of 30, 3 of 17, then 4 of 18. The target was one in two. On the projects of the last round, the published version gives 12 alerts and keeps those 4; its filter was chosen on these very alerts, so that is no rate for other code. `sci slow` stays for who asks, and nothing is announced by default.
 - **The library targets**: the right function in the first five answers 76 % of the time for 80 %, and 49 % of the standard calls of C++ and 69 % of those of C described, for 80 %.
 - **Proving that two functions are equal** covers few real duplicates: most real copies differ by a constant or a name, so they are truly not equal. sci says on which input they differ instead.

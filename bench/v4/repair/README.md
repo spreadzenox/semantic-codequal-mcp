@@ -116,3 +116,9 @@ What makes it look worse: 8 of the 12 refusals stop the build or the loading of 
 
 Lines removed: 7,236 of 1,210,444 with `--all` (0.6 %), 1,526 without (0.13 %); clingo counts for none.
 At most 16 corrections of a repository were tried, of 1,633 proposed in all. Weighted by what each repository proposes, the share is 93 %.
+
+## The same thirty repositories with version 4.0.1
+
+Written on 2026-12-27, 18:47 UTC, as the run started and before any result. The published program is now 4.0.1. Its changes touch the readers and the search for the target of a call, not `sci fix`, but what it corrects depends on both, so the series is run again, once, with `crates/` and `packs/` of 4.0.1 and nothing else changed: same list, same commits, same tests, same count, same rule for what is right. No failure of the first run was used to change anything in sci, so these repositories are still ones that nobody worked from. This run gives the figure of the final program; it is not added to the first one, because it judges mostly the same corrections. Every difference between the two is told.
+
+**Outcome** (`results-5-4.0.1.json`): the same 252 corrections, each with the same outcome: 195 right of 207 covered, 94 % (90 to 98); without `--all`, 55 of 60. No difference to tell.

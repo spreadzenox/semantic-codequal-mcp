@@ -417,26 +417,26 @@
  "fix.passed": {
   "en": "195",
   "fr": "195",
-  "source": "bench/v4/repair/results-5.json, 30 repositories never seen, version 4.0.0"
+  "source": "bench/v4/repair/results-5-4.0.1.json, 30 repositories never seen, version 4.0.1"
  },
  "fix.covered": {
   "en": "207",
   "fr": "207",
-  "source": "bench/v4/repair/results-5.json, 30 repositories never seen, version 4.0.0"
+  "source": "bench/v4/repair/results-5-4.0.1.json, 30 repositories never seen, version 4.0.1"
  },
  "fix.pct": {
   "en": "94 %",
   "fr": "94 %",
-  "source": "bench/v4/repair/results-5.json, 30 repositories never seen, version 4.0.0"
+  "source": "bench/v4/repair/results-5-4.0.1.json, 30 repositories never seen, version 4.0.1"
  },
  "live.none": {
-  "en": "28 of 31",
-  "fr": "28 sur 31",
+  "en": "56 of 62",
+  "fr": "56 sur 62",
   "source": "bench/v4/run_codex.py and codex_report.py"
  },
  "live.sci": {
-  "en": "30 of 31",
-  "fr": "30 sur 31",
+  "en": "61 of 62",
+  "fr": "61 sur 62",
   "source": "bench/v4/run_codex.py and codex_report.py"
  }
 }

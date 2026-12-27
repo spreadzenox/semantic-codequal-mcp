@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Counts of the fifth run (run_codex.py): no repository and no function is named.
+"""Counts of a run with Codex (run_codex.py): no repository and no function is named.
 
-    codex_report.py <dir of run_codex.py> --tasks <tasks.jsonl> [--read reading.json] [--out out.json]
+    codex_report.py <dir of run_codex.py> --tasks <tasks.jsonl> [--read reading.json] [--version 4.0.1] [--with <earlier dir> <its reading.json>] [--out out.json]
+
+`--with` adds the figures of both series together: a task drawn again brings its trials of both.
 """
 import argparse
 import gzip
@@ -18,6 +20,8 @@ p.add_argument("dir", type=Path)
 p.add_argument("--tasks", type=Path, required=True)
 p.add_argument("--read", type=Path)
 p.add_argument("--out", type=Path)
+p.add_argument("--version", default="4.0.0")
+p.add_argument("--with", dest="earlier", type=Path, nargs=2)
 a = p.parse_args()
 load = lambda f: [json.loads(x) for x in f.read_text().splitlines()] if f.exists() else []
 tasks = {t["id"]: t for t in load(a.tasks)}
@@ -53,7 +57,7 @@ count = lambda what: {arm: sum(bool(what(r)) for r in of[arm]) for arm in arms}
 won = {arm: {r["task"]: r["ok"] for r in of[arm]} for arm in arms}
 x = of["installed"]
 report = {
-    "about": "Experiment 5: Codex CLI 0.177.4 on the 31 hard sealed tasks of experiment 4, without the product and with what `sci init codex` of the published v4.0.0 leaves. One trial per task and arm. Seconds were measured on a shared machine, two tasks side by side.",
+    "about": f"Experiment {6 if a.earlier else 5}: Codex CLI 0.177.4 on the 31 hard sealed tasks of experiment 4, without the product and with what `sci init codex` of the published v{a.version} leaves. One trial per task and arm. Seconds were measured on a shared machine, two tasks side by side.",
     "model": sorted({r["model"] for r in rows}), "effort": "medium", "tasks in both arms": len(both), "trials left out, without their pair": alone,
     "reused": count(lambda r: r["ok"]), "reused, resolver only": count(lambda r: r["reused"]),
     "reuse": summary(rows, lambda r: r["ok"], arms, ("none",)), "reuse, resolver only": summary(rows, lambda r: r["reused"], arms, ("none",)),
@@ -73,6 +77,26 @@ report = {
                   "calls of sci": dict(Counter(c["tool"] for r in x for c in r["sci_calls"])), "helper in an answer to the agent, before writing": sum(r["in_answer"] for r in x), "helper called in the code of an answer, not itself found": sum(r["shown_by_caller"] and not r["in_answer"] for r in x),
                   "check_diff told something": sum(r["alerts"] for r in x), "hook failures": sum(h["failed"] for r in x for h in r["hook"]), "hook calls": sum(len(r["hook"]) for r in x)},
 }
+if a.earlier:
+    before = [r for r in load(a.earlier[0] / "trials.jsonl") if r["task"] in both]
+    label = json.loads(a.earlier[1].read_text())
+    for r in before:
+        r["ok"] = bool(r["reused"]) or label.get(f"{r['task']}|{r['arm']}|{r['rep']}") == "equivalent"
+    all_ = [*before, *rows]
+
+    def whole(what):
+        """A task is drawn whole: one value, the mean of its trials in an arm."""
+        kept = [r for r in all_ if what(r) is not None]
+        return summary([{"arm": arm, "task": t, "mean": mean([float(what(r)) for r in kept if r["arm"] == arm and r["task"] == t])} for arm in arms for t in both if any(r["arm"] == arm and r["task"] == t for r in kept)],
+                       lambda r: r["mean"], arms, ("none",))
+
+    shown = whole(lambda r: r["ok"])
+    low, high = shown["installed"]["minus none"][1]
+    report["both series"] = {
+        "tasks": len(both), "trials": len(all_), "reused": {arm: sum(r["ok"] for r in all_ if r["arm"] == arm) for arm in arms}, "reuse": shown, "a difference is shown": low > 0 or high < 0,
+        "reuse, resolver only": whole(lambda r: r["reused"]), "seconds, mean": whole(lambda r: r["seconds"]),
+        "input tokens, mean": whole(lambda r: r["input"]),
+        "tasks that ended otherwise in the second series": {arm: sum(len({r["ok"] for r in all_ if r["arm"] == arm and r["task"] == t}) > 1 for t in both) for arm in arms}}
 text = json.dumps(report, indent=1)
 print(text)
 if a.out:

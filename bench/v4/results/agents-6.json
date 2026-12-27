@@ -1,0 +1,335 @@
+{
+ "about": "Experiment 6: Codex CLI 0.177.4 on the 31 hard sealed tasks of experiment 4, without the product and with what `sci init codex` of the published v4.0.1 leaves. One trial per task and arm. Seconds were measured on a shared machine, two tasks side by side.",
+ "model": [
+  "gpt-6.1-terra"
+ ],
+ "effort": "medium",
+ "tasks in both arms": 31,
+ "trials left out, without their pair": 0,
+ "reused": {
+  "none": 28,
+  "installed": 31
+ },
+ "reused, resolver only": {
+  "none": 25,
+  "installed": 27
+ },
+ "reuse": {
+  "none": {
+   "value": 0.903,
+   "interval": [
+    0.774,
+    1.0
+   ],
+   "trials": 31
+  },
+  "installed": {
+   "value": 1.0,
+   "interval": [
+    1.0,
+    1.0
+   ],
+   "trials": 31,
+   "minus none": [
+    0.097,
+    [
+     0.0,
+     0.226
+    ]
+   ]
+  }
+ },
+ "reuse, resolver only": {
+  "none": {
+   "value": 0.806,
+   "interval": [
+    0.677,
+    0.935
+   ],
+   "trials": 31
+  },
+  "installed": {
+   "value": 0.871,
+   "interval": [
+    0.742,
+    0.968
+   ],
+   "trials": 31,
+   "minus none": [
+    0.065,
+    [
+     -0.065,
+     0.194
+    ]
+   ]
+  }
+ },
+ "tasks": {
+  "both": 28,
+  "with only": 3
+ },
+ "how": {
+  "none": {
+   "direct": 24,
+   "none": 6,
+   "by name": 1
+  },
+  "installed": {
+   "direct": 26,
+   "none": 4,
+   "by name": 1
+  }
+ },
+ "read": {
+  "none": {
+   "equivalent": 3,
+   "rewritten": 3
+  },
+  "installed": {
+   "equivalent": 4
+  }
+ },
+ "nothing written": {
+  "none": 0,
+  "installed": 0
+ },
+ "cut by the clock": {
+  "none": 0,
+  "installed": 0
+ },
+ "run again, not counted": {},
+ "seconds": {
+  "mean": {
+   "none": {
+    "value": 27.558,
+    "interval": [
+     24.303,
+     31.029
+    ],
+    "trials": 31
+   },
+   "installed": {
+    "value": 34.097,
+    "interval": [
+     29.819,
+     39.106
+    ],
+    "trials": 31,
+    "minus none": [
+     6.539,
+     [
+      4.245,
+      9.09
+     ]
+    ]
+   }
+  },
+  "median": {
+   "none": 27.7,
+   "installed": 30.9
+  },
+  "index before the agent, mean": 1.1
+ },
+ "tokens": {
+  "input": {
+   "none": 93599,
+   "installed": 113056,
+   "difference": [
+    19457.161,
+    [
+     8722.71,
+     30641.548
+    ]
+   ]
+  },
+  "cached": {
+   "none": 83087,
+   "installed": 98881,
+   "difference": [
+    15794.677,
+    [
+     5892.355,
+     26009.161
+    ]
+   ]
+  },
+  "output": {
+   "none": 879,
+   "installed": 1007,
+   "difference": [
+    127.968,
+    [
+     55.935,
+     202.581
+    ]
+   ]
+  },
+  "reasoning": {
+   "none": 59,
+   "installed": 70,
+   "difference": [
+    11.065,
+    [
+     -0.161,
+     23.419
+    ]
+   ]
+  }
+ },
+ "searched before writing": {
+  "none": 31,
+  "installed": 28
+ },
+ "tasks won by installed": [
+  {
+   "helper in the list": false,
+   "in an answer": false,
+   "in the code of an answer": false
+  },
+  {
+   "helper in the list": false,
+   "in an answer": true,
+   "in the code of an answer": false
+  },
+  {
+   "helper in the list": false,
+   "in an answer": false,
+   "in the code of an answer": false
+  }
+ ],
+ "installed": {
+  "trials": 31,
+  "a list was said": 29,
+  "list seen in what the model received": 29,
+  "helper in the list": 2,
+  "helper in the list, reused": 2,
+  "a refusal": 2,
+  "helper in a refusal": 0,
+  "helper in a note": 0,
+  "asked sci itself": 31,
+  "asked sci itself before writing": 31,
+  "calls of sci": {
+   "sci.find_existing_implementation": 31,
+   "sci.check_diff": 30,
+   "shell": 4
+  },
+  "helper in an answer to the agent, before writing": 5,
+  "helper called in the code of an answer, not itself found": 2,
+  "check_diff told something": 2,
+  "hook failures": 0,
+  "hook calls": 65
+ },
+ "both series": {
+  "tasks": 31,
+  "trials": 124,
+  "reused": {
+   "none": 56,
+   "installed": 61
+  },
+  "reuse": {
+   "none": {
+    "value": 0.903,
+    "interval": [
+     0.774,
+     1.0
+    ],
+    "trials": 31
+   },
+   "installed": {
+    "value": 0.984,
+    "interval": [
+     0.952,
+     1.0
+    ],
+    "trials": 31,
+    "minus none": [
+     0.081,
+     [
+      0.0,
+      0.177
+     ]
+    ]
+   }
+  },
+  "a difference is shown": false,
+  "reuse, resolver only": {
+   "none": {
+    "value": 0.806,
+    "interval": [
+     0.677,
+     0.935
+    ],
+    "trials": 31
+   },
+   "installed": {
+    "value": 0.871,
+    "interval": [
+     0.758,
+     0.968
+    ],
+    "trials": 31,
+    "minus none": [
+     0.065,
+     [
+      -0.016,
+      0.177
+     ]
+    ]
+   }
+  },
+  "seconds, mean": {
+   "none": {
+    "value": 27.644,
+    "interval": [
+     24.385,
+     31.5
+    ],
+    "trials": 31
+   },
+   "installed": {
+    "value": 34.553,
+    "interval": [
+     30.245,
+     39.527
+    ],
+    "trials": 31,
+    "minus none": [
+     6.91,
+     [
+      5.058,
+      8.856
+     ]
+    ]
+   }
+  },
+  "input tokens, mean": {
+   "none": {
+    "value": 95032.758,
+    "interval": [
+     78110.419,
+     117017.887
+    ],
+    "trials": 31
+   },
+   "installed": {
+    "value": 116390.258,
+    "interval": [
+     94811.258,
+     144117.613
+    ],
+    "trials": 31,
+    "minus none": [
+     21357.5,
+     [
+      11907.016,
+      31649.016
+     ]
+    ]
+   }
+  },
+  "tasks that ended otherwise in the second series": {
+   "none": 0,
+   "installed": 1
+  }
+ }
+}
