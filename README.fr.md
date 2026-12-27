@@ -105,7 +105,7 @@ Comparées aux compilateurs et à des programmes suivis pendant leur exécution,
 
 **Vitesse.** Sur quatre cœurs, 1 million de lignes est lu en 8 à 10 s la première fois, et 4 millions en 32 à 41 s. Une modification coûte ensuite 0,2 s, et une demande attend au plus 0,3 s sur 1 million de lignes, 0,9 s sur 4 millions, 95 fois sur 100.
 
-**De vrais agents.** Sur 31 tâches difficiles et trois modèles, la réutilisation de la fonction existante passe de 68 sur 77 essais sans sci à 70 sur 77 avec : aucun effet prouvé. Une phrase dans `AGENTS.md` a fait aussi bien avec le modèle essayé.
+**De vrais agents.** Sur 31 tâches difficiles et trois modèles, la réutilisation de la fonction existante passe de 68 sur 77 essais sans sci à 70 sur 77 avec, sur une version d'avant la sortie : aucun effet prouvé. Une phrase dans `AGENTS.md` a fait aussi bien avec le modèle essayé.
 
 ## Comment ça marche
 
@@ -127,7 +127,7 @@ L'index vit dans `.git/sci-v4`. Effacez-le quand vous voulez.
 
 - **Une chance n'est pas une preuve.** « Mêmes résultats dans 120 situations générées » est un indice, pas un théorème.
 - **Près de la moitié du rapport des doublons ne mérite pas d'être réunie** : sur 69 lues, 54 % sont utiles (39 à 68 %). Ce que sci trouve moins probable est compté à la fin, et montré par `--all`.
-- **Librairies** : la bonne fonction est dans les cinq premières réponses 75 % du temps. Celles des librairies standard sont les mieux trouvées ; celles des petits paquets sont rarement assez sûres pour être annoncées.
+- **Librairies** : la bonne fonction est dans les cinq premières réponses 76 % du temps. Celles des librairies standard sont les mieux trouvées ; celles des petits paquets sont rarement assez sûres pour être annoncées.
 - **`sci slow` n'annonce rien de lui-même** : sur des projets jamais vus, un lecteur aurait agi sur une alerte sur quatre. C'est une piste pour qui la demande.
 - **`sci fix`** propose peu de corrections, seulement les sûres ; lancez vos tests. Sur 27 dépôts jamais vus, 196 des 212 corrections couvertes par des tests les ont passés (92 %). Le C++ est à 12 sur 21 : là, `--apply` demande `--check`. Il refuse les fichiers dont les changements ne sont pas enregistrés dans git.
 - **JavaScript et TypeScript sans types** concentrent la plupart des appels inconnus.

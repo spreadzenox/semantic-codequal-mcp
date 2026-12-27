@@ -210,18 +210,18 @@
   "source": "bench/v4/results/chances-and-proofs.json, 140 alerts of `check` on repositories kept closed until then"
  },
  "pair.model": {
-  "en": "0.869",
-  "fr": "0,869",
+  "en": "0.863",
+  "fr": "0,863",
   "source": "bench/v4/train_pair.py, repositories held out"
  },
  "pair.rules": {
-  "en": "0.673",
-  "fr": "0,673",
+  "en": "0.705",
+  "fr": "0,705",
   "source": "same"
  },
  "pair.unseen": {
-  "en": "0.863",
-  "fr": "0,863",
+  "en": "0.858",
+  "fr": "0,858",
   "source": "same, language held out"
  },
  "calls.c": {
@@ -340,13 +340,13 @@
   "source": "bench/v4/rivals/results/clean.md, the same 19 repositories"
  },
  "libs.top5": {
-  "en": "75 %",
-  "fr": "75 %",
+  "en": "76 %",
+  "fr": "76 %",
   "source": "crates/sci-libs/examples/eval.rs"
  },
  "libs.packages": {
-  "en": "1,856",
-  "fr": "1 856",
+  "en": "1,855",
+  "fr": "1 855",
   "source": "packs and crates/sci-libs/examples/packages.rs"
  },
  "meaning.size": {

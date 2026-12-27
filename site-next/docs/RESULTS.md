@@ -57,7 +57,7 @@ Scripts: `bench/v4/rivals/unseen.py`, `bench/v4/rivals/rewrites.py`, `bench/v4/s
 
 Two small models give the chances, both made of decision trees over numbers read from the common tree, both the same for ten languages.
 
-**Are these copies worth merging?** Repositories held out of the training. Average precision: {n:pair.rules} for the rules alone, {n:pair.model} for the model, better in each of the ten languages. A language left out of the training entirely: {n:pair.unseen}.
+**Are these copies worth merging?** Repositories held out of the training. Average precision: {n:pair.rules} for the rules alone (shown equal by running them, then renamed copies, then the share of common pieces), {n:pair.model} for the model, on 14,218 pairs; better in each of the ten languages ([`pair.txt`](../bench/v4/results/pair.txt)). A language left out of the training entirely: {n:pair.unseen}.
 
 **Is this the same job in other words?** 695 rewrites never learnt from. Average precision {n:again.now}, {n:again.before} before this model. This one orders the answers and decides when a write is refused: it is made for a question where one case in two has an answer, so its number is not shown as a chance.
 
@@ -75,7 +75,7 @@ Two small models give the chances, both made of decision trees over numbers read
 | `find --code`, 61 % | 37 | 64 % (48–87) | 40 % (11–69) |
 | `find --code`, 75 % | 38 | 74 % (58–88) | |
 
-Every group agrees with the votes. The rows at 71 % and 75 % hold pairs of an earlier reading too, for want of enough new ones, and the closed repositories have now served four times: a next reading needs others. The number says what two models would answer, not what a strict reviewer would: that reader keeps far fewer. sci is seldom sure: of 1,991 alerts of `check`, 15 were announced above 0.7. The target, right nine times in ten when it says 90 %, was not reached, because it never says 90 %.
+Every group agrees with the votes. The rows at 71 % and 75 % hold pairs of an earlier reading too, for want of enough new ones, and the closed repositories have now served four times: a next reading needs others. The published program gives the same chance to all 580 pairs voted on. The number says what two models would answer, not what a strict reviewer would: that reader keeps far fewer. sci is seldom sure: of 1,991 alerts of `check`, 15 were announced above 0.7. The target, right nine times in ten when it says 90 %, was not reached, because it never says 90 %.
 
 **A model that reads both functions.** `check` and `find --code` end with one more step: a small network (7 layers, 8.2 MB, inside the program) reads the new function and the existing one side by side, and its opinion is averaged with that of the trees. On 4,820 pairs of 99 repositories, each judged by a network that never saw its repository:
 
@@ -84,13 +84,22 @@ Every group agrees with the votes. The rows at 71 % and 75 % hold pairs of an ea
 | Trees, as shipped before | 0.500 | 38 | 49 % |
 | Trees and the reader | 0.593 | 72 | 81 % |
 
-Against the best trees we could fit on these pairs (0.528), the gain is +0.065 (+0.037 to +0.087). Three trainings of the same recipe give +0.065, +0.064 and +0.045; the first is the one inside. What is right here is the average of two votes by language models, on repositories used to build sci. On the closed ones, where its opinion changed the chance, the number came closer to the votes: squared error 0.150 instead of 0.174 for `check` (65 pairs), 0.173 instead of 0.232 for `find` (146).
+Against the best trees we could fit on these pairs (0.528), the gain is +0.065 (+0.037 to +0.087). Three trainings of the same recipe give +0.065, +0.064 and +0.045; the first is the one inside. What is right here is the average of two votes by language models, on repositories used to build sci. On the closed ones, where its opinion changed the chance, the number came closer to the votes: squared error 0.167 instead of 0.199 for `check` (52 pairs), 0.174 instead of 0.234 for `find` (133).
+
+**Better than rules, in each language.** The same 4,820 pairs, average precision. The rules alone put renamed copies first, then sort by the share of common pieces:
+
+| | All | C | C++ | C# | Go | JavaScript | PHP | Python | Ruby | Rust | TypeScript |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Rules alone | 0.242 | 0.319 | 0.261 | 0.243 | 0.265 | 0.108 | 0.350 | 0.288 | 0.169 | 0.263 | 0.259 |
+| What sci tells | 0.593 | 0.500 | 0.628 | 0.606 | 0.638 | 0.430 | 0.744 | 0.599 | 0.426 | 0.633 | 0.597 |
+
+The range of the difference stays above zero in all ten; it is lowest for Ruby (+0.079 to +0.426) and JavaScript (+0.099 to +0.485).
 
 Its limits:
 
 - On the 589 pairs drawn as `check` prints them, 22 are announced above 0.7 and 61 % of these are worth acting on: still too few, and the number is too high there.
 - It is no help for a function written again in other words. Alone, it silenced most of them; where the trees recognise such a case, they are believed and it is not asked. 67 % of the originals are announced, 69 % before.
-- C, C++, Go, PHP, Python and Rust gain. For C#, Ruby and TypeScript the range crosses zero. JavaScript may lose (-0.035, from -0.124 to +0.194, 279 pairs).
+- Against the best trees, C, Go, Python and Rust gain. For C++, C#, PHP, Ruby and TypeScript the figure is higher but the range crosses zero. JavaScript may lose (-0.031, from -0.124 to +0.185, 279 pairs).
 - It reads 512 word pieces of a pair, about 1,800 characters: the end of long functions is not seen.
 - It is not asked for a change of more than 60 functions, nor by the hook. In a change of 60 functions, about one in five holds more than the second of work it is given: the likeliest pairs are read, the others keep the chance of the trees.
 
@@ -156,13 +165,23 @@ An earlier round on thirty repositories, with every tool and setting tried, is i
 
 ## 5. Libraries
 
-The standard libraries of the ten languages are described inside the program. Of 2,134 popular packages, {n:libs.packages} can be read when they are installed.
+The standard libraries of the ten languages are described inside the program. Share of the calls to them, in ten repositories per language, that fall on a function it describes; the target was 80 %:
 
-Asked in words for a job that a library does, sci puts the right function in its first five answers {n:libs.top5} of the time, 61 % before this version's network. The target was 80 %. These are 2,574 questions of Stack Overflow, about standard libraries, that nothing had learnt from; the range is 73 to 77 %.
+| Go | PHP | Python | Ruby | JavaScript | C# | TypeScript | Rust | C | C++ |
+|---|---|---|---|---|---|---|---|---|---|
+| 96 % | 95 % | 94 % | 88 % | 87 % | 84 % | 83 % | 82 % | 82 % | **42 %** |
 
-| JavaScript | PHP | C | Python | C# | Ruby | Go | C++ | Rust |
+C++ is under the target: constructors, `begin`, `end`, `size`, `push_back` and `c_str` are left out on purpose, because no agent needs to be told they exist.
+
+Of 2,134 popular packages, {n:libs.packages} can be read when they are installed.
+
+Asked in words for a job that a library does, sci puts the right function in its first five answers {n:libs.top5} of the time, 61 % before this version's network. The target was 80 %. These are 2,573 questions of Stack Overflow, about standard libraries, that nothing had learnt from; the range is 75 to 78 %. Where the question has two answers that name the same function (338), it is 91 %.
+
+| JavaScript | PHP | C++ | C | C# | Python | Ruby | Go | Rust |
 |---|---|---|---|---|---|---|---|---|
-| 85 % | 82 % | 80 % | 78 % | 78 % | 69 % | 68 % | 67 % | 61 % |
+| 87 % | 82 % | 81 % | 81 % | 78 % | 78 % | 70 % | 68 % | 62 % |
+
+TypeScript has 7 questions only, all answered.
 
 - On libraries it never learnt from, 62 % instead of 56 % (436 questions).
 - The questions stop in June 2023: a function younger than that is found by its words only. So are those of the packages you install.
@@ -243,6 +262,7 @@ Scripts: `bench/v4/repair`.
 | of which Qwen4 35B, abliterated | 15 | 14 | | 13 | −7 (−27 to +13) |
 | An earlier version, automatic messages only, two models | 18 in Python | 40 of 54 | | 47 of 54 | +13 (−2 to +28) |
 
+- **These runs used a build made before the release.** Every call of the 77 runs with sci was sent again to version 4.0.0: 47 runs would get the same answers all along, and 42 of these had reused the function. The others got at least one different answer, most often another library function in a list. So for 4.0.0 this is not a measured score: between 42 and 72 of 77.
 - We had announced +15 points for the first line. The range excludes it.
 - These agents already find the function alone nearly nine times in ten, so there is little to gain.
 - The request never held a word of the function's name. In that case the list sci gives held the right function 5 times in 77. It was reused the 5 times.
@@ -253,9 +273,9 @@ Scripts: `bench/v4/run.py`, `bench/v4/report.py`. Protocol, written before the r
 
 ## 9. What failed
 
-- **Making agents reuse more.** See above: no proven effect. The target was 98 %; with sci they are at 91 %.
-- **Slow code.** Three rounds of alerts on projects never seen: a reader would have acted on 1 of 30, 3 of 17, then 4 of 18. The target was one in two. `sci slow` stays for who asks, and nothing is announced by default.
-- **The library target**, 75 % for 80 %.
+- **Making agents reuse more.** See above: no proven effect. The target was 98 %; with sci they were at 91 %, on a build made before the release.
+- **Slow code.** Three rounds of alerts on projects never seen: a reader would have acted on 1 of 30, 3 of 17, then 4 of 18. The target was one in two. On the projects of the last round, the published version gives 12 alerts and keeps those 4; its filter was chosen on these very alerts, so that is no rate for other code. `sci slow` stays for who asks, and nothing is announced by default.
+- **The library targets**: the right function in the first five answers {n:libs.top5} of the time for 80 %, and 42 % of the standard calls of C++ described, for 80 %.
 - **Proving that two functions are equal** covers few real duplicates: most real copies differ by a constant or a name, so they are truly not equal. sci says on which input they differ instead.
 - **Vectors from a large model** were tried and left out: on drafts, the small table does as well.
 - **The former model of copies** gave 2 % to a true rewrite, because it had only learnt copies. This is why there is a second one.

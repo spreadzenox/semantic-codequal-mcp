@@ -194,7 +194,7 @@ RESULTS_FR = f"""<section class="hero plain"><div>
 <ul class="plain">
 <li><strong>Le code lent.</strong> Sur des projets jamais vus, un lecteur aurait agi sur une alerte {{n:slow.useful}} environ. La commande <code>sci slow</code> existe, mais rien n’est annoncé sans la demander.</li>
 <li><strong>Les librairies.</strong> La bonne fonction est dans les cinq premières réponses {{n:libs.top5}} du temps.</li>
-<li><strong>Les agents réels.</strong> Sur 31 tâches difficiles et trois modèles, la réutilisation de la fonction existante passe de {{n:live.none}} essais sans sci à {{n:live.sci}} avec : aucun effet prouvé. Une simple phrase dans <code>AGENTS.md</code> a fait aussi bien avec le modèle essayé.</li>
+<li><strong>Les agents réels.</strong> Sur 31 tâches difficiles et trois modèles, la réutilisation de la fonction existante passe de {{n:live.none}} essais sans sci à {{n:live.sci}} avec, sur une version d’avant la sortie : aucun effet prouvé. Une simple phrase dans <code>AGENTS.md</code> a fait aussi bien avec le modèle essayé.</li>
 <li><strong>Les juges.</strong> Les lecteurs étaient des modèles d’IA, pas des personnes. Ils ignoraient de quel outil venait chaque réponse.</li>
 </ul>
 </section>"""
@@ -234,7 +234,7 @@ RESULTS_EN = f"""<section class="hero plain"><div>
 <ul class="plain">
 <li><strong>Slow code.</strong> On projects never seen, a reader would have acted on about {{n:slow.useful}} alerts. The command <code>sci slow</code> exists, but nothing is announced unless you ask.</li>
 <li><strong>Libraries.</strong> The right function is in the first five answers {{n:libs.top5}} of the time.</li>
-<li><strong>Real agents.</strong> On 31 hard tasks with three models, they reused the existing function in {{n:live.none}} runs without sci and {{n:live.sci}} with it: no proven effect. One sentence in <code>AGENTS.md</code> did as well with the model we tried.</li>
+<li><strong>Real agents.</strong> On 31 hard tasks with three models, they reused the existing function in {{n:live.none}} runs without sci and {{n:live.sci}} with it, on a build made before the release: no proven effect. One sentence in <code>AGENTS.md</code> did as well with the model we tried.</li>
 <li><strong>The judges.</strong> The readers were AI models, not people. They did not know which tool each answer came from.</li>
 </ul>
 </section>"""

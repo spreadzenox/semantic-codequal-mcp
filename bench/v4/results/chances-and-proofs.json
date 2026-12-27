@@ -390,49 +390,49 @@
    }
   },
   "the pairs voted on whose chance differs from that of 160fb1b": {
-   "about": "All the sheets of this reading together; drawn among what this version tells, which favours it a little. Mean squared error against the average of the two votes.",
+   "about": "All the sheets of this reading together; drawn among what this version tells, which favours it a little. Mean squared error against the average of the two votes. Corrected on 27 December 2026: a pair told from both of its ends was compared with the chance of the other end; the first count was 65 pairs of `check` (0.150 against 0.174) and 146 of `find` (0.173 against 0.232).",
    "check": {
-    "pairs": 65,
-    "repositories": 33,
-    "error, this version": 0.15,
-    "error, 160fb1b": 0.174,
+    "pairs": 52,
+    "repositories": 30,
+    "error, this version": 0.167,
+    "error, 160fb1b": 0.199,
     "difference, 95 % range": [
-     -0.047,
-     -0.003
+     -0.059,
+     -0.009
     ],
     "raised": {
-     "pairs": 37,
-     "160fb1b": 0.507,
-     "this version": 0.609,
-     "votes": 0.676
+     "pairs": 27,
+     "160fb1b": 0.513,
+     "this version": 0.618,
+     "votes": 0.741
     },
     "lowered": {
-     "pairs": 28,
-     "160fb1b": 0.546,
-     "this version": 0.487,
-     "votes": 0.411
+     "pairs": 25,
+     "160fb1b": 0.548,
+     "this version": 0.491,
+     "votes": 0.4
     }
    },
    "find": {
-    "pairs": 146,
-    "repositories": 54,
-    "error, this version": 0.173,
-    "error, 160fb1b": 0.232,
+    "pairs": 133,
+    "repositories": 52,
+    "error, this version": 0.174,
+    "error, 160fb1b": 0.234,
     "difference, 95 % range": [
-     -0.089,
-     -0.033
+     -0.094,
+     -0.031
     ],
     "raised": {
-     "pairs": 111,
-     "160fb1b": 0.344,
-     "this version": 0.498,
-     "votes": 0.644
+     "pairs": 102,
+     "160fb1b": 0.338,
+     "this version": 0.489,
+     "votes": 0.637
     },
     "lowered": {
-     "pairs": 35,
-     "160fb1b": 0.462,
-     "this version": 0.387,
-     "votes": 0.4
+     "pairs": 31,
+     "160fb1b": 0.465,
+     "this version": 0.389,
+     "votes": 0.387
     }
    }
   }
@@ -603,6 +603,40 @@
    "no longer said so": 0,
    "with a new condition": 1
   }
+ },
+ "chances of the published program, v4.0.0": {
+  "about": "The questions of the reading of aa5a956 asked to v4.0.0 as published: `check` against 80, 10, 5 and 2 steps, first answer of `find --code`. No vote. Rule in PROTOCOL.md, \"Two older readings carried to the published program\".",
+  "pairs voted on": 580,
+  "the same chance": 580,
+  "moved by 0.02 at most": 0,
+  "moved more": 0,
+  "no longer told": 0,
+  "every answer, read or not": {
+   "check, 80 steps": {
+    "told by aa5a956": 1973,
+    "the same": 1973,
+    "only the published program": 21
+   },
+   "check, 10 steps": {
+    "told by aa5a956": 530,
+    "the same": 530,
+    "only the published program": 3
+   },
+   "check, 5 steps": {
+    "told by aa5a956": 207,
+    "the same": 207
+   },
+   "check, 2 steps": {
+    "told by aa5a956": 88,
+    "the same": 88
+   },
+   "find": {
+    "answers": 2556,
+    "the same": 2556
+   }
+  },
+  "the alerts only the published program tells": "all in one repository, whose `check` gave no answer in the reading of aa5a956 and gives one now; nobody voted on them",
+  "table of groups": "unchanged"
  },
  "earlier versions": {
   "160fb1b": {

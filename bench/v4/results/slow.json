@@ -1,0 +1,45 @@
+{
+ "about": "`sci slow` of v4.0.0 as published, on the 42 projects of the last blind reading of its alerts, fetched again as they were at that hour. Rule in PROTOCOL.md, \"Two older readings carried to the published program\". The first reading was made by an AI model that did not know what was expected; the filter of the published program was chosen after it, on these very alerts, so what it gives here is no proof on other code.",
+ "read before": {
+  "alerts": 40,
+  "of the output of then": {
+   "read": 18,
+   "useful": 4,
+   "taste": 10,
+   "wrong": 4
+  },
+  "only in the larger mode": {
+   "read": 22,
+   "useful": 1,
+   "taste": 16,
+   "wrong": 5
+  }
+ },
+ "sci slow": {
+  "alerts": 12,
+  "projects with an alert": 4,
+  "of the 18, still told": 9,
+  "of which useful": 4,
+  "of which taste": 5,
+  "of which wrong": 0,
+  "of the 22, told": 0,
+  "never read before": 3,
+  "read now": {
+   "useful": 0,
+   "taste": 3,
+   "wrong": 0,
+   "note": "three loops of one test over a few sessions; the reader is the judge of the benchmark, who had seen the verdicts of the 40 while checking their places: no agreement is given"
+  },
+  "useful in all": "4 of 12"
+ },
+ "sci slow --all": {
+  "alerts": 714,
+  "projects with an alert": 38,
+  "of the 18, still told": 10,
+  "of which useful": 4,
+  "of the 22, still told": 20,
+  "of which useful and told": 1,
+  "replaced by another alert one line above": 4,
+  "never read": "about 680, not read: more than 20"
+ }
+}

@@ -1137,5 +1137,123 @@
     }
    }
   }
+ },
+ "replayed on the published program": {
+  "about": "The calls that the agents of the 77 `installed` trials made to sci, sent again to v4.0.0 as published, on the repository as it then was; no model called. Rule in PROTOCOL.md, \"What the live trials are worth for the published program\"; script again.py. Control: the build the trials really ran, sci-hook17, 26 December. Lowest and highest: the trials whose answers differ all counted as not reused, then all as reused. This says what the agents would have been told, not what a new run would give.",
+  "calls": {
+   "all": 287,
+   "request": 77,
+   "write": 138,
+   "command": 27,
+   "tool": 45,
+   "not replayed: refused by the client, never sent to sci": 1
+  },
+  "control, against what was recorded": {
+   "same text": 269,
+   "same answer in other words": 11,
+   "faults of the replay": 7,
+   "trials with a fault": 5,
+   "of the faults: silent in the trial, on a loaded machine, and answered now": 5,
+   "published program, same answer as the control on them": 7
+  },
+  "published, against what was recorded": {
+   "same text": 188,
+   "other words": 65,
+   "other functions": 5,
+   "silent, now refused": 1,
+   "silent, now note": 5,
+   "another order": 3,
+   "other library functions": 19,
+   "note, now silent": 1,
+   "same answer": 253,
+   "same answer, where the control is right": 253,
+   "library lines where only the text changed": 0,
+   "same answer, but another chance or likeness printed": 38
+  },
+  "published, by kind": {
+   "request": {
+    "same text": 70,
+    "another order": 3,
+    "other library functions": 2,
+    "silent, now note": 2
+   },
+   "write": {
+    "other words": 32,
+    "same text": 100,
+    "silent, now refused": 1,
+    "silent, now note": 3,
+    "other functions": 1,
+    "note, now silent": 1
+   },
+   "command": {
+    "other functions": 2,
+    "other words": 18,
+    "other library functions": 7
+   },
+   "tool": {
+    "same text": 18,
+    "other words": 15,
+    "other library functions": 10,
+    "other functions": 2
+   }
+  },
+  "calls answered otherwise, faults aside": {
+   "other library functions, same functions of the project": 19,
+   "same functions in another order (one task, three models)": 3,
+   "a check that now tells one repeat, silent before": 4,
+   "a note where the hook was silent": 1
+  },
+  "reused in the trials": 70,
+  "trials with the same answers": {
+   "trials": 47,
+   "of which reused": 42,
+   "others": 30,
+   "others, reused in the trial": 28,
+   "lowest": 42,
+   "highest": 72
+  },
+  "trials with the same text to the letter": {
+   "trials": 24,
+   "of which reused": 21,
+   "others": 53,
+   "others, reused in the trial": 49,
+   "lowest": 21,
+   "highest": 74
+  },
+  "given beside, not in the rule": {
+   "other library functions taken as the same": {
+    "trials": 64,
+    "of which reused": 57,
+    "others": 13,
+    "others, reused in the trial": 13,
+    "lowest": 57,
+    "highest": 70
+   },
+   "against the replay of the control": {
+    "trials": 52,
+    "of which reused": 47,
+    "others": 25,
+    "others, reused in the trial": 23,
+    "lowest": 47,
+    "highest": 72
+   },
+   "both": {
+    "trials": 69,
+    "of which reused": 62,
+    "others": 8,
+    "others, reused in the trial": 8,
+    "lowest": 62,
+    "highest": 70
+   }
+  },
+  "around the calls": {
+   "files written by sci init": "the same",
+   "instructions of the server": "the same",
+   "description of the tools": "one sentence on what the chance means, and the least chance told by check_diff, 0.4 instead of 0.5"
+  },
+  "list of six holds the function to reuse": {
+   "recorded": 5,
+   "published": 5
+  }
  }
 }

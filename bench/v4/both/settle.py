@@ -31,6 +31,11 @@ for name in sys.argv[1:]:
     for tag,wt in (('set on commits and rewrites',w),('set on commits',even(isrow)*isrow)):
         c=chance(s2)
         for k in range(5): q=setting(s,(F!=k)&~g&(wt>0),wt); h=(F==k)&~g; c[h]=chance(q[0]+q[1]*s[h])
+        if name==sys.argv[1] and wt is w: keep=c
         report(tag,c); print('    setting on all',setting(s,~g&(wt>0),wt).round(3))
-    if name==sys.argv[1]: keep=c
 for l in sorted(set(lang)): m=lang==l; print(f"  {l:11}{m.sum():4} pairs %.3f %+.3f (%+.3f to %+.3f)"%gain(keep[:n],m))
+# What is told, against the rules alone (renamed copies first, then the share of common pieces), language by language.
+X=d['X']; at=list(d['names']).index; rule=np.where(X[:,at('renamed')]>0,2,0)+np.nan_to_num(X[:,at('grams')]); fin=keep[:n]; t=Y[:n]
+for l in ('all',*sorted(set(lang))):
+    m=np.ones(n,bool) if l=='all' else lang==l; g=[ap(fin[m],t[m],v[m])-ap(rule[m],t[m],v[m]) for v in draws if (v[m]*t[m]).sum()>0]
+    print(f"  {l:11}{m.sum():5} pairs, rules {ap(rule[m],t[m]):.3f}, trees {ap(base[m],t[m]):.3f}, told {ap(fin[m],t[m]):.3f}; told - rules %+.3f to %+.3f"%tuple(np.percentile(g,[2.5,97.5])))

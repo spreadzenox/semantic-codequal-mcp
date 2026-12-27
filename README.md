@@ -105,7 +105,7 @@ Checked against the compilers and against programs traced while they run: 99 to 
 
 **Speed.** On four cores, 1 million lines are read in 8 to 10 s the first time and 4 million in 32 to 41 s. An edit then costs 0.2 s, and a request waits at most 0.3 s on 1 million lines, 0.9 s on 4 million, 95 times in 100.
 
-**Real agents.** On 31 hard tasks with three models, agents reused the existing function in 68 of 77 runs without sci and 70 of 77 with it: no proven effect. One sentence in `AGENTS.md` did as well with the model we tried.
+**Real agents.** On 31 hard tasks with three models, agents reused the existing function in 68 of 77 runs without sci and 70 of 77 with it, on a build made before the release: no proven effect. One sentence in `AGENTS.md` did as well with the model we tried.
 
 ## How it works
 
@@ -127,7 +127,7 @@ The index lives in `.git/sci-v4`. Delete it whenever you like.
 
 - **A chance is not a proof.** "Same results in 120 generated situations" is evidence, not a theorem.
 - **Nearly half of the duplicate report is not worth merging**: of 69 read, 54 % are useful (39 to 68 %). What sci finds less likely is counted at the end, and shown by `--all`.
-- **Libraries**: the right function is in the first five answers 75 % of the time. Functions of the standard libraries are found best; those of small packages are seldom sure enough to be announced.
+- **Libraries**: the right function is in the first five answers 76 % of the time. Functions of the standard libraries are found best; those of small packages are seldom sure enough to be announced.
 - **`sci slow` is off by default**: on projects never seen, readers would have acted on one in four alerts. It is a lead for who asks.
 - **`sci fix`** proposes few corrections, and only sure ones; run your tests. On 27 repositories it had never seen, 196 of the 212 corrections that tests cover passed them (92 %). C++ is at 12 of 21: there, `--apply` needs `--check`. It refuses files with changes not committed.
 - **JavaScript and TypeScript without types** are where most unknown calls are.
