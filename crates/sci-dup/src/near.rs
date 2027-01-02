@@ -5,9 +5,11 @@
 //! in a local alignment: what they share pays, what only one has costs, and
 //! they stop when the cost has eaten too much.
 use crate::regions::{long, siblings, Glyph, Place, Text};
-use crate::record::{Tag, What};
+use crate::record::{mix, Tag, What};
 use crate::{region, stars, Edge, Family, Options, Stats};
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
+use std::hash::{BuildHasherDefault, Hasher};
 
 /// Places each one is laid beside, by shape and by name.
 const NEIGHBOURS: usize = 6;
@@ -124,23 +126,26 @@ impl<'t, 'a> Aligner<'t, 'a> {
         };
         // Reached cells, in an order where each comes after those it grows from.
         type Cell = (f32, (u32, u32), bool);
-        let mut open: BTreeMap<(u32, u32), Cell> = BTreeMap::from([((0, 0), (0.0, (0, 0), false))]);
-        let mut done: HashMap<(u32, u32), Cell> = HashMap::new();
+        // The next one is the last of `open`, and those it reaches are not far; `done` is in order.
+        let mut open: Vec<((u32, u32), Cell)> = vec![((0, 0), (0.0, (0, 0), false))];
+        let mut done: Vec<((u32, u32), Cell)> = Vec::new();
         let mut best = (0.0, (0, 0));
-        while let Some((here, cell)) = open.pop_first().filter(|_| done.len() < CELLS) {
+        while let Some((here, cell)) = open.pop().filter(|_| done.len() < CELLS) {
             let (i, j) = here;
             let score = cell.0;
             if score < best.0 - DROP {
                 continue;
             }
-            done.insert(here, cell);
+            done.push((here, cell));
             if cell.2 && score > best.0 {
                 best = (score, here);
             }
             let mut reach = |to: (u32, u32), score: f32, side: bool| {
-                let old = open.entry(to).or_insert((f32::MIN, here, side));
-                if score > old.0 {
-                    *old = (score, here, side);
+                let place = open.len() - open.iter().rev().take_while(|o| o.0 < to).count();
+                if place == 0 || open[place - 1].0 != to {
+                    open.insert(place, (to, (score, here, side)));
+                } else if score > open[place - 1].1 .0 {
+                    open[place - 1].1 = (score, here, side);
                 }
             };
             let (left, down) = (i < room.0, j < room.1);
@@ -160,12 +165,13 @@ impl<'t, 'a> Aligner<'t, 'a> {
                 }
             }
         }
+        let cell = |here: &(u32, u32)| done[done.binary_search_by_key(here, |d| d.0).expect("it was reached")].1;
         let mut out = Vec::new();
         let mut here = best.1;
         while here != (0, 0) {
-            let (score, from, side) = done[&here];
+            let (score, from, side) = cell(&here);
             if side {
-                out.push((at(a, from.0), at(b, from.1), score - done[&from].0));
+                out.push((at(a, from.0), at(b, from.1), score - cell(&from).0));
             }
             here = from;
         }
@@ -175,7 +181,7 @@ impl<'t, 'a> Aligner<'t, 'a> {
 
     /// The blocks around two places that are alike. `seen` holds the symbols
     /// already laid side by side.
-    fn around(&self, (a, b): (u32, u32), seen: &mut HashSet<(u32, u32)>, out: &mut Vec<Pair>) {
+    fn around(&self, (a, b): (u32, u32), seen: &mut Seen, out: &mut Vec<Pair>) {
         let n = self.text.glyphs.len() as u32;
         // Two places of one text must not run into each other.
         let right = self.grow(a, b, true, (b - a, n - b));
@@ -195,11 +201,40 @@ impl<'t, 'a> Aligner<'t, 'a> {
             out.extend(self.whole(&path[from..to]));
         }
         let whole = out[before..].iter().map(|p| p.score).fold(LEAST, f32::max);
+        self.apart(&path, &mut |path| {
+            let (first, last) = (path[0], path[path.len() - 1]);
+            out.extend(self.pair(path, (first.0, last.0 + 1), (first.1, last.1 + 1), true).filter(|p| p.score >= CUT * whole));
+        });
+    }
+
+    /// The parts of a path that stand in one function each, from a statement to a statement: the end of one and the
+    /// start of the next cannot be moved together, nor a function without its end.
+    fn apart(&self, path: &[Step], out: &mut impl FnMut(&[Step])) {
         let statement = |s: &Step| self.text.glyphs[s.0 as usize].tag.statement();
-        if let (Some(from), Some(to)) = (path.iter().position(statement), path.iter().rposition(statement)) {
-            let (first, last) = (path[from], path[to]);
-            out.extend(self.pair(&path[from..=to], (first.0, last.0 + 1), (first.1, last.1 + 1), true).filter(|p| p.score >= CUT * whole));
+        let (Some(from), Some(to)) = (path.iter().position(statement), path.iter().rposition(statement)) else { return };
+        let path = &path[from..=to];
+        let (first, last) = (path[0], path[to - from]);
+        // A function that ends with the last statement is whole.
+        let ends = |to: u32| to + self.text.glyphs[to as usize + 1..].iter().take_while(|g| g.tag == Tag::Close).count() as u32;
+        let (one, other) = (ends(last.0), ends(last.1));
+        let crosses = |i: u32, from: u32, to: u32| self.text.glyphs[i as usize].lambda && !(from..=to).contains(&self.twin[i as usize]);
+        let Some(at) = path.iter().position(|s| crosses(s.0, first.0, one) || crosses(s.1, first.1, other)) else { return out(path) };
+        let tag = |s: &Step| self.text.glyphs[s.0 as usize].tag;
+        let mut before = at;
+        if tag(&path[at]) == Tag::Open {
+            // The statement that holds the function goes with it.
+            let mut depth = 0;
+            before = path[..at].iter().rposition(|s| {
+                depth += match tag(s) {
+                    Tag::Close => 1,
+                    Tag::Open => -1,
+                    _ => 0,
+                };
+                depth == 0 && tag(s).statement()
+            }).unwrap_or(0);
         }
+        self.apart(&path[..before], out);
+        self.apart(&path[at + 1..], out);
     }
 
     /// The longest part of a path that is whole statements on both sides.
@@ -255,10 +290,31 @@ impl<'t, 'a> Aligner<'t, 'a> {
     }
 }
 
+/// For pairs of places, asked for millions of times: nobody chooses them to collide.
+#[derive(Default)]
+struct Quick(u64);
+
+impl Hasher for Quick {
+    fn write(&mut self, bytes: &[u8]) {
+        bytes.iter().for_each(|b| self.write_u32((*b).into()));
+    }
+
+    fn write_u32(&mut self, x: u32) {
+        self.0 = (self.0.rotate_left(26) ^ u64::from(x)).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    }
+
+    fn finish(&self) -> u64 {
+        self.0 ^ self.0 >> 32
+    }
+}
+
+/// Places already laid side by side.
+type Seen = HashSet<(u32, u32), BuildHasherDefault<Quick>>;
+
 /// Where to look: `(i, j)`, once each, where nothing before them is equal.
-fn seeds(text: &Text) -> Vec<(u32, u32)> {
+pub fn seeds(text: &Text, sorted: [&region::Ordered; 2]) -> Vec<(u32, u32)> {
     let mut out: Vec<(u32, u32)> = Vec::new();
-    for symbols in [&text.named, &text.shape] {
+    for (symbols, sorted) in [&text.named, &text.shape].into_iter().zip(sorted) {
         let mut earlier: HashMap<u32, [u32; EARLIER]> = HashMap::new();
         for (j, symbol) in (0u32..).zip(symbols) {
             if text.glyphs[j as usize].tag.statement() && text.tokens((j, j + 1)) >= SEED {
@@ -268,7 +324,7 @@ fn seeds(text: &Text) -> Vec<(u32, u32)> {
                 last[0] = j;
             }
         }
-        region::neighbours(symbols, NEIGHBOURS, |mut i, mut j, shared| {
+        region::neighbours(sorted, NEIGHBOURS, |mut i, mut j, shared| {
             if text.tokens((i, i + shared)) < SEED {
                 return;
             }
@@ -326,31 +382,134 @@ fn cluster(text: &Text, pairs: &[Pair]) -> HashMap<Place, u32> {
     out
 }
 
+/// What places laid side by side gave, kept from one reading of a project to the next: after
+/// a file changes, most of it is the same.
+#[derive(Default, Serialize, Deserialize)]
+pub struct Laid {
+    /// A number for what each file holds, said by who asks.
+    #[serde(skip)]
+    pub files: Vec<u64>,
+    /// A number for one function, all the places it is laid beside and what these hold; then
+    /// its blocks, from one to another. In order.
+    known: Vec<(u64, u32, u32)>,
+    blocks: Vec<Block>,
+    /// A number for each function that has a set, and what it holds; then the sets that are alike.
+    pub sets: Vec<u64>,
+    pub alike: Vec<(u32, u32, f32)>,
+}
+
+/// A [`Pair`] by its distance to the places it comes from, which are the `seed`th of its function.
+#[derive(Clone, Copy, Serialize, Deserialize)]
+struct Block {
+    seed: u32,
+    a: (i32, u32),
+    b: (i32, u32),
+    statements: u32,
+    score: f32,
+    cut: bool,
+}
+
+impl Block {
+    fn of(p: &Pair, seed: u32, (i, j): (u32, u32)) -> Self {
+        let from = |p: Place, i: u32| (p.0 as i32 - i as i32, p.1 - p.0);
+        Self { seed, a: from(p.a, i), b: from(p.b, j), statements: p.statements, score: p.score, cut: p.cut }
+    }
+
+    fn pair(&self, seeds: &[(u32, u32)]) -> Pair {
+        let (i, j) = seeds[self.seed as usize];
+        let at = |(from, count): (i32, u32), i: u32| (i.wrapping_add_signed(from), i.wrapping_add_signed(from) + count);
+        Pair { a: at(self.a, i), b: at(self.b, j), statements: self.statements, score: self.score, cut: self.cut }
+    }
+}
+
+impl Laid {
+    fn blocks(&self, key: u64) -> Option<&[Block]> {
+        let n = self.known.binary_search_by_key(&key, |k| k.0).ok()?;
+        self.blocks.get(self.known[n].1 as usize..self.known[n].2 as usize)
+    }
+}
+
+/// All the pairs of blocks around `seeds`, with those of `laid` that are still true.
+fn lay(text: &Text, seeds: &[(u32, u32)], threads: usize, laid: Option<&mut Laid>) -> Vec<Pair> {
+    let aligner = Aligner::new(text);
+    let owner = |i: u32| text.owner((i, i));
+    // Those of one function together, and enough of them in a slice.
+    let mut slices: Vec<&[(u32, u32)]> = Vec::new();
+    let mut from = 0;
+    let mut at = 0;
+    for of in seeds.chunk_by(|x, y| owner(x.0) == owner(y.0)) {
+        at += of.len();
+        if at - from >= 1024 || at == seeds.len() {
+            slices.push(&seeds[from..at]);
+            from = at;
+        }
+    }
+    let parts = laid.as_ref().map(|l| text.parts(&l.files));
+    let number = |parts: &[(u64, u32)], of: &[(u32, u32)]| {
+        let place = |h: u64, i: u32| {
+            let (file, unit) = text.at(owner(i));
+            mix(mix(h, parts[file].0), u64::from(unit) << 32 | u64::from(i - parts[file].1))
+        };
+        of.iter().fold(0, |h, (i, j)| place(place(h, *i), *j))
+    };
+    let before = laid.as_deref();
+    type Found = (Vec<Pair>, Vec<(u64, u32, u32)>, Vec<Block>);
+    let found = crate::parallel(threads, &slices, |part, (pairs, known, blocks): &mut Found| {
+        let mut seen = Seen::default();
+        for of in part.chunk_by(|x, y| owner(x.0) == owner(y.0)) {
+            let key = parts.as_ref().map(|parts| number(parts, of));
+            let from = blocks.len() as u32;
+            if let Some(same) = key.and_then(|key| before?.blocks(key)) {
+                pairs.extend(same.iter().map(|b| b.pair(of)));
+                blocks.extend(same);
+            } else {
+                let mut other = u32::MAX;
+                for (n, (i, j)) in of.iter().enumerate() {
+                    if owner(*j) != other {
+                        other = owner(*j);
+                        seen.clear();
+                    }
+                    if !seen.contains(&(*i, *j)) {
+                        let from = pairs.len();
+                        aligner.around((*i, *j), &mut seen, pairs);
+                        if key.is_some() {
+                            blocks.extend(pairs[from..].iter().map(|p| Block::of(p, n as u32, (*i, *j))));
+                        }
+                    }
+                }
+            }
+            known.extend(key.map(|key| (key, from, blocks.len() as u32)));
+        }
+    });
+    let mut out = Vec::new();
+    let mut now = Laid::default();
+    for (pairs, known, blocks) in found {
+        out.extend(pairs);
+        let first = now.blocks.len() as u32;
+        now.known.extend(known.into_iter().map(|(key, from, to)| (key, first + from, first + to)));
+        now.blocks.extend(blocks);
+    }
+    if let Some(laid) = laid {
+        now.known.sort_unstable();
+        (laid.known, laid.blocks) = (now.known, now.blocks);
+    }
+    out
+}
+
+#[allow(clippy::too_many_arguments)]
 pub fn families(
     text: &Text,
+    mut seeds: Vec<(u32, u32)>,
+    asked: &[bool],
     options: &Options,
     stats: &mut Stats,
     known: &(dyn Fn(u32, u32) -> bool + Sync),
+    laid: Option<&mut Laid>,
     out: &mut Vec<Family>,
 ) {
-    let aligner = Aligner::new(text);
-    let seeds = seeds(text);
+    seeds.retain(|(i, j)| [i, j].iter().any(|g| asked[text.owner((**g, **g)) as usize]));
     stats.seeds = seeds.len();
-    let found = crate::parallel(options.threads, &seeds, |part, out: &mut Vec<Pair>| {
-        let mut seen = HashSet::new();
-        let mut owners = (0, 0);
-        for (i, j) in part {
-            let these = (text.owner((*i, *i)), text.owner((*j, *j)));
-            if these != owners {
-                owners = these;
-                seen.clear();
-            }
-            if !seen.contains(&(*i, *j)) {
-                aligner.around((*i, *j), &mut seen, out);
-            }
-        }
-    });
-    let mut pairs: Vec<Pair> = found.into_iter().flatten().collect();
+    let mut pairs = lay(text, &seeds, options.threads, laid);
     stats.aligned = pairs.len();
     pairs.retain(|p| {
         let same = p.a.1 - p.a.0 == p.b.1 - p.b.0
@@ -371,6 +530,7 @@ pub fn families(
         }
     }
     let edges: Vec<_> = edges.iter().collect();
+    let mut told: Vec<(u32, Vec<(Place, f32)>)> = Vec::new();
     stars(&edges, |centre, spokes, _| {
         let mut spokes: Vec<&Pair> = spokes.iter().map(|e| &pairs[edges[*e].1.a as usize]).collect();
         spokes.sort_by(|x, y| y.score.total_cmp(&x.score).then((x.a, x.b).cmp(&(y.a, y.b))));
@@ -380,6 +540,9 @@ pub fn families(
             let (a, b) = ends(p);
             (b, p.score / text.tokens(a).max(text.tokens(b)).max(1) as f32)
         }));
-        out.push(text.family(spokes[0].statements, &places));
+        told.push((spokes[0].statements, places));
     });
+    let slices: Vec<_> = told.chunks(64).collect();
+    let families = crate::parallel(options.threads, &slices, |part, out: &mut Vec<Family>| out.extend(part.iter().map(|(statements, places)| text.family(*statements, places))));
+    out.extend(families.into_iter().flatten());
 }

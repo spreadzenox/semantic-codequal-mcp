@@ -37,6 +37,8 @@ pub struct Tree {
     pub strings: Vec<String>,
     /// Topmost regions the grammar could not read, whatever the adapter did.
     pub unread: Vec<(u32, u32)>,
+    /// What stopped the reading for want of fuel, empty when nothing did.
+    pub limit: String,
 }
 
 /// What `Tree::check` reports; an adapter bug, never a property of the source.
@@ -67,6 +69,14 @@ impl Tree {
 
     pub fn name(&self, id: NodeId) -> &str {
         self.text(self.node(id).sym)
+    }
+
+    /// What a file declares: the children of its root, or those of the package
+    /// that Java and Kotlin open for the whole file.
+    pub fn tops(&self) -> Vec<NodeId> {
+        let package = |n: NodeId| matches!(self.lang, Lang::Java | Lang::Kotlin) && self.node(n).op == Op::Namespace;
+        let inside = |n: NodeId| self.child(n, Role::Body).map_or(Vec::new(), |b| self.children(b).collect());
+        self.children(0).flat_map(|n| if package(n) { inside(n) } else { vec![n] }).collect()
     }
 
     pub fn children(&self, id: NodeId) -> Children<'_> {
@@ -282,7 +292,7 @@ fn allowed(kind: Kind) -> &'static [Role] {
     match kind {
         Kind::Function => &[Decorator, TypeParam, Param, Type, Body],
         Kind::Class => &[Decorator, TypeParam, Base, Body, Type],
-        Kind::Param => &[Decorator, Type, Default, Pattern],
+        Kind::Param => &[Decorator, Key, Type, Default, Pattern],
         Kind::ImportName => &[Target],
         Kind::Let => &[Target, TypeParam, Type, Value, Decorator],
         Kind::Assign => &[Target, Value],
@@ -371,6 +381,7 @@ impl Builder {
                 nodes: Vec::with_capacity(source.len() / 6),
                 strings: Vec::new(),
                 unread: Vec::new(),
+                limit: String::new(),
             },
             stack: Vec::new(),
             known: HashMap::new(),
@@ -436,6 +447,11 @@ impl Builder {
 
     pub fn unread(&mut self, start: usize, end: usize) {
         self.tree.unread.push((start as u32, end as u32));
+    }
+
+    /// Reading stopped for want of fuel: what the limit was.
+    pub fn set_limit(&mut self, limit: String) {
+        self.tree.limit = limit;
     }
 
     pub fn finish(mut self) -> Tree {

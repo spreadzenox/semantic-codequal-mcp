@@ -30,11 +30,15 @@ pub enum Part {
     Meanings = 4,
     /// What each function says, in the same order.
     Terms = 5,
+    /// Constants, queries and conditions, for what is said in several files.
+    Rules = 6,
+    /// What another reader finds, in a store of its own: see [`crate::aside`].
+    Aside = 7,
 }
 
 impl Part {
-    pub const ALL: [Self; 5] =
-        [Self::Functions, Self::Unit, Self::Copies, Self::Meanings, Self::Terms];
+    pub const ALL: [Self; 6] =
+        [Self::Functions, Self::Unit, Self::Copies, Self::Meanings, Self::Terms, Self::Rules];
 }
 
 /// The last byte is the version of the format. A number of its own follows:
@@ -51,7 +55,7 @@ const PATIENCE: usize = 1000;
 const LEFT_OVER: u64 = 600;
 
 /// What was read of a path last time: unchanged on disk, unchanged here.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Seen {
     pub path: String,
     pub modified: u64,
@@ -62,6 +66,10 @@ pub struct Seen {
     pub calls_only: bool,
     /// Why it has no record at all.
     pub skipped: Option<Skipped>,
+    /// See [`crate::broken::unsound`].
+    pub broken: bool,
+    /// What stopped the reading for want of fuel, empty when nothing did.
+    pub limit: String,
 }
 
 impl Seen {
@@ -183,6 +191,18 @@ impl Store {
     /// Something could not be written: it will be computed again next time.
     pub fn unsaved(&self) -> bool {
         self.inner().unsaved
+    }
+
+    /// Know of what another process added since.
+    pub fn follow(&self) {
+        let mut inner = self.inner();
+        let Some((file, id)) = File::open(self.dir.join("records.bin")).ok().and_then(|f| id_of(&f).map(|id| (f, id))) else { return };
+        if inner.id != id || inner.file.is_none() {
+            inner.at.retain(|_, place| matches!(place, Place::Memory(_)));
+            (inner.id, inner.end) = (id, START);
+        }
+        inner.end = scan(&file, inner.end, &mut inner.at);
+        inner.file = Some(Arc::new(file));
     }
 
     /// `None` when it is not there, or not as it was written.

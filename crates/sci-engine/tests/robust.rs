@@ -25,7 +25,10 @@ fn known((engine, state): &(Engine, State)) -> String {
     let near = engine.near(&functions, &asked, 30, |_| true);
     let names: Vec<_> = docs.map(|d| functions.get(d).2.name.clone()).collect();
     let calls: Vec<_> = engine.units(state).iter().map(|u| (u.path.clone(), u.calls.len())).collect();
-    format!("{names:?} {near:?} {calls:?} {}", engine.copies(state, &functions).len())
+    let mut families = engine.copies(state, &functions, true);
+    engine.prove(&mut families);
+    let families: Vec<_> = families.iter().map(|f| (f.chance, &f.why, &f.verdict, f.places.iter().map(|p| (p.path.clone(), p.lines)).collect::<Vec<_>>())).collect();
+    format!("{names:?} {near:?} {calls:?} {families:?}")
 }
 
 fn sample(files: usize) -> tempfile::TempDir {
@@ -125,11 +128,11 @@ fn a_damaged_index_gives_the_same_answers() {
             Err(_) => {}
         }
     }
-    assert_eq!(all.len(), 3, "records, files, index: {all:?}");
+    assert_eq!(all.len(), 9, "records, files, index, copies, proofs, theirs, what is laid side by side, close and apart: {all:?}");
     for path in &all {
         for i in 0..12 {
             let mut bytes = fs::read(path).unwrap();
-            let at = bytes.len() * i / 12 + i;
+            let at = (bytes.len() * i / 12 + i).min(bytes.len() - 1);
             match i % 3 {
                 0 => bytes[at] ^= 1 << (i % 8),
                 1 => bytes.truncate(at),
@@ -139,6 +142,42 @@ fn a_damaged_index_gives_the_same_answers() {
             let after = known(&engine(dir.path(), cache.path()));
             assert!(after == truth, "{} damaged at {at} ({i})", path.display());
         }
+    }
+}
+
+#[test]
+fn a_list_after_a_change_is_that_of_a_first_reading() {
+    let (dir, cache) = (sample(30), tempfile::tempdir().unwrap());
+    let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../sci-langs/conformance");
+    for file in fs::read_dir(folder).unwrap().map(|e| e.unwrap().path()).filter(|p| p.is_file()) {
+        for twin in ["a", "b"] {
+            fs::create_dir_all(dir.path().join(twin)).unwrap();
+            fs::copy(&file, dir.path().join(twin).join(file.file_name().unwrap())).unwrap();
+        }
+    }
+    let list = |cache: &Path| {
+        let (engine, state) = engine(dir.path(), cache);
+        serde_json::to_string(&engine.list(&state, &engine.functions(&state))).unwrap()
+    };
+    let first = list(cache.path());
+    assert!(first.len() > 1_000);
+    assert_eq!(list(cache.path()), first, "nothing changed");
+    // A function that goes, one that changes, one that comes, a file that goes, one that comes.
+    let source = |n: u32| fs::read_to_string(dir.path().join(format!("m{n}.py"))).unwrap();
+    let changes: [(&str, Option<String>); 5] = [
+        ("m3.py", Some(source(3).split("\n\n\n").next().unwrap().to_owned())),
+        ("m7.py", Some(source(7).replace("max(b,", "min(b,"))),
+        ("m9.py", Some(source(9) + "\n\ndef more(xs):\n    kept = {}\n    for x in xs:\n        kept.setdefault(x.name, []).append(x)\n    return kept\n")),
+        ("m0.py", None),
+        ("m31.py", Some(source(9).replace("_9", "_31"))),
+    ];
+    for (file, text) in changes {
+        let path = dir.path().join(file);
+        text.map_or_else(|| fs::remove_file(&path), |text| fs::write(&path, text)).unwrap();
+        // A date so close to now is not believed.
+        std::thread::sleep(std::time::Duration::from_millis(30));
+        assert!(list(cache.path()) == list(tempfile::tempdir().unwrap().path()), "{file}");
+        assert!(list(cache.path()) == list(tempfile::tempdir().unwrap().path()), "{file} again");
     }
 }
 
@@ -208,6 +247,27 @@ fn what_is_not_a_plain_text_is_named_and_waits_for_nothing() {
     let functions = engine.functions(&state);
     let names: Vec<_> = (0..functions.docs.len()).map(|d| functions.get(d as u32).2.name.as_str()).collect();
     assert!(names.contains(&"marked") && names.contains(&"after"), "{names:?}");
+    assert!(sci_engine::files::text(&at("latin.py")).unwrap().ends_with("return b\n"));
+    fs::write(at("sound.py"), b"RIFF\0\0\xe9").unwrap();
+    assert_eq!(sci_engine::files::text(&at("sound.py")), Err(Skipped::NotText));
+}
+
+/// A stray NUL in otherwise text is a space where it stands: the file is
+/// read, its places unmoved. More of them, and it stays not text.
+#[test]
+fn a_stray_nul_in_text_is_a_space() {
+    let (dir, cache) = (sample(2), tempfile::tempdir().unwrap());
+    let at = |name: &str| dir.path().join(name);
+    fs::write(at("nul.py"), b"def join_key_a(parts):\n    return ''.join(parts)\n\ndef join_key_b(parts):\n    return '\x00'.join(parts)\n").unwrap();
+    let (engine, state) = engine(dir.path(), cache.path());
+    let functions = engine.functions(&state);
+    let names: Vec<_> = (0..functions.docs.len()).map(|d| functions.get(d as u32).2.name.clone()).collect();
+    assert!(names.contains(&"join_key_a".to_owned()) && names.contains(&"join_key_b".to_owned()), "{names:?}");
+    let text = sci_engine::files::text(&at("nul.py")).unwrap();
+    assert!(text.contains("return ' '.join(parts)") && !text.contains('\0'), "{text:?}");
+    assert!(!sci_engine::files::binary(b"abc\x00def") && sci_engine::files::binary(b"a\x00b\x00c"));
+    fs::write(at("blob.py"), vec![0u8; 100]).unwrap();
+    assert_eq!(sci_engine::files::text(&at("blob.py")), Err(Skipped::NotText));
 }
 
 #[test]

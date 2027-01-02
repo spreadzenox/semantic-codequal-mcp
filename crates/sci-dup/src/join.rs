@@ -109,15 +109,38 @@ impl Sets {
     }
 
     /// Call `found(state, a, b, similarity)` once for every pair at `t` or
-    /// above that `wanted` accepts. One state per thread, returned at the end.
+    /// above that `wanted` accepts, with one of `these` at least. One state per thread,
+    /// returned at the end.
     pub fn pairs<S: Send>(
         &self,
         t: f64,
         threads: usize,
+        these: Option<&[bool]>,
         wanted: impl Fn(u32, u32) -> bool + Sync,
         state: impl Fn() -> S + Sync,
         found: impl Fn(&mut S, u32, u32, f32) + Sync,
     ) -> (Vec<S>, Work) {
+        let Some(these) = these else { return self.laid(t, threads, (|_: u32| true, |_: u32| true), wanted, state, found) };
+        // The longer of the two is one of them, or only the shorter is.
+        let is = |i: u32| these[i as usize];
+        let (mut out, mut work) = self.laid(t, threads, (|_: u32| true, is), &wanted, &state, &found);
+        let (more, other) = self.laid(t, threads, (is, |i: u32| !is(i)), &wanted, &state, &found);
+        out.extend(more);
+        work = Work { visits: work.visits + other.visits, verified: work.verified + other.verified, pairs: work.pairs + other.pairs };
+        (out, work)
+    }
+
+    /// The same for the pairs whose shorter set `sides.0` accepts, and the longer `sides.1`.
+    fn laid<S: Send>(
+        &self,
+        t: f64,
+        threads: usize,
+        sides: (impl Fn(u32) -> bool, impl Fn(u32) -> bool + Sync),
+        wanted: impl Fn(u32, u32) -> bool + Sync,
+        state: impl Fn() -> S + Sync,
+        found: impl Fn(&mut S, u32, u32, f32) + Sync,
+    ) -> (Vec<S>, Work) {
+        let (shorter, longer) = sides;
         let mut order: Vec<u32> = (0..self.len() as u32).filter(|i| !self.set(*i).is_empty()).collect();
         order.sort_unstable_by_key(|i| (self.set(*i).len(), *i));
         // Postings of the shorter side: it only ever meets sets as long or longer.
@@ -126,7 +149,7 @@ impl Sets {
             &s[..prefix(s.len(), 2.0 * t / (1.0 + t) * s.len() as f64)]
         };
         let mut head = vec![0usize; self.distinct + 1];
-        for i in &order {
+        for i in order.iter().filter(|i| shorter(**i)) {
             short(*i).iter().for_each(|r| head[*r as usize + 1] += 1);
         }
         for r in 0..self.distinct {
@@ -134,7 +157,7 @@ impl Sets {
         }
         let mut fill = head.clone();
         let mut postings = vec![0u32; head[self.distinct]];
-        for (place, i) in order.iter().enumerate() {
+        for (place, i) in order.iter().enumerate().filter(|(_, i)| shorter(**i)) {
             for r in short(*i) {
                 postings[fill[*r as usize]] = place as u32;
                 fill[*r as usize] += 1;
@@ -159,6 +182,9 @@ impl Sets {
                         for k in from..(from + 32).min(order.len()) {
                             let place = order.len() - 1 - k;
                             let a = order[place];
+                            if !longer(a) {
+                                continue;
+                            }
                             let set = self.set(a);
                             let least = t * set.len() as f64 - 1e-9;
                             for r in &set[..prefix(set.len(), t * set.len() as f64)] {

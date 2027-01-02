@@ -49,6 +49,17 @@ fn targets_across_files() {
 }
 
 #[test]
+fn enumerate_types_its_second_name() {
+    let shapes = ("shapes.py", "class Shape:\n    def area(self): return 0\nclass Square(Shape):\n    def area(self): return 1\n");
+    assert_eq!(
+        last_call(&[shapes, ("main.py", "from shapes import *\ndef f(ys: list[Square]):\n    for i, s in enumerate(ys):\n        s.area()")]),
+        "shapes.Square.area"
+    );
+    let found = last_call(&[shapes, ("main.py", "from shapes import *\ndef f(ys: list[int]):\n    for i, s in enumerate(ys):\n        s.area()")]);
+    assert!(found.starts_with('?'), "{found}");
+}
+
+#[test]
 fn packages_and_relative_imports() {
     let files = [
         ("src/app/__init__.py", "from .core import run"),
@@ -57,6 +68,31 @@ fn packages_and_relative_imports() {
         ("src/app/sub/main.py", "from .. import run\nrun()"),
     ];
     assert_eq!(last_call(&files), "app.core.run");
+}
+
+#[test]
+fn folders_without_init_and_scripts_run_from_the_top() {
+    let slug = "def slug(t): ...\n";
+    let cases: [(&[(&str, &str)], &str); 12] = [
+        (&[("lib/text.py", slug), ("main.py", "from lib.text import slug\nslug('A')")], "text.slug"),
+        (&[("lib/text.py", slug), ("main.py", "import lib.text as t\nt.slug('A')")], "text.slug"),
+        (&[("lib/text.py", slug), ("main.py", "import lib.text\nlib.text.slug('A')")], "text.slug"),
+        (&[("lib/text.py", slug), ("main.py", "from lib import text\ntext.slug('A')")], "text.slug"),
+        (&[("lib/text.py", slug), ("lib/main.py", "from . import text\ntext.slug('A')")], "text.slug"),
+        (&[("lib/text.py", slug), ("lib/main.py", "from .text import slug\nslug('A')")], "text.slug"),
+        (&[("lib/text.py", slug), ("tools/deep/main.py", "from lib.text import slug\nslug('A')")], "text.slug"),
+        (&[("api/lib/text.py", slug), ("api/main.py", "from lib.text import slug\nslug('A')")], "text.slug"),
+        // A package, called from above its folder.
+        (&[("src/app/__init__.py", ""), ("src/app/core.py", slug), ("main.py", "from src.app.core import slug\nslug('A')")], "app.core.slug"),
+        // The file next to it, not another of that name.
+        (&[("a/util.py", "def slug(): ..."), ("b/util.py", "def slug(x): ..."), ("b/main.py", "from util import slug\nslug(1)")], "util.slug"),
+        // A folder named after a library is not the library.
+        (&[("redis/setup.py", slug), ("main.py", "import redis\nredis.connect()")], "redis.connect"),
+        (&[("lib/text.py", slug), ("main.py", "from other.text import slug\nslug('A')")], "other.text.slug"),
+    ];
+    for (files, expected) in cases {
+        assert_eq!(last_call(files), expected, "{files:?}");
+    }
 }
 
 /// A little of the standard library, as typeshed writes it.
@@ -174,7 +210,7 @@ fn installed_packages_are_read_on_demand() {
     let mut p = Project::new(vec![unit("main.py", main, "main", false)]);
     let parse = |path: &str, text: &str| sci_langs::read(path, text);
     let open = |path: &str| std::fs::read_to_string(root.join(path)).ok();
-    let answers = p.resolve_with(&sci_resolve::Packages { open: &open, real: &str::to_owned, parse: &parse });
+    let answers = p.resolve_with(&sci_resolve::Packages { open: &open, real: &str::to_owned, parse: &parse, classes: &|_, _| vec![] });
     std::fs::remove_dir_all(root).unwrap();
     assert_eq!(said(&p, &answers, &[("main.py", main)]), "web.base.Base.get");
     assert_eq!(p.units.len(), 1 + 3, "`web.unused` serves nobody");

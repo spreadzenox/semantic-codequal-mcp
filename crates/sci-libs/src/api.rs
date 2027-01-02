@@ -66,6 +66,78 @@ pub fn full(e: &Entry) -> String {
     whole.replace("::", ".").replace(['/', '\\'], ".")
 }
 
+/// The signature as it is shown. A shipped pack keeps one form of a function,
+/// the first declaration, which is often the narrowest: its `Literal[...]`
+/// parameters are shown as the type of their values. A form read here is shown
+/// as written, stars included.
+pub fn shown_signature(e: &Entry) -> String {
+    if !e.file.is_empty() {
+        return e.signature.clone();
+    }
+    let Some((open, close)) = span(&e.signature) else { return e.signature.clone() };
+    let params: Vec<String> = split_top(&e.signature[open + 1..close]).iter().map(|p| widen(p)).collect();
+    let shown = format!("{}({}){}", &e.signature[..open], params.join(", "), &e.signature[close + 1..]);
+    // What it gives and what may be left out is told of that form alone.
+    if shown == e.signature { shown } else { format!("{shown} (one of its forms)") }
+}
+
+/// One declaration of a `Literal[...]`: the type its values are of.
+fn literal_base(inside: &str) -> Option<&'static str> {
+    let mut base: Option<&'static str> = None;
+    for part in split_top(inside) {
+        let part = part.trim().trim_start_matches('-');
+        let one = if matches!(part, "True" | "False") {
+            "bool"
+        } else if part.starts_with("b\"") || part.starts_with("b'") {
+            "bytes"
+        } else if part.starts_with(['"', '\'']) {
+            "str"
+        } else if !part.is_empty() && part.chars().all(|c| c.is_ascii_digit()) {
+            "int"
+        } else if !part.is_empty() && part.chars().all(|c| c.is_ascii_digit() || matches!(c, '.' | 'e' | 'E' | '+' | '_')) {
+            "float"
+        } else {
+            return None;
+        };
+        match base {
+            None => base = Some(one),
+            Some(b) if b == one => {}
+            Some(_) => return None,
+        }
+    }
+    base
+}
+
+/// The `Literal[...]` of a parameter shown as the type of its values.
+fn widen(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find("Literal[") {
+        out.push_str(&rest[..at]);
+        let start = at + "Literal[".len();
+        let mut depth = 1;
+        let mut end = None;
+        for (i, c) in rest[start..].char_indices() {
+            match c {
+                '[' => depth += 1,
+                ']' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        end = Some((i, start + i));
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        let Some((_, stop)) = end else { out.push_str(&rest[at..]); return out };
+        out.push_str(literal_base(&rest[start..stop]).unwrap_or("Any"));
+        rest = &rest[stop + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
 /// The name as a person writes it in the language: `std::path::Path::is_dir`,
 /// `std::sort (<algorithm>)`, `path/filepath.Join`.
 pub fn written(e: &Entry) -> String {
@@ -127,7 +199,7 @@ struct Module {
     adds_to: Option<String>,
     /// `declare const _: LoDashStatic`: what an interface is used as.
     typed: Vec<(String, String)>,
-    /// PHP: the namespace of the file.
+    /// PHP, Java, Kotlin: the namespace of the file.
     space: String,
 }
 
@@ -264,6 +336,8 @@ struct Reader<'a> {
     lines: Vec<u32>,
     /// `declare module "fs" { … }`: all of it is shown, `export` or not.
     ambient: bool,
+    /// Swift: in a `public extension`.
+    opened: bool,
 }
 
 impl<'a> Reader<'a> {
@@ -271,7 +345,7 @@ impl<'a> Reader<'a> {
         let lines = std::iter::once(0).chain(text.bytes().enumerate().filter(|b| b.1 == b'\n').map(|b| b.0 as u32 + 1)).collect();
         // A file of declarations shows them all, unless it lists what it shows.
         let ambient = path.contains(".d.") && !["export {", "export =", "export default"].iter().any(|e| text.contains(e));
-        Self { tree, text, key, path, out, lines, ambient }
+        Self { tree, text, key, path, out, lines, ambient, opened: false }
     }
 
     /// Everything declared below `at`, inside `class`.
@@ -286,11 +360,15 @@ impl<'a> Reader<'a> {
                 Kind::Function => self.function(n, n, &inside(name), hidden),
                 Kind::Class => {
                     let named = match node.op {
-                        // `impl Trait for T`: said by the trait.
-                        Op::Impl if tree.child(n, Role::Base).is_some() => continue,
+                        // `impl Trait for T`: said by the trait. Swift's `extension Set: SetAlgebra` holds what the set has of its own.
+                        Op::Impl if tree.lang != Lang::Swift && tree.child(n, Role::Base).is_some() => continue,
                         Op::Impl => last(name.split(['<', '[']).next().unwrap_or("")).to_owned(),
                         Op::Namespace if tree.lang == Lang::Php => {
                             self.out.space = name.replace('.', "\\");
+                            String::new()
+                        }
+                        Op::Namespace if tree.lang.family() == Lang::Java => {
+                            self.out.space = name.to_owned();
                             String::new()
                         }
                         Op::Namespace if name.starts_with('.') => {
@@ -334,9 +412,12 @@ impl<'a> Reader<'a> {
     }
 
     fn block_of(&mut self, n: NodeId, class: &str, hidden: bool) {
+        let open = self.tree.lang == Lang::Swift && self.tree.node(n).op == Op::Impl && self.head(n).split_whitespace().any(|w| w == "public");
+        let around = std::mem::replace(&mut self.opened, open);
         for body in self.tree.with_role(n, Role::Body).collect::<Vec<_>>() {
             self.block(body, class, hidden);
         }
+        self.opened = around;
     }
 
     fn branches(&mut self, n: NodeId, class: &str, hidden: bool) {
@@ -360,13 +441,25 @@ impl<'a> Reader<'a> {
         if node.is(flag::PRIVATE) && !self.ambient {
             return true;
         }
-        if !matches!(node.kind, Kind::Function | Kind::Class) {
+        if !matches!(node.kind, Kind::Function | Kind::Class) || node.op == Op::Namespace && self.tree.lang.family() == Lang::Java {
             return false;
         }
         let head: String = self.head(n).chars().take(160).collect();
         match self.tree.lang.family() {
             Lang::Rust => head.contains("pub(") || head.contains("doc(hidden)"),
+            // Seen by its module alone, unless it says otherwise; a file without a body only holds what is shown.
+            Lang::Swift => {
+                let said = |head: &str| head.split_whitespace().any(|w| matches!(w, "public" | "open"));
+                let asked = node.is(flag::DECLARATION) && node.is(flag::METHOD);
+                let whole = || self.tree.functions().any(|f| self.tree.child(f, Role::Body).is_some());
+                !asked && !said(&head) && !self.opened && node.op != Op::Impl && whole()
+            }
             Lang::CSharp => !head.contains("public ") && head.contains("internal "),
+            // What an interface asks for is public without the word.
+            Lang::Java if self.tree.lang == Lang::Java => {
+                !head.contains("public ") && (node.kind == Kind::Class || self.tree.child(n, Role::Body).is_some() || ["abstract ", "native ", "protected "].iter().any(|w| head.contains(w)))
+            }
+            Lang::Java => head.split(['(', '{', ':']).next().unwrap_or("").split_whitespace().any(|w| matches!(w, "internal" | "protected" | "private")),
             Lang::Php | Lang::TypeScript => head.split_whitespace().take(4).any(|w| w == "protected"),
             _ => false,
         }
@@ -425,16 +518,21 @@ impl<'a> Reader<'a> {
         let own = last(name);
         let about = self.about(n, n);
         let methods = tree.with_role(n, Role::Body).flat_map(|b| tree.children(b)).filter(|c| tree.node(*c).kind == Kind::Function);
-        let how = methods.into_iter().find(|m| matches!(tree.name(*m), "__init__" | "__new__"));
-        if own.starts_with('_') || ["Error", "Exception", "Warning"].iter().any(|e| own.ends_with(e)) || about.is_empty() && how.is_none() || self.out.decls.len() >= MOST {
+        let forms: Vec<String> = methods.into_iter().filter(|m| matches!(tree.name(*m), "__init__" | "__new__")).map(|m| signature(self.head(m), tree.lang)).collect();
+        if own.starts_with('_') || ["Error", "Exception", "Warning"].iter().any(|e| own.ends_with(e)) || about.is_empty() && forms.is_empty() || self.out.decls.len() >= MOST {
             return;
         }
-        let asks = how.map_or_else(String::new, |m| signature(self.head(m), tree.lang));
-        let asks = asks.split_once('(').map_or(")", |a| a.1).trim_start_matches("self").trim_start_matches("cls").trim_start_matches([',', ' ']);
+        let refs: Vec<&str> = forms.iter().map(String::as_str).collect();
+        let (chosen, all) = widest(&refs);
+        let asks = chosen.split_once('(').map_or(")", |a| a.1).trim_start_matches("self").trim_start_matches("cls").trim_start_matches([',', ' ']);
+        let mut signature = format!("{own}({}", asks.trim_end_matches(" -> None"));
+        if forms.len() > 1 && !all {
+            signature = format!("{signature} (+{} form{})", forms.len() - 1, if forms.len() == 2 { "" } else { "s" });
+        }
         self.out.decls.push(Decl {
             file: self.path.into(),
             top: name.split('.').next().unwrap_or(name).to_owned(),
-            signature: format!("{own}({}", asks.trim_end_matches(" -> None")),
+            signature,
             line: self.lines.partition_point(|l| *l <= tree.node(n).start) as u32,
             does: Terms::new(),
             does_meaning: None,
@@ -737,7 +835,11 @@ fn signature(head: &str, lang: Lang) -> String {
     while let Some(less) = ["=>", "{", " ", ":", ";", "="].iter().find_map(|e| text.strip_suffix(e)) {
         text = less;
     }
-    let text = if lang == Lang::Python { text.trim_start_matches("def ") } else { text };
+    let text = match lang {
+        Lang::Python => text.trim_start_matches("def "),
+        Lang::Java | Lang::Kotlin => ["public ", "actual ", "inline "].iter().fold(text, |t, w| t.trim_start_matches(w)),
+        _ => text,
+    };
     let mut out = String::new();
     for word in text.split_whitespace() {
         if out.len() + word.len() > 180 {
@@ -750,6 +852,221 @@ fn signature(head: &str, lang: Lang) -> String {
         out.push_str(word);
     }
     out
+}
+
+/// The `(...)` of a signature, as byte spans.
+fn span(sig: &str) -> Option<(usize, usize)> {
+    let open = sig.find('(')?;
+    let mut depth = 0;
+    for (i, c) in sig[open..].char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some((open, open + i));
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Split on the commas that are not inside brackets.
+fn split_top(text: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let (mut depth, mut angle, mut at) = (0i32, 0i32, 0);
+    for (i, c) in text.char_indices() {
+        match c {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth -= 1,
+            '<' => angle += 1,
+            '>' if angle > 0 => angle -= 1,
+            ',' if depth == 0 && angle == 0 => {
+                out.push(text[at..i].trim());
+                at = i + 1;
+            }
+            _ => {}
+        }
+    }
+    out.push(text[at..].trim());
+    out
+}
+
+/// One parameter of a signature, as written.
+struct Param {
+    name: String,
+    /// Its type, without the name and the default.
+    ty: String,
+    whole: String,
+    star: bool,
+    keys: bool,
+    optional: bool,
+}
+
+fn params_of(sig: &str) -> Vec<Param> {
+    let Some((open, close)) = span(sig) else { return Vec::new() };
+    let mut out = Vec::new();
+    for text in split_top(&sig[open + 1..close]) {
+        if text.is_empty() {
+            continue;
+        }
+        let (star, keys, rest) = if let Some(rest) = text.strip_prefix("**") {
+            (true, true, rest)
+        } else if let Some(rest) = text.strip_prefix('*') {
+            // A bare `*` only separates: it takes no values.
+            (!rest.is_empty(), false, rest)
+        } else if let Some(rest) = text.strip_prefix("...") {
+            (true, false, rest)
+        } else {
+            (false, false, text)
+        };
+        let (head, optional) = match top_level(rest, '=') {
+            Some(at) if !rest[at..].starts_with("==") && !rest[at..].starts_with("=>") => (&rest[..at], true),
+            _ => (rest, false),
+        };
+        let head = head.trim();
+        let (name, ty) = match top_level(head, ':') {
+            Some(at) => (head[..at].trim(), head[at + 1..].trim()),
+            None => match head.rsplit_once(char::is_whitespace) {
+                Some((ty, name)) if head.contains(char::is_whitespace) => (name.trim(), ty.trim()),
+                _ => (head, ""),
+            },
+        };
+        let name = name.split_whitespace().last().unwrap_or(name).trim_end_matches('?').trim_start_matches('&').to_owned();
+        out.push(Param { name, ty: ty.to_owned(), whole: text.to_owned(), star, keys, optional });
+    }
+    out
+}
+
+/// The first `mark` that is not inside brackets.
+fn top_level(text: &str, mark: char) -> Option<usize> {
+    let (mut depth, mut angle) = (0i32, 0i32);
+    for (i, c) in text.char_indices() {
+        match c {
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => depth -= 1,
+            '<' => angle += 1,
+            '>' if angle > 0 => angle -= 1,
+            _ if c == mark && depth == 0 && angle == 0 => return Some(i),
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Whether the type `a` accepts every value the type `b` does, for the one
+/// narrowing that matters here: `int` contains `Literal[1]`.
+fn contains_type(a: &str, b: &str) -> bool {
+    if a == b {
+        return true;
+    }
+    if b.contains("Literal[") {
+        let inside = literal_inside(b);
+        if a.contains("Literal[") {
+            let other = literal_inside(a);
+            let left: Vec<&str> = split_top(&other).iter().map(|p| p.trim()).collect();
+            return split_top(&inside).iter().all(|p| left.contains(&p.trim()));
+        }
+        return match literal_base(&inside) {
+            Some(base) => a.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == base || w == "Any"),
+            None => a.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == "Any"),
+        };
+    }
+    !a.contains("Literal[") && (a.is_empty() || b.is_empty() || a == b)
+}
+
+/// What stands inside the first `Literal[...]`.
+fn literal_inside(ty: &str) -> String {
+    let Some(at) = ty.find("Literal[") else { return String::new() };
+    let start = at + "Literal[".len();
+    let mut depth = 1;
+    for (i, c) in ty[start..].char_indices() {
+        match c {
+            '[' => depth += 1,
+            ']' => {
+                depth -= 1;
+                if depth == 0 {
+                    return ty[start..start + i].to_owned();
+                }
+            }
+            _ => {}
+        }
+    }
+    ty[start..].to_owned()
+}
+
+/// Whether the form `a` accepts every call the form `b` does.
+fn contains(a: &[Param], b: &[Param]) -> bool {
+    // A parameter `a` requires and `b` does not have is a call `b` accepts that `a` does not.
+    for pa in a {
+        if pa.optional || pa.star || pa.name.is_empty() || pa.name == "*" || pa.name == "/" {
+            continue;
+        }
+        if !b.iter().any(|p| p.name == pa.name) && !b.iter().any(|p| p.keys || p.star) {
+            return false;
+        }
+    }
+    for pb in b {
+        if pb.name.is_empty() || pb.name == "*" || pb.name == "/" {
+            continue;
+        }
+        match a.iter().find(|p| p.name == pb.name) {
+            Some(pa) => {
+                if pb.optional && !pa.optional {
+                    return false;
+                }
+                if !contains_type(&pa.ty, &pb.ty) {
+                    return false;
+                }
+            }
+            None => {
+                if !a.iter().any(|p| p.keys) && !(a.iter().any(|p| p.star) && !pb.keys) {
+                    return false;
+                }
+            }
+        }
+    }
+    true
+}
+
+/// How much a form accepts, for want of one that contains the others.
+fn score(params: &[Param]) -> i64 {
+    let mut out = params.len() as i64;
+    for p in params {
+        if p.star {
+            out += 3;
+        }
+        if p.optional {
+            out += 1;
+        }
+        if p.whole.contains("Literal[") {
+            out -= 2;
+        }
+    }
+    out
+}
+
+/// The form of `forms` that accepts the most, and whether it accepts them all.
+fn widest<'a>(forms: &[&'a str]) -> (&'a str, bool) {
+    if forms.is_empty() {
+        return ("", true);
+    }
+    let parsed: Vec<Vec<Param>> = forms.iter().map(|f| params_of(f)).collect();
+    for (i, f) in forms.iter().enumerate() {
+        if parsed.iter().all(|o| contains(&parsed[i], o)) {
+            return (f, true);
+        }
+    }
+    let mut best = 0;
+    for i in 1..forms.len() {
+        let (now, then) = (score(&parsed[i]), score(&parsed[best]));
+        if now > then || now == then && forms[i].len() > forms[best].len() {
+            best = i;
+        }
+    }
+    (forms[best], false)
 }
 
 /// One name of a declaration: module, name, and whether it was raised.
@@ -785,7 +1102,7 @@ fn publish<'a>(shape: &Shape, modules: &'a HashMap<String, Module>) -> Vec<Entry
                     Lang::Go if k.is_empty() => shape.name.clone(),
                     Lang::Go => format!("{}/{k}", shape.name).trim_start_matches('/').to_owned(),
                     Lang::C => format!("<{k}>"),
-                    Lang::Php if !modules[k.as_str()].space.is_empty() => modules[k.as_str()].space.clone(),
+                    Lang::Php | Lang::Java if !modules[k.as_str()].space.is_empty() => modules[k.as_str()].space.clone(),
                     _ => shape.name.clone(),
                 };
                 (k.as_str(), said)
@@ -822,14 +1139,35 @@ fn publish<'a>(shape: &Shape, modules: &'a HashMap<String, Module>) -> Vec<Entry
         })
         .collect();
     out.sort_by(|a, b| (&a.from, &a.name, a.line).cmp(&(&b.from, &b.name, b.line)));
-    // Overloads: the first that says something.
-    out.dedup_by(|b, a| {
-        let same = a.from == b.from && a.name == b.name;
-        if same && a.about.is_empty() {
-            std::mem::swap(a, b);
+    // Overloads: the form that accepts the most, and what else there is.
+    let mut grouped: Vec<Entry> = Vec::with_capacity(out.len());
+    let mut at = 0;
+    while at < out.len() {
+        let mut end = at + 1;
+        while end < out.len() && out[end].from == out[at].from && out[end].name == out[at].name {
+            end += 1;
         }
-        same
-    });
+        let forms: Vec<&str> = out[at..end].iter().map(|e| e.signature.as_str()).collect();
+        let (chosen, all) = widest(&forms);
+        let mut entry = out[at..end].iter().find(|e| e.signature == chosen).expect("a form of the group").clone();
+        if entry.about.is_empty() {
+            if let Some(with) = out[at..end].iter().find(|e| !e.about.is_empty()) {
+                entry.about.clone_from(&with.about);
+            }
+        }
+        if entry.does.is_empty() {
+            if let Some(with) = out[at..end].iter().find(|e| !e.does.is_empty()) {
+                entry.does.clone_from(&with.does);
+                entry.does_meaning.clone_from(&with.does_meaning);
+            }
+        }
+        if end - at > 1 && !all {
+            entry.signature = format!("{chosen} (+{} form{})", end - at - 1, if end - at == 2 { "" } else { "s" });
+        }
+        grouped.push(entry);
+        at = end;
+    }
+    out = grouped;
     out.truncate(MOST);
     out
 }

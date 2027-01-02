@@ -15,11 +15,13 @@ DRAFT = """<div class="answer"><u>def human_size(n):</u>
     return f"{n:.1f} {units[i]}"</div>"""
 
 ANSWER = """<div class="answer">$ sci find --code draft.py --path rich/show.py
-`decimal` in rich/filesize.py may serve: read it before writing.
+Read decimal in rich/filesize.py: written otherwise, it may do this job, but not every
+result is the same. Extend it, or call it if that difference does not matter.
 
- <i>38 %  rich/filesize.py:52  decimal</i>
+ <i>58 %  rich/filesize.py:52  decimal</i>
        not interchangeable: with n=5, one returns "5.0 bytes" and the other returns "5 bytes";
-       6 statements differ</div>"""
+       they differ by f"{:.1f} {}" / nothing, i / "kB", n / _to_str and 12 more in these statements;
+       4 statements differ</div>"""
 
 LANGUAGES = [
     ("c", "C"), ("php", "PHP"), ("go", "Go"), ("rust", "Rust"), ("csharp", "C#"),
@@ -72,7 +74,7 @@ def duplicates(lang):
 
 
 HOME_FR = f"""<section class="hero plain"><div>
-<div class="kicker">sci v{{n:version}} &nbsp;/&nbsp; dix langages</div>
+<div class="kicker">sci v{{n:version}} &nbsp;/&nbsp; treize langages</div>
 <h1>Votre agent sait-il<br><em>ce qui existe déjà ?</em></h1>
 <p>Un agent qui ne connaît pas votre dépôt réécrit ce qui s’y trouve. <strong>sci</strong> le lui dit avant qu’il n’écrive : cette fonction existe, elle est ici, et cette librairie que vous utilisez déjà fait le reste.</p>
 <p class="intro">Un seul programme, sur votre machine. Aucun service, aucun GPU, aucune ligne de code envoyée ailleurs.</p>
@@ -81,7 +83,7 @@ HOME_FR = f"""<section class="hero plain"><div>
 
 <div class="stats">
 <a href="{{to:results}}"><b>{{n:find.pct}}</b>des fonctions réécrites par un modèle : l’originale est la première réponse</a>
-<a href="{{to:engine}}"><b>10</b>langages, avec le même moteur et les mêmes réponses pour tous</a>
+<a href="{{to:engine}}"><b>13</b>langages, avec le même moteur et les mêmes réponses pour tous</a>
 <a href="{{to:results}}"><b>{{n:hook.time}}</b>pour répondre avant une écriture</a>
 <a href="{{to:engine}}"><b>{{n:meaning.size}}</b>de table de sens dans le programme, rien à télécharger</a>
 </div>
@@ -99,11 +101,12 @@ HOME_FR = f"""<section class="hero plain"><div>
 <section>
 <div class="kicker">Sans y penser</div>
 <h2>L’agent n’a rien à appeler</h2>
-<p><code>sci init</code> branche Claude Code, Codex, Cursor, opencode ou Antigravity. Les réponses arrivent d’elles-mêmes, à trois moments :</p>
+<p><code>sci init</code> branche Claude Code, Codex, Cursor, opencode, Antigravity ou Muse Code. Les réponses arrivent d’elles-mêmes, à quatre moments :</p>
 <div class="grid">
 <div class="card"><h3>À la demande</h3><p>Une courte liste : les fonctions du projet et de ses librairies qui peuvent faire une partie du travail.</p></div>
-<div class="card"><h3>Avant un doublon</h3><p>L’écriture est refusée une fois, avec le code de la fonction existante. La même écriture renvoyée passe.</p></div>
-<div class="card"><h3>Avant du code trop long</h3><p>Une note de quelques lignes quand une fonction existante pourrait le raccourcir.</p></div>
+<div class="card"><h3>Avant un doublon</h3><p>L’écriture est refusée une fois, avec la fonction à appeler et sa place. La même écriture renvoyée passe.</p></div>
+<div class="card"><h3>Quand un fichier casse</h3><p>Une ligne, si l’écriture rend illisible un fichier qui se lisait.</p></div>
+<div class="card"><h3>Avant de finir</h3><p>Les fonctions qu’il laisse en double dans le projet, et les noms qu’il utilise encore sans que rien ne les déclare.</p></div>
 </div>
 </section>
 
@@ -116,7 +119,7 @@ HOME_FR = f"""<section class="hero plain"><div>
 </section>"""
 
 HOME_EN = f"""<section class="hero plain"><div>
-<div class="kicker">sci v{{n:version}} &nbsp;/&nbsp; ten languages</div>
+<div class="kicker">sci v{{n:version}} &nbsp;/&nbsp; thirteen languages</div>
 <h1>Does your agent know<br><em>what already exists?</em></h1>
 <p>An agent that does not know your repository writes again what is already there. <strong>sci</strong> tells it before it writes: this function exists, here, and this library you already use does the rest.</p>
 <p class="intro">One program, on your machine. No service, no GPU, no line of code sent anywhere.</p>
@@ -125,7 +128,7 @@ HOME_EN = f"""<section class="hero plain"><div>
 
 <div class="stats">
 <a href="{{to:results}}"><b>{{n:find.pct}}</b>of functions rewritten by a model: the original is the first answer</a>
-<a href="{{to:engine}}"><b>10</b>languages, with the same engine and the same answers for all</a>
+<a href="{{to:engine}}"><b>13</b>languages, with the same engine and the same answers for all</a>
 <a href="{{to:results}}"><b>{{n:hook.time}}</b>to answer before a write</a>
 <a href="{{to:engine}}"><b>{{n:meaning.size}}</b>of meaning table inside the program, nothing to download</a>
 </div>
@@ -137,17 +140,18 @@ HOME_EN = f"""<section class="hero plain"><div>
 {DRAFT}
 <p>No line looks like the one that already exists. sci finds it, gives its chance, then runs the two side by side to say where they differ:</p>
 {ANSWER}
-<p class="fine">Real answer. When nothing surely does the job, sci says so and names the closest function.</p>
+<p class="fine">Real answer. When nothing surely does the job, sci says so and names the closest functions.</p>
 </section>
 
 <section>
 <div class="kicker">Without thinking of it</div>
 <h2>The agent has nothing to call</h2>
-<p><code>sci init</code> connects Claude Code, Codex, Cursor, opencode or Antigravity. The answers come by themselves, at three moments:</p>
+<p><code>sci init</code> connects Claude Code, Codex, Cursor, opencode, Antigravity or Muse Code. The answers come by themselves, at four moments:</p>
 <div class="grid">
 <div class="card"><h3>At the request</h3><p>A short list: the functions of the project and of its libraries that may do a part of the work.</p></div>
-<div class="card"><h3>Before a duplicate</h3><p>The write is refused once, with the source of the existing function. The same write sent again goes through.</p></div>
-<div class="card"><h3>Before code that is too long</h3><p>A note of a few lines when an existing function could shorten it.</p></div>
+<div class="card"><h3>Before a duplicate</h3><p>The write is refused once, with the function to call and where it is. The same write sent again goes through.</p></div>
+<div class="card"><h3>When a file breaks</h3><p>One line, if the write makes a file unreadable that could be read before.</p></div>
+<div class="card"><h3>Before it ends</h3><p>The functions it leaves twice in the project, and the names it still uses though nothing declares them.</p></div>
 </div>
 </section>
 
@@ -170,7 +174,7 @@ RESULTS_FR = f"""<section class="hero plain"><div>
 <h2>Une fonction réécrite</h2>
 {found("fr")}
 <p>Avec la description au lieu d’un brouillon, sur {{n:new.n}} questions, sci place l’originale en premier {{n:new.words.first.sci}} fois, semble {{n:new.words.first.semble}}, codebase-memory {{n:new.words.first.cbm}}. jscpd ne répond pas à une phrase.</p>
-<p>sci donne une chance à chaque réponse. Sur des projets jamais vus, une alerte annoncée à 45 % mérite d’être suivie {{n:told.45}} du temps ; à 57 %, {{n:told.55}}, selon deux modèles qui votent. Un lecteur plus sévère en retient bien moins : 13 % et 20 %. Il en annonce peu au-dessus de 70 %.</p>
+<p>sci dit à côté de ses réponses combien de fois sur 100 des lecteurs ont trouvé utile une réponse du même genre : {{n:share.reuse}} pour une fonction à réutiliser, {{n:share.long}} pour une longue copie, {{n:share.short}} pour une courte. Cela change beaucoup d’un projet à l’autre.</p>
 </section>
 
 <section>
@@ -192,9 +196,11 @@ RESULTS_FR = f"""<section class="hero plain"><div>
 <div class="kicker">Ce qui a échoué</div>
 <h2>À savoir avant d’installer</h2>
 <ul class="plain">
-<li><strong>Le code lent.</strong> Sur des projets jamais vus, un lecteur aurait agi sur une alerte {{n:slow.useful}} environ. La commande <code>sci slow</code> existe, mais rien n’est annoncé sans la demander.</li>
+<li><strong>L’audit.</strong> <em>La liste</em> : sur {{n:audit.n}} lignes, deux lecteurs en ont jugé {{n:audit.codex}} et {{n:audit.sonnet}} utiles. <em>La liste une fois qu’un agent a lu chaque endroit</em> : un seul modèle en a gardé {{n:audit.kept}}, et un modèle d’une autre famille, qui n’en savait rien, a jugé {{n:audit.sorted}} de celles-là utiles. <code>sci audit</code> demande donc à votre agent de regarder avant de vous répondre.</li>
+<li><strong>Le code lent.</strong> Sur des projets jamais vus, un lecteur aurait agi sur une alerte {{n:slow.useful}} environ. Aucun classement par coût estimé n’a fait mieux que le hasard : <code>sci slow</code> dit seulement combien d’endroits peuvent être lents, et ne les montre que si on le demande. Pour savoir, <code>sci slow --run</code> lance vos tests et compte les requêtes (Python avec SQLite).</li>
 <li><strong>Les librairies.</strong> La bonne fonction est dans les cinq premières réponses {{n:libs.top5}} du temps.</li>
-<li><strong>Les agents réels.</strong> Avec la version 4, Codex réutilise la fonction existante dans {{n:live.sci}} essais sur des tâches difficiles, contre {{n:live.none}} sans sci : la différence n’est pas prouvée, et chaque tâche prend 7 s de plus. Trois autres modèles, sur une version d’avant la sortie : aucun effet prouvé. Une simple phrase dans <code>AGENTS.md</code> a fait aussi bien avec le modèle essayé.</li>
+<li><strong>Les agents réels.</strong> Sur des cas difficiles choisis pour cela, quatre agents réutilisent bien plus souvent l’existant (Claude Sonnet : 43 essais sur 66 avec sci, 9 sans), mais trois sur quatre y passent 20 à 43 s de plus par tâche. Sur des tâches où les agents trouvent déjà la fonction, aucun effet prouvé. Et sci ne change rien aux lenteurs qu’un agent laisse derrière lui.</li>
+<li><strong>Les dépôts scellés.</strong> Trente et un dépôts, ouverts une seule fois par le programme terminé, face à des seuils écrits avant. Un seul seuil est tenu : le code inutilisé dit sûr à enlever l’est à 91 %. Manqués : 49 % des doublons annoncés valent une fusion (80 visés), 70 % des premières lignes de l’audit sont utiles (90 visés), 58 % des doublons et 2 % des lenteurs vus par un lecteur sont trouvés (85 et 60 visés).</li>
 <li><strong>Les juges.</strong> Les lecteurs étaient des modèles d’IA, pas des personnes. Ils ignoraient de quel outil venait chaque réponse.</li>
 </ul>
 </section>"""
@@ -210,7 +216,7 @@ RESULTS_EN = f"""<section class="hero plain"><div>
 <h2>A function written again</h2>
 {found("en")}
 <p>With the description instead of a draft, on {{n:new.n}} questions, sci puts the original first {{n:new.words.first.sci}} times, semble {{n:new.words.first.semble}}, codebase-memory {{n:new.words.first.cbm}}. jscpd does not answer a sentence.</p>
-<p>sci gives a chance with each answer. On repositories never seen, an alert announced at 45 % is worth acting on {{n:told.45}} of the time; at 57 %, {{n:told.55}}, by the votes of two models. A stricter reader keeps far fewer: 13 % and 20 %. It announces few above 70 %.</p>
+<p>Beside its answers, sci says how many times in 100 readers found one of that kind useful: {{n:share.reuse}} for a function to reuse, {{n:share.long}} for a long copy, {{n:share.short}} for a short one. It varies a lot from one project to the next.</p>
 </section>
 
 <section>
@@ -232,15 +238,17 @@ RESULTS_EN = f"""<section class="hero plain"><div>
 <div class="kicker">What failed</div>
 <h2>Know this before you install</h2>
 <ul class="plain">
-<li><strong>Slow code.</strong> On projects never seen, a reader would have acted on about {{n:slow.useful}} alerts. The command <code>sci slow</code> exists, but nothing is announced unless you ask.</li>
+<li><strong>The audit.</strong> <em>The list</em>: of {{n:audit.n}} lines, two readers called {{n:audit.codex}} and {{n:audit.sonnet}} useful. <em>The list once an agent has read each place</em>: one model kept {{n:audit.kept}} of them, and a model of another family, which did not know, called {{n:audit.sorted}} of those useful. So <code>sci audit</code> asks your agent to look before it tells you.</li>
+<li><strong>Slow code.</strong> On projects never seen, a reader would have acted on about {{n:slow.useful}} alerts. No order by estimated cost did better than chance: <code>sci slow</code> only says how many places may be slow, and shows them if asked. To know, <code>sci slow --run</code> runs your tests and counts the queries (Python with SQLite).</li>
 <li><strong>Libraries.</strong> The right function is in the first five answers {{n:libs.top5}} of the time.</li>
-<li><strong>Real agents.</strong> With version 4, Codex reused the existing function in {{n:live.sci}} trials on hard tasks, against {{n:live.none}} without sci: the difference is not proven, and each task takes 7 s more. Three other models, on a build made before the release: no proven effect. One sentence in <code>AGENTS.md</code> did as well with the model we tried.</li>
+<li><strong>Real agents.</strong> On hard cases chosen for it, four agents reuse what exists far more often (Claude Sonnet: 43 trials of 66 with sci, 9 without), but three of the four take 20 to 43 s more a task. On tasks where agents already find the function, no proven effect. And sci changes nothing to the slow code that an agent leaves behind.</li>
+<li><strong>The sealed repositories.</strong> Thirty-one repositories, opened once by the finished program, against bars written before. One bar is held: unused code called safe to remove is, 91 % of the time. Missed: 49 % of the duplicates told are worth merging (aim 80), 70 % of the first lines of the audit are useful (aim 90), 58 % of the duplicates and 2 % of the slow places that a reader saw are found (aims 85 and 60).</li>
 <li><strong>The judges.</strong> The readers were AI models, not people. They did not know which tool each answer came from.</li>
 </ul>
 </section>"""
 
 ENGINE_FR = """<section class="hero plain"><div>
-<div class="kicker">Moteur &nbsp;/&nbsp; un seul pour dix langages</div>
+<div class="kicker">Moteur &nbsp;/&nbsp; un seul pour treize langages</div>
 <h1>Tout devient <em>le même arbre</em></h1>
 <p>Une boucle est une boucle, en Go comme en PHP. sci traduit chaque langage dans un seul vocabulaire, puis tout le reste n’est écrit qu’une fois. Un langage de plus, c’est un petit traducteur de plus.</p>
 </div></section>
@@ -271,7 +279,7 @@ ENGINE_FR = """<section class="hero plain"><div>
 </section>"""
 
 ENGINE_EN = """<section class="hero plain"><div>
-<div class="kicker">Engine &nbsp;/&nbsp; one for ten languages</div>
+<div class="kicker">Engine &nbsp;/&nbsp; one for thirteen languages</div>
 <h1>Everything becomes <em>the same tree</em></h1>
 <p>A loop is a loop, in Go as in PHP. sci translates each language into one vocabulary, and all the rest is written once. One more language is one more small translator.</p>
 </div></section>
@@ -342,11 +350,12 @@ INSTALL_FR = """<section class="hero plain"><div>
 <p>Le script télécharge l’exécutable ({n:size.archive}), vérifie son empreinte et le place dans <code>~/.local/bin</code>. Vous pouvez le lire d’abord : <a href="/install.sh">install.sh</a>.</p></li>
 <li><h3>Brancher votre agent</h3>
 <pre>cd votre-projet
-sci init          # ou : sci init claude, codex, cursor, opencode, antigravity</pre>
+sci init          # ou : sci init claude, codex, cursor, opencode, antigravity, muse</pre>
 <p>La commande configure l’agent pour ce projet et lit le code une première fois. Avec <code>--dry-run</code>, elle montre ce qu’elle écrirait sans rien toucher.</p></li>
 <li><h3>Travailler comme avant</h3>
-<p>sci parle à l’agent à chaque demande et avant chaque écriture. Pour voir vous-même ce que le projet contient en double :</p>
-<pre>sci duplicates</pre></li>
+<p>sci parle à l’agent à chaque demande et avant chaque écriture. Pour voir vous-même ce qui vaut le plus un nettoyage, puis tout ce que le projet contient en double :</p>
+<pre>sci audit
+sci duplicates</pre></li>
 </ol>
 </section>
 
@@ -354,9 +363,9 @@ sci init          # ou : sci init claude, codex, cursor, opencode, antigravity</
 <div class="kicker">Options</div>
 <h2>Selon ce que vous voulez</h2>
 <div class="grid">
-<div class="card"><h3>Dans la CI</h3><p>L’action échoue quand une pull request répète du code existant.</p><pre>- uses: actions/checkout@v4
+<div class="card"><h3>Dans la CI</h3><p>L’action écrit dans le résumé ce qu’une pull request répète. Elle n’échoue que si vous le demandez : <code>fail: true</code>.</p><pre>- uses: actions/checkout@v4
   with: { fetch-depth: 0 }
-- uses: spreadzenox/semantic-codequal-mcp@v4</pre></div>
+- uses: spreadzenox/semantic-codequal-mcp@v5</pre></div>
 <div class="card"><h3>Hors ligne</h3><p>Copiez les fichiers de la version sur la machine, puis :</p><pre>sh install.sh --from ./dossier</pre></div>
 <div class="card"><h3>Depuis les sources</h3><p>Avec Rust et un compilateur C :</p><pre>cargo build --locked --release -p sci-app</pre></div>
 </div>
@@ -382,11 +391,12 @@ INSTALL_EN = """<section class="hero plain"><div>
 <p>The script downloads the executable ({n:size.archive}), checks its digest and puts it in <code>~/.local/bin</code>. You can read it first: <a href="/install.sh">install.sh</a>.</p></li>
 <li><h3>Connect your agent</h3>
 <pre>cd your-project
-sci init          # or: sci init claude, codex, cursor, opencode, antigravity</pre>
+sci init          # or: sci init claude, codex, cursor, opencode, antigravity, muse</pre>
 <p>The command configures the agent for this project and reads the code a first time. With <code>--dry-run</code> it shows what it would write and touches nothing.</p></li>
 <li><h3>Work as before</h3>
-<p>sci speaks to the agent at each request and before each write. To see for yourself what the project holds twice:</p>
-<pre>sci duplicates</pre></li>
+<p>sci speaks to the agent at each request and before each write. To see for yourself what is most worth cleaning, then all that the project holds twice:</p>
+<pre>sci audit
+sci duplicates</pre></li>
 </ol>
 </section>
 
@@ -394,9 +404,9 @@ sci init          # or: sci init claude, codex, cursor, opencode, antigravity</p
 <div class="kicker">Options</div>
 <h2>Depending on what you want</h2>
 <div class="grid">
-<div class="card"><h3>In CI</h3><p>The action fails when a pull request repeats existing code.</p><pre>- uses: actions/checkout@v4
+<div class="card"><h3>In CI</h3><p>The action writes in the summary what a pull request repeats. It fails only if you ask: <code>fail: true</code>.</p><pre>- uses: actions/checkout@v4
   with: { fetch-depth: 0 }
-- uses: spreadzenox/semantic-codequal-mcp@v4</pre></div>
+- uses: spreadzenox/semantic-codequal-mcp@v5</pre></div>
 <div class="card"><h3>Offline</h3><p>Copy the release files to the machine, then:</p><pre>sh install.sh --from ./folder</pre></div>
 <div class="card"><h3>From source</h3><p>With Rust and a C compiler:</p><pre>cargo build --locked --release -p sci-app</pre></div>
 </div>
@@ -417,16 +427,16 @@ def page(fr, en):
 
 PAGES = {
     "home": page(
-        ("sci — votre agent sait-il ce qui existe déjà ?", "sci dit aux agents de code ce que le projet et ses librairies font déjà, avant qu’ils n’écrivent. Dix langages, en local.", HOME_FR),
-        ("sci — does your agent know what already exists?", "sci tells coding agents what the project and its libraries already do, before they write. Ten languages, locally.", HOME_EN),
+        ("sci — votre agent sait-il ce qui existe déjà ?", "sci dit aux agents de code ce que le projet et ses librairies font déjà, avant qu’ils n’écrivent. Treize langages, en local.", HOME_FR),
+        ("sci — does your agent know what already exists?", "sci tells coding agents what the project and its libraries already do, before they write. Thirteen languages, locally.", HOME_EN),
     ),
     "results": page(
         ("Résultats — sci", "Ce que sci trouve, comparé aux autres outils, et ce qui a échoué.", RESULTS_FR),
         ("Results — sci", "What sci finds, compared with other tools, and what failed.", RESULTS_EN),
     ),
     "engine": page(
-        ("Moteur — sci", "Comment sci lit dix langages avec un seul moteur.", ENGINE_FR),
-        ("Engine — sci", "How sci reads ten languages with one engine.", ENGINE_EN),
+        ("Moteur — sci", "Comment sci lit treize langages avec un seul moteur.", ENGINE_FR),
+        ("Engine — sci", "How sci reads thirteen languages with one engine.", ENGINE_EN),
     ),
     "depth": page(
         ("Profondeur — sci", "Les niveaux de la version 3 ont disparu.", DEPTH_FR),

@@ -2,7 +2,9 @@
 //! only this language needs.
 pub mod c;
 pub mod csharp;
+pub mod swift;
 pub mod go;
+pub mod jvm;
 pub mod php;
 pub mod python;
 pub mod ruby;

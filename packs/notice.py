@@ -17,8 +17,8 @@ import zipfile
 from pathlib import Path
 
 TITLES = {
-    "c": "C and C++", "csharp": "C#", "go": "Go", "php": "PHP", "php-testing": "PHP: tests", "php-laravel": "PHP: Laravel",
-    "python": "Python", "ruby": "Ruby", "rust": "Rust", "typescript": "TypeScript and JavaScript",
+    "c": "C and C++", "csharp": "C#", "go": "Go", "java": "Java and Android", "kotlin": "Kotlin", "jvm": "Libraries of Java and Kotlin", "php": "PHP", "php-testing": "PHP: tests", "php-laravel": "PHP: Laravel",
+    "python": "Python", "ruby": "Ruby", "rust": "Rust", "swift": "Swift and the frameworks of Apple", "typescript": "TypeScript and JavaScript",
     "standard": "Documentation of the standard libraries",
 }
 TERMS = re.compile(r"(?i)(licen[cs]e|copying|copyright|notice|unlicense)([-_.](md|txt|rst|mit|apache|bsd|apache-2\.0|[\w-]+))?$")
@@ -73,6 +73,12 @@ def inside(data):
 def notices(row):
     """The licence files next to the code, the shallowest ones, and what a .nuspec says."""
     *_, name, version, _, url = row
+    # One file of a repository, not an archive: its licence is one of those given here.
+    if url.endswith("?format=TEXT"):
+        return []
+    # The licence itself, not an archive.
+    if url.startswith("https://raw.githubusercontent.com/"):
+        return [fetch(url).decode("utf-8", "replace").strip()]
     try:
         files = inside(fetch(url))
     except (OSError, tarfile.TarError, zipfile.BadZipFile) as error:

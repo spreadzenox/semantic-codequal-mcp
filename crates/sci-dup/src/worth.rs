@@ -1,5 +1,5 @@
 //! What is measured of a family to tell how often it is worth merging: the
-//! same numbers for functions and for blocks, in ten languages, from the
+//! same numbers for functions and for blocks, in every language, from the
 //! records alone.
 //!
 //! The *seam* of a block is what a function in its place would take and give
@@ -9,9 +9,10 @@
 use crate::diff::{self, Side};
 use crate::record::{flow, trait_, Tag, What};
 use crate::{path_traits, renamed, Index, Level, Member};
+use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
-pub const NAMES: [&str; 67] = [
+pub const NAMES: [&str; 74] = [
     "level", "alike", "alike_mean", "signature", "one_to_one", "swap_local", "swap_name", "swap_literal",
     "swap_type", "swap_uses", "only_least", "only_most", "changed", "aligned", "statements_least",
     "statements_most", "tokens_least", "tokens_ratio", "lines_least", "line_tokens", "control", "control_share",
@@ -21,6 +22,8 @@ pub const NAMES: [&str; 67] = [
     "same_stem", "same_name", "name_units", "name_holders", "constructor", "trivial", "assigns", "table",
     "test_both", "test_one", "module", "lambda", "generated", "unit_least", "unit_most", "file_least", "file_most",
     "apart", "nested", "unit_statements", "cut",
+    // Of the whole family.
+    "files", "folders", "holders", "names", "alike_least", "one_top", "project",
 ];
 pub const FEATURES: usize = NAMES.len();
 
@@ -64,6 +67,38 @@ pub struct Seam {
     pub jumps: u32,
 }
 
+/// How two places differ, in numbers: it depends on nothing but them.
+#[derive(Clone, Copy, Serialize, Deserialize)]
+pub struct Apart {
+    signature: bool,
+    one_to_one: bool,
+    /// Names of its own, names from outside, constants, others; and uses of those from outside.
+    swaps: [u32; 4],
+    uses: u32,
+    only: (u32, u32),
+    changed: u32,
+    /// Statements that are not the same, without those where only a value is, then with them.
+    pub differ: (u32, u32),
+}
+
+impl Apart {
+    /// Of the first place of a family and the one most like it.
+    pub fn of(index: &Index, level: Level, members: &[Member]) -> Self {
+        let side = |m: &Member| Side::new(&index.files[m.file as usize].record, m.unit, level.stretch().then_some(m.steps));
+        let d = diff::diff(&side(&members[0]), &side(&members[1]));
+        let count = |what: Option<What>| d.swaps.iter().filter(|s| s.what == what).count() as u32;
+        Self {
+            signature: d.signature,
+            one_to_one: d.one_to_one(),
+            swaps: [Some(What::Local), Some(What::Name), Some(What::Literal), None].map(count),
+            uses: d.swaps.iter().filter(|s| s.what == Some(What::Name)).map(|s| s.times).sum(),
+            only: (d.only_a.len() as u32, d.only_b.len() as u32),
+            changed: d.changed.len() as u32,
+            differ: (d.lone() as u32, d.counted() as u32),
+        }
+    }
+}
+
 impl<'a> Worth<'a> {
     pub fn new(index: &'a Index) -> Self {
         let mut names: HashMap<u32, u32> = HashMap::new();
@@ -93,6 +128,16 @@ impl<'a> Worth<'a> {
         Self { index, names, units, shared }
     }
 
+    /// The class a place is in, or is.
+    fn holder(&self, level: Level, m: &Member) -> &'a str {
+        let r = &self.index.files[m.file as usize].record;
+        let unit = match level {
+            Level::Class => r.units.iter().find(|u| u.steps.0 == m.steps.0 && !u.is(trait_::MODULE)),
+            _ => r.units.get(m.unit as usize),
+        };
+        unit.map_or("", |u| r.text(u.holder))
+    }
+
     /// How rare a name is, from 0 to 1 whatever the size of the project.
     fn weight(&self, name: u32) -> f32 {
         let (all, files) = (self.index.files.len() as f32, self.names.get(&name).copied().unwrap_or(1) as f32);
@@ -101,7 +146,7 @@ impl<'a> Worth<'a> {
 
     fn read(&self, level: Level, m: &Member) -> Read<'a> {
         let record = &self.index.files[m.file as usize].record;
-        let side = Side::new(record, m.unit, (level == Level::Region).then_some(m.steps));
+        let side = Side::new(record, m.unit, level.stretch().then_some(m.steps));
         let (from, to) = side.tokens;
         let (mut names, mut literals, mut calls) = (Vec::new(), Vec::new(), 0);
         for t in from..to {
@@ -137,8 +182,8 @@ impl<'a> Worth<'a> {
         Read { side, names, literals, statements, control, plain, heads: heads.len(), calls, depth: deepest - lowest, cut: depth - 2 * lowest, seam }
     }
 
-    /// The numbers of a family, told by its first place and the one most like it.
-    pub fn measure(&self, level: Level, members: &[Member]) -> [f32; FEATURES] {
+    /// The numbers of a family, told by its first place and the one most like it, which are `d` apart.
+    pub fn measure(&self, level: Level, members: &[Member], d: &Apart) -> [f32; FEATURES] {
         let mut f = [0f32; FEATURES];
         let mut at = 0;
         let mut put = |x: f32| {
@@ -150,7 +195,6 @@ impl<'a> Worth<'a> {
         let share = |x: f32, whole: f32| if whole > 0.0 { x / whole } else { 0.0 };
         let (m, n) = (&members[0], &members[1]);
         let (a, b) = (self.read(level, m), self.read(level, n));
-        let d = diff::diff(&a.side, &b.side);
         let (r, s) = (a.side.record, b.side.record);
         let (u, v) = (&r.units[m.unit as usize], &s.units[n.unit as usize]);
         let others = (members.len() - 1) as f32;
@@ -160,18 +204,17 @@ impl<'a> Worth<'a> {
         put(members[1..].iter().map(|m| m.alike).sum::<f32>() / others);
 
         // What differs.
-        put(yes(d.signature && level != Level::Region));
-        put(yes(d.one_to_one()));
-        let swaps = |what: Option<What>| d.swaps.iter().filter(|s| s.what == what).count() as f32;
-        let kinds = [Some(What::Local), Some(What::Name), Some(What::Literal), None].map(swaps);
+        put(yes(d.signature && !level.stretch()));
+        put(yes(d.one_to_one));
+        let kinds = d.swaps.map(|n| n as f32);
         kinds.iter().for_each(|k| put(*k));
-        put(d.swaps.iter().filter(|s| s.what == Some(What::Name)).map(|s| s.times).sum::<u32>() as f32);
+        put(d.uses as f32);
         let (small, large) = both(a.statements as f32, b.statements as f32);
-        let (least, most) = both(d.only_a.len() as f32, d.only_b.len() as f32);
+        let (least, most) = both(d.only.0 as f32, d.only.1 as f32);
         put(share(least, small));
         put(share(most, large));
-        put(share(d.changed.len() as f32, small));
-        let aligned = 1.0 - share(most + d.changed.len() as f32, large).min(1.0);
+        put(share(d.changed as f32, small));
+        let aligned = 1.0 - share(most + d.changed as f32, large).min(1.0);
         put(aligned);
 
         // How much code, and of what sort.
@@ -220,7 +263,7 @@ impl<'a> Worth<'a> {
 
         // Where they are.
         let (p, q) = (&self.index.files[m.file as usize].path, &self.index.files[n.file as usize].path);
-        let (g, h) = (r.text(u.holder), s.text(v.holder));
+        let (g, h) = (self.holder(level, m), self.holder(level, n));
         let folder = |p: &str| p.rsplit_once('/').map_or(String::new(), |(d, _)| d.to_owned());
         put(yes(m.file == n.file));
         put(yes(m.file == n.file && !g.is_empty() && g == h));
@@ -259,6 +302,16 @@ impl<'a> Worth<'a> {
         put(a.depth.min(b.depth) as f32);
         put(u.statements.min(v.statements) as f32);
         put(a.cut.max(b.cut) as f32);
+
+        let distinct = |of: &dyn Fn(&Member) -> String| members.iter().map(of).collect::<HashSet<_>>().len() as f32;
+        let file = |m: &Member| &self.index.files[m.file as usize];
+        put(distinct(&|m| file(m).path.clone()));
+        put(distinct(&|m| folder(&file(m).path)));
+        put(distinct(&|m| self.holder(level, m).to_owned()));
+        put(distinct(&|m| if level == Level::Class { self.holder(level, m) } else { self.index.name(m) }.to_owned()));
+        put(members[1..].iter().map(|m| m.alike).fold(1.0, f32::min));
+        put(yes(distinct(&|m| file(m).path.split('/').next().unwrap_or("").to_owned()) == 1.0));
+        put((self.index.files.len() as f32).ln());
         debug_assert_eq!(at, FEATURES);
         f
     }

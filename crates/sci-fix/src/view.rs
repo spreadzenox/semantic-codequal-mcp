@@ -27,6 +27,9 @@ pub struct Func<'a> {
     pub text: &'a Text,
     pub node: NodeId,
     pub name: String,
+    /// What holds it, when its name is that of what holds it and not of the
+    /// function itself: no call to that name can be written for it.
+    pub holder: Option<String>,
     /// The class it belongs to, as written.
     pub owner: String,
     /// The nearest function, class or file around it.
@@ -44,7 +47,7 @@ impl<'a> Func<'a> {
     pub fn of(text: &'a Text, node: NodeId) -> Result<Self, String> {
         let tree = &text.tree;
         let n = tree.node(node);
-        let full = text.side(node).name().to_owned();
+        let full = text.name(node);
         let body = tree.child(node, Role::Body).ok_or("it has no body")?;
         let (mut owner, mut name) = (String::new(), full.clone());
         if let Some((o, m)) = full.rsplit_once('.').filter(|_| !tree.name(node).is_empty()) {
@@ -106,7 +109,8 @@ impl<'a> Func<'a> {
                 Some(out)
             })
             .collect();
-        Ok(Self { text, node, name, owner, scope, held, receiver, params, body, anchor })
+        let holder = text.inside(node);
+        Ok(Self { text, node, name, holder, owner, scope, held, receiver, params, body, anchor })
     }
 
     pub fn facts(&self) -> &'static Facts {
@@ -159,8 +163,9 @@ impl<'a> Func<'a> {
         let tree = &self.text.tree;
         match tree.lang {
             Lang::Go => tree.child(self.node, Role::Type).is_some(),
+            Lang::Swift => tree.child(self.node, Role::Type).is_some_and(|t| !matches!(tree.name(t), "Void" | "()")),
             Lang::Rust => tree.child(self.node, Role::Type).is_some_and(|t| tree.name(t) != "()"),
-            Lang::C | Lang::Cpp | Lang::CSharp => {
+            Lang::C | Lang::Cpp | Lang::CSharp | Lang::Java => {
                 let ty = tree.child(self.node, Role::Type).map_or("void", |t| tree.name(t));
                 !(ty.ends_with("void") || self.is(flag::ASYNC) && matches!(ty, "Task" | "ValueTask"))
             }
@@ -186,12 +191,13 @@ pub fn slice(text: &Text, node: NodeId) -> &str {
 }
 
 pub fn line_start(source: &str, at: usize) -> usize {
-    source[..at].rfind('\n').map_or(0, |i| i + 1)
+    // On bytes: `at` may be inside of a letter.
+    source.as_bytes()[..at].iter().rposition(|b| *b == b'\n').map_or(0, |i| i + 1)
 }
 
 /// After the end of the line.
 pub fn line_end(source: &str, at: usize) -> usize {
-    source[at..].find('\n').map_or(source.len(), |i| at + i + 1)
+    source.as_bytes()[at..].iter().position(|b| *b == b'\n').map_or(source.len(), |i| at + i + 1)
 }
 
 pub fn indent(source: &str, at: usize) -> &str {
@@ -221,7 +227,7 @@ pub fn bound(text: &Text, roots: &[NodeId]) -> HashSet<String> {
             }
             let target = n.role == Role::Target
                 && (declares || up != Kind::Assign && !(up == Kind::Loop && tree.lang == Lang::C))
-                || n.role == Role::Pattern && matches!(up, Kind::Param | Kind::Case);
+                || tree.lang != Lang::Swift && n.role == Role::Pattern && matches!(up, Kind::Param | Kind::Case);
             if target {
                 for t in names(text, id) {
                     out.insert(tree.name(t).to_owned());

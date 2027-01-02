@@ -71,6 +71,37 @@ pub fn class_text(text: &str) -> Option<String> {
     (name.contains('\\') && name.split('\\').all(word)).then(|| name.replace('\\', "."))
 }
 
+/// What a quoted text says, without its quotes: in single quotes only
+/// `\\` and `\'` escape, in double quotes the same two and `\"`.
+pub fn literal(text: &str) -> String {
+    let text = text.trim();
+    let Some(quote) = text.chars().next().filter(|c| matches!(c, '\'' | '"')) else {
+        return text.to_owned();
+    };
+    let inner = text.strip_prefix(quote).and_then(|rest| rest.strip_suffix(quote)).unwrap_or(text);
+    let mut out = String::with_capacity(inner.len());
+    let mut chars = inner.chars();
+    while let Some(c) = chars.next() {
+        if c == '\\' {
+            match chars.next() {
+                Some(next) if next == '\\' || next == quote => out.push(next),
+                Some('n') if quote == '"' => out.push('\n'),
+                Some('t') if quote == '"' => out.push('\t'),
+                Some('r') if quote == '"' => out.push('\r'),
+                Some(next) if quote == '"' && next == '$' => out.push(next),
+                Some(next) => {
+                    out.push('\\');
+                    out.push(next);
+                }
+                None => out.push('\\'),
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// Does the text of a constructor parameter, before its name, make it a field?
 pub fn promoted(text: &str) -> bool {
     text.split(|c: char| !c.is_alphanumeric()).any(|w| {

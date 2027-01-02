@@ -28,7 +28,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 /// Changes whenever a package would be read differently.
-const VERSION: u32 = 5;
+const VERSION: u32 = 6;
 
 /// The standard library of each language, as [`pack`] made it.
 static STANDARD: &[(Lang, &[u8])] = &[
@@ -38,8 +38,11 @@ static STANDARD: &[(Lang, &[u8])] = &[
     (Lang::Rust, include_bytes!("../std/rust.bin")),
     (Lang::C, include_bytes!("../std/c.bin")),
     (Lang::CSharp, include_bytes!("../std/csharp.bin")),
+    // Of Kotlin too.
+    (Lang::Java, include_bytes!("../std/java.bin")),
     (Lang::Ruby, include_bytes!("../std/ruby.bin")),
     (Lang::Php, include_bytes!("../std/php.bin")),
+    (Lang::Swift, include_bytes!("../std/swift.bin")),
 ];
 
 /// Everything a project may call without adding a dependency.
@@ -74,7 +77,9 @@ impl Libraries {
         let mut files: BTreeMap<Lang, usize> = BTreeMap::new();
         let mut c = Vec::new();
         for file in &state.files {
-            if let Some(lang) = sci_langs::lang_of(&file.path, "") {
+            let known = || sci_langs::lang_of(&file.path, "");
+            let script = || sci_langs::lang_of(&file.path, &sci_engine::files::text(&engine.root().join(&file.path)).ok()?);
+            if let Some(lang) = known().or_else(|| script().filter(|_| sci_langs::unsure(&file.path))) {
                 *files.entry(lang.family()).or_default() += 1;
                 if lang.family() == Lang::C {
                     c.push(file.path.clone());

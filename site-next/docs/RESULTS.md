@@ -16,6 +16,7 @@ What was measured, on what, by which script, and what failed. Scripts are in [`b
 8. [Real agents](#8-real-agents)
 9. [What failed](#9-what-failed)
 10. [What was tried where a target was missed](#10-what-was-tried-where-a-target-was-missed)
+11. [Repositories kept sealed until the end](#11-repositories-kept-sealed-until-the-end)
 
 ## 1. Finding a function written again
 
@@ -208,6 +209,16 @@ A machine of GitHub Actions with four cores that does nothing else. The ten lang
 
 The same measure on the build of the day before, on another machine of the same kind, gave 4.2, 9.5 and 41 s for the first index; version 4.0.1, on a third one, 3.0, 5.8 and 22 s. What is measured here did not change between these versions, so the difference is the machine. The table is version 4.0.0.
 
+**Version 5 does more, and is slower where it does.** Four projects written with agents, the published 4.0.1 and version 5 in turn on one machine, twice each; the two runs agree but on the smallest project, where times under half a second move.
+
+| | 4.0.1 | 5 |
+|---|---|---|
+| First index | 0.3 to 4.8 s | 0.4 to 6.0 s |
+| First duplicate report | 0.4 to 2.4 s | 1.0 to 8.5 s |
+| The same report again | 0.4 to 2.4 s | 0.2 to 1.9 s |
+| `sci find`, from words | 0.05 to 0.20 s | 0.12 to 0.46 s |
+| `sci check` | 0.06 to 0.54 s | 0.36 to 3.5 s |
+
 One single Rust project of 456,000 lines is the heaviest case for "who calls this?": 2 GB.
 
 Killed twenty-five times in the middle of its first index at one million lines, it gave the same answers afterwards every time, and lost under two seconds of work. Version 4.0.1 was put through it again, with the same result.
@@ -255,9 +266,107 @@ Scripts: `bench/v4/scale.py`, `bench/v4/robust.py`, `bench/v4/rivals/before.py`,
 
 Scripts, rule and causes of each failure: [`bench/v4/repair`](../bench/v4/repair/README.md).
 
+**Unused code taken out** (`sci unused --apply`). Two early trials took out what sci called unused, then built and tested each repository in a container without network. Their figures are withdrawn, for two reasons.
+
+- **To pass is not to be right.** In 25 repositories written with agents, we read the names of 293 pieces of code taken out while build and tests stayed the same: 102 should have stayed. 70 are public functions and constants of a Rust library whose README says how to depend on it, 29 are settings of a PHP site that the program around it reads, and three are asked for by name by MkDocs, Ansible and Plasmo. It was one reading, by the AI model that had built the command.
+- **The script could call a removal right that had not been made.** Asked for alone, a piece of code that only falls with another was left in place, and the tests of course passed. It happened to 2 of the 88 removals made with `--tests`; one of them, made for good, broke a test. The script now refuses to count what was not made, and `test_measure.py` holds a removal known to break.
+
+The causes found were repaired, and two draws followed. For each, the program was frozen, then the rule and the bars were written, then the list of repositories, before any copy was made: 24 repositories written with agents and never opened here, drawn by a hash of their names, three a language at most; of each, twelve removals at most, drawn the same way. One reader, Claude Sonnet, was asked of each whether it should have stayed. "Cannot tell" counts against sci. The bar was 90 %.
+
+| Draw | Repositories with something to take out | Removals read | Should go | Should have stayed | Cannot tell | By repository, mean |
+|---|---|---|---|---|---|---|
+| First: **missed** | 16 of 24 | 118 | **100 (84.7 %)** | 17 | 1 | 89.5 % |
+| Second, after repairs: passed | 18 of 24 | 92 | **84 (91.3 %)** | 4 | 4 | 89.4 % |
+
+- **A second reader.** Codex, a model of another family than the one that built sci, read the second draw without seeing these answers: **85 of 92 should go (92.4 %)**, 5 should have stayed, 2 cannot be told; 84.7 % as a mean by repository, below 90, because the mistakes sit in small repositories. The two agree on 88 of the 92. It did not read the first draw.
+- **First draw.** Nine of the 18 come from one repository, whose modules stand in for GNU Radio, for scripts that its users bring. The others are asked for by SwiftUI, ComfyUI or a file of another project, called by a name given on the command line, or recommended by a comment.
+- **Second draw.** Five of the 8 come from a course: code that its readers are to finish, and a value of an enumeration that data may name. Two are names that a comment keeps "importable for existing callers". One was a plain mistake: a component loaded with `require("…").default`. These causes were repaired after the reading, so the figure is that of the program before.
+- The removals that only drop the word `export` were not read: 606 in the first draw, 513 of them in one repository, and 101 in the second.
+- On one repository of 65,000 files, in the first draw, sci gave no answer in ten minutes. It counts among the 24, not among the 118. It now answers in a little over five minutes on a public runner.
+
+**Do build and tests stay the same?** The same removals were made, all of them, those of `export` included, and each project built and tested without network. The bar was 97 %. Only what the build reads is counted: a page in TypeScript beside a program in Rust passes whatever is taken out of it. We had counted 41 of those as right in the first draw, and took them back.
+
+| Draw | By the project's own tests | By its compiler or checker alone, where its tests do not run here | Not judged: files that the build does not read |
+|---|---|---|---|
+| First | 28 of 29, two repositories | 44 of 44, three repositories | 41 |
+| Second | 128 of 128, five repositories | 15 of 15, four repositories | 17 |
+
+- The one that broke: a function was taken out, and the helper that only it called was left behind, which that project's settings refuse. Repaired since.
+- Few repositories could be judged: the others have nothing to take out, need a database, a graphics card or Windows, or are written in a language that this trial does not build.
+
+- **With `--tests`**, which also takes out what tests alone use, and these tests: 7 of 7 in the first draw, 15 of 17 in the second. The two that broke were mistakes of sci: a function that dead code left in place still called, and one that a route reached through `module.exports = SomeClass`. Both causes were repaired after the measure. An eighteenth could not be tried: its version of Rust was not there.
+
+**How much shorter does a project get?** Hardly. On 21 repositories written with agents whose tests pass, 910,819 lines outside of the tests, sci alone took out **0.33 % of the lines on average**, for a bar of 5 %. `sci unused` was applied first, then `--tests`, then `sci fix`, then `sci fix --all` up to three times, each kept to what the project's checker and tests accept.
+
+| Repository | Lines outside of the tests | Unused code | With `--tests` | `fix`, then `fix --all` | In all |
+|---|---|---|---|---|---|
+| Reconner (Go) ¹ | 69,894 | 1,274, of which 416 in whole files | 144 | 77 | −2.14 % |
+| SuperClaude_Framework (Python) | 6,659 | 39 | 0 | 19 | −0.87 % |
+| flash-sinkhorn (Python) | 15,869 | 8 | 8 | 118 | −0.84 % |
+| ephapax (Rust) | 24,210 | 132 | 3 | 19 | −0.64 % |
+| Krawl (Python) | 29,347 | 75 | 0 | 83 | −0.54 % |
+| melange (Go) | 47,967 | 48 | 15 | 135 | −0.41 % |
+| sepia (Python) | 708 | 2 | 0 | 0 | −0.28 % |
+| outlook-assistant (JavaScript) ¹ | 28,981 | 0 | 0 | 54 | −0.19 % |
+| obsidian-inkswell-plugin (TypeScript) | 66,468 | 4 | 110 | 3 | −0.18 % |
+| altegio-pro-mcp (TypeScript) | 69,847 | 0 | 16 | 99 | −0.16 % |
+| void-harvest-game (JavaScript) | 24,590 | 28 | 3 | 1 added | −0.12 % |
+| applemusic-mcp (Python) | 19,014 | 0 | 2 | 21 | −0.12 % |
+| togomcp (Python) | 30,235 | 0 | 0 | 36 | −0.12 % |
+| BloodTrail (Go) ² | 40,156 | | | | −0.11 % |
+| ibx (Rust) | 99,986 | 0 | 0 | 89 | −0.09 % |
+| sluis (Rust) ² | 11,634 | | | | −0.08 % |
+| obscura (TypeScript) | 12,249 | 4 | 0 | 5 | −0.07 % |
+| cubby (JavaScript) | 15,781 | 10 | 0 | 4 added | −0.04 % |
+| sense-calibrator (JavaScript) ¹ | 31,239 | 1 | 4 | 0 | −0.02 % |
+| KRouter (Python) | 35,579 | 1 | 0 | 0 | 0.00 % |
+| uv-sbom (Rust) | 18,596 | 0 | 0 | 0 | 0.00 % |
+
+¹ Stopped before the last round of `fix --all`, for want of time: what was done until then. ² Not finished in this run: the figure of an earlier program, up to `sci fix`.
+
+- **By source**, on the 19 of this run: 1,626 lines of unused code, 416 of them in two whole files; 305 with `--tests`; 753 from duplicates written without asking for a name. 30 unused dependencies are named besides.
+- **Duplicates that ask for a name** would add about 2,700 lines at most on the 21, 0.3 %, half of them in one repository. They are not in the table: no name was given here.
+- **What is left is not unused code.** Commented-out code is 70 lines, copies of whole files 0.2 %. Read by hand by the AI model that built sci, samples of three of them could lose about 2 %, 7 % and 12 %: near copies with small differences, and long ways to write short things. That is the largest reserve, and sci does not reach it.
+- **`fix --all` broke the checker or the tests in 13 of the 19**, before `--check` took back what they refused; in KRouter one complaint of the type checker was left even so. Use `--check`.
+- **With an agent that does the work**, on the same projects but sepia: **4.97 % on average** of the code outside of the tests, for the same bar of 5 %: missed. Lines are counted after one formatter has gone over both texts, without comments or blank lines, so that form counts for nothing. Agents (Claude Sonnet 5.6, then Muse Ember 1.1) followed the lists of sci, then read the code zone by zone for what the lists do not hold. From 1.0 % (void-harvest-game) to 13.7 % (flash-sinkhorn); nine of the twenty are under 3.1 %. It took eight ways of asking, tried on these same twenty, so a project never seen may give less. Most of it comes from long ways to write short things, which the agent sees and sci does not.
+
+Scripts: `bench/v5/trim/measure.py`, `bench/v5/trim/draw.py`, `bench/v5/trim/ask.py`, `bench/v5/trim/less.py`.
+
 ## 8. Real agents
 
-**Installing sci had no proven effect on what agents reuse.** They did the same tasks with and without it; we counted how often they reused the function that the author of the project had used, or another one that does the same.
+### Version 5: on the hard cases, agents reuse more
+
+The tasks come from the history of repositories written by agents: the commit before the one where an agent wrote again a function that was there, and the request of that time, which names neither the function nor its file. Of 54 such tasks, the 33 kept are those where Claude Sonnet alone copied at least four times in ten, in runs made only to choose them. So the figures below are about **hard cases chosen for it**, not about everyday work. 21 of the 33 come from public repositories; the others come from one that is not public.
+
+| Agent | Tasks, runs in each arm | Reuse without sci | **With sci** | Difference, 95 % range | Input tokens | Time |
+|---|---|---|---|---|---|---|
+| Claude Sonnet 5.6 | 33, twice | 9 of 66 | **43 of 66** | +52 points (+42 to +66 with the first reader) | +1 % new tokens, +8 % in price | +36 s |
+| Codex, gpt-6.3-astra | 12 public, once | 5 of 12 | **9 of 12** | +33 (+12 to +57) | −4.6 % | −27 s |
+| Gemini Helium | 21 public, once | 1 of 21 | **11 of 21** | +48 (+29 to +65) | +15 % | +20 s |
+| Muse Ember 1.1 | 21 public, twice | 2 of 42 | **20 of 42** | +43 (+28 to +61) | +16 % | +43 s |
+
+- **The bars, written before**: 20 points more, at most 5 % more tokens and 2 s more. The four agents pass the first. Only Codex holds the cost; Claude holds it in tokens and not in time.
+- **Each agent met the sci of its day**, builds made between 28 December 2026 and 1 January 2027, not the published one.
+- A program sorts a change into reuse or copy from the code alone. The unclear ones were read by a model that knew neither the agent nor the arm. For Claude, two readers of two makers agreed on 33 of 37.
+- In 53 of 54 copies made without sci, the agent had had the old function before its eyes. It does not copy for not knowing: a note changes little, a write refused once, with the code of the original, changes it.
+- What did not help: a refusal cut to one line (18 of 33 instead of 41 of 66, before reading), and never refusing twice in a session (same reuse, same cost).
+- Tests broken by the change, for Claude: no difference shown between the two arms.
+
+**Fifty requests in a row.** Six projects taken at an old commit, then fifty real requests of their history one after the other, with sci and without.
+
+| Writer | Functions too many left, without and with sci | Slow places | Both together |
+|---|---|---|---|
+| Claude Sonnet 5.6, counted by Codex | 228, **90** (−61 %) | 53, 44 | −52 % |
+| the same, found by at least two readers | 161, **60** (−63 %) | 31, 32 | −52 % |
+| Muse Ember 1.1, two readers | −51 to −52 % | 41, 42 | −49 % |
+
+The bar was −60 % for both together: **missed**. sci changes nothing to the slow places that an agent leaves. A last request, "tidy up what you wrote", sent in both arms after the fifty, did not widen the gap (−29 % of copies, −37 % before it).
+
+Scripts and protocol: [`bench/v5/tasks`](../bench/v5/tasks/PROTOCOL.md).
+
+### Version 4: no proven effect on tasks that agents already do
+
+They did the same tasks with and without it; we counted how often they reused the function that the author of the project had used, or another one that does the same.
 
 | Run | Tasks | No help | One sentence in `AGENTS.md` | With sci | Difference, 95 % range |
 |---|---|---|---|---|---|
@@ -282,8 +391,14 @@ Scripts: `bench/v4/run_codex.py`, `bench/v4/codex_report.py`, `bench/v4/run.py`,
 
 ## 9. What failed
 
-- **Making agents reuse more.** See above: no proven effect. The target was 98 %, without the agent calling sci. With sci, Codex is at 98 % ({n:live.sci}), but it called sci itself each time, and it is at 90 % without it.
-- **Slow code.** Three rounds of alerts on projects never seen: a reader would have acted on 1 of 30, 3 of 17, then 4 of 18. The target was one in two. On the projects of the last round, the published version gives 12 alerts and keeps those 4; its filter was chosen on these very alerts, so that is no rate for other code. `sci slow` stays for who asks, and nothing is announced by default.
+- **Making every agent reuse more, at no cost.** On everyday tasks version 4 had no proven effect: with sci, Codex was at 98 % ({n:live.sci}), and at 90 % without it. On hard cases version 5 has one with four agents, but three of them take 20 to 43 s more a task, and two read 15 to 16 % more tokens.
+- **Slow code.** Three rounds of alerts on projects never seen: a reader would have acted on 1 of 30, 3 of 17, then 4 of 18. The target was one in two. On the projects of the last round, the published version gives 12 alerts and keeps those 4; its filter was chosen on these very alerts, so that is no rate for other code. `sci slow` stays for who asks, and nothing is announced by default. Version 5 rebuilds it on the whole project (tables, indexes, who calls what and how often). On a Python and SQLite project used while building it, its 21 alerts touch 40 of the 51 problems that three readers had listed; on a React application that keeps its data on the device, 6 alerts touch 15 of 47. "Touch" means the same place, not always the same cause, and both projects were looked at while building: this is no rate for other code. On 104 projects it had not seen, it touches 15 of the 133 slow places that two readers had both listed (11 %), and of 95 alerts read by one reader 13 were useful, 22 minor and 60 wrong: far from the targets (60 % found, 80 % useful). Missing indexes did best, 6 useful of 13; work done again (2 of 42) and page layout (1 of 17) did worst. By default only the indexes and the loops are told now. Of 343 queries, the planner and the real SQLite agree on 339; the 19 indexes proposed that could be timed are all used by SQLite and at least ten times faster on 100,000 invented rows.
+- **Slow code, what did not help an agent.** Version 5 also wrote cards: for each screen, request or timer, the work below it and its code, "to read", never "slow". An agent (Claude Sonnet 5.6, 60 tool calls) looked for slow code in nine projects, twice each, alone, with 20 cards, and with as many cards drawn at random; two judges read the 244 findings without knowing their origin, and agreed on 212. Useful causes for both judges, mean of two rounds: alone 34.0, with cards 34.0, with random cards 37.0. The rule written before asked for 1.5 times the agent alone. The cards are gone. The agent alone was right for both judges in 80 % of its findings, which no rule here comes near.
+- **Slow code, nothing that makes an agent find more.** On the nine projects of the cards, 57 slow places were useful to both judges. One run of the agent alone finds 35.0 of them on average, two runs 44.5, four 52.9. A page of evidence for the agent (work done twice, waits in a row, what starts what; counts, no verdict) held 32 of the 57, and as many places drawn at random 31.8. An agent using that page perfectly would find 1.29 times what it finds alone, where the target was 1.5: the page was taken out before any trial. It had no counts from a test run in it.
+- **Slow code, no gain expected from directed passes.** When a run missed one of the 57, it had read the lines to change 83 times out of 132, and never seen the file 19 times. So on small projects the misses are not a matter of where to look, and asking again already finds nearly all that is known. On the largest, 74,000 lines, six runs together read 12 % of the lines, and two runs share 58 % of what one reads. There, passes planned by sci over files that work together were compared by calculation with as many free runs, on the known places and on the lists of two full audits that nobody judged: 0.43 to 1.07 times as many finds; two free runs and then passes over what they had not opened, 0.84 to 1.20. The target was 1.3, so no trial was run. This is one project, one way of planning, and a calculation, not a measure.
+- **Slow code, no order by cost.** On 23 projects where two readers had listed 156 slow places, the first 50 functions of each by estimated cost hold 34 of them; 50 drawn at random hold 39 with as many functions and 29 with as many lines. The same on the commits that made 448 repositories faster. So `sci slow` without `--run` gives no estimate and no rank. One reader called 13 of 95 places useful, so by default it only says how many there are; `--all` shows them, and `sci audit` leaves them out.
+- **Slow code, a real run.** `sci slow --run` starts the tests of a Python project twice, the second time with ten times the rows of the tables that the project fills, and tells what is sent as often as there are rows. On two public projects it sees again 96 % and 92 % of what the first run sent (healthchecks, mealie), though some tests fail for expecting their own rows; it counts 36,437 and about 335,000 statements, and tells 7 and 18 places. The rule before this one, a count in a single run, had told 47 places on these two and a private project: two readers who had not built it called 28 and 31 of them useful, 15 and 12 minor, 4 and 4 wrong (60 and 66 %, for a target of 80 %). What they called wrong was mostly one row written for each element, which is the work itself, and what they called minor mostly an index on a table that stays small: both now wait behind `--all`. The list with ten times the rows was then drawn on 143 other public projects: 49 ran, 22 sent something to SQLite, 8 had something told. Of the 29 places read, 7 of them not told by default, the two readers called 10 and 8 useful, both 7. Of the 18 missing indexes, 3 and 2 were useful, two of them where one unit of use reads the whole table many times: a missing index is now told only from five such reads. A question sent for each element of a list handed in was useful 5 and 4 times of 7, so it was told by default for the next draw. That one was made on projects nobody had opened, with the rule and the bar (70 % for each reader) written before: 48 projects tried from the head of a random list, 40 places in 17 of them. **One reader called 11 useful (28 %), 25 minor, 4 wrong: missed**, so no second reader was asked. By kind: indexes 4 of 7, repeats that grow with the rows 3 of 18, questions for each element 4 of 15. The usual reason was "small": the count is true, and thirty questions too many to SQLite are not felt. No kind reached the bar, in this draw or the one before, so all of them went behind `--all`: by default `sci slow --run` says how many places it found, and that none is proven to be felt. A last rule was fixed before looking: tell only what costs a request, a screen or a repeated job 100 ms and 30 % of its time, with 20,000 rows in each table the project fills. Of 65 places, 48 could be timed: 10 were left and 5 of them were useful, for a target of 75 %: with 20,000 rows everywhere, a loop over ten projects or five accounts looks slow too.
+- **The list of `sci audit`, before anybody sorts it.** Of 120 lines from 81 projects never seen, two readers called {n:audit.codex} and {n:audit.sonnet} useful and 4 wrong each, for a goal of 90 %. One of them, Claude Sonnet, had kept {n:audit.kept}: the other, Codex, called 84 of these useful ({n:audit.sorted}) and 1 wrong. Both figures are given, and an agent is asked to sort ([`FLOOR.md`](../bench/v5/audit/FLOOR.md)).
 - **The library targets**: the right function in the first five answers {n:libs.top5} of the time for 80 %, and {n:std.cpp} of the standard calls of C++ and {n:std.c} of those of C described, for 80 %.
 - **Proving that two functions are equal** covers few real duplicates: most real copies differ by a constant or a name, so they are truly not equal. sci says on which input they differ instead.
 - **Vectors from a large model** were tried and left out: on drafts, the small table does as well.
@@ -330,8 +445,28 @@ Each line is one approach, measured. In bold, the one that came from an idea mea
 | Two different outcomes at least, and what differs must have run | 41 %, 5 of 80 wrong | yes |
 | Code without a branch accepted when its value was seen to count | 43 %, 3 of 191 wrong at the end | yes |
 
-**Agents that reuse 98 % of the time**: one sentence in `AGENTS.md`, a list with the request, a note, **a refusal of the write with the code of the original**, then all that `sci init` installs. None had a proven effect (section 8).
+**Agents that reuse 98 % of the time**: one sentence in `AGENTS.md`, a list with the request, a note, **a refusal of the write with the code of the original**, then all that `sci init` installs. None had a proven effect on the tasks of version 4 (section 8); on harder ones, the refusal with the code has.
 
 **Slow code, five useful alerts in ten**: three rounds, the last two after new filters, with **alerts only where a correction was run and timed**: 1 of 30, 3 of 17, 4 of 18.
 
 **C++ and Ruby, the weakest languages of the contract while building**: the official declarations read by the same reader as the repository; type engines made by others, which know fewer targets than ours in Python (78 % against 87 %) and were kept as judges; **writing the missing signatures by reading the packages that have none**, which took Ruby from 5 % to 88 % of known targets.
+
+## 11. Repositories kept sealed until the end
+
+Thirty-nine repositories, three in each of the thirteen languages, were set aside before version 5 was built and opened once, on 2 January 2027, by the finished program. The questions, the bars and the script were written before; nothing was changed after. **One bar of six is held.**
+
+| Question | Figure | 95 % range | Bar | |
+|---|---|---|---|---|
+| Duplicates found by `duplicates --all`, 200 families and 200 data at most | 627 of 1,084 (58 %) | 54 to 62 | 85 % | missed |
+| Duplicates told by default, worth merging | 22 of 45 (49 %) | 34 to 64 | 80 % | missed |
+| Slow places found by `slow --all` | 10 of 420 (2 %) | 1 to 4 | 60 % | missed |
+| Slow places told by default, useful | none is told | | 80 % | no verdict |
+| Unused code called safe, right to remove | **32 of 35 (91 %)** | 74 to 100 | 90 % | held |
+| First ten lines of `audit`, useful | 28 of 40 (70 %) | 52 to 85 | 90 % | missed |
+
+- **What "found" is compared with.** One reading of each repository by Claude Sonnet, which did not always read everything and which nobody checked. So it is a share of what this one reader saw.
+- **Duplicates.** None of the 45 was called wrong: the other 23 are true copies, too small to be worth a change. By default sci tells few, and holds 17 % of what the reader saw. The whole of `duplicates --list`, which an agent is to sort, holds 80 %, in 45,009 places; its first 300 lines hold 67 %.
+- **Slow code.** Of 30 places of `slow --all`, 4 were useful, 20 minor and 6 wrong. `slow --list` holds 88 % of what the reader saw, in 42,544 places: that is a list for an agent, and by itself sci does not know what is slow.
+- **Unused code.** 94 places are called safe to remove. All that `unused --all` tells holds 29 % of what the reader saw.
+- **A second judge.** Gemini Helium read the 150 places and its answers decide. Codex read 51 of them, drawn by hash: 11 of 15 duplicates, 1 of 10 slow places, 11 of 12 unused, 11 of 14 lines of the audit. On these 51, the two agree 41 times; Codex calls 34 good and Gemini 28.
+- **What was left out.** The eight repositories of more than 200,000 lines outside of the tests, by a rule written before. Among them is the one whose name, and the name of one of its files, had been seen during the work by a search made too wide. On the 31 others no command failed, and none took more than 1 GB.

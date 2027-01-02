@@ -10,6 +10,10 @@
 //!
 //! What executing both shows, for pairs `{"key", "a": {"path", "code"}, "b": …}`.
 //!
+//!     chances alike < pairs.jsonl > alike.jsonl
+//!
+//! In how many situations both did the same: same, other, refused by one, different outcomes, refused by both, not run.
+//!
 //!     chances found <directory of repositories> < asked.jsonl > found.jsonl
 //!
 //! All that `find` compares with a text, for `{"key", "lang", "repo", "path", "code"}`.
@@ -74,6 +78,21 @@ fn verdicts() {
     pairs.iter().zip(said).for_each(|(p, v)| println!("{}", json!({"key": p["key"], "verdict": v})));
 }
 
+/// In how many situations both did the same, for the pairs of `verdicts`.
+fn alike() {
+    let pairs: Vec<Value> = std::io::stdin().lines().map(|l| serde_json::from_str(&l.expect("text")).expect("a pair")).collect();
+    let said = parallel(&pairs, |p| {
+        let texts = ["a", "b"].map(|s| Text::draft(p[s]["path"].as_str()?, p[s]["code"].as_str()?));
+        let [Some(a), Some(b)] = texts else { return None };
+        let (f, g) = (a.tree.functions().next()?, b.tree.functions().next()?);
+        let budget = Budget { total: 400_000, ..Budget::default() };
+        let x = sci_run::alike((&a.tree, f), (&b.tree, g), &budget, 40);
+        let verdict = pair::execute(&a.side(f), &b.side(g), &Budget { values: true, ..Budget::default() });
+        Some(json!([x.same, x.differ, x.lonely, x.outcomes, x.outside, x.refused, word(&verdict)]))
+    });
+    pairs.iter().zip(said).for_each(|(p, v)| println!("{}", json!({"key": p["key"], "alike": v})));
+}
+
 fn found(root: &Path) {
     let mut by_repo: BTreeMap<String, Vec<Value>> = BTreeMap::new();
     for line in std::io::stdin().lines() {
@@ -98,6 +117,9 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args[0] == "verdicts" {
         return verdicts();
+    }
+    if args[0] == "alike" {
+        return alike();
     }
     if args[0] == "found" {
         return found(Path::new(&args[1]));

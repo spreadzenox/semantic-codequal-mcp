@@ -123,7 +123,7 @@ fn quoted(s: &str) -> Option<(&str, &str, usize, char)> {
 }
 
 fn is_raw(prefix: &str, quote: char, lang: Lang) -> bool {
-    prefix.contains(['r', 'R', '@']) || lang == Lang::Go && quote == '`' || matches!(lang, Lang::Ruby) && quote == '\''
+    prefix.contains(['r', 'R', '@']) || lang == Lang::Go && quote == '`' || matches!(lang, Lang::Ruby) && quote == '\'' || lang == Lang::Swift && prefix.contains('#')
 }
 
 /// Text of a string literal, adjacent pieces joined.
@@ -198,6 +198,32 @@ pub fn template(text: &str, holes: &[(usize, usize)], lang: Lang) -> Vec<Piece> 
             continue;
         }
         let c = rest.chars().next().unwrap_or(' ');
+        // `\(name)`, `\(price, specifier: "%.2f")`
+        if lang == Lang::Swift && !raw && rest.starts_with("\\(") && holes.get(next).is_some_and(|h| h.0 >= at) {
+            flush!();
+            if !buffer.is_empty() {
+                out.push(Piece::Text(std::mem::take(&mut buffer).into()));
+            }
+            let mut depth = 0;
+            at = holes[next].1.max(at + 1);
+            let from = at;
+            while let Some(c) = text[at..].chars().next() {
+                at += c.len_utf8();
+                match c {
+                    '(' => depth += 1,
+                    ')' if depth == 0 => break,
+                    ')' => depth -= 1,
+                    _ => {}
+                }
+            }
+            let spec = text[from..at].trim_end_matches(')').trim();
+            let hole = next;
+            while holes.get(next).is_some_and(|h| h.0 < at) {
+                next += 1;
+            }
+            out.push(Piece::Hole(hole, None, spec.into()));
+            continue;
+        }
         if c == '\\' {
             let two: usize = rest.chars().take(2).map(char::len_utf8).sum();
             run.push_str(&rest[..two]);
@@ -216,6 +242,7 @@ pub fn template(text: &str, holes: &[(usize, usize)], lang: Lang) -> Vec<Piece> 
                 Lang::Python | Lang::CSharp | Lang::Rust => c == '{',
                 Lang::JavaScript | Lang::TypeScript => rest.starts_with("${"),
                 Lang::Ruby => rest.starts_with("#{"),
+                Lang::Kotlin => c == '$',
                 _ => c == '{' || c == '$',
             }
             && holes[next].0 >= at
@@ -225,6 +252,8 @@ pub fn template(text: &str, holes: &[(usize, usize)], lang: Lang) -> Vec<Piece> 
             at += c.len_utf8();
             continue;
         }
+        // `$name` ends where the name does.
+        let short = lang == Lang::Kotlin && !rest.starts_with("${");
         flush!();
         if !buffer.is_empty() {
             out.push(Piece::Text(std::mem::take(&mut buffer).into()));
@@ -236,7 +265,7 @@ pub fn template(text: &str, holes: &[(usize, usize)], lang: Lang) -> Vec<Piece> 
         let (mut conv, mut spec) = (None, String::new());
         let mut depth = 0;
         let mut in_spec = false;
-        if text[at..].trim_start_matches(')').starts_with(['}', '!', ':', ' ', '=', ',']) || lang != Lang::Php {
+        if !short && (text[at..].trim_start_matches(')').starts_with(['}', '!', ':', ' ', '=', ',']) || lang != Lang::Php) {
             while let Some(c) = text[at..].chars().next() {
                 at += c.len_utf8();
                 match c {

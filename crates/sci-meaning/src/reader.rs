@@ -3,7 +3,7 @@
 use crate::net::{exp, gelu, product, shares, sum, unit, File, Layer, Linear, Norm};
 use crate::{rows, table, unpack, Parts, Table, DIMS};
 use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock};
 
 const WIDE: usize = 128;
 const LAYERS: usize = 2;
@@ -94,6 +94,23 @@ fn read(net: &Net, mut x: Vec<f32>) -> Vec<f32> {
     x
 }
 
+/// A function as it is read beside any question.
+struct Candidate {
+    read: Vec<f32>,
+    /// Of what each piece is worth, the logarithm.
+    worth: Vec<f32>,
+    gist: Vec<f32>,
+}
+
+/// Functions kept once read, of 80 KB at most: those a change resembles are the same from one question to the next.
+const KEPT: usize = 400;
+
+/// By their pieces, that say all there is to read.
+fn candidates() -> MutexGuard<'static, HashMap<Vec<u32>, Arc<Candidate>>> {
+    static KNOWN: LazyLock<Mutex<HashMap<Vec<u32>, Arc<Candidate>>>> = LazyLock::new(Mutex::default);
+    KNOWN.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 /// A question, read once for all its candidates.
 pub struct Asked {
     pieces: Vec<f32>,
@@ -137,46 +154,31 @@ impl Asked {
         if all.is_empty() {
             return 0.0;
         }
-        let mut new: Vec<u32> = all
-            .iter()
-            .copied()
-            .filter(|r| !self.known.contains_key(r))
-            .collect();
-        new.sort_unstable();
-        new.dedup();
-        let narrowed = narrow(net, table(), &new, None);
-        self.known.extend(
-            new.iter()
-                .copied()
-                .zip(narrowed.chunks_exact(WIDE).map(<[f32]>::to_vec)),
-        );
-        let mut read = read(
-            net,
-            all.iter().flat_map(|r| &self.known[r]).copied().collect(),
-        );
-        // Of what each piece is worth, the logarithm.
-        let worth: Vec<f32> = net
-            .weigh
-            .of(&read)
-            .iter()
-            .map(|x| -exp(-x).ln_1p())
-            .collect();
-        let gist = gist(&read, &net.gist, &net.share);
-        read.chunks_exact_mut(WIDE).for_each(unit);
+        let known = candidates().get(&all).cloned();
+        let candidate = known.unwrap_or_else(|| {
+            let read = Arc::new(self.candidate(net, &all));
+            let mut kept = candidates();
+            if kept.len() >= KEPT {
+                kept.clear();
+            }
+            kept.insert(all.clone(), read.clone());
+            read
+        });
+        let Candidate { read, worth, gist } = &*candidate;
         let n = all.len();
         let mut same = vec![0.0; self.shares.len() * n];
-        product(&self.pieces, &read, WIDE, &mut same);
+        product(&self.pieces, read, WIDE, &mut same);
         let mut seen = Vec::with_capacity(self.shares.len() * 3);
         let mut each = vec![0.0; n];
         for row in same.chunks_exact(n) {
             seen.push(
                 row.iter()
-                    .zip(&worth)
+                    .zip(worth)
                     .fold(f32::MIN, |m, (s, w)| m.max(s + w * 0.02)),
             );
             for sharp in [20.0, 5.0] {
                 // A likeness is at most 1, a logarithm of a share at most 0.
-                for ((e, s), w) in each.iter_mut().zip(row).zip(&worth) {
+                for ((e, s), w) in each.iter_mut().zip(row).zip(worth) {
                     *e = exp((s - 1.0) * sharp + w);
                 }
                 seen.push(1.0 + sum(&each).max(f32::MIN_POSITIVE).ln() / sharp);
@@ -194,11 +196,41 @@ impl Asked {
                 .zip(row)
                 .for_each(|(k, v)| *k += gelu(*v) * share);
         }
-        let gists = self.gist.iter().zip(&gist).map(|(a, b)| a * b).sum();
+        let gists = self.gist.iter().zip(gist).map(|(a, b)| a * b).sum();
         known[KERNELS..].copy_from_slice(&[terms, alike, (n as f32).ln() / 5.0, gists]);
         let mut hidden = net.hidden.of(&known);
         hidden.iter_mut().for_each(|x| *x = gelu(*x));
         net.out.of(&hidden)[0]
+    }
+
+    /// What is read of a function, whatever the question.
+    fn candidate(&mut self, net: &Net, all: &[u32]) -> Candidate {
+        let mut new: Vec<u32> = all
+            .iter()
+            .copied()
+            .filter(|r| !self.known.contains_key(r))
+            .collect();
+        new.sort_unstable();
+        new.dedup();
+        let narrowed = narrow(net, table(), &new, None);
+        self.known.extend(
+            new.iter()
+                .copied()
+                .zip(narrowed.chunks_exact(WIDE).map(<[f32]>::to_vec)),
+        );
+        let mut read = read(
+            net,
+            all.iter().flat_map(|r| &self.known[r]).copied().collect(),
+        );
+        let worth: Vec<f32> = net
+            .weigh
+            .of(&read)
+            .iter()
+            .map(|x| -exp(-x).ln_1p())
+            .collect();
+        let gist = gist(&read, &net.gist, &net.share);
+        read.chunks_exact_mut(WIDE).for_each(unit);
+        Candidate { read, worth, gist }
     }
 }
 

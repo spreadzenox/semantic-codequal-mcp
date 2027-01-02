@@ -15,6 +15,8 @@ pub enum Via {
     Gorm,
     /// An object that reads one table, whatever is behind it.
     Repository,
+    /// A builder of the library: the chain sends the query at its end.
+    Builder,
     /// Text in SQL.
     Sql,
     Http,
@@ -60,6 +62,10 @@ pub fn rows(cx: &Cx, id: NodeId) -> bool {
         Lang::TypeScript | Lang::JavaScript => {
             c.recv.is_some_and(|r| repository(cx.t.name(r))) && matches!(c.name, "find" | "findBy" | "findAll")
         }
+        // `findByEmail` gives one or many: its name does not say.
+        Lang::Java | Lang::Kotlin => {
+            c.recv.is_some_and(|r| repository(cx.t.name(r))) && ["findAll", "getAll", "loadAll", "queryAll", "list"].iter().any(|p| c.name.starts_with(p))
+        }
         Lang::CSharp => {
             let n = c.name.strip_suffix("Async").unwrap_or(c.name);
             c.recv.is_some_and(|r| repository(cx.t.name(r))) && ["GetMany", "GetAll", "FindAll", "List"].iter().any(|p| n.starts_with(p))
@@ -83,20 +89,29 @@ fn model(cx: &Cx, name: &str) -> bool {
 
 /// The text of a statement in SQL, given as such or through a variable.
 pub fn sql(cx: &Cx, id: NodeId) -> Option<String> {
+    sql_through(cx, id, 0)
+}
+
+/// `depth` ends the walk where a name is made of itself: `q = q.format(x)`.
+fn sql_through(cx: &Cx, id: NodeId, depth: u32) -> Option<String> {
+    if depth > 16 {
+        return None;
+    }
+    let next = |id| sql_through(cx, id, depth);
     let id = cx.bare(id);
     let text = match cx.kind(id) {
         Kind::Literal if cx.t.node(id).op == Op::Str => cx.text(id).to_owned(),
         Kind::Template => cx.text(id).to_owned(),
-        Kind::Binary => return cx.t.child(id, Role::Left).and_then(|l| sql(cx, l)),
+        Kind::Binary => return cx.t.child(id, Role::Left).and_then(next),
         Kind::Call => {
             // `text("SELECT …")`, `"…".format(…)`
             let c = cx.called(id)?;
-            return c.args.first().copied().filter(|_| c.name == "text" || c.name == "Sprintf").or(c.recv.filter(|_| c.name == "format")).and_then(|x| sql(cx, x));
+            return c.args.first().copied().filter(|_| c.name == "text" || c.name == "Sprintf").or(c.recv.filter(|_| c.name == "format")).and_then(next);
         }
         Kind::Name => {
             let defs = cx.defs(id);
             let [d] = defs[..] else { return None };
-            return d.value.filter(|_| d.how == How::Set).filter(|v| !matches!(cx.kind(*v), Kind::Name)).and_then(|v| sql(cx, v));
+            return d.value.filter(|_| d.how == How::Set).filter(|v| !matches!(cx.kind(*v), Kind::Name)).and_then(|v| sql_through(cx, v, depth + 1));
         }
         _ => return None,
     };
@@ -104,6 +119,56 @@ pub fn sql(cx: &Cx, id: NodeId) -> Option<String> {
     let verb: String = body.chars().take_while(|c| c.is_ascii_alphabetic()).collect::<String>().to_ascii_uppercase();
     let more = body[verb.len()..].starts_with(char::is_whitespace);
     (more && matches!(verb.as_str(), "SELECT" | "INSERT" | "UPDATE" | "DELETE" | "WITH" | "REPLACE") && body.contains(' ')).then(|| body.trim_end_matches(['"', '\'', '`']).to_owned())
+}
+
+/// A PHP builder chain whose end sends one query: `->fetchRow()`, `DB::table(…)->get()`.
+/// A collection in memory has no builder at its start, and is left alone.
+fn php_builder(cx: &Cx, id: NodeId, c: &crate::facts::Called) -> Option<Query> {
+    if cx.t.lang != Lang::Php {
+        return None;
+    }
+    let bare: Vec<String> = chain(cx, id)
+        .iter()
+        .map(|n| n.trim_start_matches('$').rsplit(['\\', ':', '.']).next().unwrap_or(n).to_owned())
+        .collect();
+    let starts = ["newSelectQueryBuilder", "newInsertQueryBuilder", "newUpdateQueryBuilder", "newDeleteQueryBuilder"];
+    let doctrine = bare.iter().position(|n| starts.contains(&n.as_str()));
+    let distinctive = matches!(c.name, "fetchRow" | "fetchResultSet" | "fetchField" | "fetchFieldValues" | "fetchRowCount");
+    let laravel = bare.windows(2).any(|w| w[1] == "table")
+        || bare.first().is_some_and(|n| n.chars().next().is_some_and(char::is_uppercase)) && matches!(bare.get(1).map(String::as_str), Some("query" | "where"));
+    let execute = doctrine.is_some()
+        || laravel
+        || c.recv.is_some_and(|r| cx.kind(cx.bare(r)) == Kind::Call)
+        || bare[..bare.len().saturating_sub(1)].iter().any(|n| matches!(n.as_str(), "select" | "from" | "where" | "table" | "query"));
+    let (one, write) = match c.name {
+        "fetchRow" | "fetchField" | "fetchRowCount" if doctrine.is_some() || distinctive => (true, false),
+        "fetchResultSet" | "fetchFieldValues" if doctrine.is_some() || distinctive => (false, false),
+        "execute" if execute => {
+            let write = doctrine.is_some_and(|p| ["Insert", "Update", "Delete"].iter().any(|w| bare[p].contains(w)));
+            (true, write)
+        }
+        "get" if laravel || doctrine.is_some() => (false, false),
+        "first" | "find" | "exists" | "count" | "value" if laravel || doctrine.is_some() => (true, false),
+        "insert" | "update" | "delete" if laravel || doctrine.is_some() => (true, true),
+        _ => return None,
+    };
+    Some(Query { via: Via::Builder, one, write })
+}
+
+/// `DB::select('… where id = ?', [$id])` and its kin: one query each time.
+fn php_facade(cx: &Cx, c: &crate::facts::Called) -> Option<Query> {
+    if cx.t.lang != Lang::Php || !matches!(c.name, "select" | "insert" | "update" | "delete" | "statement") {
+        return None;
+    }
+    let r = c.recv?;
+    let name = cx.t.name(r).rsplit('\\').next().unwrap_or("");
+    if name != "DB" {
+        return None;
+    }
+    let text = statement(cx, c)?;
+    let upper = text.to_ascii_uppercase();
+    let write = !upper.starts_with("SELECT") && !upper.starts_with("WITH");
+    Some(Query { via: Via::Sql, one: write, write })
 }
 
 pub fn query(cx: &Cx, id: NodeId) -> Option<Query> {
@@ -116,17 +181,18 @@ pub fn query(cx: &Cx, id: NodeId) -> Option<Query> {
         c.name,
         "execute" | "query" | "Query" | "QueryRow" | "QueryContext" | "QueryRowContext" | "Exec" | "ExecContext" | "exec" | "query_row" | "get_row" | "get_var" | "get_results" | "get_col" | "QueryAsync" | "ExecuteAsync"
             | "QueryFirstOrDefault" | "QueryFirstOrDefaultAsync" | "QuerySingle" | "QuerySingleAsync" | "Execute" | "fetch_one" | "fetchone" | "fetchrow" | "fetchval" | "raw" | "$queryRaw" | "all" | "get" | "run" | "mysqli_query" | "exec_query" | "Select" | "Get"
-    );
+            | "executeQuery" | "executeUpdate" | "queryForObject" | "queryForList" | "queryForMap" | "rawQuery" | "execSQL" | "update"
+    ) || c.name == "first" && prepared(cx, &c).is_some();
     if runs {
         if let Some(text) = statement(cx, &c) {
             let upper = text.to_ascii_uppercase();
             let write = !upper.starts_with("SELECT") && !upper.starts_with("WITH");
-            let one = write || matches!(c.name, "QueryRow" | "QueryRowContext" | "query_row" | "get_row" | "get_var" | "fetchone" | "fetchrow" | "fetchval" | "QueryFirstOrDefault" | "QueryFirstOrDefaultAsync" | "get" | "Get") || upper.trim_end_matches(';').trim_end().ends_with("LIMIT 1");
+            let one = write || matches!(c.name, "QueryRow" | "QueryRowContext" | "query_row" | "get_row" | "get_var" | "fetchone" | "fetchrow" | "fetchval" | "QueryFirstOrDefault" | "QueryFirstOrDefaultAsync" | "get" | "Get" | "first" | "queryForObject" | "queryForMap") || upper.trim_end_matches(';').trim_end().ends_with("LIMIT 1");
             return q(Via::Sql, one, write);
         }
     }
     let root = full.split('.').next().unwrap_or("");
-    if matches!(t.lang, Lang::TypeScript | Lang::JavaScript | Lang::CSharp | Lang::Go | Lang::Python | Lang::Php) && c.recv.is_some_and(|r| repository(cx.t.name(r))) {
+    if matches!(t.lang, Lang::TypeScript | Lang::JavaScript | Lang::CSharp | Lang::Java | Lang::Kotlin | Lang::Swift | Lang::Go | Lang::Python | Lang::Php) && c.recv.is_some_and(|r| repository(cx.t.name(r))) {
         let l = c.name.to_ascii_lowercase().replace('_', "");
         let l = l.strip_suffix("async").unwrap_or(&l);
         let own = !matches!(cx.kind(c.recv?), Kind::Call);
@@ -177,6 +243,12 @@ pub fn query(cx: &Cx, id: NodeId) -> Option<Query> {
             }
         }
         Lang::Php => {
+            if let Some(q) = php_facade(cx, &c) {
+                return Some(q);
+            }
+            if let Some(q) = php_builder(cx, id, &c) {
+                return Some(q);
+            }
             let r = c.recv?;
             let name = t.name(r).rsplit('\\').next().unwrap_or("");
             let direct = matches!(cx.kind(r), Kind::Name) && !cx.text(r).starts_with('$') && model(cx, name);
@@ -193,7 +265,7 @@ pub fn query(cx: &Cx, id: NodeId) -> Option<Query> {
         }
         Lang::JavaScript | Lang::TypeScript => {
             if c.recv.is_none() {
-                return if c.name == "fetch" { q(Via::Http, false, c.args.len() > 1 && cx.text(c.args[1]).contains("method")) } else { None };
+                return if c.name == "fetch" && !crate::whole::work::bare_own(cx, id, &c) { q(Via::Http, false, c.args.len() > 1 && cx.text(c.args[1]).contains("method")) } else { None };
             }
             let parts: Vec<&str> = full.split('.').collect();
             let prisma = parts.iter().any(|p| matches!(p.to_ascii_lowercase().as_str(), "prisma" | "tx" | "db")) && parts.len() >= 3;
@@ -210,7 +282,7 @@ pub fn query(cx: &Cx, id: NodeId) -> Option<Query> {
                     _ => {}
                 }
             }
-            if root == "axios" && matches!(c.name, "get" | "post" | "put" | "delete" | "patch") {
+            if root == "axios" && matches!(c.name, "get" | "post" | "put" | "delete" | "patch") && !crate::whole::work::method_own(cx, &c) {
                 return q(Via::Http, false, c.name != "get");
             }
             None
@@ -226,6 +298,29 @@ pub fn query(cx: &Cx, id: NodeId) -> Option<Query> {
             }
             if root == "http" && matches!(c.name, "Get" | "Post") {
                 return q(Via::Http, false, c.name == "Post");
+            }
+            None
+        }
+        Lang::Swift => {
+            let receiver = cx.text(c.recv?);
+            if receiver.ends_with("Context") || matches!(receiver, "context" | "db") {
+                match c.name {
+                    "fetch" | "count" => return q(Via::Sql, false, false),
+                    "save" => return q(Via::Sql, false, true),
+                    _ => {}
+                }
+            }
+            if receiver.contains("URLSession") && matches!(c.name, "data" | "download" | "upload") {
+                return q(Via::Http, false, c.name == "upload");
+            }
+            None
+        }
+        // `entityManager.find(User.class, id)`
+        Lang::Java | Lang::Kotlin => {
+            let on = crate::size::words(t.name(c.recv?));
+            let session = matches!(on.last().map(String::as_str), Some("em" | "manager" | "session")) && on.first().is_some_and(|w| matches!(w.as_str(), "em" | "entity" | "session"));
+            if session && c.args.len() == 2 && matches!(c.name, "find" | "get" | "getReference") && cx.text(c.args[0]).contains("class") {
+                return q(Via::Repository, true, false);
             }
             None
         }
@@ -287,11 +382,25 @@ pub fn statement(cx: &Cx, c: &crate::facts::Called) -> Option<String> {
     if let Some(s) = c.args.iter().take(2).find_map(|a| sql(cx, *a)) {
         return Some(s);
     }
+    if let Some((made, _)) = prepared(cx, c) {
+        return made.args.iter().take(2).find_map(|a| sql(cx, *a));
+    }
     let r = c.recv?;
     let defs = cx.defs(r);
     let [d] = defs[..] else { return None };
     let made = cx.called(d.value?).filter(|m| matches!(m.name, "prepare" | "Prepare" | "PrepareContext"))?;
     made.args.iter().take(2).find_map(|a| sql(cx, *a))
+}
+
+/// `db.prepare("…").bind(id).first()`, all in one: what prepares, and what is bound.
+fn prepared<'a>(cx: &'a Cx, c: &crate::facts::Called<'a>) -> Option<(crate::facts::Called<'a>, Vec<NodeId>)> {
+    let mut on = cx.called(cx.bare(c.recv?))?;
+    let mut given = Vec::new();
+    if on.name == "bind" {
+        given = on.args.clone();
+        on = cx.called(cx.bare(on.recv?))?;
+    }
+    (on.name == "prepare").then_some((on, given))
 }
 
 /// Are the rows read, or is it a query given to another one?
@@ -336,7 +445,8 @@ pub fn conditions(cx: &Cx, id: NodeId, q: &Query) -> Option<Vec<Condition>> {
     match q.via {
         Via::Sql => {
             let at = c.args.iter().position(|a| sql(cx, *a).is_some());
-            for a in &c.args[at.map_or(0, |a| a + 1)..] {
+            let bound = prepared(cx, &c).map(|p| p.1).unwrap_or_default();
+            for a in c.args[at.map_or(0, |a| a + 1)..].iter().chain(&bound) {
                 if cx.kind(*a) == Kind::Map {
                     entries(*a, &mut out);
                 } else if matches!(cx.kind(*a), Kind::List | Kind::Tuple) {
@@ -350,7 +460,7 @@ pub fn conditions(cx: &Cx, id: NodeId, q: &Query) -> Option<Vec<Condition>> {
                 out.extend(t.subtree(c.args[at]).filter(|n| t.node(*n).role == Role::Part && cx.kind(*n) != Kind::Literal).map(|v| one("?", v, v)));
             }
         }
-        Via::Django | Via::SqlAlchemy | Via::Rails | Via::Eloquent | Via::Gorm => {
+        Via::Django | Via::SqlAlchemy | Via::Rails | Via::Eloquent | Via::Builder | Via::Gorm => {
             let mut at = id;
             while let Some(c) = cx.called(at) {
                 let before = out.len();
@@ -377,7 +487,7 @@ pub fn conditions(cx: &Cx, id: NodeId, q: &Query) -> Option<Vec<Condition>> {
                 let written = c.args.first().is_some_and(|a| cx.kind(*a) == Kind::Literal);
                 match (q.via, c.name) {
                     _ if plain && out.is_empty() => out.push(one("id", *c.args.last()?, *c.args.last()?)),
-                    (Via::Eloquent, "where") if c.args.len() == 2 && written => {
+                    (Via::Eloquent | Via::Builder, "where") if c.args.len() == 2 && written => {
                         let field = t.name(c.args[0]).trim_matches(['"', '\'']).to_owned();
                         out.push(one(&field, c.args[1], c.args[1]));
                     }

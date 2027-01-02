@@ -67,14 +67,24 @@ pub fn tokens(text: &Text, within: NodeId, (from, to): (usize, usize), holes: &H
     let (tree, source) = (&text.tree, &text.source);
     let script = matches!(tree.lang, Lang::JavaScript | Lang::TypeScript);
     let mut whole: Vec<(usize, usize, Vec<String>)> = Vec::new();
+    let mut inside = 0;
     for id in tree.subtree(within) {
         let n = tree.node(id);
         let (start, end) = (n.start as usize, n.end as usize);
+        if id < inside {
+            continue;
+        }
         if holes.contains(&id) {
+            // `of` of `of text: String` starts where its parameter does.
+            if n.kind == Kind::Param {
+                inside = id + n.size;
+            }
             let up = text.parents[id as usize];
             // `{ dir }` is `{ dir: dir }`.
             let short = up != NONE && tree.node(up).kind == Kind::Entry && (tree.node(up).start, tree.node(up).end) == (n.start, n.end);
             whole.push((start, end, if short { vec![tree.name(up).to_owned(), ":".into()] } else { Vec::new() }));
+        } else if is_label(text, id) {
+            whole.push((start, end, Vec::new()));
         } else if n.kind == Kind::Template {
             // The walk has compared what is around its parts.
             whole.push((start, end, Vec::new()));
@@ -231,10 +241,16 @@ impl Walk<'_> {
             t.tree.lang == Lang::Python && t.tree.node(id).role == Role::Type
                 && matches!(n.kind, Kind::Param | Kind::Function | Kind::Let)
         };
-        let kids = |t: &Text, id| t.tree.children(id).filter(|c| !loose(*c, t) && !said(t, *c)).collect::<Vec<_>>();
+        let kids = |t: &Text, id| t.tree.children(id).filter(|c| !loose(*c, t) && !said(t, *c) && !is_label(t, *c)).collect::<Vec<_>>();
         let (p, q) = (kids(self.a.text, x), kids(self.b.text, y));
         p.len() == q.len() && p.into_iter().zip(q).all(|(x, y)| self.node(x, y))
     }
+}
+
+/// `of` of `of text: String`: what a call says before the argument, not what the function does.
+fn is_label(text: &Text, id: NodeId) -> bool {
+    let up = text.parents[id as usize];
+    text.tree.lang == Lang::Swift && text.tree.node(id).role == Role::Key && up != NONE && text.tree.node(up).kind == Kind::Param
 }
 
 /// A method or a field: declared by a class, not by a function.

@@ -1,0 +1,397 @@
+[
+ {
+  "repo": "rios0rios0/autoupdate",
+  "commit": "640e5a7",
+  "new": [
+   "createUpgradePR@dockerfile"
+  ],
+  "words": "edited",
+  "request": "Add a Dockerfile updater for detecting and upgrading base image versions in `FROM` clauses via Docker Hub API, with conservative upgrade policy (patch-pinned stays within minor, minor-pinned stays within major).\n\n- Register the new updater in the DI container",
+  "why": "55 lines that open the upgrade pull request (existing PR check, branch, changelog, title, description) differ only by the log prefix and one argument; the terraform updater had them."
+ },
+ {
+  "repo": "rios0rios0/autoupdate",
+  "commit": "43d5bc6",
+  "new": [
+   "normalizeActionVersion"
+  ],
+  "words": "edited",
+  "request": "feat(pipeline): added GitHub Actions version detection and upgrading\n\n- Extend the pipeline updater to detect and upgrade GitHub Actions version references in `.github/workflows/` files\n- Support major version pins (`@v4` → `@v5`) and full semver pins (`@v4.1.2` → `@v4.2.0`)\n- Skip SHA-pinned actions, branch-pinned actions, and reusable workflow references\n- Use per-`owner/repo` tag caching to minimize GitHub API calls\n- Bridge action upgrades into the existing `upgradeTask` type so PR generation, changelog, and apply logic are fully reused",
+  "why": "Same completion of a version to three parts with a leading v, already in the sibling updater; two readings of one version rule drift apart."
+ },
+ {
+  "repo": "rios0rios0/autoupdate",
+  "commit": "392945e",
+  "new": [
+   "fetchGolangTagPage"
+  ],
+  "words": "edited",
+  "request": "fix(golang): verified golang Docker base image tags exist before bumping\n\nThe Go updater rewrites Dockerfile base-image tags with a blind shell substitution (`sed \"s|golang:[0-9][0-9.]*|golang:${GO_VERSION}|g\"`), writing the latest go.dev version into the `FROM` clause without checking the registry. This produced non-existent images in two real cases:\n\n- Registry lag — go.dev publishes `1.25.7` before Docker Hub builds `golang:1.25.7`.\n- Dropped Alpine variant — `FROM golang:1.24-alpine3.20` became `golang:1.25.7-alpine3.20`, but Go 1.25.x only ships `-alpine3.21`/`-alpine3.22`, so that image never existed.\n\nPerform the rewrite in Go, registry-verified:\n\n1. Check first — use the exact `golang:<goVersion><suffix>` only if it is published on Docker Hub.\n2. Closest fallback — otherwise the highest published patch in the same minor + same suffix not exceeding the target (handles lag: `1.25.7-alpine3.21` → `1.25.6-alpine3.21`).\n3. Never break — when nothing suitable exists, leave the `FROM` clause untouched (and log a warning); never downgrade across a minor.",
+  "why": "The page reader of the Docker Hub tags API (request, status, decoding, next page) was there line for line."
+ },
+ {
+  "repo": "rios0rios0/autoupdate",
+  "commit": "4b66a37",
+  "new": [
+   "CreateBranchFromDefault",
+   "CommitSignedAndPush"
+  ],
+  "words": "edited",
+  "request": "refactor(batch): aligned batch mode with clone-based pipeline\n\n- Add `BatchGitContext` for centralized clone/branch/commit/push with GPG/SSH signing and transport auto-detection in batch mode\n- Add multi-token auth collection (`CollectBatchAuthMethods`) supporting provider token > global token > CI_JOB_TOKEN fallback\n- Expand `Settings` with `gpg_key_path`, `gpg_key_passphrase`, `github_access_token`, `gitlab_access_token`, `azure_devops_access_token` fields",
+  "why": "The context of the local mode, in the same package, already creates the branch and stages, signs, commits and pushes."
+ },
+ {
+  "repo": "iAmCorey/Wake",
+  "commit": "d12944d",
+  "new": [
+   "flush_assistant",
+   "build_meta"
+  ],
+  "words": "edited",
+  "request": "feat(adapters): add CodeBuddy and WorkBuddy (issue #27)\n\nTencent's CodeBuddy Code CLI keeps transcripts under ~/.codebuddy/projects/<slug>/<sessionId>.jsonl in a Claude-style tree but with OpenAI Responses-shaped rows (message / reasoning / function_call / function_call_result). WorkBuddy, the desktop agent on the same engine, is a twin instance over ~/.workbuddy/projects with no CLI and therefore no resume, in the pi/omp pattern.\n\n- custom-title > ai-title > topic, skipping the writer's placeholders\n- sub-agent transcripts and .meta.json sidecars are not sessions; both go to the trash with the session\n- CODEBUDDY_CONFIG_DIR / WORKBUDDY_CONFIG_DIR honoured when they hold sessions, and cleared in the test isolation list",
+  "why": "The function that closes an assistant message under construction was copied without one change (226 tokens), for the third time."
+ },
+ {
+  "repo": "iAmCorey/Wake",
+  "commit": "efd4b7f",
+  "new": [
+   "open_rollout"
+  ],
+  "words": "edited",
+  "request": "fix(codex): read zstd-compressed rollout sessions\n\nCodex history can retain `rollout-*.jsonl.zst` files while `state_5.sqlite` still points to their original `.jsonl` names. Wake currently skips these files entirely, so an existing history can appear almost empty even though the transcripts remain on disk.\n\nDiscover compressed rollouts and stream their contents through the existing parser, including concatenated zstd frames. IDs and state-DB filename matching use the uncompressed name so renamed titles survive. Both full scans and watcher updates retain the existing internal-thread filter and copy arbitration; cleanup includes a retained sibling encoding of the same session. Original Codex files are never expanded or rewritten when read. No new dependencies are needed.",
+  "why": "Opening a log that may be zstd-compressed as a buffered reader was there, but for the extension it tests."
+ },
+ {
+  "repo": "iAmCorey/Wake",
+  "commit": "7fa32e1",
+  "new": [
+   "normalize_custom_root",
+   "DevinAdapter.list_session_files"
+  ],
+  "words": "edited",
+  "request": "feat: index Devin sessions\n\nWake indexes 19 agents but not Devin (https://devin.ai), Cognition's agent that runs both as a local CLI and inside Devin Desktop.\n\nDevin stores local sessions in a plain SQLite database at `~/.local/share/devin/cli/sessions.db` (`XDG_DATA_HOME` is honoured):\n\n- `sessions(id, title, working_directory, model, created_at, last_activity_at, hidden, main_chain_id, metadata)` — timestamps are unix seconds; `hidden = 1` marks sessions the app itself hides (compaction helpers, deleted conversations)\n- `message_nodes(row_id, session_id, node_id, parent_node_id, chat_message, created_at)` — a per-session forest where retries/edits branch off; the visible transcript is the chain ending at `sessions.main_chain_id` (fall back to all rows when it is missing or dangling)\n- `chat_message` is JSON: `role` (user/assistant/system/tool), string `content`, `tool_calls` (`{id, name, arguments}` objects) answered by `role=\"tool\"` rows via `tool_call_id`\n\n`hidden = 1` sessions and zero-content sessions are not listed.",
+  "why": "Taking a chosen folder back to the root of the data was copied but for a list of two names."
+ },
+ {
+  "repo": "smgdkngt/dobase",
+  "commit": "98f4460",
+  "new": [
+   "ToolPresence.disconnect"
+  ],
+  "words": "edited",
+  "request": "See who else is in a tool, and what they have open\n\nChat was the only place that knew someone else was there. Every tool now shows the faces of the people in it, and rings the card, todo, document or file someone else has open.\n\nNothing is stored: everyone announces themselves on arrival and every half minute after, a newcomer's hello is answered by everyone already there, and a page forgets anyone it has not heard from in 90 seconds. Several tabs count as one person, as they do in chat.\n\nThe identity in a message comes from the connection, never the page: a browser may say what it is looking at, and only as a type and an id.",
+  "why": "Counting the connections of a person under a lock was there for chat; the new class is the same with another name of its argument."
+ },
+ {
+  "repo": "smgdkngt/dobase",
+  "commit": "1a2a9d5",
+  "new": [
+   "junkMail"
+  ],
+  "words": "edited",
+  "request": "Show the junk folder in mail, with Not junk\n\nDobase never fetched the server's junk folder: it was hidden as a built-in folder and had no view, so mail the server filed as junk could not be seen at all.\n\n- The server's junk folder (iCloud \"Junk\", \"INBOX.spam\" on cPanel-style hosts, Gmail \"[Gmail]/Spam\") is fetched and shown as Junk next to Trash, with an unread count, only for accounts that have one.\n- \"Not junk\" puts a conversation back in the inbox, at once in Dobase and on the server through the usual move job. From the inbox a mail can be moved to Junk via the move menu or the bulk actions.\n- Images in Junk never load by themselves, not even from a trusted sender. No mail.received event, no unread badge or sound for junk.\n- API and CLI: `mail list --folder junk`, `mail junk`, `mail not-junk`, Junk in the TUI.",
+  "why": "A command of 15 lines that differs by one word of the path and of the message from its neighbour."
+ },
+ {
+  "repo": "smgdkngt/dobase",
+  "commit": "33aa2e8",
+  "new": [
+   "Docs.Document.search_words"
+  ],
+  "words": "original",
+  "request": "The documents list loads thirty at a time and can be filtered",
+  "why": "Cutting what was typed into words and quoted phrases is one rule of the whole search; it was in the workspace search."
+ },
+ {
+  "repo": "smgdkngt/dobase",
+  "commit": "d855109",
+  "new": [
+   "Files.SearchIndex.query"
+  ],
+  "words": "original",
+  "request": "Files can be searched by what they say, read comfortably, sorted, and a name taken twice asks first",
+  "why": "The translation of typed text into a full-text query was copied without one change from the mail index."
+ },
+ {
+  "repo": "nixfred/blip",
+  "commit": "16d6831",
+  "new": [
+   "loadMutelist"
+  ],
+  "words": "edited",
+  "request": "Mute list: hide spam conversations (ActBlue / \"Stop2End\" blasts) entirely\n\nPolitical fundraising spam. The texts that read \"the deadline is TONIGHT, rush $25 — Reply STOP2END\", arriving from a five-digit short code you have never seen, which will be a different short code next week. Nobody opted into them, and blocking the number does not help.\n\nThe two things that are not disposable are the platform's name (`ActBlue`, `WinRed`) and the opt-out footer the TCPA makes every one of these carry (`Stop2End`, `Reply STOP`). So the mute list matches phrases as well as handles, and that is what makes it work.\n\n`~/.config/blip/mutelist.json`, re-read every poll, no restart:\n\n{ \"mute\": [\"ActBlue\", \"WinRed\", \"Stop2End\", \"78462\"] }\n\nA bare array or `{ \"mute\": [...] }`, non-strings dropped, a missing file is an empty list. Muted conversations are gone from the list, the unread count and the toasts, and the watermark advances across muted rows so unmuting does not replay them.",
+  "why": "Reading a list of texts from a settings file, bare or under a key, missing file as empty, was the function just above it."
+ },
+ {
+  "repo": "nixfred/blip",
+  "commit": "9946ca6",
+  "new": [
+   "saveRecents",
+   "readRecentsInput"
+  ],
+  "words": "edited",
+  "request": "Lead every emoji list with the ones used lately\n\nOne list of the emoji used lately, in front of every place emoji are picked.\n\n- The 21 used most recently (three rows of the picker's seven), the most used of those first, lead the composer's emoji popup. The rest of the catalogue follows without them.\n- A colon alone opens that list above the draft with the first one selected: arrows move, `Tab` or `Enter` inserts, `Esc` keeps the colon. Each letter narrows it, and the matches for a `:name` take the same order. A name typed out exactly stays first, so `Enter` still gives what was typed.\n- The tapback picker shows the same list: a row under the six classics, and the lead of its grid.\n- A use is a pick from the popup, a pick from the matches, a closing colon, or a tapback given (taking one back is not). Draft text is never read.\n- 0600 atomic JSON write, seeded from recent outbound Mac history when reachable.",
+  "why": "Reading bounded JSON from stdin and writing a private file atomically were there for the desktop-toast list."
+ },
+ {
+  "repo": "nixfred/blip",
+  "commit": "d885143",
+  "new": [
+   "writeDocument",
+   "readBlockRequest",
+   "loadBlocklist"
+  ],
+  "words": "edited",
+  "request": "feat(block): hide Apple-blocked contacts and add native Block feature\n\nApple Messages keeps conversations for blocked contacts in chat.db, so senders already in Apple's iCloud Blocked Contacts list still appeared in Blip's sidebar, unread count, search, and toasts.\n\nMac bridge:\n- bridge/mac/imsg reads ~/Library/Preferences/com.apple.cmfsyncagent.plist (stat-cached for imsg serve) and chat.is_blackholed=1, hiding blocked 1:1 conversations (including (filtered) and merged DM aliases, while preserving group chats) across chats, recent, read-state, search, and thread by default (--include-blocked / IMSG_INCLUDE_BLOCKED=1 overrides).\n- bridge/mac/imsg-read adds --block <handle>, invoking Conversation -> Block Person..., confirming the AX block sheet (strictly matching a Block button on a sheet mentioning block), and verifying the addition in com.apple.cmfsyncagent via defaults export.\n\nLinux blocklist & UI:\n- blocklist.ts manages ~/.config/blip/blocklist.json (0600 atomic writes, bounded JSON stdin, refuses groups and malformed JSON) with normalized phone/email matching matching bridge/mac/imsg.\n- The collector and search drop locally blocked conversations.",
+  "why": "The atomic writing of a private file, the reading of bounded JSON from stdin and the reading of a list of handles were each there, the first two twice."
+ },
+ {
+  "repo": "nixfred/blip",
+  "commit": "89d8091",
+  "new": [
+   "trackLinks@track-links.ts"
+  ],
+  "words": "edited",
+  "request": "Open a tracking number on its carrier's page\n\nA tracking number in a message becomes a link to its carrier's own page. It opens in the same small window as the map, or in a tab with `map_window=off`.\n\n- Carriers: UPS, USPS, FedEx, DHL and Amazon.\n- Few wrong hits. For every carrier but Amazon, whose numbers have no known check digit, a number is taken only when the check digit fits. Plain 10, 11, 12, 15 and 20 digit numbers also need the message to say whose they are, or for FedEx's 12 digits that it is a tracking number.\n- By keyboard. `p` on a selected message opens it. With several numbers a small menu offers them, `1` to `9`.\n- Message menu. It has rows to open and to copy a tracking number.\n- A message cannot choose the site. The link holds a carrier and a number only, and the page comes from a fixed list. The number crosses on stdin and goes to the carrier only when you open it.",
+  "why": "Collecting once each link of one kind in a message's markup differs from the calendar links' only by the scheme and its check."
+ },
+ {
+  "repo": "nixfred/blip",
+  "commit": "b7ff520",
+  "new": [
+   "liveMonitors"
+  ],
+  "words": "edited",
+  "request": "fix: no floating window move while its workspace has no monitor\n\nBlip no longer moves its floating window onto a workspace that has no monitor. `window-restore.ts return`, which sends a stray window back to its home workspace on `monitorremoved` and similar events, checks first: a real output must exist (named, enabled, non-FALLBACK, non-zero size), and the target workspace (if it exists) must sit on one of them. If not, it exits 0 without dispatching and the next `monitoradded` sends the window home.\n\nOn Oct 2 at 23:23, Hyprland segfaulted 2 s after the only monitor (DP-1) dropped off DisplayPort on sleep.",
+  "why": "Asking hyprctl for a list as JSON with a time limit, null when it fails, was there with another word of the command."
+ },
+ {
+  "repo": "nixfred/blip",
+  "commit": "b143238",
+  "new": [
+   "fetchAllowedHttps.finishOk"
+  ],
+  "words": "edited",
+  "request": "feat: add searchable GIF picker (KLIPY, GIPHY, Recent, Local)\n\nAdd a searchable GIF picker right beside the composer emoji button (and on Ctrl+G) that stages selected GIFs as animated draft attachments before sending, never auto-sending and requiring zero Mac bridge changes.\n\n- Online search via KLIPY v2 and GIPHY v1 (BYOK free API key in ~/.config/blip/gif.conf 0600 or env), plus offline searchable Recent (last 24 in gif-recents.json) and Local (~/Pictures/GIFs & ~/.local/share/blip/gifs).\n- Queries, media URLs, and keys cross stdin JSON only (never argv), every online API/CDN hop enforces HTTPS + *.klipy.com / *.giphy.com allowlists + public-IP DNS pinning, and downloads verify GIF87a/GIF89a magic bytes under a 15 MB cap with automatic smaller-variant fallback into auto-GC'd $XDG_RUNTIME_DIR/blip/draft-*.gif (0600).",
+  "why": "A download pinned to a checked public address, with a cap on size and time, is security code; the link preview had it whole."
+ },
+ {
+  "repo": "nixfred/blip",
+  "commit": "70bd208",
+  "new": [
+   "notifyStay"
+  ],
+  "words": "edited",
+  "request": "Keep notifications up until you act (notify_stay=on)\n\nA message notification goes away after eight seconds. With `notify_stay=on`, it stays until you click or dismiss it. The switch is in Settings ▸ Notifications, \"Keep them up until I act\".\n\nIt is off by default. Security codes still go away by themselves, whatever the setting.\n\nWhen the hotkey hid the popout while Settings or the shortcut list was open, that sheet was back the next time the popout opened, even over a conversation opened from a notification. Both now close with the popout.\n\nOmarchy keeps a card up when it carries the `omarchy-sticky` hint. Blip sends its notifications one at a time and waits for each to close, so a card that stays would have held up every later one.",
+  "why": "Reading an on/off setting of the same settings file, with the same comments, quotes and words for yes."
+ },
+ {
+  "repo": "ansilume/ansilume",
+  "commit": "cbd1ab6",
+  "new": [
+   "JobCompletionService.complete"
+  ],
+  "words": "edited",
+  "request": "add runner groups with pull-based job execution\n\nReplaces the yii-queue/push worker model with an HTTP pull model where runners authenticate by token and claim jobs themselves.\n\nSchema (migrations 21-25):\n- runner_group: named groups (e.g. \"Standort 1\", \"Standort 2\")\n- runner: individual runner instances with token_hash + last_seen_at\n- job_template.runner_group_id: which group runs this template\n- job.runner_id: FK to the runner that executed the job\n- RBAC: runner-group.view/create/update/delete\n\nCore services:\n- JobClaimService: atomic UPDATE claim (no Redis lock needed)\n- JobCompletionService, shared by all paths\n- JobLaunchService: drops queue push, job sits as queued until runner claims\n\nRunner pull API (token-authenticated, no CSRF):\n- POST /api/runner/v1/heartbeat\n- POST /api/runner/v1/jobs/claim -> 200 with payload or 204 empty\n- POST /api/runner/v1/jobs/{id}/logs\n- POST /api/runner/v1/jobs/{id}/tasks\n- POST /api/runner/v1/jobs/{id}/complete",
+  "why": "What ends a job (status, time, audit, notification) was copied into the service and left where it was: the commit says extracted, the old one stayed."
+ },
+ {
+  "repo": "ansilume/ansilume",
+  "commit": "6c99f02",
+  "new": [
+   "MetricsController.collectQueue"
+  ],
+  "words": "original",
+  "request": "feat: add /metrics endpoint with Prometheus and JSON output\n\nExposes infrastructure health, job status, Ansible task results (ok/changed/failed/skipped/unreachable), host statistics (PLAY RECAP aggregates, unique hosts, hosts with changes/failures), worker liveness, and queue depth.\n\nSupports Prometheus OpenMetrics (default) and JSON (?format=json). Includes docs/monitoring.md with metric reference, Grafana examples, and setup instructions.",
+  "why": "The depth of the queue was already computed, with the same fallback, for the health page; two endpoints that must agree."
+ },
+ {
+  "repo": "ansilume/ansilume",
+  "commit": "9b5fbfe",
+  "new": [
+   "TotpService.decryptSecret"
+  ],
+  "words": "edited",
+  "request": "feat: add optional TOTP two-factor authentication per user\n\n- TotpService: secret generation, QR code (SVG), AES-256-CBC encrypted storage, TOTP verification (±1 window), bcrypt-hashed recovery codes, Redis-backed rate limiting (5 attempts / 5min lockout)\n- Two-step login flow: password → TOTP verify, session ID regenerated after successful 2FA, recovery code usage logged and warned\n- Self-service setup: QR code scan, manual key fallback, code verification before activation, one-time recovery codes display\n- Disable requires current TOTP code or valid recovery code\n- Migration m000034: totp_secret, totp_enabled, recovery_codes on user\n- Audit: ACTION_MFA_ENABLED, ACTION_MFA_DISABLED; login metadata tracks mfa=true and recovery_code=true",
+  "why": "Encryption of a stored secret is the last thing to write twice; the credentials' service had the same cipher and layout."
+ },
+ {
+  "repo": "ansilume/ansilume",
+  "commit": "c4f24c2",
+  "new": [
+   "NotificationService.notifyJobSucceeded"
+  ],
+  "words": "original",
+  "request": "feat: add email templates, password reset flow, and job success notifications\n\n- Cross-client HTML email templates (table-based layout for Outlook/Gmail/Thunderbird) with dark theme, responsive design, and MSO conditionals\n- Password reset flow: token generation with 60min expiry, request form (no email enumeration), reset form with validation, audit logging\n- Configurable job success notifications (notify_on_success per template)\n- Refactored NotificationService to use Yii2 view-based email composition\n- Migration m000033: adds notify_on_success to job_template",
+  "why": "The sending of a job's mail to the addresses of its template, in the same class, for failures."
+ },
+ {
+  "repo": "Timmoth/RackPeek",
+  "commit": "dea2ec0",
+  "new": [
+   "GetDesktopSystemTreeUseCase.BuildDependencyTreeAsync",
+   "DesktopTreeCommand.ExecuteAsync"
+  ],
+  "words": "original",
+  "request": "Add Desktop Tree Command",
+  "why": "The tree of the systems and services on a machine was built from the machine's name alone; nothing in it was about servers."
+ },
+ {
+  "repo": "ek33450505/claude-agent-team",
+  "commit": "2715dc9",
+  "new": [
+   "embed_text",
+   "cosine_similarity",
+   "relevance_score"
+  ],
+  "words": "edited",
+  "request": "feat(memory): add MCP server, consolidation cron, agent preamble wiring\n\nTier 3 memory persistence improvements:\n- cast-mcp-memory-server.py: MCP server exposing agent_memories with FTS5 + optional Ollama re-ranking\n- cast-agent-preamble.py: Procedural memory preamble generator for agent context injection\n- cast-agent-preamble-hook.sh: PreToolUse hook for automatic preamble injection into agent calls\n- cast-memory-consolidate.py: Weekly cron job for memory decay, deduplication, and archival\n- cast-memory-schema-v4.py: Database migration adding archived_memories table\n- cast-mcp-setup-notes.md: Setup documentation for MCP server integration\n- .mcp.json: Register cast-memory MCP server with CAST_DB_PATH env var",
+  "why": "The call that embeds a text, the comparison of vectors and the weights of the ranking must be one: a second ranking gives other answers."
+ },
+ {
+  "repo": "ek33450505/claude-agent-team",
+  "commit": "0fdf6a5",
+  "new": [
+   "_enforce_retention",
+   "_setup_logging"
+  ],
+  "words": "edited",
+  "request": "Backups (disaster recovery): on-disk snapshots\n\n`scripts/cast-snapshot.py` — on-disk dated snapshots of irreplaceable local-only `~/.claude` state → `~/Library/Application Support/cast/backups/cast-snapshot-YYYY-MM-DD/`. 7d+4w ISO-week retention, guarded rmtree. `restore` subcommand (`--target`, `--force`).",
+  "why": "Keeping seven days and four weeks of dated folders was there for the database, with the same rule for the weeks."
+ },
+ {
+  "repo": "ek33450505/claude-agent-team",
+  "commit": "4fa6d78",
+  "new": [
+   "write_log"
+  ],
+  "words": "edited",
+  "request": "feat(reliability): add PreToolUse guard against dangerous bash commands\n\nTriggered by the 2026-06-14 incident: a `test-runner` agent ran `pkill -9 bash`, a machine-wide kill that reaped a sibling `code-reviewer` mid-review.\n\nBlocks catastrophic bash operations BEFORE execution. Prevents: pkill/killall, mass/process-group kills (kill -9 -1, kill 0), recursive rm of protected roots ($HOME, ~/.claude, /, /*, resolved home + subtree). Allows scoped single-PID kills (test-runner timeout) and ordinary deletes of non-protected paths. Per-segment escape hatches: CAST_KILL_OK=1 / CAST_RM_OK=1. Fail-open on internal errors.",
+  "why": "A log line that never breaks the hook was there in the sibling guard, folder and time format included."
+ },
+ {
+  "repo": "webready-se/puls",
+  "commit": "2f93a07",
+  "new": [
+   "findChrome"
+  ],
+  "words": "edited",
+  "request": "feat(share): a shared link's preview names its site, and is never indexed\n\nA preview reads the HTML and never runs the dashboard's script, so a pasted link showed \"Puls\" and the pitch to a developer, and a white-labelled install showed Puls's name. The server now sets the title, description and Open Graph tags for the token's site or groups, with Puls's image unless the install has a brand of its own, and every answer to a token asks not to be indexed.\n\nOne image for every link, `public/og.png` (1200 x 630), drawn by `scripts/og-image.mjs` with headless Chrome: the mark and \"Your website's visitors\" inside the centre square a chat crops to, the day bars faint below. No figures.",
+  "why": "Where Chrome may be on each system is a list that grows; it was in the two other scripts that start it."
+ },
+ {
+  "repo": "jiwoochris/artex-global",
+  "commit": "def7649",
+  "new": [
+   "fmtTokens"
+  ],
+  "words": "edited",
+  "request": "feat(tokens): 新增 llm_usage 计量账本，按模型统计 token + 仪表盘新旧版切换\n\n- llmrec: 拆分轻量计量与重量 body 录制——token+model+task+worker 永远写入新表 llm_usage（不含 body，不受 llm_record 开关控制），body 仍受开关控制\n- 修复 token 累加 bug：usage 从覆盖改为 Add（Anthropic 把 input/output 拆到 message_start/message_delta 两个事件，覆盖会把 input 冲成 0；OpenAI 不受影响）\n- 任务总览新增「LLM Token 用量」卡片：按模型统计 + 缓存命中率(缓存读/输入)\n- 仪表盘 Token 卡片加「新版/旧版」开关：新版走 llm_usage（逐次精确、含中断消耗、真实每日消耗），旧版沿用 activity 统计\n- llm_usage 随任务删除保留（历史计量账本）",
+  "why": "The short form of a number of tokens was in the chat page; two cards that round otherwise look wrong."
+ },
+ {
+  "repo": "jiwoochris/artex-global",
+  "commit": "4cf6225",
+  "new": [
+   "NewTasksSince",
+   "fireTaskCreates"
+  ],
+  "words": "original",
+  "request": "feat(trigger): 新增\"任务创建\"触发机制(on_task_create)\n\n自定义 agent 触发条件从 5 种扩展到 6 种,新增任务被创建时触发。用 tasks.id 单调水位线 + scheduler_state 防重复,重启不补触发;触发消息完整分行给出任务ID/描述/目标。DB 加列并带 ALTER 迁移。",
+  "why": "Reading the tasks past a mark and firing their triggers was there for time-outs, in the same two files; only a condition changes."
+ },
+ {
+  "repo": "jiwoochris/artex-global",
+  "commit": "6348ec9",
+  "new": [
+   "CreateDecidedIntercept"
+  ],
+  "words": "edited",
+  "request": "feat: 拦截规则 allow/deny 命中也进审批记录(三种 action 全可观测)\n\n此前只有 ask 命中会写 intercept_pending(审批记录);deny 直接拦下、allow 直接放行,历史里查不到。现让三种 action 命中都留痕,便于观测:\n- db: 一条 insert 直接以最终状态(allowed/denied)落库并盖 decided_at(复用 intercept_pending 现有合法状态,无需 schema 迁移)。\n- intercept: Interceptor.Log —— 非阻塞、best-effort 记录一次规则命中(DB 出错不影响工具调用结果)。\n- guard: deny 分支记 denied、显式 allow 规则命中记 allowed；无规则命中的放行不记,避免全量刷屏。",
+  "why": "The insertion into the same table, with the same handling of empty input and absent ids, just above it."
+ },
+ {
+  "repo": "tashfeenahmed/freellmapi",
+  "commit": "80bd25f",
+  "new": [
+   "parseHexKey@rotate",
+   "encryptWith@rotate",
+   "decryptWith@rotate"
+  ],
+  "words": "edited",
+  "request": "feat: encryption key rotation command — re-encrypt stored secrets under a new key (#1112)\n\nWhen the `ENCRYPTION_KEY` is changed, all stored ciphertexts in the DB (api_keys, per‑key proxy overrides, client_profiles credentials) immediately become unreadable, and there is no recovery path—keys must be re‑entered manually. Real‑world scenarios such as key compromise rotation, policy expiry, or hand‑over require an atomic migration tool.\n\n- Add `server/src/scripts/rotate-encryption-key.ts` (`npm run rotate-encryption-key`):\n  - `--old-key <hex>` (or `ENCRYPTION_KEY`) decrypts all ciphertexts → `--new-key <hex>` re‑encrypts → single‑transaction write‑back.\n  - If any decryption fails the whole operation aborts, no writes – prevents split‑key DB state.\n  - Supports `--db <path>` and `--dry‑run`; gracefully skips groups missing columns.",
+  "why": "The key check and both halves of the cipher (algorithm, tag length, hex encoding) stood in the server's crypto module; a second copy of a cipher that must read the first one's output is the copy that hurts most."
+ },
+ {
+  "repo": "tashfeenahmed/freellmapi",
+  "commit": "3848d87",
+  "new": [
+   "createAdminRateLimiter"
+  ],
+  "words": "edited",
+  "request": "feat(security): harden admin endpoints and security middleware\n\nDefence-in-depth for the admin surface:\n\n- stricter CSP via Helmet\n- per-IP rate limiting on /api, tunable with ADMIN_RATE_LIMIT_RPM (0 disables)\n- password re-verification before exporting API keys, asked for as a second step once the export is requested rather than up front, with its own tight 10/min per-IP bucket on GET /api/keys/export\n- untrusted X-Forwarded-For headers ignored unless trust proxy is enabled\n- production 5xx responses sanitised while server-side logging is preserved",
+  "why": "A sliding window limiter of 60 lines was in the same file for the proxy; the new one differs by the source of its default limit."
+ },
+ {
+  "repo": "etherfunlab/eros-engine",
+  "commit": "9f0b13c",
+  "new": [
+   "find_json_block@dreaming"
+  ],
+  "words": "edited",
+  "request": "feat(memory): dreaming-lite session-end classifier\n\nBackground tokio sweeper picks idle, unclassified chat sessions and runs the new memory_extraction LLM task (Haiku 4.5, grok-4-mini fallback) on their chat_messages. Extracted candidates are written to companion_memories as profile-layer rows with category set to one of fact / preference / event / emotion / relation.\n\nSessions get classified_at stamped after a graceful pass to suppress re-sweeps; network errors skip the stamp so they retry on the next tick. Poison-pill sessions (LLM returns garbage) are still stamped to avoid looping.\n\nKnobs (env): DREAMING_TICK_SECS (default 300), DREAMING_IDLE_SECS (default 1800), DREAMING_DISABLED=1 to opt out.\n\nMigration 0007 adds engine.chat_sessions.classified_at TIMESTAMPTZ.",
+  "why": "The 30-line search of a balanced JSON object in a model's answer is copied word for word from the module next door in the same crate."
+ },
+ {
+  "repo": "OpenIPC/waybeam",
+  "commit": "f6741a0",
+  "new": [
+   "hex_nibble@venc_httpd"
+  ],
+  "words": "edited",
+  "request": "SD-card recording browser (dashboard tab + JSON API)\n\nThree new JSON endpoints plus a dashboard tab that lets you list, download, delete, start, and stop recordings from the web UI without shell access:\n\n  GET /api/v1/recordings                  — list .ts/.hevc files\n  GET /api/v1/recordings/download?file=   — stream as attachment\n  GET /api/v1/recordings/delete?file=     — unlink (refuses active)\n\n- Filenames validated: no path separators, no leading dot, no control bytes.\n- JSON listing built in a growing heap buffer with proper \"/\\/control byte escaping.\n- URL-decoding (percent + +) of the query parameter.\n- Delete endpoint refuses the currently-recording file by comparing (dev, ino).\n- send(MSG_NOSIGNAL) so a mid-download client disconnect can't crash venc.\n- When record.mode is dual or dual-stream and record.enabled is true, the tab reads record.mode from /api/v1/config and disables Start/Stop with a reason note.",
+  "why": "The digit reader of the percent decoder already served the same web API in venc_api.c, one file away in the same program."
+ },
+ {
+  "repo": "krelltunez/lastGLANCE",
+  "commit": "4e59af4",
+  "new": [
+   "vaultFetchImpl@testVault"
+  ],
+  "words": "edited",
+  "request": "feat(sync): pre-save Test Connection for GLANCEvault credentials\n\nAdds a Test Connection button to the GLANCEvault credential section of the Cloud Sync modal, closing the gap where bad vault credentials saved silently and only failed (invisibly) at the first sync.\n\n- a never-throwing probe through `createVaultClient(...).getSalt(accountId)`, so it works on Capacitor (CORS-free) exactly like vault sync, never a plain global fetch.\n- `src/components/SyncSettingsModal/SyncSettingsModal.tsx`: a Test Connection button in the GLANCEvault section, mirroring the WebDAV test button's spinner / green-✓ / red-✗ UX. Result resets when any vault field is edited.\n\n| getSalt result | Message |\n|---|---|\n| salt present | Connected. |\n| no salt yet (fresh account) | Connected — this account will be initialized on first sync. |\n| `401` | Device token is incorrect. |\n| `403` | Account ID not found or not permitted for this token. |\n| network / bad URL / other | Could not reach the vault at this URL. |\n\nPre-save test only: it does not save, activate, derive a key, or register a salt.",
+  "why": "The adapter that lets the vault client go through the phone's native network was already written for the intents setup; the copy is identical to the character."
+ },
+ {
+  "repo": "fastermadman/beetsGUI",
+  "commit": "2d97d8d",
+  "new": [
+   "get_library_directory"
+  ],
+  "words": "edited",
+  "request": "Resolve relative item/album paths instead of misreporting them as decoder gaps (#78)\n\n\"Cannot play this MP3 — no decoder\" turned out to have nothing to do with codecs: ~97% of this library's items.path/albums.artpath rows are stored relative instead of absolute. /stream, /art and /reveal all checked os.path.isfile() on the raw stored value, so every relative row 404'd as \"missing from disk\" no matter the format.\n\nJoin a relative row against the `directory:` of config.yaml before any filesystem check — a read-time fix, doesn't touch the database. Applied everywhere a stored path reaches disk: `/stream`, `/art`, `/reveal`, and the track list's `path` field (used by Copy path).\n\nAlso stop the client from blaming \"no decoder\" for every playback failure: a cheap ranged check ahead of <audio> surfaces the server's actual error text for HTTP-level failures, and leaves genuine decode failures to the existing 'error' listener.",
+  "why": "Reading one key of config.yaml (find the file, scan the lines, strip quotes, expand ~) was there for the key next to it; a parameter for the key serves both."
+ },
+ {
+  "repo": "winprovision/WinProvision-Store",
+  "commit": "31baaca",
+  "new": [
+   "GitHubGistClient.ReadLimitedAsync",
+   "LocalBackupManager.WriteAtomicAsync"
+  ],
+  "words": "edited",
+  "request": "[BLOCO-25] Implementar Platform.CloudBackup via GitHub Gist, backup local\n\n- src/Platform/Platform.CloudBackup/ (novo): módulo de backup em nuvem e local.\n  - GitHubGistClient (GET/POST/PATCH de Gist e GET /user, token só no cabeçalho Authorization, respostas com limite de tamanho) e GitHubDeviceAuthClient (OAuth Device Flow com polling, slow_down, expiração e negação).\n  - CloudBackupService: push/pull de Gist privado e backup local; token somente em ISecureSettingsStore (DPAPI); push remove do Gist apenas arquivos gerenciados que sumiram; pull cria snapshot de segurança antes de aplicar e reaplica o snapshot se a aplicação falhar (rollback).\n  - CloudBackupPayload: formato do pacote (settings.json sem GistId, packages.ubundle, profile-*.json, manifest.json com SHA-256); confere hashes e nomes permitidos antes de qualquer escrita.\n  - LocalBackupManager: snapshots de segurança com rotação (mantém 5) e escrita atômica.\n  - CloudBackupRunner: tarefa CloudBackup do agendador (sem login não é erro).\n- CLI: verbo `backup local|gist <ação>`, opções --file, --pat e validações por ação; token nunca impresso.",
+  "why": "Reading an answer up to a size limit and writing a file through a temporary one were both in the platform layer; the author itself removed the second copy later."
+ },
+ {
+  "repo": "ForgeHubProject/ForgeHub",
+  "commit": "2d55151",
+  "new": [
+   "formatBytes@DesignsSection",
+   "designPathFromKey"
+  ],
+  "words": "edited",
+  "request": "Design management: attach and version design files on issues, with FHR semantic diffs\n\nAttach design/artifact files directly to an issue, version them across uploads, and semantically diff successive versions with the same FHR handlers that power PR diffs.\n\n- `Design(id, issueId, name, currentVersion, createdById, createdAt)` and `DesignVersion(id, designId, version Int, storageKey, contentType, size, snapshotId?, uploadedById, createdAt)`. Uploading a new file for the same design name bumps `version`. Files stored via the bare-repo file storage; images render inline, and FHR-recognized formats are ingested into a `Snapshot` so they carry an entity tree.\n- Under `/repos/:handle/:name/issues/:number/designs`: list, upload (new design or new version), get version, delete. Read follows repo visibility; upload needs repo read + issue participation (match issue-comment permissions).\n- `GET .../designs/:designId/compare?from=&to=`: when both versions are ingested to snapshots of the same handler, return the structured entity diff; for images, a visual before/after; otherwise a bytes-changed summary.\n- Web: designs gallery on the issue, version history, and the semantic/visual diff viewer",
+  "why": "The size in words was on the releases tab of the same web app; the path check against escaping the storage folder stood twice in the same file, for another folder."
+ }
+]

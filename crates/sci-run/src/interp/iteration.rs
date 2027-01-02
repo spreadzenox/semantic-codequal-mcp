@@ -11,7 +11,7 @@ impl<'t> M<'t> {
                 return self.alloc(Obj::Iter(Iter::Buf(v.into_iter().map(|p| p.0).collect(), false)));
             }
         }
-        if let (V::Str(s), Lang::CSharp) = (&c, self.r.lang) {
+        if let (V::Str(s), Lang::CSharp | Lang::Java | Lang::Kotlin) = (&c, self.r.lang) {
             self.no_pair(s)?;
         }
         let items: VecDeque<V> = match &c {
@@ -24,7 +24,13 @@ impl<'t> M<'t> {
             }
             V::Ref(id) => match self.obj(*id) {
                 Obj::Iter(_) => return Ok(c),
-                Obj::List(v) | Obj::Tuple(v) | Obj::Set(v) => v.iter().cloned().collect(),
+                Obj::List(v) | Obj::Tuple(v) => v.iter().cloned().collect(),
+                Obj::Set(v) => {
+                    if self.r.lang == Lang::Python {
+                        self.run.unordered.set(true);
+                    }
+                    v.iter().cloned().collect()
+                }
                 Obj::Map(v, _) if self.r.lang == Lang::Python => v.iter().map(|(k, _)| k.clone()).collect(),
                 Obj::Map(v, _) => {
                     let pairs: Vec<_> = v.clone();
@@ -171,6 +177,9 @@ impl<'t> M<'t> {
             let sorts = self.sorts_keys();
             if let Obj::List(v) | Obj::Tuple(v) | Obj::Set(v) = self.obj(*id) {
                 if !(sorts && matches!(self.obj(*id), Obj::Set(_))) {
+                    if matches!(self.obj(*id), Obj::Set(_)) && self.r.lang == Lang::Python {
+                        self.run.unordered.set(true);
+                    }
                     let v = v.clone();
                     self.tick(v.len() as u64 / 4)?;
                     self.scanned(v.len());

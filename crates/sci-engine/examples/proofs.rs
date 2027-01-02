@@ -60,8 +60,8 @@ fn main() {
         let engine = Engine::open(root, Some(cache.path())).expect("a repository");
         let state = engine.refresh(|_, _| {}).expect("read");
         let functions = engine.functions(&state);
-        let mut found: Vec<Family> = engine.copies(&state, &functions);
-        found.retain(|f| f.within.is_none() && f.rank != Rank::Foreign && f.chance >= 0.25 && f.level != Level::File);
+        let mut found: Vec<Family> = engine.copies(&state, &functions, true);
+        found.retain(|f| f.told && f.rank != Rank::Foreign && f.chance >= 0.25 && f.level != Level::File);
         found.truncate(most);
         let numbers: Vec<usize> = (0..found.len()).collect();
         let rows = parallel(&numbers, |i| {

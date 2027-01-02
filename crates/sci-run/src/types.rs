@@ -73,6 +73,34 @@ pub fn parse(text: &str, lang: Lang, depth: usize) -> Ty {
             return list(parse(rest, lang, depth + 1));
         }
     }
+    if lang == Lang::Swift {
+        if s.contains("->") {
+            return Ty::default();
+        }
+        if let Some(inner) = s.strip_suffix('!') {
+            return parse(inner, lang, depth + 1);
+        }
+        for word in ["some ", "any ", "inout ", "@escaping "] {
+            if let Some(rest) = s.strip_prefix(word) {
+                return parse(rest, lang, depth + 1);
+            }
+        }
+        // `[String: Int]`
+        if let Some(inside) = s.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
+            if let [key, value] = split(inside, ':')[..] {
+                return map(parse(key, lang, depth + 1), parse(value, lang, depth + 1));
+            }
+        }
+        if matches!(s, "Character" | "Substring") {
+            return of(kind::STR);
+        }
+        if s == "CGFloat" {
+            return of(kind::FLOAT | kind::INT);
+        }
+        if matches!(s.split('<').next(), Some("ArraySlice" | "ContiguousArray")) {
+            return parse(&s.replacen("ArraySlice", "Array", 1).replacen("ContiguousArray", "Array", 1), lang, depth + 1);
+        }
+    }
     if matches!(lang, Lang::C | Lang::Cpp) {
         // `const char*`, `unsigned int`: the spaces that part two words.
         if s.contains(' ') {
@@ -87,6 +115,12 @@ pub fn parse(text: &str, lang: Lang, depth: usize) -> Ty {
             let inner = parse(inner, lang, depth + 1);
             return if inner.hint.kinds & kind::NUM != 0 { list(inner) } else { inner };
         }
+    }
+    // `? extends T`
+    if let Some(rest) = s.strip_prefix('?').filter(|_| crate::jvm::is(lang)) {
+        let rest = rest.trim_start();
+        let rest = rest.strip_prefix("extends ").or_else(|| rest.strip_prefix("super ")).unwrap_or("");
+        return parse(rest, lang, depth + 1);
     }
     loop {
         let before = s;
@@ -170,6 +204,11 @@ pub fn parse(text: &str, lang: Lang, depth: usize) -> Ty {
         "float" | "double" | "f32" | "f64" | "decimal" | "float32" | "float64" => of(kind::FLOAT | kind::INT),
         "bool" | "boolean" => of(kind::BOOL),
         "str" | "string" | "anystr" | "string_view" | "text" if args.is_empty() => of(kind::STR),
+        "character" | "charsequence" if crate::jvm::is(lang) => of(kind::STR),
+        "arraylist" | "linkedlist" | "stream" | "arraydeque" | "queue" if crate::jvm::is(lang) => list(arg(0)),
+        "intstream" | "intarray" | "longarray" if crate::jvm::is(lang) => list(of(kind::INT)),
+        "linkedhashset" | "treeset" if crate::jvm::is(lang) => Ty { each: Some(Box::new(arg(0))), ..of(kind::SET) },
+        "linkedhashmap" | "treemap" | "concurrenthashmap" | "concurrentmap" if crate::jvm::is(lang) => map(arg(0), arg(1)),
         "char" => of(if matches!(lang, Lang::C | Lang::Cpp) { kind::INT } else { kind::STR }),
         "bytes" | "bytearray" => of(kind::BYTES),
         "none" | "null" | "undefined" | "nil" | "nonetype" => {
@@ -251,10 +290,10 @@ pub fn meet(a: Ty, b: Ty) -> Ty {
     } else {
         a.fields.clone()
     };
+    let first = a.hint.kinds;
     let mut out = merge(a, b);
-    if both != 0 {
-        out.hint.kinds = both;
-    }
+    // Disjoint kinds: keep the first one's, so a value stays of a declared type.
+    out.hint.kinds = if both != 0 { both } else { first };
     Ty { each, key, fields, ..out }
 }
 

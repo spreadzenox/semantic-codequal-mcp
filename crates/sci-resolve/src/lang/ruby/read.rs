@@ -350,7 +350,7 @@ impl Reader<'_> {
     fn rb_class(&mut self, node: NodeId, name: &str, op: Op, outer: u32) -> u32 {
         let path = self.path_in(outer, name);
         let outer = (outer != TOP).then_some(outer);
-        self.unit.classes.push(ClassDecl::new(name.into(), path, node, op, outer));
+        self.unit.classes.push(ClassDecl::new(name.into(), path, node, (self.tree.node(node).start, self.tree.node(node).end), op, outer));
         self.unit.classes.len() as u32 - 1
     }
 
@@ -1427,6 +1427,7 @@ impl Reader<'_> {
             self.unit.calls.push(CallSite {
                 node: id,
                 span: (node.start, node.end),
+                at: crate::unit::callee_at(tree, id),
                 caller: (caller != NONE).then_some(caller),
                 callee,
                 args,

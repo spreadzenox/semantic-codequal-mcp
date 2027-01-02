@@ -11,7 +11,7 @@
 # Nothing else is changed: no shell profile is edited, no service is started.
 set -eu
 
-version=4.0.1
+version=5.0.0
 dir="${HOME}/.local/bin"
 from=""
 repository="spreadzenox/semantic-codequal-mcp"
@@ -83,4 +83,4 @@ case ":${PATH}:" in
   *":$dir:"*) ;;
   *) echo "Add $dir to your PATH to call sci by name." ;;
 esac
-echo "Next, in your repository:  sci init claude   (or codex, cursor, opencode, antigravity)"
+echo "Next, in your repository:  sci init claude   (or codex, cursor, opencode, antigravity, muse)"

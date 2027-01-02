@@ -103,7 +103,7 @@ fn main() {
         let sets = sci_dup::join::Sets::new(&bags);
         let start = Instant::now();
         let mut fast: Vec<(u32, u32)> = sets
-            .pairs(options.alike, options.threads, |_, _| true, Vec::new, |v, a, b, _| v.push((a, b)))
+            .pairs(options.alike, options.threads, None, |_, _| true, Vec::new, |v, a, b, _| v.push((a, b)))
             .0
             .concat();
         let quick = start.elapsed().as_secs_f64();

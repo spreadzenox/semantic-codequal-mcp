@@ -10,7 +10,7 @@ Every figure shown on a page is written `{n:key}` in `pages.py` and comes from
 it was read from. A page that names an unknown key does not build.
 
 The same figures fill the Markdown documents: `site-next/docs/*.md` are the sources of
-`README.md`, `README.fr.md` and `docs/RESULTS.md`. Edit the source, then build.
+`README.md`, `README.fr.md`, `docs/RESULTS.md` and `docs/COMMANDS.md`. Edit the source, then build.
 """
 
 from __future__ import annotations
@@ -49,6 +49,7 @@ DOCUMENTS = {
     "README.md": (ROOT / "README.md", "en"),
     "README.fr.md": (ROOT / "README.fr.md", "fr"),
     "RESULTS.md": (ROOT / "docs" / "RESULTS.md", "en"),
+    "COMMANDS.md": (ROOT / "docs" / "COMMANDS.md", "en"),
 }
 
 

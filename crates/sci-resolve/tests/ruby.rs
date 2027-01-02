@@ -130,6 +130,8 @@ fn receivers() {
         // One family of classes has an area; two have a `go`.
         ("def f(x)\n  x.area\nend", "Shape.area"),
         ("class A\n def go = 1\nend\nclass B\n def go = 2\nend\ndef f(x)\n  x.go\nend", "? Parameter"),
+        // An explicit receiver never reaches a top-level `def`, even the only one.
+        ("def go = 1\ndef f(x)\n  x.go\nend", "? Parameter"),
         ("class A\n def go = 1\n def stay = 1\nend\nclass B\n def go = 2\nend\ndef f(x)\n  x.stay\n  x.go\nend", "A.go"),
         ("f(Square.new(1))\ndef f(x)\n  x.area\nend", "Square.area"),
         ("def f(x)\n  if x.is_a?(Shape)\n    x.area\n  end\nend\n", "Shape.area"),
@@ -255,6 +257,22 @@ fn fixtures() {
     let sig = "module ActiveRecord\n  class Base\n  end\n  module TestFixtures\n    def active_record_fixture_accessor: (*untyped) -> untyped\n  end\nend\nclass TestCase\n  include ActiveRecord::TestFixtures\nend\n";
     let main = "class User < ActiveRecord::Base\n  def mail = 1\nend\nclass UserTest < TestCase\n  def test_mail\n    users(:ben).mail\n  end\nend";
     assert_eq!(last_call(&[("gem.rbs", sig), ("main.rb", main)]), "User.mail");
+}
+
+#[test]
+fn a_finder_on_a_model_gives_the_model() {
+    let models = "class MerchPacket < ActiveRecord::Base\n  def pending? = true\nend\nclass SpecialPacket < MerchPacket\nend\n";
+    for (main, expected) in [
+        ("packet = MerchPacket.find(1)\npacket.pending?", "MerchPacket.pending?"),
+        ("packet = MerchPacket.where(state: 1).first\npacket.pending?", "MerchPacket.pending?"),
+        ("packet = SpecialPacket.find(1)\npacket.pending?", "MerchPacket.pending?"),
+    ] {
+        assert_eq!(last_call(&[("models.rb", models), ("main.rb", main)]), expected, "{main}");
+    }
+    // The class answers `find` itself: what it gives is not a packet.
+    let own = "class MerchPacket < ActiveRecord::Base\n  def self.find(x) = \"found\"\n  def pending? = true\nend\nclass OtherPacket < ActiveRecord::Base\n  def pending? = true\nend\n";
+    let found = last_call(&[("models.rb", own), ("main.rb", "packet = MerchPacket.find(1)\npacket.pending?")]);
+    assert!(found.starts_with('?'), "{found}");
 }
 
 #[test]

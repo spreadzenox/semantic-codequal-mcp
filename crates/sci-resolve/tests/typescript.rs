@@ -45,6 +45,7 @@ fn answer(files: &[(&str, &str)], libraries: &[(&str, &str)]) -> (String, Answer
             _ => home.to_owned(),
         },
         parse: &|path, source| sci_langs::read(path, source),
+        classes: &|_, _| vec![],
     });
     let main = files.iter().position(|f| f.0.contains("main.")).expect("main");
     let calls = &p.units[main].calls;
@@ -306,4 +307,10 @@ fn definitions_that_need_themselves_end() {
 fn a_class_above_what_super_answers() {
     let main = "class A { make() { return A } run() {} }\nclass B extends A { build() { return class extends super.make() {} } }\nnew B().run()";
     assert_eq!(last_call(&[("main.ts", main)]), "main.A.run");
+}
+
+#[test]
+fn an_empty_comment_says_nothing() {
+    let call = last_call(&[("main.ts", "/**/\nfunction load(a) { return a; }\n/**/ const save = (a) => a;\nload(1);\n")]);
+    assert_eq!(call, "main.load");
 }

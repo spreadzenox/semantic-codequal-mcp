@@ -11,7 +11,8 @@ use serde_json::{json, Value};
 use std::collections::{BTreeSet, HashMap};
 use std::io::BufRead;
 
-const ENDS: [(&str, &str, &str, &str, &str); 10] = [
+const ENDS: [(&str, &str, &str, &str, &str); 11] = [
+    ("swift", "swift", "func ", "func f() {\n", "\n}"),
     ("python", "py", "", "", ""), ("javascript", "js", "function (", "function f() {\n", "\n}"), ("typescript", "ts", "function (", "function f() {\n", "\n}"), ("go", "go", "func ", "func f() {\n", "\n}"), ("rust", "rs", "fn ", "fn f() {\n", "\n}"),
     ("c", "c", ") {", "void f() {\n", "\n}"), ("cpp", "cpp", ") {", "void f() {\n", "\n}"), ("csharp", "cs", "class ", "class A { void f() {\n", "\n} }"), ("ruby", "rb", "", "", ""), ("php", "php", "", "<?php\n", ""),
 ];
@@ -19,7 +20,7 @@ const ENDS: [(&str, &str, &str, &str, &str); 10] = [
 fn main() {
     let arg = std::env::args().nth(1).expect("entries, or a file");
     let mut packs: HashMap<Lang, (Vec<Entry>, HashMap<String, Vec<usize>>)> = HashMap::new();
-    for lang in [Lang::Python, Lang::TypeScript, Lang::Go, Lang::Rust, Lang::C, Lang::CSharp, Lang::Ruby, Lang::Php] {
+    for lang in [Lang::Python, Lang::TypeScript, Lang::Go, Lang::Rust, Lang::C, Lang::CSharp, Lang::Ruby, Lang::Php, Lang::Swift] {
         let bytes = std::fs::read(format!("{}/std/{}.bin", env!("CARGO_MANIFEST_DIR"), lang.word())).unwrap();
         let entries = sci_libs::unpack(&bytes).unwrap();
         let mut by: HashMap<String, Vec<usize>> = HashMap::new();

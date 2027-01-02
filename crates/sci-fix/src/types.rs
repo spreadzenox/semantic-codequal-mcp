@@ -2,11 +2,11 @@
 //! it is declared, or what the declaration of the function it comes from says.
 use crate::lang::facts;
 use crate::project::{words, Project};
-use crate::view::{bound, slice};
+use crate::view::{bound, names, slice};
 use crate::Edit;
 use sci_engine::pair::Text;
-use sci_resolve::unit::{Ex, FnDecl, Owner, Receiver};
-use sci_uast::{Kind, Lang, NodeId, Op, Role};
+use sci_resolve::unit::{ClassDecl, Ex, FnDecl, Owner, Receiver, Unit};
+use sci_uast::{flag, Kind, Lang, NodeId, Op, Role, NONE};
 
 /// Results of functions that tests of every project call.
 const LIBRARY: &[(&str, &str)] = &[
@@ -85,10 +85,25 @@ impl Project<'_> {
     fn variable(&self, text: &Text, functions: &[NodeId], name: &str, depth: u32) -> Option<String> {
         let tree = &text.tree;
         for f in functions {
+            if let Some(of) = (tree.lang == Lang::CSharp).then(|| matched(text, *f, name)).flatten() {
+                return match of {
+                    Matched::As(ty) => Some(ty),
+                    Matched::Not(id) => self.value(text, functions, id, depth.checked_sub(1)?).map(|t| t.trim_end_matches('?').to_owned()),
+                };
+            }
             // Two variables of one name must have one type.
             let mut found: Option<String> = None;
             for id in tree.subtree(*f) {
                 let n = tree.node(id);
+                // `Node::Text(node) => …`: another `node`, of a type that is not written.
+                let inner = match tree.lang {
+                    Lang::Rust => n.role == Role::Pattern || n.role == Role::Target && n.kind != Kind::Name && matches!(tree.node(text.parents[id as usize]).kind, Kind::Let | Kind::Loop | Kind::Case),
+                    Lang::Java => n.role == Role::Pattern,
+                    _ => false,
+                };
+                if inner && names(text, id).into_iter().any(|t| tree.name(t) == name) {
+                    return None;
+                }
                 let nth = match n.kind {
                     Kind::Param if tree.name(id) == name => 0,
                     Kind::Let | Kind::Loop => {
@@ -101,6 +116,9 @@ impl Project<'_> {
                     _ => continue,
                 };
                 let ty = self.declared(text, functions, id, nth, depth)?;
+                // `body: @escaping @Sendable () -> Void`: the tree leaves these words out.
+                let marks = |w: &&&str| tree.lang == Lang::Swift && n.kind == Kind::Param && ty.contains("->") && slice(text, id).contains(**w) && !ty.contains(**w);
+                let ty = ["@Sendable", "@MainActor"].iter().filter(marks).fold(ty.clone(), |ty, w| format!("{w} {ty}"));
                 if found.as_ref().is_some_and(|f| *f != ty) {
                     return None;
                 }
@@ -117,12 +135,31 @@ impl Project<'_> {
     fn declared(&self, text: &Text, functions: &[NodeId], id: NodeId, nth: usize, depth: u32) -> Option<String> {
         let tree = &text.tree;
         let count = tree.with_role(id, Role::Target).count();
+        // `Int...` is a list of them.
+        if tree.lang == Lang::Swift && tree.node(id).kind == Kind::Param && tree.node(id).is(flag::VARIADIC) {
+            return None;
+        }
         if let Some(ty) = tree.child(id, Role::Type).filter(|t| !matches!(tree.name(*t), "auto" | "constauto" | "var" | "auto&" | "constauto&")) {
             if tree.node(id).kind != Kind::Param && count > 1 && tree.lang != Lang::Go {
                 return None;
             }
             let written = slice(text, ty).trim_start_matches(':').trim();
+            // `int... layers`, `names ...string`
+            if tree.node(id).kind == Kind::Param && tree.node(id).is(flag::VARIADIC) {
+                let one = written.trim_matches('.').trim();
+                match tree.lang {
+                    Lang::Java => return Some(format!("{one}[]")),
+                    Lang::Go => return Some(format!("[]{one}")),
+                    Lang::Kotlin => return None,
+                    _ => {}
+                }
+            }
             // `char *s[3]`: the name is inside of its type.
+            // `ctx?: Context`
+            let maybe = tree.lang == Lang::TypeScript && tree.node(id).kind == Kind::Param && slice(text, id).split(':').next().is_some_and(|n| n.trim_end().ends_with('?'));
+            if maybe && !written.ends_with("| undefined") {
+                return Some(format!("{written} | undefined"));
+            }
             let bare = |t: &str| t.split_whitespace().collect::<String>().replace("const", "");
             if bare(tree.name(ty)) == bare(written) {
                 let fixed = matches!(tree.lang, Lang::C | Lang::Cpp) && words(tree.name(ty)).any(|w| w == "const") && !words(written).any(|w| w == "const");
@@ -137,7 +174,7 @@ impl Project<'_> {
             });
             return spelled(if tree.lang == Lang::C { &tagged } else { tree.name(ty) });
         }
-        if !matches!(tree.lang, Lang::Go | Lang::Rust | Lang::CSharp | Lang::Cpp) {
+        if !matches!(tree.lang, Lang::Go | Lang::Rust | Lang::CSharp | Lang::Java | Lang::Kotlin | Lang::Swift | Lang::Cpp) {
             return None;
         }
         if tree.node(id).kind == Kind::Loop {
@@ -150,14 +187,19 @@ impl Project<'_> {
         }
         let values: Vec<NodeId> = tree.with_role(id, Role::Value).collect();
         if values.len() == count && count > 0 {
-            return self.value(text, functions, values[nth], depth.checked_sub(1)?);
+            let ty = self.value(text, functions, values[nth], depth.checked_sub(1)?);
+            if tree.lang == Lang::Swift && crate::swift::unwrapped(text, id) {
+                return ty.map(|t| t.strip_suffix('?').unwrap_or(&t).to_owned());
+            }
+            return ty;
         }
         let [call] = values[..] else { return None };
         if let (Kind::Cast, 2) = (tree.node(call).kind, count) {
             // `x, ok := y.(T)`
             return if nth == 0 { tree.child(call, Role::Type).map(|t| slice(text, t).to_owned()) } else { Some("bool".into()) };
         }
-        let parts = results(&self.result(text, functions, call, depth.checked_sub(1)?)?)?;
+        let given = self.result(text, functions, call, depth.checked_sub(1)?)?;
+        let parts = if tree.lang == Lang::CSharp { members(&given)? } else { results(&given)? };
         (parts.len() == count).then(|| parts[nth].clone())
     }
 
@@ -169,6 +211,8 @@ impl Project<'_> {
         match tree.node(above).kind {
             Kind::Let if tree.child(above, Role::Type).is_none() => alone(),
             Kind::Index => Some(if lang == Lang::Go { "int" } else { "usize" }.into()),
+            // `rows[2..8]`
+            Kind::Slice => Some(if lang == Lang::Go { "int" } else { "usize" }.into()),
             Kind::Assign => self.value(text, functions, tree.child(above, Role::Target)?, depth),
             Kind::Binary => {
                 let other = if tree.node(id).role == Role::Left { Role::Right } else { Role::Left };
@@ -210,14 +254,20 @@ impl Project<'_> {
         match n.kind {
             Kind::Literal if matches!(lang, Lang::Go | Lang::Rust) && matches!(n.op, Op::Int | Op::Float) => self.number(text, functions, id, depth),
             // `10UL`, `1.5f`, `L"a"` are not what they look like; nor is what an `int` cannot hold.
-            Kind::Literal if matches!(lang, Lang::C | Lang::Cpp | Lang::CSharp) && match n.op {
+            Kind::Literal if matches!(lang, Lang::C | Lang::Cpp | Lang::CSharp | Lang::Java | Lang::Kotlin) && match n.op {
                 Op::Int => slice(text, id).parse::<i32>().is_err() && (slice(text, id).len() > 9 || slice(text, id).ends_with(['u', 'U', 'l', 'L'])),
                 Op::Float => slice(text, id).ends_with(['f', 'F', 'l', 'L', 'm', 'M', 'd', 'D']),
                 Op::Str => slice(text, id).starts_with(['L', 'u', 'U']),
                 _ => false,
             } => None,
+            Kind::Literal if lang == Lang::Swift && matches!(n.op, Op::Str | Op::Int | Op::Float | Op::Bool) => crate::swift::literal(self, text, id, (facts(lang).types)(n.op)),
             Kind::Literal => (facts(lang).types)(n.op).map(str::to_owned),
-            Kind::Name => self.variable(text, functions, tree.name(id), depth),
+            Kind::Name => self.variable(text, functions, tree.name(id), depth).or_else(|| {
+                // A field, which these languages name without its object.
+                let known = bound(text, functions).contains(tree.name(id));
+                (implicit(lang) && !known).then(|| self.field(text, &around(text, *functions.last()?)?, tree.name(id)))?
+            }),
+            Kind::This if implicit(lang) => around(text, id),
             Kind::Binary => match n.op {
                 Op::Eq | Op::Ne | Op::Lt | Op::Le | Op::Gt | Op::Ge | Op::And | Op::Or => (facts(lang).types)(Op::Bool).map(str::to_owned),
                 Op::Add if lang != Lang::Rust => [Role::Left, Role::Right].iter().find_map(|r| {
@@ -235,6 +285,37 @@ impl Project<'_> {
                 let of = self.value(text, functions, tree.child(id, Role::Object)?, depth)?;
                 self.field(text, of.trim_start_matches('*'), tree.name(id))
             }
+            Kind::Member if implicit(lang) => {
+                let of = self.value(text, functions, tree.child(id, Role::Object)?, depth)?;
+                let name = tree.name(id);
+                if lang == Lang::Swift && (of == "String" || of.starts_with('[') || of.starts_with("ArraySlice<") || of.starts_with("Set<") || of == "Data") && !of.ends_with('?') {
+                    match name {
+                        "count" => return Some("Int".into()),
+                        "isEmpty" => return Some("Bool".into()),
+                        _ => {}
+                    }
+                }
+                // `a?.b` may be nothing; a type with parameters means something else for each.
+                let plain = !of.contains(['<', '[', '?', '.', ' ']) && !written.contains('?');
+                plain.then(|| self.field(text, &of, name))?
+            }
+            // `names[i]`, not `names[1...]`.
+            Kind::Index if lang == Lang::Swift && !written.contains("..") => {
+                let of = self.value(text, functions, tree.child(id, Role::Object)?, depth)?;
+                let item = of.strip_prefix('[')?.strip_suffix(']')?;
+                (!item.contains([':', '['])).then(|| item.to_owned())
+            }
+            // `x as? Date` may be nothing.
+            Kind::Cast if lang == Lang::Swift && n.is(flag::OPTIONAL) => tree.child(id, Role::Type).map(|t| slice(text, t)).filter(|t| !t.ends_with('?') && !t.contains([' ', '&'])).map(|t| format!("{t}?")),
+            // `Event::Signal { … }` is an `Event`.
+            Kind::Composite if lang == Lang::Rust && !written.contains("Self") => {
+                let ty = slice(text, tree.child(id, Role::Type)?);
+                let of = ty.rsplit_once("::").map(|(of, _)| of).filter(|of| of.rsplit("::").next().is_some_and(|l| l.starts_with(char::is_uppercase)));
+                let ty = of.unwrap_or(ty);
+                // `struct Layout<'a>`: what it borrows is said.
+                let lends = lent(self, text, ty) == Some(true);
+                Some(if lends { format!("{ty}<'_>") } else { ty.to_owned() })
+            }
             Kind::Composite | Kind::Cast => tree.child(id, Role::Type).map(|t| slice(text, t).to_owned()),
             Kind::Unary if n.op == Op::Ref && matches!(lang, Lang::Go | Lang::Rust) => {
                 let of = self.value(text, functions, tree.child(id, Role::Value)?, depth)?;
@@ -247,9 +328,23 @@ impl Project<'_> {
             Kind::Unary if n.op == Op::Try && lang == Lang::Rust => {
                 success(&self.value(text, functions, tree.child(id, Role::Value)?, depth)?)
             }
-            Kind::Call if matches!(lang, Lang::CSharp | Lang::Cpp) && written.starts_with("new ") && tree.child(id, Role::Callee).is_none_or(|c| tree.node(c).kind != Kind::Member || !slice(text, c).starts_with("new ")) => {
+            Kind::Call if matches!(lang, Lang::CSharp | Lang::Java | Lang::Cpp) && written.starts_with("new ") && tree.child(id, Role::Callee).is_none_or(|c| tree.node(c).kind != Kind::Member || !slice(text, c).starts_with("new ")) => {
                 let made = written[4..].split(['(', '{', '[']).next()?.trim();
-                (!made.is_empty() && !written[4..].contains('[')).then(|| if lang == Lang::Cpp { format!("{made} *") } else { made.to_owned() })
+                (!made.is_empty() && !made.ends_with("<>") && !written[4..].contains('[')).then(|| if lang == Lang::Cpp { format!("{made} *") } else { made.to_owned() })
+            }
+            // `User(name)` makes one of a class without type parameters.
+            Kind::Call if lang == Lang::Kotlin && tree.child(id, Role::Callee).is_some_and(|c| tree.node(c).kind == Kind::Name && self.class(tree.name(c)).is_some_and(|(u, k)| u.lang == lang && k.vars.is_empty())) => {
+                tree.child(id, Role::Callee).map(|c| tree.name(c).to_owned())
+            }
+            // `Point(x: 1)`: a type of the project, whose initializers always give one.
+            Kind::Call if lang == Lang::Swift && tree.child(id, Role::Callee).is_some_and(|c| tree.node(c).kind == Kind::Name && tree.name(c).starts_with(char::is_uppercase)) => {
+                let name = tree.name(tree.child(id, Role::Callee)?);
+                let plain = self.class(name).is_some_and(|(u, c)| u.lang == lang && c.vars.is_empty());
+                let sure = !self.named("init").any(|(u, f)| {
+                    let there = self.text(&u.path);
+                    f.path.rsplit('.').nth(1) == Some(name) && there.as_ref().as_ref().is_none_or(|t| slice(t, f.node).split('(').next().is_some_and(|h| h.contains("init?")))
+                });
+                (plain && sure).then(|| name.to_owned())
             }
             Kind::Call if lang == Lang::Go && written.starts_with("new(") => {
                 Some(format!("*{}", written.strip_prefix("new(")?.strip_suffix(')')?))
@@ -274,7 +369,8 @@ impl Project<'_> {
             }
         }
         if tree.node(callee).kind != Kind::Member {
-            return self.returned(text, "", name, None);
+            let own = || around(text, *functions.last()?).filter(|_| implicit(lang)).and_then(|class| self.returned(text, &class, name, None));
+            return self.returned(text, "", name, None).or_else(own);
         }
         let object = tree.child(callee, Role::Object)?;
         if lang == Lang::Rust {
@@ -297,11 +393,11 @@ impl Project<'_> {
             }
         }
         if tree.node(object).kind == Kind::Name {
-            let known = self.unit(&text.path).and_then(|u| u.exports.iter().find(|(n, _)| **n == *tree.name(object)));
-            if let (Lang::Go, Some((_, Ex::Import(module, None)))) = (lang, known) {
+            let known = self.unit(&text.path).and_then(|u| u.exports.iter().find(|(n, e)| **n == *tree.name(object) || matches!(e, Ex::Import(m, _) if m.rsplit(['.', '/']).next() == Some(tree.name(object)))));
+            if let (Lang::Go, Some((_, Ex::Import(module, _)))) = (lang, known) {
                 return self.returned(text, "", name, Some((module, tree.name(object))));
             }
-            if lang == Lang::CSharp && tree.name(object).starts_with(char::is_uppercase) {
+            if matches!(lang, Lang::CSharp | Lang::Java | Lang::Kotlin | Lang::Swift) && tree.name(object).starts_with(char::is_uppercase) {
                 return self.returned(text, tree.name(object), name, None);
             }
         }
@@ -325,7 +421,15 @@ impl Project<'_> {
         let own = self.unit(&text.path)?;
         let module = match from {
             Some(_) if lang == Lang::Rust => own.module.clone(),
-            Some((module, _)) => self.unit(self.file_of(&text.path, module)?)?.module.clone(),
+            Some((module, package)) => {
+                let file = self.file_of(&text.path, module)
+                    .or_else(|| self.file_of(&text.path, &module.replace('/', ".")))
+                    .or_else(|| self.file_of(&text.path, &module.replace('.', "/")));
+                match file.and_then(|f| self.unit(f)) {
+                    Some(u) => u.module.clone(),
+                    None => self.paths.iter().filter_map(|p| self.unit(p)).find(|u| u.lang == lang && u.module.rsplit('.').next() == Some(package))?.module.clone(),
+                }
+            }
             None => own.module.clone(),
         };
         let mut found: Option<String> = None;
@@ -334,6 +438,10 @@ impl Project<'_> {
                 Owner::None => String::new(),
                 _ => f.path.rsplit_once('.').map_or(String::new(), |(o, _)| o.rsplit('.').next().unwrap_or("").to_owned()),
             };
+            // `string Named()` written in a method is for that method.
+            if lang == Lang::CSharp && class.is_empty() && unit.path != own.path {
+                continue;
+            }
             let near = unit.module == module || lang != Lang::Go && !class.is_empty() || lang == Lang::Rust && from.is_some();
             if owner != class || !near || unit.lang != lang {
                 continue;
@@ -364,18 +472,21 @@ impl Project<'_> {
     }
 
     /// The type of a field of a struct.
-    fn field(&self, text: &Text, class: &str, name: &str) -> Option<String> {
+    pub fn field(&self, text: &Text, class: &str, name: &str) -> Option<String> {
         let (from, class) = match class.rsplit_once('.') {
             Some((package, class)) => (Some(package), class),
             None => (None, class),
         };
         let (unit, decl) = self.class(class)?;
-        if from.is_none() && unit.module != self.unit(&text.path)?.module {
+        if unit.lang != text.tree.lang || !decl.vars.is_empty() || text.tree.lang == Lang::Go && from.is_none() && unit.module != self.unit(&text.path)?.module {
             return None;
         }
         let there = self.text(&unit.path);
         let there = there.as_ref().as_ref()?;
         let tree = &there.tree;
+        if tree.lang != Lang::Go {
+            return self.member(text, there, decl.node, name);
+        }
         let let_ = tree.subtree(decl.node).find(|id| {
             tree.node(*id).kind == Kind::Let && tree.with_role(*id, Role::Target).any(|t| tree.name(t) == name)
         })?;
@@ -387,6 +498,52 @@ impl Project<'_> {
         Some(ty).filter(|t| self.seen(text, t))
     }
 
+    /// The type of a field of a class, or of what computes it.
+    fn member(&self, text: &Text, there: &Text, class: NodeId, name: &str) -> Option<String> {
+        let tree = &there.tree;
+        let own = |id: NodeId| std::iter::successors(Some(there.parents[id as usize]), |p| Some(there.parents[*p as usize]).filter(|q| *q != NONE)).find(|p| matches!(tree.node(*p).kind, Kind::Class | Kind::Function)) == Some(class);
+        let mut all = tree.subtree(class).filter(|id| own(*id) && match tree.node(*id).kind {
+            Kind::Let => tree.with_role(*id, Role::Target).any(|t| tree.name(t) == name),
+            Kind::Param | Kind::Function => tree.name(*id) == name && (tree.node(*id).is(flag::ACCESSOR) || tree.node(*id).kind == Kind::Param),
+            _ => false,
+        });
+        // `record Shop(string Name, Town? Town = null);`
+        let headed = || {
+            let head = slice(there, class).split(['{', ';']).next()?;
+            let list = head.split_once("record ").and_then(|h| h.1.split_once('('))?.1.rsplit_once(')')?.0;
+            let of = |p: &str| p.split('=').next().and_then(|p| p.trim().rsplit_once(char::is_whitespace)).filter(|p| p.1 == name).map(|p| p.0.trim().to_owned());
+            split(list).into_iter().find_map(of).filter(|t| !t.contains(']') || t.ends_with(']')).filter(|t| self.seen(text, t))
+        };
+        let Some(one) = all.next() else { return (tree.lang == Lang::CSharp).then(headed).flatten() };
+        let ty = match tree.child(one, Role::Type) {
+            Some(ty) => slice(there, ty).trim_start_matches(':').trim().to_owned(),
+            // `var pos = 0`
+            None => {
+                let value = tree.child(one, Role::Value).filter(|v| tree.node(*v).kind == Kind::Literal)?;
+                (facts(tree.lang).types)(tree.node(value).op)?.to_owned()
+            }
+        };
+        // A name of the class that holds it, or one that this file may not know.
+        (!ty.is_empty() && all.next().is_none() && !ty.contains("some ") && !ty.contains("Self") && self.seen(text, &ty)).then_some(ty)
+    }
+
+    /// C#: `Session? Session`, in any part of the class.
+    pub fn nullable(&self, class: &str, name: &str) -> bool {
+        self.classes(class).filter(|(u, _)| u.lang == Lang::CSharp).any(|(u, c)| {
+            let there = self.text(&u.path);
+            let Some(there) = there.as_ref() else { return false };
+            let tree = &there.tree;
+            tree.subtree(c.node).any(|id| {
+                let own = match tree.node(id).kind {
+                    Kind::Let => tree.with_role(id, Role::Target).any(|t| tree.name(t) == name),
+                    Kind::Function => tree.name(id) == name && tree.node(id).is(flag::ACCESSOR),
+                    _ => false,
+                };
+                own && tree.child(id, Role::Type).is_some_and(|t| slice(there, t).ends_with('?') || there.source[tree.node(t).end as usize..].starts_with('?'))
+            })
+        })
+    }
+
     /// Go: remember where the packages of a type written in `from` are.
     fn imported(&self, text: &Text, from: &str, ty: &str) {
         let (Lang::Go, Some(unit)) = (text.tree.lang, self.unit(from)) else { return };
@@ -395,7 +552,7 @@ impl Project<'_> {
         words_replaced(ty, |w, _| {
             if let Some((_, Ex::Import(module, None))) = unit.exports.iter().find(|(n, _)| **n == *w) {
                 let tree = &there.tree;
-                let line = tree.children(0).find(|c| tree.node(*c).kind == Kind::Import && tree.name(*c) == &**module);
+                let line = tree.tops().into_iter().find(|c| tree.node(*c).kind == Kind::Import && tree.name(*c) == &**module);
                 if let Some(line) = line {
                     self.packages.borrow_mut().insert(w.to_owned(), slice(there, line).to_owned());
                 }
@@ -411,10 +568,9 @@ impl Project<'_> {
         words_replaced(types, |w, before| {
             let known = before == Some('.') || unit.exports.iter().any(|(n, _)| **n == *w);
             let packages = self.packages.borrow();
-            let module = packages.get(w).filter(|_| !known)?;
+            let module = packages.get(w).filter(|_| !known && types.contains(&format!("{w}.")))?;
             let line = format!("\t{module}\n");
-            let at = text.source.find("\nimport (\n")?;
-            let at = at + "\nimport (\n".len();
+            let at = beside(&text.source, module)?;
             if !out.iter().any(|e| e.text == line) {
                 out.push(Edit { path: text.path.clone(), start: at, end: at, text: line });
             }
@@ -431,7 +587,7 @@ fn seen(&self, text: &Text, ty: &str) -> bool {
     match text.tree.lang {
         Lang::Go => {
             let own = self.unit(&text.path);
-            let bound = |w: &str| own.is_some_and(|u| u.exports.iter().any(|(n, _)| **n == *w));
+            let bound = |w: &str| own.is_some_and(|u| u.exports.iter().any(|(n, e)| **n == *w || matches!(e, Ex::Import(m, _) if m.rsplit(['.', '/']).next() == Some(w))));
             let grouped = text.source.contains("\nimport (\n");
             let mut fine = true;
             words_replaced(ty, |w, before| {
@@ -442,11 +598,115 @@ fn seen(&self, text: &Text, ty: &str) -> bool {
             fine
         }
         _ => words(ty).all(|w| {
-            !w.starts_with(char::is_uppercase) || matches!(w, "String" | "Vec" | "Option" | "Result" | "Box") || w.len() == 1 || known(w)
+            !w.starts_with(char::is_uppercase) || matches!(w, "String" | "Vec" | "Option" | "Result" | "Box") || w.len() == 1 || known(w) || self.class(w).is_some()
         }),
     }
 }
 
+}
+
+/// Where a package joins the list of a file of Go: in its order, with those of its kind.
+fn beside(source: &str, module: &str) -> Option<usize> {
+    let from = source.find("\nimport (\n")? + "\nimport (\n".len();
+    let to = from + source[from..].find("\n)")? + 1;
+    let path = |l: &str| l.split('"').nth(1).map(str::to_owned);
+    let own = path(module)?;
+    let far = |p: &str| p.split('/').next().is_some_and(|h| h.contains('.'));
+    let mut lines = Vec::new();
+    let mut at = from;
+    for l in source[from..to].split_inclusive('\n') {
+        lines.extend(path(l).map(|p| (at, at + l.len(), p)));
+        at += l.len();
+    }
+    let same: Vec<_> = lines.iter().filter(|l| far(&l.2) == far(&own)).collect();
+    let next = same.iter().find(|l| l.2 > own).map(|l| l.0);
+    Some(next.or_else(|| same.last().map(|l| l.1)).unwrap_or(to))
+}
+
+/// `_db.Photos`, `_db.Documents`: does the code say that they are of two types?
+pub fn unlike(project: &Project, lang: Lang, values: &[String]) -> bool {
+    if !matches!(lang, Lang::CSharp | Lang::Java | Lang::Kotlin | Lang::Swift) {
+        return false;
+    }
+    let said = |value: &String| -> Option<String> {
+        let name = value.rsplit_once('.').filter(|_| !value.contains('(')).map(|v| v.1)?;
+        let mut all: Vec<String> = project.holding(name).filter_map(|p| project.beside(p)).flat_map(|s| {
+            s.lines().filter_map(|l| {
+                let (before, after) = l.split_once(name).filter(|(b, _)| b.ends_with(' '))?;
+                let type_first = matches!(lang, Lang::CSharp | Lang::Java);
+                if type_first {
+                    let starts = after.trim_start().starts_with(['{', ';', '=']);
+                    before.split_once(' ').filter(|_| starts).and_then(|_| before.trim().strip_prefix("public ").or_else(|| before.trim().strip_prefix("private ")).or_else(|| before.trim().strip_prefix("internal ")))
+                        .map(|t| ["virtual ", "static ", "readonly ", "required ", "final ", "override "].iter().fold(t.trim(), |t, w| t.trim_start_matches(w)).to_owned())
+                } else {
+                    let declared = ["val ", "var ", "let "].iter().any(|w| before.ends_with(w));
+                    after.strip_prefix(':').filter(|_| declared).map(|t| t.split(['=', '{', ',', ')']).next().unwrap_or("").trim().to_owned())
+                }
+            }).collect::<Vec<_>>()
+        }).filter(|t| !t.is_empty()).collect();
+        all.sort_unstable();
+        all.dedup();
+        all.pop().filter(|_| all.is_empty())
+    };
+    let types: Vec<String> = values.iter().filter_map(said).collect();
+    types.iter().any(|t| *t != types[0])
+}
+
+/// Where the fields of the object are named without it.
+fn implicit(lang: Lang) -> bool {
+    matches!(lang, Lang::Swift | Lang::CSharp | Lang::Java | Lang::Kotlin)
+}
+
+/// Does `struct Layout<'a>` borrow something? `true` when that is all it asks for. One of this file first.
+pub fn lent(project: &Project, text: &Text, name: &str) -> Option<bool> {
+    let all: Vec<_> = project.classes(name).filter(|(u, _)| u.lang == Lang::Rust).collect();
+    let own = all.iter().any(|(u, _)| *u.path == *text.path);
+    let borrows = |(u, c): &(&Unit, &ClassDecl)| {
+        let there = project.text(&u.path);
+        let whole = slice(there.as_ref().as_ref()?, c.node);
+        let (_, rest) = ["struct", "enum"].iter().find_map(|k| whole.split_once(&format!("{k} {name}<'")))?;
+        Some(rest.split_once('>').is_some_and(|(own, _)| !own.contains([',', '<'])))
+    };
+    let found: Vec<Option<bool>> = all.iter().filter(|(u, _)| !own || *u.path == *text.path).map(borrows).collect();
+    found.iter().any(Option::is_some).then(|| found.iter().all(|f| *f == Some(true)))
+}
+
+/// The class around, when it has no type parameters to choose.
+fn around(text: &Text, id: NodeId) -> Option<String> {
+    let tree = &text.tree;
+    let class = std::iter::successors(Some(id), |n| Some(text.parents[*n as usize]).filter(|p| *p != NONE)).find(|n| tree.node(*n).kind == Kind::Class && tree.node(*n).op != Op::Namespace)?;
+    let name = tree.name(class);
+    (!name.is_empty() && tree.child(class, Role::TypeParam).is_none()).then(|| name.to_owned())
+}
+
+/// How a pattern of C# names a value.
+enum Matched {
+    /// `x is Shop shop`
+    As(String),
+    /// `x is { } shop`: what `x` is.
+    Not(NodeId),
+}
+
+fn matched(text: &Text, function: NodeId, name: &str) -> Option<Matched> {
+    let (tree, source) = (&text.tree, &text.source);
+    let f = tree.node(function);
+    let named = |c: char| c.is_alphanumeric() || c == '_';
+    let body = &source[f.start as usize..f.end as usize];
+    let mut all = body.match_indices(" is ").filter_map(|(i, m)| {
+        let rest = body[i + m.len()..].trim_start();
+        let rest = rest.strip_prefix("not ").map_or(rest, str::trim_start);
+        let (ty, after) = match rest.strip_prefix("{ }").or_else(|| rest.strip_prefix("{}")) {
+            Some(after) => ("", after),
+            None => rest.split_once(' ').filter(|(ty, _)| !matches!(*ty, "not" | "null" | "var") && ty.chars().all(|c| named(c) || c == '.'))?,
+        };
+        let after = after.trim_start().strip_prefix(name)?;
+        (!after.starts_with(named)).then_some((i + f.start as usize, ty))
+    });
+    let (at, ty) = all.next().filter(|_| all.next().is_none())?;
+    if !ty.is_empty() {
+        return Some(Matched::As(ty.to_owned()));
+    }
+    tree.subtree(function).find(|id| matches!(tree.node(*id).kind, Kind::Name | Kind::Member) && tree.node(*id).end as usize == at).map(Matched::Not)
 }
 
 /// `T` of `Option<T>` and of `Result<T, E>`.
@@ -496,6 +756,15 @@ fn results(ty: &str) -> Option<Vec<String>> {
     }
     out.reverse();
     Some(out)
+}
+
+/// `(Shop shop, int)` of C#: the name of a part is after its type.
+fn members(ty: &str) -> Option<Vec<String>> {
+    let parts = split(ty.strip_prefix('(')?.strip_suffix(')')?);
+    Some(parts.into_iter().map(|p| {
+        let p = p.trim();
+        p.rsplit_once(' ').filter(|(_, name)| name.chars().all(|c| c.is_alphanumeric() || c == '_')).map_or(p, |(ty, _)| ty.trim_end()).to_owned()
+    }).collect())
 }
 
 /// `f` sees each word and the character before it.

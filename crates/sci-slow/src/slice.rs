@@ -76,22 +76,28 @@ pub fn cut(cx: &Cx, turn: NodeId, edits: &Edits) -> Option<Cut> {
     // `seen = []` above the loop: the run must start from there too.
     let mut alone = Vec::new();
     let mut bound: BTreeSet<&String> = BTreeSet::new();
+    let mut more = BTreeSet::new();
     for s in &all[..first] {
         if !matches!(cx.kind(*s), Kind::Let | Kind::Assign) || t.node(*s).op != Op::None {
             continue;
         }
         let targets: Vec<NodeId> = t.with_role(*s, Role::Target).collect();
         let [target] = targets[..] else { continue };
-        let plain = t.child(*s, Role::Value).is_none_or(|v| t.node(v).size <= 3 && !matches!(cx.kind(v), Kind::Name | Kind::Member | Kind::Index));
+        // `var queue = start` is another list in Swift.
+        let copy = |v| t.lang == Lang::Swift && cx.kind(v) == Kind::Name && cx.text(*s).starts_with("var ");
+        let plain = t.child(*s, Role::Value).is_none_or(|v| copy(v) || t.node(v).size <= 3 && !matches!(cx.kind(v), Kind::Name | Kind::Member | Kind::Index));
         if let (true, Some(name)) = (plain && cx.kind(target) == Kind::Name, used.get(t.name(target))) {
             alone.push((t.node(*s).start, t.node(*s).end));
             bound.insert(name);
+            if t.child(*s, Role::Value).is_some_and(copy) {
+                more.extend(cx.names_in(*s).into_iter().filter(|n| !used.contains(n)));
+            }
         }
     }
     let within = |id: NodeId| region.iter().any(|s| t.subtree(*s).contains(&id));
     let mut given = Vec::new();
     let mut read = Vec::new();
-    for name in &used {
+    for name in used.iter().chain(&more) {
         let Some(v) = vars.get(name) else { continue };
         let mut defs = v.defs.iter().filter(|d| !within(d.node));
         let outside = defs.clone().next().is_some();
@@ -135,7 +141,7 @@ fn guess(cx: &Cx, name: &str, home: NodeId) -> Option<String> {
 
 fn first_statement(cx: &Cx) -> u32 {
     let t = cx.t;
-    t.children(0).find(|c| !matches!(cx.kind(*c), Kind::Import | Kind::Literal)).map_or(0, |c| t.node(c).start + 1)
+    t.tops().into_iter().find(|c| !matches!(cx.kind(*c), Kind::Import | Kind::Literal)).map_or(0, |c| t.node(c).start + 1)
 }
 
 impl Cut {
@@ -203,7 +209,9 @@ impl Cut {
                     let length = |s: &mut Tree, name: &str| Node { sym: sym(s, name), size: 2, ..node(Kind::Member, Role::Child) };
                     let member = match t.lang {
                         Lang::JavaScript | Lang::TypeScript => Some(length(&mut tree, if self.fixed { "size" } else { "length" })),
+                        Lang::Swift => Some(length(&mut tree, "count")),
                         Lang::CSharp => Some(length(&mut tree, "Count")),
+                        Lang::Kotlin => Some(length(&mut tree, "size")),
                         Lang::Python | Lang::Go | Lang::Php => None,
                         _ => {
                             tree.nodes.push(Node { size: 3, ..node(Kind::Call, Role::Child) });

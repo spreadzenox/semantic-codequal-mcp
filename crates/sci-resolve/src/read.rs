@@ -106,6 +106,12 @@ pub fn read(tree: &Tree, source: &str, path: &str, module: &str, library: bool) 
     if matches!(tree.lang, Lang::C | Lang::Cpp) {
         return crate::lang::c::read::read(tree, source, path, module, library);
     }
+    if tree.lang == Lang::Swift {
+        return crate::lang::swift::read::read(tree, source, path, library);
+    }
+    if matches!(tree.lang, Lang::Java | Lang::Kotlin) {
+        return crate::lang::jvm::read::read(tree, source, path, library);
+    }
     let mut r = Reader {
         tree,
         source,
@@ -238,6 +244,7 @@ impl Reader<'_> {
             self.unit.calls.push(CallSite {
                 node: id,
                 span: (node.start, node.end),
+                at: crate::unit::callee_at(tree, id),
                 caller: (caller != NONE).then_some(caller),
                 callee,
                 args: Arc::new([]),
@@ -266,6 +273,25 @@ impl Reader<'_> {
         }
         for function in &mut self.unit.functions {
             short(&mut function.path);
+        }
+        // `impl $Name { fn m }` of a macro: `$Name` is no owner to show. The
+        // method was made by the macro; its path drops the metavariable segment.
+        let mut made: Vec<usize> = Vec::new();
+        for (i, function) in self.unit.functions.iter().enumerate() {
+            if let Owner::Class(c) = &function.owner {
+                if self.unit.classes.get(*c as usize).is_some_and(|class| class.name.contains('$')) {
+                    made.push(i);
+                }
+            }
+        }
+        for i in made {
+            let function = &mut self.unit.functions[i];
+            function.flags |= flag::MACRO;
+            let parts: Vec<&str> = function.path.split('.').collect();
+            if parts.len() > 1 {
+                let kept: Vec<&str> = parts.iter().enumerate().filter(|(at, part)| *at == parts.len() - 1 || !part.contains('$')).map(|(_, part)| *part).collect();
+                function.path = kept.join(".").into();
+            }
         }
         let rust = crate::lang::rust::read::read(tree, self.source, &self.fn_of, &self.class_of);
         self.unit.rust = Some(Box::new(rust));
@@ -388,7 +414,7 @@ impl Reader<'_> {
                     let path = self.path_of(id, &name);
                     self.class_of.insert(id, self.unit.classes.len() as u32);
                     let name = name.as_str().into();
-                    self.unit.classes.push(ClassDecl::new(name, path, id, Op::Struct, outer));
+                    self.unit.classes.push(ClassDecl::new(name, path, id, (tree.node(id).start, tree.node(id).end), Op::Struct, outer));
                 }
                 Kind::Class => {
                     let outer = self.enclosing_class(id);
@@ -400,7 +426,7 @@ impl Reader<'_> {
                         (false, false)
                     };
                     self.class_of.insert(id, self.unit.classes.len() as u32);
-                    let class = ClassDecl::new(name, path, id, tree.node(id).op, outer);
+                    let class = ClassDecl::new(name, path, id, (tree.node(id).start, tree.node(id).end), tree.node(id).op, outer);
                     self.unit.classes.push(ClassDecl { partial, value, ..class });
                 }
                 Kind::Type if self.go => self.declare_unnamed(id),
@@ -428,7 +454,7 @@ impl Reader<'_> {
         self.unnamed.insert(start, index);
         self.class_of.insert(id, index);
         let path = self.path_of(id, "");
-        self.unit.classes.push(ClassDecl::new("".into(), path, id, op, None));
+        self.unit.classes.push(ClassDecl::new("".into(), path, id, (self.tree.node(id).start, self.tree.node(id).end), op, None));
     }
 
     /// Class whose body holds `id` directly, functions in between excluded.
@@ -475,9 +501,48 @@ impl Reader<'_> {
         name.into()
     }
 
+    /// The name given to a lambda by the let or assign that holds it, outside any function:
+    /// `var probe = func() bool { … }`, `f = lambda …`, a field taken as a function.
+    fn held_name(&self, id: NodeId) -> Name {
+        let tree = self.tree;
+        let mut at = id;
+        while tree.node(at).role == Role::Value {
+            let up = self.parents[at as usize];
+            if up == NONE {
+                return "".into();
+            }
+            match tree.node(up).kind {
+                Kind::Cast => at = up,
+                Kind::Let | Kind::Assign => {
+                    let targets: Vec<NodeId> = tree.with_role(up, Role::Target).collect();
+                    let values: Vec<NodeId> = tree.with_role(up, Role::Value).collect();
+                    return values
+                        .iter()
+                        .position(|v| *v == at)
+                        .and_then(|i| targets.get(i))
+                        .filter(|t| matches!(tree.node(**t).kind, Kind::Name | Kind::Member))
+                        .map_or("".into(), |t| self.name_of(*t));
+                }
+                _ => return "".into(),
+            }
+        }
+        "".into()
+    }
+
+    /// One of the definitions of this name, one per build.
+    fn variant(&self, id: NodeId) -> bool {
+        self.go && crate::lang::go::constrained(&*self.unit.path, self.source) || variant(self.tree, &self.parents, id)
+    }
+
     fn declare_function(&mut self, id: NodeId) {
         let node = *self.tree.node(id);
         let written = self.name_of(id);
+        let written = if written.is_empty() && node.is(flag::LAMBDA) && self.inside[id as usize] == NONE {
+            let held = self.held_name(id);
+            if held.is_empty() { written } else { held }
+        } else {
+            written
+        };
         let index = self.unit.functions.len() as u32;
         let class = self.enclosing_class(id).filter(|c| {
             self.unit.classes[*c as usize].op != Op::Namespace && !node.is(flag::LAMBDA)
@@ -524,6 +589,7 @@ impl Reader<'_> {
                 .with_role(id, Role::Decorator)
                 .any(|d| self.tree.name(d).ends_with("fixture")),
             overload: self.overload(id),
+            variant: self.variant(id),
             hidden: self.dead[id as usize]
                 || self.tree.with_role(id, Role::Decorator).any(|d| {
                     let name = self.tree.name(d);
@@ -1606,6 +1672,7 @@ impl Reader<'_> {
             self.unit.calls.push(CallSite {
                 node: id,
                 span: (node.start, node.end),
+                at: crate::unit::callee_at(tree, id),
                 caller: (caller != NONE).then_some(caller),
                 callee,
                 args,
@@ -1936,7 +2003,8 @@ impl Reader<'_> {
             callee
         };
         let args: Vec<_> = tree.with_role(id, Role::Arg).take(most).collect();
-        let args = args
+        let first_arg = args.first().copied();
+        let args: Arc<[Arg]> = args
             .into_iter()
             .map(|a| {
                 let node = tree.node(a);
@@ -1961,7 +2029,68 @@ impl Reader<'_> {
                 }
             })
             .collect();
-        (callee, args)
+        let mut args: Vec<Arg> = args.to_vec();
+        // `call_user_func('A\\B::m', …)`, `call_user_func([$t, 'm'], …)`: the
+        // callable stands by its value, which a plain string otherwise drops.
+        if tree.lang == Lang::Php {
+            let last = match &callee {
+                Ex::Name(name) | Ex::Member(_, name) | Ex::Import(_, Some(name)) => Some(name.trim_start_matches('\\')),
+                _ => None,
+            };
+            let callable = last.is_some_and(|name| name.eq_ignore_ascii_case("call_user_func") || name.eq_ignore_ascii_case("call_user_func_array"));
+            if callable {
+                if let (Some(first), Some(arg)) = (first_arg, args.first_mut()) {
+                    let exact = |at: NodeId| Ex::Exact(Op::Str, php::literal(tree.name(at)).into());
+                    let second = |value: &Ex| match value {
+                        Ex::Tuple(parts) | Ex::Seq(_, parts) if parts.len() >= 2 => parts.get(1).cloned(),
+                        Ex::Inst(class, parts) if class.ends_in("array") => parts.get(1).cloned(),
+                        _ => None,
+                    };
+                    let first = if tree.node(first).kind == Kind::NamedArg {
+                        tree.child(first, Role::Value).unwrap_or(first)
+                    } else {
+                        first
+                    };
+                    let node = tree.node(first);
+                    let named = match node.kind {
+                        Kind::Literal if node.op == Op::Str => Some(exact(first)),
+                        Kind::List => {
+                            let kids: Vec<NodeId> = tree.children(first).map(|c| tree.child(c, Role::Value).unwrap_or(c)).collect();
+                            kids.get(1).filter(|at| tree.node(**at).kind == Kind::Literal && tree.node(**at).op == Op::Str).map(|at| exact(*at))
+                        }
+                        Kind::Call => {
+                            let kids: Vec<NodeId> = tree.with_role(first, Role::Arg).collect();
+                            kids.get(1).filter(|at| tree.node(**at).kind == Kind::Literal && tree.node(**at).op == Op::Str).map(|at| exact(*at))
+                        }
+                        _ => None,
+                    };
+                    if let Some(named) = named {
+                        match node.kind {
+                            Kind::Literal => arg.value = named,
+                            _ => match (&arg.value, second(&arg.value)) {
+                                (Ex::Tuple(parts), Some(_)) => {
+                                    let mut parts: Vec<Ex> = parts.to_vec();
+                                    parts[1] = named;
+                                    arg.value = Ex::Tuple(parts.into());
+                                }
+                                (Ex::Seq(op, parts), Some(_)) => {
+                                    let mut parts: Vec<Ex> = parts.to_vec();
+                                    parts[1] = named;
+                                    arg.value = Ex::Seq(*op, parts.into());
+                                }
+                                (Ex::Inst(class, parts), Some(_)) => {
+                                    let mut parts: Vec<Ex> = parts.to_vec();
+                                    parts[1] = named;
+                                    arg.value = Ex::Inst(class.clone(), parts.into());
+                                }
+                                _ => {}
+                            },
+                        }
+                    }
+                }
+            }
+        }
+        (callee, args.into())
     }
 
     fn given(&mut self, id: NodeId) -> Ex {
@@ -2920,6 +3049,11 @@ impl Reader<'_> {
                                 return Ex::Member(one.into(), "__class__".into());
                             }
                             ("cast", [ty, _]) => return self.type_at(*ty),
+                            // `enumerate(xs)` hands over pairs of an int and an element of `xs`.
+                            ("enumerate", [one, ..]) if tree.node(*one).kind != Kind::Spread => {
+                                let of = self.ex(*one);
+                                return Ex::Seq(Op::Generator, vec![Ex::Tuple(vec![Ex::Lit(Op::Int), Ex::Elem(of.into())].into())].into());
+                            }
                             ("getattr", [of, name, rest @ ..])
                                 if tree.node(*name).kind == Kind::Literal =>
                             {

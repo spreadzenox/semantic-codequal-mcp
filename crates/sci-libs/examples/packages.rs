@@ -33,6 +33,7 @@ fn main() {
             "rust" => one(Lang::Rust, root.join(format!("rust/registry/src/index.crates.io-0/{name}-{version}")), root.join("report.jsonl")),
             "ruby" => one(Lang::Ruby, root.join(format!("ruby/gems/{name}-{version}")), root.join("report.jsonl")),
             "php" => one(Lang::Php, root.join("php/vendor").join(name.to_lowercase()), root.join("report.jsonl")),
+            "swift" => one(Lang::Swift, root.join("swift/.build/checkouts").join(&name), root.join("swift/Package.resolved")),
             "csharp" => one(Lang::CSharp, root.join("csharp/packages").join(name.to_lowercase()).join(&version), root.join("report.jsonl")),
             _ => one(Lang::C, root.join("c/root/usr/include"), root.join(format!("c/lists/{name}:amd64.list"))),
         });

@@ -4,7 +4,7 @@
 //! once that is a sixteenth of the project.
 use crate::record::Function;
 use crate::store::{self, Key, Part, Places, Seen};
-use crate::{Engine, Functions, Outline, State};
+use crate::{Engine, Functions, Listed, Outline, State};
 use sci_find::packed::Packed;
 use sci_find::terms::Terms;
 use sci_find::{Index, Weights, GONE};
@@ -73,7 +73,7 @@ impl Base {
     }
 }
 
-impl Functions {
+impl Listed {
     /// What a function says, read when first asked for.
     pub fn terms(&self, doc: sci_find::Doc) -> &Terms {
         static NOTHING: Terms = Terms::new();
@@ -133,8 +133,22 @@ impl Engine {
             return out;
         }
         let base = Arc::new(self.make(state));
-        *self.base() = Some(base.clone());
+        if state.late.is_empty() {
+            *self.base() = Some(base.clone());
+        }
         self.over(state, base, true).expect("nothing changed since it was made")
+    }
+
+    /// The same when it takes no more than laying what changed over what is kept;
+    /// `None` when all of it is to be made again.
+    pub fn at_hand(&self, state: &State) -> Option<Functions> {
+        let base = self.base().clone().filter(|b| b.from == self.store.id())?;
+        self.over(state, base, false)
+    }
+
+    /// Whether the project was never read to the end: nothing is kept of it yet.
+    pub fn first(&self) -> bool {
+        self.base().is_none()
     }
 
     fn make(&self, state: &State) -> Base {
@@ -152,6 +166,10 @@ impl Engine {
         }
         let packed = Packed::new(&docs, &Weights::default()).into();
         let out = Base { files, packed, meanings: about, from: self.store.id() };
+        // A part of the project is never taken for all of it.
+        if !state.late.is_empty() {
+            return out;
+        }
         if let Some(places) = self.store.places(state.files.iter().chain(&state.calls_only)) {
             // Not kept is only slower.
             let _ = out.save(&self.home.join("index.bin"), &places);
@@ -239,9 +257,8 @@ impl Engine {
             docs.len(),
             Weights::default(),
         );
-        Some(Functions {
+        let held = Listed {
             files,
-            index,
             seen,
             terms: said,
             fresh,
@@ -251,7 +268,8 @@ impl Engine {
             docs,
             meanings: OnceLock::new(),
             tested: OnceLock::new(),
-        })
+        };
+        Some(Functions { held: Arc::new(held), index })
     }
 
     /// One part of each file, in their order. What was damaged on disk is
@@ -261,7 +279,7 @@ impl Engine {
             self.store.get(&seen.key, part).or_else(|| {
                 let entry = crate::files::entry(&self.root, seen.path.clone()).ok()?;
                 let mut frames = Vec::new();
-                let again = self.read(&entry, &mut frames);
+                let again = self.read(&entry, false, &mut frames)?;
                 self.store.append(&frames);
                 self.store.get(&again.key, part)
             })

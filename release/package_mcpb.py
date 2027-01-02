@@ -30,6 +30,8 @@ TOOLS = {
     "check_diff": "List what a change repeats of the code that exists, with the function to reuse.",
     "find_duplicates": "List what the project holds several times, the most code to remove first.",
     "find_callers": "List who calls a function, a method or a class, and what it calls.",
+    "audit": "List what is repeated or unused and worth cleaning, ten things at most.",
+    "find_slow_code": "List every function that may be slow, one line each, for the agent to open and sort.",
 }
 
 
@@ -60,7 +62,7 @@ def manifest(target: str) -> dict:
         "version": version(),
         "description": SUMMARY,
         "long_description": (
-            "sci reads a project in ten languages and tells the agent what already exists: for a "
+            "sci reads a project in thirteen languages and tells the agent what already exists: for a "
             "request, for a draft, for a change. One Rust binary that runs on this machine; no code "
             "is sent anywhere, no model to download."
         ),

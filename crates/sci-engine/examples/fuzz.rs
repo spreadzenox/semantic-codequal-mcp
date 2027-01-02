@@ -182,7 +182,9 @@ pub fn monsters(extension: &str, smaller: usize) -> Vec<(String, String)> {
         "go" => format!("package a\nfunc f(x int, s int) {{\n{text}\n}}\n"),
         "rs" => format!("fn f(x: i32, s: i32) {{\n{text}\n}}\n"),
         "c" | "cpp" => format!("int f(int x, int s) {{\n{text}\n}}\n"),
-        "cs" => format!("class A {{ int f(int x, int s) {{\n{text}\n}} }}\n"),
+        "cs" | "java" => format!("class A {{ int f(int x, int s) {{\n{text}\n}} }}\n"),
+        "kt" => format!("fun f(x: Int, s: Int) {{\n{text}\n}}\n"),
+        "swift" => format!("func f(x: Int, s: Int) {{\n{text}\n}}\n"),
         "php" => format!("function f($x, $s) {{\n{}\n}}\n", text.replace('x', "$x").replace('s', "$s")),
         _ => format!("function f(x, s) {{\n{text}\n}}\n"),
     };
@@ -208,7 +210,7 @@ pub fn monsters(extension: &str, smaller: usize) -> Vec<(String, String)> {
     out
 }
 
-pub const EXTENSIONS: [&str; 13] = ["py", "ts", "tsx", "js", "go", "rs", "c", "cpp", "h", "cs", "rb", "php", "jsx"];
+pub const EXTENSIONS: [&str; 16] = ["py", "ts", "tsx", "js", "go", "rs", "c", "cpp", "h", "cs", "java", "kt", "rb", "php", "jsx", "swift"];
 
 fn files(at: &Path, out: &mut Vec<PathBuf>) {
     let mut entries: Vec<_> = std::fs::read_dir(at).into_iter().flatten().flatten().map(|e| e.path()).collect();

@@ -14,6 +14,7 @@ HERE = pathlib.Path(__file__).parent
 IMAGES = {
     "sci-repair-c": "FROM node:22-bookworm\nRUN apt-get update -qq && apt-get install -y -qq --no-install-recommends cmake ninja-build libgtest-dev libgmock-dev uuid-dev\n",
     "sci-repair-rust": "FROM rust:1-bookworm\n",
+    "sci-repair-rust-desk": "FROM rust:1-bookworm\nRUN apt-get update -qq && apt-get install -y -qq --no-install-recommends pkg-config cmake clang libasound2-dev libudev-dev libssl-dev libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev protobuf-compiler\n",
     "sci-repair-python": "FROM python:3.13\nRUN pip install -q pytest pytest-timeout pytest-xprocess cryptography sshtunnel watchdog ephemeral-port-reserve markupsafe email-validator babel pgcli legacy-cgi simplejson\n",
 }
 

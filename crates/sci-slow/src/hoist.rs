@@ -3,7 +3,8 @@ use crate::edit::{fresh, Edits};
 use crate::facts::{Cx, Repeat};
 use crate::find::{compiles, Cand, What};
 use crate::size::{self, short, Size};
-use sci_uast::{Kind, Lang, NodeId, Role};
+use crate::words;
+use sci_uast::{Kind, Lang, NodeId, Op, Role};
 
 /// The loops of this file that call the function `f`, straight or through one
 /// more function; with the call itself.
@@ -45,6 +46,13 @@ fn above_comments(cx: &Cx, at: NodeId) -> usize {
     line
 }
 
+/// Straight in the body of a class, where a constant can be declared.
+fn in_class(cx: &Cx, id: NodeId) -> bool {
+    let up = |n: NodeId| cx.up.get(n as usize).copied().filter(|p| *p != sci_uast::NONE);
+    let class = up(id).filter(|b| cx.kind(*b) == Kind::Block).and_then(up);
+    class.is_some_and(|c| cx.kind(c) == Kind::Class && cx.t.node(c).op != Op::Interface)
+}
+
 fn upper(name: &str) -> String {
     size::words(name).join("_").to_uppercase()
 }
@@ -79,6 +87,12 @@ pub fn hoisted(cx: &Cx, id: NodeId) -> Option<Cand> {
         }
         whole = cx.up[p as usize];
     }
+    if t.lang == Lang::Swift {
+        whole = cx.up[whole as usize];
+        if !cx.text(whole).starts_with("try!") {
+            return None;
+        }
+    }
     if t.lang == Lang::Go && t.name(t.child(id, Role::Callee)?) == "Compile" {
         return None;
     }
@@ -89,6 +103,12 @@ pub fn hoisted(cx: &Cx, id: NodeId) -> Option<Cand> {
     let at = match t.lang {
         Lang::JavaScript | Lang::TypeScript => cx.above(id).chain([id]).filter(|a| cx.up.get(*a as usize) == Some(&0)).last()?,
         Lang::Go | Lang::Rust | Lang::CSharp => home,
+        // A nested class may hold no constant: the outermost one can.
+        Lang::Java => cx.above(id).chain([id]).filter(|a| in_class(cx, *a)).last()?,
+        // Straight in the file, or in its package.
+        Lang::Kotlin => cx.above(id).find(|a| t.tops().contains(a))?,
+        // A type with parameters holds no constant: before the declaration of the file.
+        Lang::Swift => cx.above(id).chain([id]).filter(|a| cx.up.get(*a as usize) == Some(&0)).last()?,
         _ => return None,
     };
     // A method in Rust lives in a block where no `static` can stand.
@@ -102,10 +122,19 @@ pub fn hoisted(cx: &Cx, id: NodeId) -> Option<Cand> {
             let name = upper(&name);
             (name.clone(), format!("static {name}: std::sync::LazyLock<{}> = std::sync::LazyLock::new(|| {expr});", if cx.src.contains("regex::bytes") { "regex::bytes::Regex" } else { "regex::Regex" }))
         }
+        Lang::Java => {
+            let name = upper(&name);
+            (name.clone(), format!("private static final {} {name} = {expr};", words::jvm(cx, "java.util.regex.Pattern")))
+        }
+        Lang::Kotlin => {
+            let name = upper(&name);
+            (name.clone(), format!("private val {name} = {expr}"))
+        }
         Lang::CSharp => {
             let name = crate::capital(&name);
             (name.clone(), format!("private static readonly Regex {name} = {expr};"))
         }
+        Lang::Swift => (name.clone(), format!("private let {name} = {expr}")),
         _ => (name.clone(), format!("const {name} = {expr};")),
     };
     let mut edits = Edits::default();
@@ -119,7 +148,7 @@ pub fn hoisted(cx: &Cx, id: NodeId) -> Option<Cand> {
         now: format!(
             "`{}` compiles the same pattern at each call, and {} calls it line {}",
             base,
-            turn.over.map_or_else(|| "a loop".into(), |o| format!("the loop over `{}`", short(cx.text(o)))),
+            turn.over.map_or_else(|| "a loop".into(), |o| if size::number(cx.text(o)) { "a loop".into() } else { format!("the loop over `{}`", short(cx.text(o))) }),
             cx.line(t.node(call).start)
         ),
         then: "compiled once for the whole program".into(),

@@ -60,6 +60,64 @@ export function noFields(columns: string[], hiddenColumns: string[]) {
   return columns.filter((c) => !hiddenColumns.includes(c));
 }
 
+function fewWinners(scores: number[]): number[] {
+  const winners = scores;
+  return winners.length > 2 ? [] : winners;
+}
+
+function cutWinners(scores: number[]): number[] {
+  if (scores.length > 2) return [];
+  return scores;
+}
+
+function threeWinners(): number[] {
+  return [1, 2, 3];
+}
+
+function twentyWinners(): number[] {
+  return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+}
+
+function allWinners(scores: number[]): number[] {
+  return scores;
+}
+
+// The winners are few by construction: a set is not worth a line.
+export function noFewWinners(users: User[], scores: number[]) {
+  const top = fewWinners(scores);
+  return users.map((_u, i) => top.includes(i));
+}
+
+export function noCutWinners(users: User[], scores: number[]) {
+  const top = cutWinners(scores);
+  return users.map((_u, i) => top.includes(i));
+}
+
+export function noThreeWinners(users: User[]) {
+  const top = threeWinners();
+  return users.map((_u, i) => top.includes(i));
+}
+
+export function noSlicedWinners(users: User[], scores: number[]) {
+  const top = scores.slice(0, 3);
+  return users.map((_u, i) => top.includes(i));
+}
+
+export function yesAllWinners(users: User[], scores: number[]) {
+  const top = [...allWinners(scores)];
+  return users.map((_u, i) => top.includes(i));
+}
+
+export function yesTwentyWinners(users: User[]) {
+  const top = [...twentyWinners()];
+  return users.map((_u, i) => top.includes(i));
+}
+
+export function yesUnslicedWinners(users: User[], scores: number[]) {
+  const top = scores.slice(2);
+  return users.map((_u, i) => top.includes(i));
+}
+
 function yesFormat(value: number) {
   return new Intl.NumberFormat("en-US").format(value);
 }
@@ -81,6 +139,15 @@ export async function yesWait(urls: string[]) {
   for (const url of urls) {
     await fetch(url, { method: "POST" });
   }
+}
+
+// Cloudflare D1: prepared, bound and asked in one line.
+export async function yesPreparedFirst(env: Env, ids: string[]) {
+  const out = [];
+  for (const id of ids) {
+    out.push(await env.DB.prepare(`SELECT name FROM users WHERE id = ?`).bind(id).first<{ name: string }>());
+  }
+  return out;
 }
 
 // Each request needs the answer of the one before.

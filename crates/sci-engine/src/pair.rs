@@ -1,5 +1,5 @@
 //! Everything measured between two functions, on the universal tree: the same
-//! numbers in ten languages, for one model.
+//! numbers in every language, for one model.
 use sci_dup::diff::{self, Diff};
 use crate::words;
 use sci_dup::join::jaccard;
@@ -7,38 +7,57 @@ use sci_dup::record::{trait_, What};
 use sci_find::terms::{self, Field, Terms, FIELDS};
 use sci_find::Index;
 use sci_run::{Budget, Verdict};
-use sci_uast::{Kind, Lang, NodeId, Tree, NONE};
+use sci_uast::{Kind, Lang, NodeId, Role, Tree, NONE};
 
 /// A file read for comparison.
 pub struct Text {
     pub path: String,
+    /// Of a page, the scripts alone, at their places.
     pub source: String,
+    /// A page as it is written; empty for other files.
+    pub whole: String,
     pub tree: Tree,
     pub record: sci_dup::Record,
     pub parents: Vec<NodeId>,
+    /// What tells this file as it is from all others; `None` for what is not written.
+    pub key: Option<crate::store::Key>,
 }
 
 impl Text {
     /// A file of the project; `None` when it cannot be read.
     pub fn open(root: &std::path::Path, path: &str) -> Option<Self> {
-        let bytes = crate::files::read(&root.join(path)).ok()?;
-        crate::safely(|| Self::read(path, String::from_utf8_lossy(&bytes).into_owned()))?
+        Self::of(path, &crate::files::read(&root.join(path)).ok()?)
+    }
+
+    /// The same, once its bytes are read.
+    pub fn of(path: &str, bytes: &[u8]) -> Option<Self> {
+        crate::safely(|| Self::read(path, String::from_utf8_lossy(&crate::files::spaced(bytes)).into_owned()))?
     }
 
     pub fn read(path: &str, source: String) -> Option<Self> {
         let tree = sci_langs::read(path, &source)?;
+        let page = sci_langs::is_page(path);
+        let whole = page.then(|| source.clone()).unwrap_or_default();
+        let source = match page {
+            true => sci_langs::code(path, &source).into_owned(),
+            false => source,
+        };
         let record = sci_dup::Record::of(&tree, &source);
         Some(Self {
             path: path.to_owned(),
             source,
+            whole,
             parents: tree.parents(),
             tree,
             record,
+            key: None,
         })
     }
 
-    /// A piece of code not in its file yet: PHP is often given without its mark.
+    /// A piece of code not in its file yet: PHP is often given without its mark, and
+    /// what goes in a page without the page.
     pub fn draft(path: &str, code: &str) -> Option<Self> {
+        let code = &*sci_langs::page::draft(path, code);
         let bare = sci_langs::lang_of(path, code) == Some(Lang::Php) && !code.contains("<?");
         Self::read(path, if bare { format!("<?php {code}") } else { code.to_owned() })
     }
@@ -67,6 +86,31 @@ impl Text {
                 .count() as u32;
             from = start;
             at == line
+        })
+    }
+
+    /// Does this function call another one that has its name, told apart by what it
+    /// takes: `isSubset(of: Set(other))` in `isSubset(of: some Sequence)`? What it
+    /// calls is then no more its own name than any other.
+    pub fn overloaded(&self, f: NodeId) -> bool {
+        let tree = &self.tree;
+        if !matches!(tree.lang, Lang::Swift | Lang::Java | Lang::Kotlin | Lang::CSharp | Lang::Cpp) {
+            return false;
+        }
+        let last = |n: NodeId| tree.name(n).rsplit(['.', ':']).next().unwrap_or("");
+        let own = last(f);
+        if own.is_empty() {
+            return false;
+        }
+        let word = |n: NodeId| match tree.node(n).kind {
+            Kind::NamedArg | Kind::Param if tree.lang == Lang::Swift => tree.child(n, Role::Key).map_or(tree.name(n), |k| tree.name(k)),
+            _ => "_",
+        };
+        let mine: Vec<&str> = tree.with_role(f, Role::Param).map(word).collect();
+        let another = tree.functions().any(|g| g != f && last(g) == own);
+        tree.subtree(f).any(|n| {
+            let called = tree.node(n).kind == Kind::Call && tree.child(n, Role::Callee).is_some_and(|c| last(c) == own);
+            called && (another || !tree.with_role(n, Role::Arg).map(word).eq(mine.iter().copied()))
         })
     }
 
@@ -159,6 +203,17 @@ impl Text {
         spans.len()
     }
 
+    /// The name of this function, its class before it.
+    pub fn name(&self, node: NodeId) -> String {
+        crate::record::name(&self.tree, &self.parents, node)
+    }
+
+    /// What holds this function, when its name is that of what holds it and
+    /// not of the function itself: see [`crate::record::inside`].
+    pub fn inside(&self, node: NodeId) -> Option<String> {
+        crate::record::inside(&self.tree, &self.parents, node)
+    }
+
     pub fn side(&self, node: NodeId) -> Side<'_> {
         let start = self.tree.node(node).start as usize;
         let line = self.source.as_bytes()[..start]
@@ -166,7 +221,7 @@ impl Text {
             .filter(|b| **b == b'\n')
             .count() as u32
             + 1;
-        let name = crate::record::name(&self.tree, &self.parents, node);
+        let name = self.name(node);
         let own = self.tree.name(node);
         // Unit 0 is the file. A decorated function may start above its line.
         let unit = (1..self.record.units.len()).min_by_key(|u| {
@@ -211,6 +266,11 @@ impl Side<'_> {
         })
     }
 
+    /// What sets the two apart, types left out.
+    pub fn apart(&self, other: &Side) -> sci_dup::Diff {
+        diff::diff(&diff::Side::new(&self.text.record, self.unit, None), &diff::Side::new(&other.text.record, other.unit, None))
+    }
+
     fn unit(&self) -> &sci_dup::Unit {
         &self.text.record.units[self.unit as usize]
     }
@@ -239,12 +299,26 @@ impl Side<'_> {
             .count()
     }
 
-    fn class(&self) -> Option<&str> {
+    fn holder(&self) -> Option<NodeId> {
         let tree = &self.text.tree;
-        (0..self.node)
-            .rev()
-            .find(|i| tree.node(*i).kind == Kind::Class && i + tree.node(*i).size > self.node)
-            .map(|i| tree.name(i))
+        (0..self.node).rev().find(|i| tree.node(*i).kind == Kind::Class && i + tree.node(*i).size > self.node)
+    }
+
+    fn class(&self) -> Option<&str> {
+        self.holder().map(|i| self.text.tree.name(i))
+    }
+
+    /// Whether the platform has each class write it: `QueryInterface` of COM, in two classes that no class of the
+    /// project stands above. An interface, `IDropTarget`, has nowhere to put it.
+    pub(crate) fn imposed(&self, other: &Side) -> bool {
+        let com = |s: &Side| s.text.tree.lang == Lang::Cpp && s.text.tree.name(s.node).rsplit(':').next() == Some("QueryInterface");
+        let interface = |name: &str| name.strip_prefix('I').is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_uppercase()));
+        let above = |s: &Side| {
+            let tree = &s.text.tree;
+            let bases = s.holder().into_iter().flat_map(|c| tree.with_role(c, Role::Base).map(|b| tree.name(b).rsplit(':').next().unwrap_or("").to_owned()));
+            bases.filter(|name| !name.is_empty() && !interface(name)).collect::<Vec<_>>()
+        };
+        com(self) && com(other) && !above(self).iter().any(|name| above(other).contains(name))
     }
 }
 
@@ -268,10 +342,29 @@ pub struct Compared {
 }
 
 impl Compared {
+    fn number(&self, name: &str) -> f32 {
+        NAMES.iter().position(|n| *n == name).map_or(0.0, |i| self.features[i])
+    }
+
+    /// Tokens one of the two would no longer need, less a call and its arguments.
+    pub fn saved(&self) -> f32 {
+        self.number("saved")
+    }
+
+    /// Of the shorter of the two, the nested ones included.
+    pub fn statements(&self) -> f32 {
+        self.number("statements_least")
+    }
+
+    /// One of the two is test code, by its path or by what stands around it.
+    pub fn tests(&self) -> bool {
+        self.number("test_both") + self.number("test_one") > 0.0
+    }
+
     /// Whether doing the same would say something: no accessor, no test, and not the
     /// one method that several classes have each their own of.
     pub fn may_be_alike(&self) -> bool {
-        let is = |name: &str| NAMES.iter().position(|n| *n == name).map_or(0.0, |i| self.features[i]);
+        let is = |name: &str| self.number(name);
         ["trivial", "same_name", "test_both", "test_one"].iter().all(|n| is(n) == 0.0) && is("lines_least") >= 3.0
     }
 }
@@ -336,10 +429,7 @@ pub fn compare(a: &Side, b: &Side, index: &Index) -> Compared {
     put(f32::from(u.exact == v.exact));
     put(f32::from(u.renamed == v.renamed));
     put(f32::from(u.shape == v.shape));
-    let d = diff::diff(
-        &diff::Side::new(&a.text.record, a.unit, None),
-        &diff::Side::new(&b.text.record, b.unit, None),
-    );
+    let d = a.apart(b);
     let d = told(d, || a.says(b));
     put(f32::from(d.signature));
     put(f32::from(d.one_to_one()));
@@ -389,7 +479,9 @@ pub fn compare(a: &Side, b: &Side, index: &Index) -> Compared {
     // The same method of two classes calls neither.
     put(f32::from(a.name() != b.name() && (a.calls(b.name()) || b.calls(a.name()))));
     // Tokens one of the two would no longer need, less a call and its arguments.
-    put(aligned * u.len().min(v.len()) as f32 - 4.0 * (1 + d.swaps.len()) as f32);
+    // Two functions too short to be units stand for the one around them: it saves nothing from itself.
+    let one = a.unit == b.unit && a.text.path == b.text.path && a.node != b.node;
+    put(if one { 0.0 } else { aligned * u.len().min(v.len()) as f32 - 4.0 * (1 + d.swaps.len()) as f32 });
     put((u.lines.1 - u.lines.0).min(v.lines.1 - v.lines.0) as f32 + 1.0);
     debug_assert_eq!(at, FEATURES);
     Compared {
@@ -443,7 +535,7 @@ pub fn pages(a: (&Text, (u32, u32)), b: (&Text, (u32, u32))) -> Option<Verdict> 
     let (x, y) = (a.0.page(a.1), b.0.page(b.1));
     let at = (0..x.len().max(y.len())).find(|i| x.get(*i) != y.get(*i))?;
     let from = |words: &[&str]| format!("prints `{}`", words.iter().skip(at).take(8).copied().collect::<Vec<_>>().join(" "));
-    Some(Verdict::Different { input: String::new(), left: from(&x), right: from(&y) })
+    Some(Verdict::Different { input: String::new(), left: from(&x), right: from(&y), proved: true })
 }
 
 /// Elements two sorted sets share.
@@ -461,4 +553,24 @@ fn common(a: &[u32], b: &[u32]) -> usize {
         }
     }
     n
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_the_platform_has_each_class_write_is_its_own() {
+        let class = |name: &str, bases: &str, method: &str| {
+            let source = format!("class {name} : {bases} {{\n public:\n  HRESULT {method}(REFIID riid, void** out) override {{\n    *out = this;\n    return S_OK;\n  }}\n}};\n");
+            Text::read("a.cc", source).unwrap()
+        };
+        let imposed = |a: &Text, b: &Text| a.longest().unwrap().imposed(&b.longest().unwrap());
+        let query = "QueryInterface";
+        assert!(imposed(&class("A", "public IDropTarget", query), &class("B", "public IDropSource", query)));
+        assert!(imposed(&class("A", "public IUnknown", query), &class("B", "public IUnknown", query)));
+        // A base of the project has room for it.
+        assert!(!imposed(&class("A", "public Counted, public IDropTarget", query), &class("B", "public Counted", query)));
+        assert!(!imposed(&class("A", "public IDropTarget", "Describe"), &class("B", "public IDropSource", "Describe")));
+    }
 }

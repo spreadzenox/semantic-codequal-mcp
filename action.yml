@@ -1,7 +1,7 @@
 name: sci check
 description: >
   Check a pull request with sci: what the change repeats of the code the repository
-  already has, in ten languages, with a job summary. No code leaves the runner.
+  already has, in thirteen languages, with a job summary. No code leaves the runner.
 branding:
   icon: layers
   color: blue
@@ -10,7 +10,7 @@ inputs:
   version:
     description: sci release to install, without the leading v.
     required: false
-    default: "4.0.1"
+    default: "5.0.0"
   base:
     description: Commit the change is compared to. Defaults to the pull request base.
     required: false

@@ -1,0 +1,873 @@
+// What Java got after the version that packs/java.py reads, and what Android leaves out.
+package java.lang {
+
+  public final class String {
+    method public boolean isBlank();
+    method public String strip();
+    method public String stripLeading();
+    method public String stripTrailing();
+    method public String stripIndent();
+    method public String translateEscapes();
+    method public java.util.stream.Stream<java.lang.String> lines();
+    method public String repeat(int);
+    method public String indent(int);
+    method public String formatted(java.lang.Object...);
+    method public <R> R transform(java.util.function.Function<? super java.lang.String, ? extends R>);
+    method public static String copyValueOf(char[]);
+  }
+
+  public final class Character {
+    method public static String toString(int);
+    method public static int codePointOf(String);
+  }
+
+  public final class StringBuilder {
+    method public int compareTo(java.lang.StringBuilder);
+    method public StringBuilder repeat(CharSequence, int);
+  }
+
+  public class Object {
+    method protected void finalize() throws java.lang.Throwable;
+  }
+
+  public abstract class Record {
+    ctor protected Record();
+    method public abstract boolean equals(Object);
+    method public abstract int hashCode();
+    method public abstract String toString();
+  }
+
+  public final class Class<T> {
+    method public String getPackageName();
+    method public Class<?> arrayType();
+    method public Class<?> componentType();
+    method public boolean isRecord();
+    method public boolean isSealed();
+    method public boolean isHidden();
+    method public Class<?>[] getPermittedSubclasses();
+    method public Class<?> getNestHost();
+    method public Class<?>[] getNestMembers();
+    method public boolean isNestmateOf(Class<?>);
+    method public java.lang.reflect.RecordComponent[] getRecordComponents();
+    method public java.lang.Module getModule();
+    method public String descriptorString();
+  }
+
+  public abstract class ClassLoader {
+    method public String getName();
+    method public static ClassLoader getPlatformClassLoader();
+    method public final Module getUnnamedModule();
+    method public java.util.stream.Stream<java.net.URL> resources(String);
+  }
+
+  public final class Module {
+    method public String getName();
+    method public boolean isNamed();
+    method public boolean isOpen(String);
+    method public boolean isOpen(String, Module);
+    method public boolean isExported(String);
+    method public boolean isExported(String, Module);
+    method public ClassLoader getClassLoader();
+    method public java.util.Set<java.lang.String> getPackages();
+    method public java.io.InputStream getResourceAsStream(String) throws java.io.IOException;
+    method public Module addOpens(String, Module);
+    method public Module addExports(String, Module);
+    method public Module addReads(Module);
+  }
+
+  public class Thread {
+    method public static void onSpinWait();
+    method public final boolean isVirtual();
+    method public final long threadId();
+    method public static Thread startVirtualThread(Runnable);
+    method public static Thread.Builder.OfVirtual ofVirtual();
+    method public static Thread.Builder.OfPlatform ofPlatform();
+    method public static void sleep(java.time.Duration) throws java.lang.InterruptedException;
+    method public final boolean join(java.time.Duration) throws java.lang.InterruptedException;
+  }
+
+  public static interface Thread.Builder {
+    method public Thread.Builder name(String);
+    method public Thread.Builder name(String, long);
+    method public java.util.concurrent.ThreadFactory factory();
+    method public Thread start(Runnable);
+    method public Thread unstarted(Runnable);
+  }
+
+  public static interface Thread.Builder.OfVirtual extends java.lang.Thread.Builder {
+    method public Thread.Builder.OfVirtual name(String);
+    method public Thread.Builder.OfVirtual name(String, long);
+  }
+
+  public static interface Thread.Builder.OfPlatform extends java.lang.Thread.Builder {
+    method public Thread.Builder.OfPlatform name(String);
+    method public Thread.Builder.OfPlatform name(String, long);
+    method public Thread.Builder.OfPlatform daemon();
+    method public Thread.Builder.OfPlatform daemon(boolean);
+    method public Thread.Builder.OfPlatform group(ThreadGroup);
+  }
+
+  public abstract class Process {
+    method public long pid();
+    method public ProcessHandle toHandle();
+    method public ProcessHandle.Info info();
+    method public java.util.stream.Stream<java.lang.ProcessHandle> children();
+    method public java.util.stream.Stream<java.lang.ProcessHandle> descendants();
+    method public java.util.concurrent.CompletableFuture<java.lang.Process> onExit();
+    method public java.io.BufferedReader inputReader();
+    method public java.io.BufferedReader errorReader();
+    method public java.io.BufferedWriter outputWriter();
+    method public boolean supportsNormalTermination();
+  }
+
+  public interface ProcessHandle extends java.lang.Comparable<java.lang.ProcessHandle> {
+    method public long pid();
+    method public static ProcessHandle current();
+    method public static java.util.Optional<java.lang.ProcessHandle> of(long);
+    method public static java.util.stream.Stream<java.lang.ProcessHandle> allProcesses();
+    method public java.util.Optional<java.lang.ProcessHandle> parent();
+    method public java.util.stream.Stream<java.lang.ProcessHandle> children();
+    method public java.util.stream.Stream<java.lang.ProcessHandle> descendants();
+    method public ProcessHandle.Info info();
+    method public java.util.concurrent.CompletableFuture<java.lang.ProcessHandle> onExit();
+    method public boolean destroy();
+    method public boolean destroyForcibly();
+    method public boolean isAlive();
+  }
+
+  public static interface ProcessHandle.Info {
+    method public java.util.Optional<java.lang.String> command();
+    method public java.util.Optional<java.lang.String> commandLine();
+    method public java.util.Optional<java.lang.String[]> arguments();
+    method public java.util.Optional<java.time.Instant> startInstant();
+    method public java.util.Optional<java.time.Duration> totalCpuDuration();
+    method public java.util.Optional<java.lang.String> user();
+  }
+
+  public class Runtime {
+    method public static Runtime.Version version();
+  }
+
+  public static final class Runtime.Version implements java.lang.Comparable<java.lang.Runtime.Version> {
+    method public int feature();
+    method public int interim();
+    method public int update();
+    method public int patch();
+    method public int major();
+    method public int minor();
+    method public static Runtime.Version parse(String);
+    method public java.util.List<java.lang.Integer> version();
+    method public java.util.Optional<java.lang.String> pre();
+    method public java.util.Optional<java.lang.Integer> build();
+    method public int compareTo(java.lang.Runtime.Version);
+  }
+
+  public final class System {
+    method public static System.Logger getLogger(String);
+  }
+
+  public static interface System.Logger {
+    method public String getName();
+    method public boolean isLoggable(System.Logger.Level);
+    method public default void log(System.Logger.Level, String);
+    method public default void log(System.Logger.Level, java.util.function.Supplier<java.lang.String>);
+    method public default void log(System.Logger.Level, Object);
+    method public default void log(System.Logger.Level, String, Throwable);
+    method public default void log(System.Logger.Level, String, java.lang.Object...);
+  }
+
+  public enum System.Logger.Level {
+    enum_constant public static final java.lang.System.Logger.Level ALL;
+    enum_constant public static final java.lang.System.Logger.Level TRACE;
+    enum_constant public static final java.lang.System.Logger.Level DEBUG;
+    enum_constant public static final java.lang.System.Logger.Level INFO;
+    enum_constant public static final java.lang.System.Logger.Level WARNING;
+    enum_constant public static final java.lang.System.Logger.Level ERROR;
+    enum_constant public static final java.lang.System.Logger.Level OFF;
+  }
+
+  public final class StackWalker {
+    method public static StackWalker getInstance();
+    method public static StackWalker getInstance(StackWalker.Option);
+    method public <T> T walk(java.util.function.Function<? super java.util.stream.Stream<java.lang.StackWalker.StackFrame>, ? extends T>);
+    method public void forEach(java.util.function.Consumer<? super java.lang.StackWalker.StackFrame>);
+    method public Class<?> getCallerClass();
+  }
+
+  public static interface StackWalker.StackFrame {
+    method public String getClassName();
+    method public String getMethodName();
+    method public Class<?> getDeclaringClass();
+    method public int getLineNumber();
+    method public String getFileName();
+    method public StackTraceElement toStackTraceElement();
+  }
+
+  public enum StackWalker.Option {
+    enum_constant public static final java.lang.StackWalker.Option RETAIN_CLASS_REFERENCE;
+    enum_constant public static final java.lang.StackWalker.Option SHOW_REFLECT_FRAMES;
+    enum_constant public static final java.lang.StackWalker.Option SHOW_HIDDEN_FRAMES;
+  }
+
+  public class MatchException extends java.lang.RuntimeException {
+    ctor public MatchException(String, Throwable);
+  }
+
+  public final class ScopedValue<T> {
+    method public static <T> ScopedValue<T> newInstance();
+    method public T get();
+    method public T orElse(T);
+    method public boolean isBound();
+  }
+
+  public final class Math {
+    method public static int clamp(long, int, int);
+    method public static long clamp(long, long, long);
+    method public static double clamp(double, double, double);
+    method public static int absExact(int);
+    method public static long absExact(long);
+    method public static int ceilDiv(int, int);
+    method public static long ceilDiv(long, long);
+    method public static double fma(double, double, double);
+    method public static float fma(float, float, float);
+  }
+
+  public final class Integer {
+    method public static int parseInt(CharSequence, int, int, int);
+  }
+
+}
+
+package java.lang.reflect {
+
+  public final class RecordComponent implements java.lang.reflect.AnnotatedElement {
+    method public String getName();
+    method public Class<?> getType();
+    method public java.lang.reflect.Type getGenericType();
+    method public java.lang.reflect.Method getAccessor();
+    method public java.lang.reflect.AnnotatedType getAnnotatedType();
+    method public Class<?> getDeclaringRecord();
+  }
+
+  public class AccessibleObject {
+    method public final boolean trySetAccessible();
+    method public final boolean canAccess(Object);
+  }
+
+  public interface InvocationHandler {
+    method public static Object invokeDefault(Object, java.lang.reflect.Method, java.lang.Object...) throws java.lang.Throwable;
+  }
+
+}
+
+package java.lang.management {
+
+  public class ManagementFactory {
+    method public static java.lang.management.RuntimeMXBean getRuntimeMXBean();
+    method public static java.lang.management.ThreadMXBean getThreadMXBean();
+    method public static java.lang.management.MemoryMXBean getMemoryMXBean();
+    method public static java.lang.management.OperatingSystemMXBean getOperatingSystemMXBean();
+    method public static java.lang.management.ClassLoadingMXBean getClassLoadingMXBean();
+    method public static java.lang.management.CompilationMXBean getCompilationMXBean();
+    method public static java.util.List<java.lang.management.GarbageCollectorMXBean> getGarbageCollectorMXBeans();
+    method public static java.util.List<java.lang.management.MemoryPoolMXBean> getMemoryPoolMXBeans();
+    method public static javax.management.MBeanServer getPlatformMBeanServer();
+  }
+
+  public interface PlatformManagedObject {
+    method public javax.management.ObjectName getObjectName();
+  }
+
+  public interface RuntimeMXBean extends java.lang.management.PlatformManagedObject {
+    method public String getName();
+    method public long getPid();
+    method public long getStartTime();
+    method public long getUptime();
+    method public String getVmName();
+    method public String getVmVendor();
+    method public String getVmVersion();
+    method public String getSpecVersion();
+    method public String getClassPath();
+    method public java.util.List<java.lang.String> getInputArguments();
+    method public java.util.Map<java.lang.String,java.lang.String> getSystemProperties();
+  }
+
+  public interface ThreadMXBean extends java.lang.management.PlatformManagedObject {
+    method public int getThreadCount();
+    method public int getPeakThreadCount();
+    method public int getDaemonThreadCount();
+    method public long getTotalStartedThreadCount();
+    method public long[] getAllThreadIds();
+    method public java.lang.management.ThreadInfo getThreadInfo(long);
+    method public java.lang.management.ThreadInfo getThreadInfo(long, int);
+    method public java.lang.management.ThreadInfo[] getThreadInfo(long[]);
+    method public java.lang.management.ThreadInfo[] dumpAllThreads(boolean, boolean);
+    method public long[] findDeadlockedThreads();
+    method public long[] findMonitorDeadlockedThreads();
+    method public long getCurrentThreadCpuTime();
+    method public long getCurrentThreadUserTime();
+    method public long getThreadCpuTime(long);
+    method public boolean isCurrentThreadCpuTimeSupported();
+    method public boolean isThreadCpuTimeSupported();
+    method public void setThreadCpuTimeEnabled(boolean);
+  }
+
+  public class ThreadInfo {
+    method public long getThreadId();
+    method public String getThreadName();
+    method public Thread.State getThreadState();
+    method public StackTraceElement[] getStackTrace();
+    method public String getLockName();
+    method public String getLockOwnerName();
+    method public long getLockOwnerId();
+    method public long getBlockedCount();
+    method public long getBlockedTime();
+    method public long getWaitedCount();
+    method public long getWaitedTime();
+  }
+
+  public interface MemoryMXBean extends java.lang.management.PlatformManagedObject {
+    method public java.lang.management.MemoryUsage getHeapMemoryUsage();
+    method public java.lang.management.MemoryUsage getNonHeapMemoryUsage();
+    method public void gc();
+  }
+
+  public class MemoryUsage {
+    method public long getInit();
+    method public long getUsed();
+    method public long getCommitted();
+    method public long getMax();
+  }
+
+  public interface MemoryManagerMXBean extends java.lang.management.PlatformManagedObject {
+    method public String getName();
+    method public boolean isValid();
+    method public String[] getMemoryPoolNames();
+  }
+
+  public interface GarbageCollectorMXBean extends java.lang.management.MemoryManagerMXBean {
+    method public long getCollectionCount();
+    method public long getCollectionTime();
+  }
+
+  public interface MemoryPoolMXBean extends java.lang.management.PlatformManagedObject {
+    method public String getName();
+    method public java.lang.management.MemoryUsage getUsage();
+    method public java.lang.management.MemoryUsage getPeakUsage();
+    method public java.lang.management.MemoryUsage getCollectionUsage();
+    method public void resetPeakUsage();
+  }
+
+  public interface OperatingSystemMXBean extends java.lang.management.PlatformManagedObject {
+    method public String getName();
+    method public String getArch();
+    method public String getVersion();
+    method public int getAvailableProcessors();
+    method public double getSystemLoadAverage();
+  }
+
+  public interface ClassLoadingMXBean extends java.lang.management.PlatformManagedObject {
+    method public long getTotalLoadedClassCount();
+    method public int getLoadedClassCount();
+    method public long getUnloadedClassCount();
+  }
+
+  public interface CompilationMXBean extends java.lang.management.PlatformManagedObject {
+    method public String getName();
+    method public long getTotalCompilationTime();
+  }
+
+}
+
+package java.util {
+
+  public final class Optional<T> {
+    method public boolean isEmpty();
+    method public T orElseThrow();
+    method public void ifPresentOrElse(java.util.function.Consumer<? super T>, Runnable);
+    method public java.util.Optional<T> or(java.util.function.Supplier<? extends java.util.Optional<? extends T>>);
+    method public java.util.stream.Stream<T> stream();
+  }
+
+  public final class OptionalInt {
+    method public boolean isEmpty();
+    method public int orElseThrow();
+    method public void ifPresentOrElse(java.util.function.IntConsumer, Runnable);
+    method public java.util.stream.IntStream stream();
+  }
+
+  public final class OptionalLong {
+    method public boolean isEmpty();
+    method public long orElseThrow();
+    method public void ifPresentOrElse(java.util.function.LongConsumer, Runnable);
+    method public java.util.stream.LongStream stream();
+  }
+
+  public final class OptionalDouble {
+    method public boolean isEmpty();
+    method public double orElseThrow();
+    method public void ifPresentOrElse(java.util.function.DoubleConsumer, Runnable);
+    method public java.util.stream.DoubleStream stream();
+  }
+
+  public interface Collection<E> {
+    method public default <T> T[] toArray(java.util.function.IntFunction<T[]>);
+  }
+
+  public interface SequencedCollection<E> extends java.util.Collection<E> {
+    method public java.util.SequencedCollection<E> reversed();
+    method public default void addFirst(E);
+    method public default void addLast(E);
+    method public default E getFirst();
+    method public default E getLast();
+    method public default E removeFirst();
+    method public default E removeLast();
+  }
+
+  public interface List<E> {
+    method public static <E> java.util.List<E> copyOf(java.util.Collection<? extends E>);
+    method public default void addFirst(E);
+    method public default void addLast(E);
+    method public default E getFirst();
+    method public default E getLast();
+    method public default E removeFirst();
+    method public default E removeLast();
+    method public default java.util.List<E> reversed();
+  }
+
+  public interface Set<E> {
+    method public static <E> java.util.Set<E> copyOf(java.util.Collection<? extends E>);
+  }
+
+  public interface Map<K, V> {
+    method public static <K, V> java.util.Map<K,V> copyOf(java.util.Map<? extends K, ? extends V>);
+  }
+
+  public final class Objects {
+    method public static <T> T requireNonNullElse(T, T);
+    method public static <T> T requireNonNullElseGet(T, java.util.function.Supplier<? extends T>);
+    method public static int checkIndex(int, int);
+    method public static int checkFromToIndex(int, int, int);
+    method public static int checkFromIndexSize(int, int, int);
+    method public static String toIdentityString(Object);
+  }
+
+  public class Arrays {
+    method public static boolean equals(byte[], int, int, byte[], int, int);
+    method public static boolean equals(int[], int, int, int[], int, int);
+    method public static boolean equals(char[], int, int, char[], int, int);
+    method public static int compare(byte[], byte[]);
+    method public static int compare(int[], int[]);
+    method public static int compare(char[], char[]);
+    method public static int compare(long[], long[]);
+    method public static <T extends java.lang.Comparable<? super T>> int compare(T[], T[]);
+    method public static <T> int compare(T[], T[], java.util.Comparator<? super T>);
+    method public static int compareUnsigned(byte[], byte[]);
+    method public static int mismatch(byte[], byte[]);
+    method public static int mismatch(int[], int[]);
+    method public static int mismatch(char[], char[]);
+    method public static int mismatch(java.lang.Object[], java.lang.Object[]);
+  }
+
+  public class Properties {
+    method public void storeToXML(java.io.OutputStream, String, java.nio.charset.Charset) throws java.io.IOException;
+  }
+
+  public class Scanner {
+    method public java.util.stream.Stream<java.lang.String> tokens();
+    method public java.util.stream.Stream<java.util.regex.MatchResult> findAll(String);
+    method public java.util.stream.Stream<java.util.regex.MatchResult> findAll(java.util.regex.Pattern);
+  }
+
+  public final class ServiceLoader<S> {
+    method public java.util.stream.Stream<java.util.ServiceLoader.Provider<S>> stream();
+    method public java.util.Optional<S> findFirst();
+  }
+
+  public static interface ServiceLoader.Provider<S> extends java.util.function.Supplier<S> {
+    method public Class<? extends S> type();
+    method public S get();
+  }
+
+  public final class HexFormat {
+    method public static java.util.HexFormat of();
+    method public static java.util.HexFormat ofDelimiter(String);
+    method public java.util.HexFormat withUpperCase();
+    method public java.util.HexFormat withLowerCase();
+    method public java.util.HexFormat withPrefix(String);
+    method public String formatHex(byte[]);
+    method public String formatHex(byte[], int, int);
+    method public byte[] parseHex(CharSequence);
+    method public String toHexDigits(byte);
+    method public String toHexDigits(int);
+    method public String toHexDigits(long);
+  }
+
+}
+
+package java.util.stream {
+
+  public interface Stream<T> {
+    method public default java.util.List<T> toList();
+    method public default java.util.stream.Stream<T> takeWhile(java.util.function.Predicate<? super T>);
+    method public default java.util.stream.Stream<T> dropWhile(java.util.function.Predicate<? super T>);
+    method public default <R> java.util.stream.Stream<R> mapMulti(java.util.function.BiConsumer<? super T, ? super java.util.function.Consumer<R>>);
+    method public static <T> java.util.stream.Stream<T> ofNullable(T);
+    method public static <T> java.util.stream.Stream<T> iterate(T, java.util.function.Predicate<? super T>, java.util.function.UnaryOperator<T>);
+  }
+
+  public interface IntStream {
+    method public default java.util.stream.IntStream takeWhile(java.util.function.IntPredicate);
+    method public default java.util.stream.IntStream dropWhile(java.util.function.IntPredicate);
+    method public static java.util.stream.IntStream iterate(int, java.util.function.IntPredicate, java.util.function.IntUnaryOperator);
+  }
+
+  public interface LongStream {
+    method public default java.util.stream.LongStream takeWhile(java.util.function.LongPredicate);
+    method public default java.util.stream.LongStream dropWhile(java.util.function.LongPredicate);
+  }
+
+  public final class Collectors {
+    method public static <T> java.util.stream.Collector<T,?,java.util.List<T>> toUnmodifiableList();
+    method public static <T> java.util.stream.Collector<T,?,java.util.Set<T>> toUnmodifiableSet();
+    method public static <T, K, U> java.util.stream.Collector<T,?,java.util.Map<K,U>> toUnmodifiableMap(java.util.function.Function<? super T, ? extends K>, java.util.function.Function<? super T, ? extends U>);
+    method public static <T, A, R> java.util.stream.Collector<T,?,R> filtering(java.util.function.Predicate<? super T>, java.util.stream.Collector<? super T, A, R>);
+    method public static <T, U, A, R> java.util.stream.Collector<T,?,R> flatMapping(java.util.function.Function<? super T, ? extends java.util.stream.Stream<? extends U>>, java.util.stream.Collector<? super U, A, R>);
+    method public static <T, R1, R2, R> java.util.stream.Collector<T,?,R> teeing(java.util.stream.Collector<? super T, ?, R1>, java.util.stream.Collector<? super T, ?, R2>, java.util.function.BiFunction<? super R1, ? super R2, R>);
+  }
+
+}
+
+package java.util.function {
+
+  public interface Predicate<T> {
+    method public static <T> java.util.function.Predicate<T> not(java.util.function.Predicate<? super T>);
+  }
+
+}
+
+package java.util.regex {
+
+  public final class Matcher {
+    method public java.util.stream.Stream<java.util.regex.MatchResult> results();
+    method public String replaceAll(java.util.function.Function<java.util.regex.MatchResult,java.lang.String>);
+    method public String replaceFirst(java.util.function.Function<java.util.regex.MatchResult,java.lang.String>);
+    method public java.util.regex.Matcher appendReplacement(StringBuilder, String);
+    method public StringBuilder appendTail(StringBuilder);
+  }
+
+  public final class Pattern {
+    method public java.util.function.Predicate<java.lang.String> asMatchPredicate();
+  }
+
+}
+
+package java.util.concurrent {
+
+  public class CompletableFuture<T> {
+    method public java.util.concurrent.CompletableFuture<T> orTimeout(long, java.util.concurrent.TimeUnit);
+    method public java.util.concurrent.CompletableFuture<T> completeOnTimeout(T, long, java.util.concurrent.TimeUnit);
+    method public java.util.concurrent.CompletableFuture<T> completeAsync(java.util.function.Supplier<? extends T>);
+    method public java.util.concurrent.CompletableFuture<T> completeAsync(java.util.function.Supplier<? extends T>, java.util.concurrent.Executor);
+    method public java.util.concurrent.CompletableFuture<T> copy();
+    method public static <U> java.util.concurrent.CompletableFuture<U> failedFuture(Throwable);
+    method public static <U> java.util.concurrent.CompletionStage<U> completedStage(U);
+    method public static <U> java.util.concurrent.CompletionStage<U> failedStage(Throwable);
+    method public static java.util.concurrent.Executor delayedExecutor(long, java.util.concurrent.TimeUnit);
+    method public java.util.concurrent.CompletableFuture<T> exceptionallyCompose(java.util.function.Function<java.lang.Throwable, ? extends java.util.concurrent.CompletionStage<T>>);
+  }
+
+  public class Executors {
+    method public static java.util.concurrent.ExecutorService newVirtualThreadPerTaskExecutor();
+    method public static java.util.concurrent.ExecutorService newThreadPerTaskExecutor(java.util.concurrent.ThreadFactory);
+  }
+
+  public interface ExecutorService {
+    method public default void close();
+  }
+
+  public interface Future<V> {
+    method public default V resultNow();
+    method public default Throwable exceptionNow();
+  }
+
+  public enum TimeUnit {
+    method public long convert(java.time.Duration);
+    method public java.time.temporal.ChronoUnit toChronoUnit();
+    method public static java.util.concurrent.TimeUnit of(java.time.temporal.ChronoUnit);
+  }
+
+  public interface Flow {
+  }
+
+  public static interface Flow.Publisher<T> {
+    method public void subscribe(java.util.concurrent.Flow.Subscriber<? super T>);
+  }
+
+  public static interface Flow.Subscriber<T> {
+    method public void onSubscribe(java.util.concurrent.Flow.Subscription);
+    method public void onNext(T);
+    method public void onError(Throwable);
+    method public void onComplete();
+  }
+
+  public static interface Flow.Subscription {
+    method public void request(long);
+    method public void cancel();
+  }
+
+}
+
+package java.io {
+
+  public abstract class InputStream {
+    method public byte[] readAllBytes() throws java.io.IOException;
+    method public byte[] readNBytes(int) throws java.io.IOException;
+    method public int readNBytes(byte[], int, int) throws java.io.IOException;
+    method public long transferTo(java.io.OutputStream) throws java.io.IOException;
+    method public void skipNBytes(long) throws java.io.IOException;
+    method public static java.io.InputStream nullInputStream();
+  }
+
+  public abstract class OutputStream {
+    method public static java.io.OutputStream nullOutputStream();
+  }
+
+  public abstract class Reader {
+    method public long transferTo(java.io.Writer) throws java.io.IOException;
+    method public static java.io.Reader nullReader();
+  }
+
+  public abstract class Writer {
+    method public static java.io.Writer nullWriter();
+  }
+
+  public class ByteArrayOutputStream {
+    method public void writeBytes(byte[]);
+    method public String toString(java.nio.charset.Charset);
+  }
+
+  public class PrintStream {
+    ctor public PrintStream(java.io.OutputStream, boolean, java.nio.charset.Charset);
+    method public void writeBytes(byte[]);
+  }
+
+  public class FileReader {
+    ctor public FileReader(String, java.nio.charset.Charset) throws java.io.IOException;
+    ctor public FileReader(java.io.File, java.nio.charset.Charset) throws java.io.IOException;
+  }
+
+  public class FileWriter {
+    ctor public FileWriter(String, java.nio.charset.Charset) throws java.io.IOException;
+    ctor public FileWriter(java.io.File, java.nio.charset.Charset) throws java.io.IOException;
+    ctor public FileWriter(java.io.File, java.nio.charset.Charset, boolean) throws java.io.IOException;
+  }
+
+  public class UncheckedIOException {
+    method public java.io.IOException getCause();
+  }
+
+}
+
+package java.nio.file {
+
+  public final class Files {
+    method public static String readString(java.nio.file.Path) throws java.io.IOException;
+    method public static String readString(java.nio.file.Path, java.nio.charset.Charset) throws java.io.IOException;
+    method public static java.nio.file.Path writeString(java.nio.file.Path, CharSequence, java.nio.file.OpenOption...) throws java.io.IOException;
+    method public static java.nio.file.Path writeString(java.nio.file.Path, CharSequence, java.nio.charset.Charset, java.nio.file.OpenOption...) throws java.io.IOException;
+    method public static long mismatch(java.nio.file.Path, java.nio.file.Path) throws java.io.IOException;
+  }
+
+  public interface Path {
+    method public static java.nio.file.Path of(String, java.lang.String...);
+    method public static java.nio.file.Path of(java.net.URI);
+    method public default boolean endsWith(String);
+    method public default boolean startsWith(String);
+    method public default java.nio.file.Path resolve(String);
+    method public default java.nio.file.Path resolveSibling(String);
+    method public default java.nio.file.Path resolveSibling(java.nio.file.Path);
+    method public default java.io.File toFile();
+  }
+
+  public final class FileSystems {
+    method public static java.nio.file.FileSystem newFileSystem(java.nio.file.Path) throws java.io.IOException;
+    method public static java.nio.file.FileSystem newFileSystem(java.nio.file.Path, java.util.Map<java.lang.String,?>) throws java.io.IOException;
+  }
+
+}
+
+package java.net {
+
+  public final class URLDecoder {
+    method public static String decode(String, java.nio.charset.Charset);
+  }
+
+  public final class URLEncoder {
+    method public static String encode(String, java.nio.charset.Charset);
+  }
+
+}
+
+package java.net.http {
+
+  public abstract class HttpClient {
+    method public static java.net.http.HttpClient newHttpClient();
+    method public static java.net.http.HttpClient.Builder newBuilder();
+    method public abstract <T> java.net.http.HttpResponse<T> send(java.net.http.HttpRequest, java.net.http.HttpResponse.BodyHandler<T>) throws java.io.IOException, java.lang.InterruptedException;
+    method public abstract <T> java.util.concurrent.CompletableFuture<java.net.http.HttpResponse<T>> sendAsync(java.net.http.HttpRequest, java.net.http.HttpResponse.BodyHandler<T>);
+    method public void close();
+    method public java.net.http.WebSocket.Builder newWebSocketBuilder();
+  }
+
+  public static interface HttpClient.Builder {
+    method public java.net.http.HttpClient.Builder connectTimeout(java.time.Duration);
+    method public java.net.http.HttpClient.Builder followRedirects(java.net.http.HttpClient.Redirect);
+    method public java.net.http.HttpClient.Builder version(java.net.http.HttpClient.Version);
+    method public java.net.http.HttpClient.Builder executor(java.util.concurrent.Executor);
+    method public java.net.http.HttpClient.Builder sslContext(javax.net.ssl.SSLContext);
+    method public java.net.http.HttpClient.Builder proxy(java.net.ProxySelector);
+    method public java.net.http.HttpClient.Builder authenticator(java.net.Authenticator);
+    method public java.net.http.HttpClient.Builder cookieHandler(java.net.CookieHandler);
+    method public java.net.http.HttpClient build();
+  }
+
+  public enum HttpClient.Redirect {
+    enum_constant public static final java.net.http.HttpClient.Redirect NEVER;
+    enum_constant public static final java.net.http.HttpClient.Redirect ALWAYS;
+    enum_constant public static final java.net.http.HttpClient.Redirect NORMAL;
+  }
+
+  public enum HttpClient.Version {
+    enum_constant public static final java.net.http.HttpClient.Version HTTP_1_1;
+    enum_constant public static final java.net.http.HttpClient.Version HTTP_2;
+  }
+
+  public abstract class HttpRequest {
+    method public static java.net.http.HttpRequest.Builder newBuilder();
+    method public static java.net.http.HttpRequest.Builder newBuilder(java.net.URI);
+    method public abstract java.net.URI uri();
+    method public abstract String method();
+    method public abstract java.net.http.HttpHeaders headers();
+  }
+
+  public static interface HttpRequest.Builder {
+    method public java.net.http.HttpRequest.Builder uri(java.net.URI);
+    method public java.net.http.HttpRequest.Builder header(String, String);
+    method public java.net.http.HttpRequest.Builder headers(java.lang.String...);
+    method public java.net.http.HttpRequest.Builder setHeader(String, String);
+    method public java.net.http.HttpRequest.Builder timeout(java.time.Duration);
+    method public java.net.http.HttpRequest.Builder version(java.net.http.HttpClient.Version);
+    method public java.net.http.HttpRequest.Builder GET();
+    method public java.net.http.HttpRequest.Builder DELETE();
+    method public java.net.http.HttpRequest.Builder HEAD();
+    method public java.net.http.HttpRequest.Builder POST(java.net.http.HttpRequest.BodyPublisher);
+    method public java.net.http.HttpRequest.Builder PUT(java.net.http.HttpRequest.BodyPublisher);
+    method public java.net.http.HttpRequest.Builder method(String, java.net.http.HttpRequest.BodyPublisher);
+    method public java.net.http.HttpRequest.Builder copy();
+    method public java.net.http.HttpRequest build();
+  }
+
+  public static interface HttpRequest.BodyPublisher extends java.util.concurrent.Flow.Publisher<java.nio.ByteBuffer> {
+    method public long contentLength();
+  }
+
+  public static class HttpRequest.BodyPublishers {
+    method public static java.net.http.HttpRequest.BodyPublisher ofString(String);
+    method public static java.net.http.HttpRequest.BodyPublisher ofString(String, java.nio.charset.Charset);
+    method public static java.net.http.HttpRequest.BodyPublisher ofByteArray(byte[]);
+    method public static java.net.http.HttpRequest.BodyPublisher ofFile(java.nio.file.Path) throws java.io.FileNotFoundException;
+    method public static java.net.http.HttpRequest.BodyPublisher ofInputStream(java.util.function.Supplier<? extends java.io.InputStream>);
+    method public static java.net.http.HttpRequest.BodyPublisher noBody();
+  }
+
+  public interface HttpResponse<T> {
+    method public int statusCode();
+    method public T body();
+    method public java.net.http.HttpHeaders headers();
+    method public java.net.URI uri();
+    method public java.net.http.HttpRequest request();
+    method public java.net.http.HttpClient.Version version();
+    method public java.util.Optional<java.net.http.HttpResponse<T>> previousResponse();
+  }
+
+  public static interface HttpResponse.BodyHandler<T> {
+    method public java.net.http.HttpResponse.BodySubscriber<T> apply(java.net.http.HttpResponse.ResponseInfo);
+  }
+
+  public static interface HttpResponse.BodySubscriber<T> {
+    method public java.util.concurrent.CompletionStage<T> getBody();
+  }
+
+  public static interface HttpResponse.ResponseInfo {
+    method public int statusCode();
+    method public java.net.http.HttpHeaders headers();
+  }
+
+  public static class HttpResponse.BodyHandlers {
+    method public static java.net.http.HttpResponse.BodyHandler<java.lang.String> ofString();
+    method public static java.net.http.HttpResponse.BodyHandler<java.lang.String> ofString(java.nio.charset.Charset);
+    method public static java.net.http.HttpResponse.BodyHandler<byte[]> ofByteArray();
+    method public static java.net.http.HttpResponse.BodyHandler<java.io.InputStream> ofInputStream();
+    method public static java.net.http.HttpResponse.BodyHandler<java.util.stream.Stream<java.lang.String>> ofLines();
+    method public static java.net.http.HttpResponse.BodyHandler<java.nio.file.Path> ofFile(java.nio.file.Path);
+    method public static java.net.http.HttpResponse.BodyHandler<java.lang.Void> discarding();
+  }
+
+  public final class HttpHeaders {
+    method public java.util.Optional<java.lang.String> firstValue(String);
+    method public java.util.OptionalLong firstValueAsLong(String);
+    method public java.util.List<java.lang.String> allValues(String);
+    method public java.util.Map<java.lang.String,java.util.List<java.lang.String>> map();
+  }
+
+  public interface WebSocket {
+    method public java.util.concurrent.CompletableFuture<java.net.http.WebSocket> sendText(CharSequence, boolean);
+    method public java.util.concurrent.CompletableFuture<java.net.http.WebSocket> sendClose(int, String);
+    method public void request(long);
+    method public void abort();
+  }
+
+  public static interface WebSocket.Builder {
+    method public java.util.concurrent.CompletableFuture<java.net.http.WebSocket> buildAsync(java.net.URI, java.net.http.WebSocket.Listener);
+    method public java.net.http.WebSocket.Builder header(String, String);
+  }
+
+  public static interface WebSocket.Listener {
+    method public default void onOpen(java.net.http.WebSocket);
+    method public default void onError(java.net.http.WebSocket, Throwable);
+  }
+
+}
+
+package java.time {
+
+  public final class Duration {
+    method public int toMinutesPart();
+    method public int toHoursPart();
+    method public int toSecondsPart();
+    method public int toMillisPart();
+    method public int toNanosPart();
+    method public long toDaysPart();
+    method public long toSeconds();
+    method public long dividedBy(java.time.Duration);
+    method public java.time.Duration truncatedTo(java.time.temporal.TemporalUnit);
+    method public boolean isPositive();
+  }
+
+  public final class LocalDate {
+    method public java.util.stream.Stream<java.time.LocalDate> datesUntil(java.time.LocalDate);
+    method public java.util.stream.Stream<java.time.LocalDate> datesUntil(java.time.LocalDate, java.time.Period);
+    method public static java.time.LocalDate ofInstant(java.time.Instant, java.time.ZoneId);
+    method public long toEpochSecond(java.time.LocalTime, java.time.ZoneOffset);
+  }
+
+  public final class LocalTime {
+    method public static java.time.LocalTime ofInstant(java.time.Instant, java.time.ZoneId);
+  }
+
+  public abstract class Clock {
+    method public static java.time.Clock tickMillis(java.time.ZoneId);
+  }
+
+}

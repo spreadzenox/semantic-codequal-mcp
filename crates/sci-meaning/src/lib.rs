@@ -187,6 +187,7 @@ fn ideograph(c: char) -> bool {
 }
 
 /// Two numbers a byte, the low half first.
+#[inline(always)]
 fn halves(byte: u8) -> [i8; 2] {
     [((byte << 4) as i8) >> 4, (byte as i8) >> 4]
 }
@@ -262,34 +263,72 @@ impl Meaning {
         Self(out)
     }
 
-    pub fn query(&self) -> Query {
-        let mut numbers = [0; DIMS];
+    /// Its numbers, from -7 to 7, one a byte: faster to compare many times.
+    pub fn wide(&self) -> Box<[i8; DIMS]> {
+        let mut numbers = Box::new([0; DIMS]);
         for (two, byte) in numbers.chunks_exact_mut(2).zip(self.0) {
             two.copy_from_slice(&halves(byte));
         }
-        let own: i32 = numbers.iter().map(|x| i32::from(*x) * i32::from(*x)).sum();
+        numbers
+    }
+
+    pub fn query(&self) -> Query {
+        let (mut even, mut odd) = ([0; BYTES], [0; BYTES]);
+        for ((e, o), byte) in even.iter_mut().zip(&mut odd).zip(self.0) {
+            [*e, *o] = halves(byte);
+        }
         Query {
-            numbers,
-            length: (own as f32).sqrt(),
+            length: (dots(&even, &odd, &self.0).1 as f32).sqrt(),
+            even,
+            odd,
         }
     }
 }
 
 /// A meaning ready to be compared with many.
 pub struct Query {
-    numbers: [i8; DIMS],
+    even: [i8; BYTES],
+    odd: [i8; BYTES],
     length: f32,
+}
+
+/// The product of two meanings, and of the second with itself. Written for several bytes to be done at once:
+/// a sum of 64 of them holds in 16 bits.
+#[inline(always)]
+fn dots(even: &[i8; BYTES], odd: &[i8; BYTES], other: &[u8; BYTES]) -> (i32, i32) {
+    let (mut dot, mut own) = (0, 0);
+    for ((even, odd), other) in even.chunks_exact(64).zip(odd.chunks_exact(64)).zip(other.chunks_exact(64)) {
+        let (mut d, mut o) = (0i16, 0i16);
+        for ((x, y), byte) in even.iter().zip(odd).zip(other) {
+            let [a, b] = halves(*byte).map(i16::from);
+            d += i16::from(*x) * a + i16::from(*y) * b;
+            o += a * a + b * b;
+        }
+        dot += i32::from(d);
+        own += i32::from(o);
+    }
+    (dot, own)
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+fn wide_dots(even: &[i8; BYTES], odd: &[i8; BYTES], other: &[u8; BYTES]) -> (i32, i32) {
+    dots(even, odd, other)
+}
+
+fn fast_dots(even: &[i8; BYTES], odd: &[i8; BYTES], other: &[u8; BYTES]) -> (i32, i32) {
+    #[cfg(target_arch = "x86_64")]
+    if std::arch::is_x86_feature_detected!("avx2") {
+        // SAFETY: the processor was just asked.
+        return unsafe { wide_dots(even, odd, other) };
+    }
+    dots(even, odd, other)
 }
 
 impl Query {
     /// From -1 to 1; 0 when either says nothing.
     pub fn alike(&self, other: &Meaning) -> f32 {
-        let (mut dot, mut own) = (0i32, 0i32);
-        for (two, byte) in self.numbers.chunks_exact(2).zip(other.0) {
-            let [a, b] = halves(byte).map(i32::from);
-            dot += i32::from(two[0]) * a + i32::from(two[1]) * b;
-            own += a * a + b * b;
-        }
+        let (dot, own) = fast_dots(&self.even, &self.odd, &other.0);
         if dot == 0 {
             return 0.0;
         }
@@ -310,6 +349,24 @@ mod tests {
         assert!(query.alike(&right) > query.alike(&wrong) + 0.1);
         assert!((right.query().alike(&right) - 1.0).abs() < 1e-5);
         assert_eq!(query.alike(&Meaning::of("")), 0.0);
+    }
+
+    #[test]
+    fn wide_registers_find_the_same_likeness() {
+        let mut state = 7u32;
+        let mut any = || {
+            Meaning(std::array::from_fn(|_| {
+                state = state.wrapping_mul(1_103_515_245).wrapping_add(12_345);
+                (state >> 16) as u8
+            }))
+        };
+        for (a, b) in [(any(), any()), (any(), Meaning([0x88; BYTES])), (Meaning([0x88; BYTES]), Meaning([0x88; BYTES]))] {
+            let slow: i32 = a.wide().iter().zip(b.wide().iter()).map(|(x, y)| i32::from(*x) * i32::from(*y)).sum();
+            let own: i32 = b.wide().iter().map(|x| i32::from(*x) * i32::from(*x)).sum();
+            let q = a.query();
+            assert_eq!(fast_dots(&q.even, &q.odd, &b.0), (slow, own));
+            assert_eq!(dots(&q.even, &q.odd, &b.0), (slow, own));
+        }
     }
 
     #[test]

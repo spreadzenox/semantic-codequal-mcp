@@ -1,4 +1,4 @@
-//! Every duplicate family of a repository, in ten languages, without a budget.
+//! Every duplicate family of a repository, in every language, without a budget.
 //!
 //! 1. [`Record`]: what a file contributes, computed once per content.
 //! 2. Equal digests give exact and renamed copies, and skeletons.
@@ -14,17 +14,21 @@ mod near;
 pub mod record;
 pub mod region;
 mod regions;
+pub use near::Laid;
 pub mod store;
 pub mod worth;
 
-pub use diff::Diff;
+pub use diff::{Diff, Lines};
 pub use record::{Record, Unit};
 pub use store::Log;
 
 use record::{mix, trait_};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::{BinaryHeap, HashMap, HashSet};
 use sci_uast::Tree;
+
+/// Whether lines of a file are asked about.
+pub type Only<'a> = &'a (dyn Fn(&str, (u32, u32)) -> bool + Sync);
 
 #[derive(Clone, Copy, Debug)]
 pub struct Options {
@@ -45,7 +49,7 @@ impl Default for Options {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, Ord, PartialOrd, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, Ord, PartialOrd, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Level {
     /// Whole files.
@@ -56,10 +60,23 @@ pub enum Level {
     Shape,
     Gapped,
     Region,
+    /// Functions, classes, files and blocks that do the same job in other words: found by whoever
+    /// knows what they mean, not here.
+    Job,
+    Class,
+    Module,
+    Block,
+}
+
+impl Level {
+    /// Whether a place is a stretch of steps, not a whole function.
+    pub fn stretch(self) -> bool {
+        matches!(self, Level::Region | Level::Class | Level::Module | Level::Block)
+    }
 }
 
 /// Who would merge it, best first.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, Ord, PartialOrd, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, Ord, PartialOrd, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Rank {
     Code,
@@ -70,6 +87,15 @@ pub enum Rank {
     Boilerplate,
     /// Generated, vendored, or migrations already run.
     Foreign,
+    /// Versions of one function, of which a build takes one.
+    Either,
+}
+
+impl Rank {
+    /// Whether its places could be written once.
+    pub fn merges(self) -> bool {
+        !matches!(self, Rank::Foreign | Rank::Either)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -135,40 +161,40 @@ pub struct Index {
 
 /// Whether the path alone says test code.
 pub fn is_test(path: &str) -> bool {
-    path_traits(path) & trait_::TEST != 0
+    sci_uast::is_test(path)
 }
 
 /// What the path says of every function below it.
 pub fn path_traits(path: &str) -> u16 {
+    let place = sci_uast::place(path);
+    let path = &*place;
     let lower = path.to_lowercase().replace('\\', "/");
     let (dirs, file) = lower.rsplit_once('/').unwrap_or(("", &lower));
-    let stem = file.split('.').next().unwrap_or(file);
     let mut out = 0;
-    if dirs.split('/').any(|d| {
-        matches!(d, "test" | "tests" | "spec" | "specs" | "__tests__" | "testing" | "testdata" | "fixtures"
-            | "e2e" | "unittest" | "unittests" | "mocks" | "__mocks__")
-            || [".tests", ".test", "_test", "_tests", "-tests", "-test"].iter().any(|e| d.ends_with(e))
-    }) || stem.starts_with("test_") || stem == "conftest"
-        || ["_test", "_tests", "_spec"].iter().any(|e| stem.ends_with(e))
-        || file.contains(".test.") || file.contains(".spec.")
-        // `UserTest.php`, `UserTests.cs`: by case, or `latest` would be one.
-        || path.rsplit(['/', '\\']).next().and_then(|f| f.split('.').next())
-            .is_some_and(|s| s.ends_with("Test") || s.ends_with("Tests"))
-    {
+    if sci_uast::is_test(path) {
         out |= trait_::TEST;
     }
     if dirs.split('/').any(|d| {
-        matches!(d, "vendor" | "third_party" | "third-party" | "thirdparty" | "node_modules" | "generated"
+        matches!(d, "vendor" | "vendors" | "vendored" | "third_party" | "third-party" | "thirdparty" | "node_modules" | "generated"
             | "external" | "externals" | "dist" | "deps" | "3rdparty"
             // History: once run, nobody edits it.
             | "migrations")
-    }) || dirs.ends_with("db/migrate") || [".min.", ".pb.", "_pb2", ".g.cs", ".designer.", ".generated.", "_generated", ".bundle.", "assemblyinfo."]
+    }) || dirs.ends_with("db/migrate") || [".min.", ".pb.", "_pb2", ".g.cs", ".designer.", ".generated.", "_generated", ".bundle.", "-bundle.", "_bundle.", "assemblyinfo."]
         .iter()
         .any(|m| file.contains(m))
     {
         out |= trait_::GENERATED;
     }
     out
+}
+
+/// `sub_401A20`, `FUN_00401a20`: named by a decompiler after its place in a
+/// program, whose bytes it has to give back. Its copies are not for merging.
+fn by_address(name: &str) -> bool {
+    let name = name.rsplit(['.', ':']).next().unwrap_or(name);
+    ["sub_", "func_", "FUN_", "fcn_", "fn_"].iter().filter_map(|p| name.strip_prefix(p)).any(|at| {
+        (6..=16).contains(&at.len()) && at.bytes().all(|b| b.is_ascii_hexdigit()) && at.bytes().any(|b| b.is_ascii_digit())
+    })
 }
 
 /// Dense numbers for equal keys.
@@ -286,7 +312,7 @@ impl Index {
     /// What `b` changes in `a`.
     pub fn diff(&self, level: Level, a: &Member, b: &Member) -> Diff {
         let side = |m: &Member| {
-            diff::Side::new(&self.files[m.file as usize].record, m.unit, (level == Level::Region).then_some(m.steps))
+            diff::Side::new(&self.files[m.file as usize].record, m.unit, level.stretch().then_some(m.steps))
         };
         diff::diff(&side(a), &side(b))
     }
@@ -307,7 +333,8 @@ impl Index {
             let path = path_traits(&file.path) | built;
             for (i, u) in file.record.units.iter().enumerate() {
                 w.at.push((f as u32, i as u32));
-                w.traits.push(u.traits | path);
+                let lifted = if by_address(file.record.text(u.name)) { trait_::GENERATED } else { 0 };
+                w.traits.push(u.traits | path | lifted);
             }
         }
         w
@@ -322,6 +349,18 @@ impl Index {
     }
 
     pub fn families(&self, options: &Options) -> Report {
+        self.families_of(options, None)
+    }
+
+    /// Those with a place that `only` accepts. Pairs of two others are never
+    /// compared, which is most of the work: a family then has the places that are
+    /// like the one asked about, not those that are only like one of them.
+    pub fn families_of(&self, options: &Options, only: Option<Only>) -> Report {
+        self.families_from(options, only, None)
+    }
+
+    /// The same, sooner when `laid` comes from the last time: it is made that of this one.
+    pub fn families_from(&self, options: &Options, only: Option<Only>, mut laid: Option<&mut Laid>) -> Report {
         let mut stats = Stats {
             files: self.files.len(),
             lines: self.files.iter().map(|f| u64::from(f.record.lines)).sum(),
@@ -338,6 +377,12 @@ impl Index {
 
         // Equal digests.
         let renamed = renamed(&w);
+        // A class of equal functions is compared by its first.
+        let mut asked: Vec<bool> = (0..w.at.len()).map(|u| only.is_none_or(|only| only(&self.files[w.at[u].0 as usize].path, w.unit(u as u32).lines))).collect();
+        for class in &renamed.members {
+            let any = class.iter().any(|u| asked[*u as usize]);
+            class.iter().for_each(|u| asked[*u as usize] = any);
+        }
         let twin = |a: u32, b: u32, of: &[u32]| a != b && of[a as usize] == of[b as usize] && of[a as usize] != u32::MAX;
         for class in renamed.members.iter().filter(|c| c.len() > 1) {
             let first = w.unit(class[0]);
@@ -392,34 +437,63 @@ impl Index {
             (Some(a), Some(b)) => sets.alike(*a, *b),
             _ => 0.0,
         };
+        // Those that were alike, and still are what they were; the others are looked for.
+        let mut still: Vec<(u32, u32, f32)> = Vec::new();
+        let mut these: Option<Vec<bool>> = None;
+        if let Some(laid) = laid.as_deref_mut() {
+            let told = regions::told(&w, &renamed, &laid.files);
+            let own = |u: &u32| {
+                let (file, unit) = w.at[*u as usize];
+                mix(told[file as usize], unit.into())
+            };
+            let sets: Vec<u64> = ids.iter().map(own).collect();
+            let at: HashMap<u64, u32> = sets.iter().enumerate().map(|(i, own)| (*own, i as u32)).collect();
+            let now: Vec<Option<u32>> = laid.sets.iter().map(|own| at.get(own).copied()).collect();
+            let mut new = vec![true; sets.len()];
+            now.iter().flatten().for_each(|i| new[*i as usize] = false);
+            still.extend(laid.alike.iter().filter_map(|(a, b, alike)| Some((now[*a as usize]?, now[*b as usize]?, *alike))));
+            these = Some(new);
+            laid.sets = sets;
+        }
+        type Edges = (HashMap<(u32, u32), Edge>, Vec<(u32, u32, f32)>);
+        let edge = |edges: &mut HashMap<(u32, u32), Edge>, a: u32, b: u32, alike: f32| {
+            let (mut a, mut b) = (ids[a as usize], ids[b as usize]);
+            if shape[a as usize] > shape[b as usize] {
+                std::mem::swap(&mut a, &mut b);
+            }
+            let e = edges.entry((shape[a as usize], shape[b as usize])).or_insert(Edge { pairs: 0, alike: 0.0, a, b });
+            e.pairs += copies(a) as u64 * copies(b) as u64;
+            // Ties by number: the answer must not depend on the threads.
+            if (alike, e.a, e.b) > (e.alike, a, b) {
+                (e.alike, e.a, e.b) = (alike, a, b);
+            }
+        };
         // Gapped pairs, summed between skeletons: two groups of generated
         // code are one fact, however many pairs they make.
         let (parts, work) = sets.pairs(
             options.alike,
             options.threads,
+            these.as_deref(),
             |a, b| {
                 let (a, b) = (ids[a as usize], ids[b as usize]);
-                shape[a as usize] != shape[b as usize]
+                (asked[a as usize] || asked[b as usize])
+                    && shape[a as usize] != shape[b as usize]
                     && (w.module(a) != w.module(b) || !w.inside(a, b) && !w.inside(b, a))
             },
-            HashMap::<(u32, u32), Edge>::new,
-            |edges, a, b, alike| {
-                let (mut a, mut b) = (ids[a as usize], ids[b as usize]);
-                if shape[a as usize] > shape[b as usize] {
-                    std::mem::swap(&mut a, &mut b);
-                }
-                let e = edges
-                    .entry((shape[a as usize], shape[b as usize]))
-                    .or_insert(Edge { pairs: 0, alike: 0.0, a, b });
-                e.pairs += copies(a) as u64 * copies(b) as u64;
-                // Ties by number: the answer must not depend on the threads.
-                if (alike, e.a, e.b) > (e.alike, a, b) {
-                    (e.alike, e.a, e.b) = (alike, a, b);
-                }
+            Edges::default,
+            |(edges, alike), a, b, how| {
+                edge(edges, a, b, how);
+                alike.push((a, b, how));
             },
         );
         lap(&mut stats, "join");
         let mut edges: HashMap<(u32, u32), Edge> = HashMap::new();
+        still.iter().for_each(|(a, b, alike)| edge(&mut edges, *a, *b, *alike));
+        let (parts, new): (Vec<_>, Vec<_>) = parts.into_iter().unzip();
+        if let Some(laid) = laid.as_deref_mut() {
+            still.extend(new.into_iter().flatten());
+            laid.alike = still;
+        }
         for (key, e) in parts.into_iter().flatten() {
             match edges.entry(key) {
                 std::collections::hash_map::Entry::Vacant(v) => {
@@ -502,6 +576,21 @@ impl Index {
             group(centre);
             spokes.iter().for_each(|e| group(shape[end(e).1 as usize]));
             let of = |m: &Member| w.first[m.file as usize] + m.unit;
+            // A function and the block it hands over are one place: `fun f() = run { … }`.
+            let units: Vec<u32> = members.iter().map(of).collect();
+            let within = |u: u32| units.iter().any(|o| *o != u && w.module(*o) == w.module(u) && w.inside(u, *o));
+            if within(units[0]) {
+                members.retain(|m| !within(of(m)));
+                members.sort_by_key(|m| (m.file, m.unit));
+                let first = of(&members[0]);
+                members.iter_mut().for_each(|m| m.alike = if of(m) == first { 1.0 } else { near(first, of(m)) });
+                members[1..].sort_by(|a, b| b.alike.total_cmp(&a.alike));
+            } else {
+                members.retain(|m| !within(of(m)));
+            }
+            if members.len() < 2 {
+                return;
+            }
             let statements = members.iter().map(|m| w.unit(of(m)).statements).min().unwrap_or(0);
             let rank = |m: &Member| {
                 let weak = statements < GAPPED_STATEMENTS && m.alike < SHORT_ALIKE;
@@ -518,7 +607,10 @@ impl Index {
         });
         lap(&mut stats, "stars");
 
-        regions::regions(&w, &renamed, options, &mut stats, &|a, b| linked(a, b) || around(a, b), &mut out);
+        regions::regions(&w, &renamed, &asked, options, &mut stats, &|a, b| linked(a, b) || around(a, b), laid, &mut out);
+        if let Some(only) = only {
+            out.retain(|f| f.members.iter().any(|m| only(&self.files[m.file as usize].path, m.lines)));
+        }
         lap(&mut stats, "regions");
         for f in &mut out {
             f.score = score(f);
@@ -544,7 +636,8 @@ fn score(f: &Family) -> f32 {
 fn renamed(w: &World) -> Classes {
     classes((0..w.at.len() as u32).map(|u| {
         let x = w.unit(u);
-        (!x.is_empty() && (x.statements > 0 || !x.is(trait_::MODULE)))
+        // `void setup() {}`: there is nothing in it to be the same.
+        (!x.is_empty() && x.statements > 0)
             // A file and a function are never the same thing.
             .then(|| mix(x.renamed, (x.len() as u64) << 1 | u64::from(x.is(trait_::MODULE))))
     }))
@@ -560,10 +653,9 @@ fn bags(w: &World, renamed: &Classes, options: &Options) -> (Vec<u32>, Vec<Vec<u
             !x.is(trait_::MODULE) && x.len() >= options.least_tokens && x.statements >= options.least_statements
         })
         .collect();
-    let sets = ids
-        .iter()
-        .map(|u| w.files[w.at[*u as usize].0 as usize].record.grams(w.unit(*u)))
-        .collect();
+    let slices: Vec<&[u32]> = ids.chunks(256).collect();
+    let sets = parallel(options.threads, &slices, |part, out: &mut Vec<Vec<u32>>| out.extend(part.iter().map(|u| w.files[w.at[*u as usize].0 as usize].record.grams(w.unit(*u)))));
+    let sets = sets.into_iter().flatten().collect();
     (ids, sets)
 }
 
@@ -625,12 +717,8 @@ fn stars(edges: &[(&(u32, u32), &Edge)], mut each: impl FnMut(u32, &[usize], u64
     }
 }
 
-/// Items of one slice: the answer must not depend on the threads.
-const SLICE: usize = 4096;
-
-/// `work` on slices of `items`, on several threads: one result per slice, in order.
-fn parallel<T: Sync, R: Default + Send>(threads: usize, items: &[T], work: impl Fn(&[T], &mut R) + Sync) -> Vec<R> {
-    let slices: Vec<&[T]> = items.chunks(SLICE).collect();
+/// `work` on each of these slices, on several threads: one result per slice, in order.
+fn parallel<T: Sync, R: Default + Send>(threads: usize, slices: &[&[T]], work: impl Fn(&[T], &mut R) + Sync) -> Vec<R> {
     let next = std::sync::atomic::AtomicUsize::new(0);
     let done = std::sync::Mutex::new(Vec::new());
     std::thread::scope(|scope| {
@@ -728,4 +816,19 @@ pub struct Ingest {
     pub unwritten: usize,
     pub bytes: u64,
     pub unreadable: Vec<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_test;
+
+    #[test]
+    fn sources_that_only_tests_have() {
+        for path in ["app/src/desktopTest/kotlin/a/Cart.kt", "core/src/auditTest/java/a/Cart.java", "ShopUITests/Cart.swift", "Sources/ShopTestSupport/Cart.swift"] {
+            assert!(is_test(path), "{path}");
+        }
+        for path in ["app/src/latest/kotlin/a/Cart.kt", "app/AbTest/kotlin/a/Cart.kt", "Contests/Cart.swift", "ShopUITests/cart.py"] {
+            assert!(!is_test(path), "{path}");
+        }
+    }
 }

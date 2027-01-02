@@ -34,6 +34,7 @@ source -> tree-sitter -> adapter (one per language) -> Tree -> everything else (
 | a call with a trailing block or closure | the block is the last `Arg`, a lambda `Function` |
 | `new T(a)`, `T.new(a)` stays a method call | `Call` with `NEW`, `Callee` = the type as a `Name` or `Member` |
 | `a.b`, `a->b`, `A::b` | `Member` named `b`, `Object` = `a`; `OPTIONAL` for `?.` and `&.` |
+| `A::b` in Java and Kotlin, where it is the function and not its result | that `Member` with `LAMBDA`; `T::new` is the `Member new` of `T` |
 | `obj.m()` | `Call` with `Callee` = that `Member` |
 | `this`, `self`, `@x`, `$this` | `This`; an instance variable `@x` is `Member x` of `This` |
 | implicit last value (Ruby, Rust, arrow functions) | a `Return` node when the function has a body block and its last statement is an expression used as its value |
@@ -42,12 +43,15 @@ source -> tree-sitter -> adapter (one per language) -> Tree -> everything else (
 | interpolated string | `Template`, one `Part` per hole |
 | `static`, `private`, `async`, `abstract`… | flags on the declaration |
 | receiver parameter (Go, Rust `self`) | the function is a `METHOD`; the receiver is its first `Param`; names that refer to it in Go stay `Name`s |
+| the word a caller writes before an argument, when it is not the name of the parameter (Swift `for a: T`, `_ a: T`) | a `Literal Symbol` with the role `Key` in the `Param` |
+| `if let a = b`, `guard c else { … }` (Swift) | a `Let` with `VALUED` as the `Cond`; an `If` whose `Cond` is `Unary not` |
+| a value of an enumeration that holds others (Swift `case a(Int)`) | a `STATIC` `Function` without a body; one that holds none is a `Let` |
 | receiver of an extension method (C# `this T x`, `extension(T x)`) | a `Param` with `METHOD` |
-| `impl T { … }`, `namespace N { … }`, `module M` | `Class` with `Op::Impl`, `Op::Namespace` |
+| `impl T { … }`, `extension T { … }`, `namespace N { … }`, `module M` | `Class` with `Op::Impl`, `Op::Namespace` |
 | a method defined outside its class (`T::m`, Go methods) | `Function` whose `sym` is `T.m` |
 | `#if`, `#ifdef` | `If` with `Op::Preproc`, both branches read |
 | `#pragma …`, `#error …` | a `MACRO` `Call` named `#pragma`, `#error`, which calls nobody; `#line` and `#undef` leave nothing |
-| types | one `Type` per written type, spelled without spaces (C and C++ keep one between two words); generic arguments as `Child` types; a type with members of its own (`{ a: T, m(): U }`) holds a `Class` without a name |
+| types | one `Type` per written type, spelled without spaces (C, C++ and Java keep one between two words); generic arguments as `Child` types; a type with members of its own (`{ a: T, m(): U }`) holds a `Class` without a name |
 | `class A<T: B>`, `func F[K comparable]`, `template<class T>` | one `Type` named `T` with the role `TypeParam` on the `Class`, `Function` or impl, its bounds as `Child` types |
 | imports, `use`, `#include`, `require` | one `Import` per module; `sym` = `a.b.c` for packages (`::`, `\`, `/` become `.` when they separate packages), the file path as written for relative files; imported names as `ImportName`, the alias in `Target` |
 

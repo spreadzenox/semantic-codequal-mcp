@@ -1,0 +1,110 @@
+// shop.jar/shop/Basket.java
+package shop;
+public abstract class Basket<T extends shop.Item & java.lang.Comparable<T>> extends shop.Holder<T> implements java.lang.Iterable<T> {
+public static final int MOST;
+protected final java.util.Map<java.lang.String, java.util.List<? extends T>> byName;
+protected Basket(java.util.Map<java.lang.String, java.util.List<? extends T>> p0) { }
+public <R> java.util.List<R> each(java.util.function.Function<? super T, ? extends R> p0, java.lang.String... p1) { }
+public abstract T[] all(int[][] p0, long p1);
+public static shop.Basket.Entry<java.lang.String> entry(java.util.Map.Entry<java.lang.String, java.lang.Integer> p0) { }
+public static class Entry<K> {
+public Entry() { }
+public K key() { }
+}
+public interface Rule {
+public boolean holds(shop.Item p0);
+public default shop.Basket.Rule not() { }
+public static shop.Basket.Rule none() { }
+}
+public class Shelf {
+public Shelf(int p0) { }
+public T first() { }
+}
+public enum Size {
+SMALL, LARGE;
+public int liters() { }
+}
+public @interface Told {
+public java.lang.String by();
+}
+}
+
+// shop.jar/shop/Event.kt
+package shop
+interface Event<out T> {
+fun value(): T
+open fun said(): kotlin.String { throw 0 }
+object Empty : shop.Event<kotlin.Nothing> {
+open fun value(): kotlin.Nothing
+}
+}
+
+// shop.jar/shop/Holder.java
+package shop;
+public class Holder<T> {
+public T held() { }
+}
+
+// shop.jar/shop/Item.kt
+package shop
+open class Item(name: kotlin.String, vararg tags: kotlin.String, price: kotlin.Int = 0) : java.io.Closeable {
+constructor(name: kotlin.String)
+val name: kotlin.String
+var price: kotlin.Int
+val `is`: kotlin.Boolean
+open fun close(): kotlin.Unit
+protected open fun check(strict: kotlin.Boolean = 0): kotlin.Boolean
+companion object Companion {
+val NONE: kotlin.String
+fun of(name: kotlin.String): shop.Item
+}
+inner class Label<L : kotlin.CharSequence>(text: L) {
+val text: L
+fun on(): kotlin.Pair<L, shop.Item>?
+}
+}
+
+// shop.jar/shop/Item.kt
+package shop
+typealias Shelf<T> = kotlin.collections.Map<kotlin.String, kotlin.collections.MutableList<T>>
+typealias Then = suspend shop.Item.(kotlin.Int) -> kotlin.String?
+
+// shop.jar/shop/Kind.kt
+package shop
+enum class Kind : kotlin.Enum<shop.Kind> {
+FRUIT, BREAD;
+fun next(): shop.Kind
+}
+
+// shop.jar/shop/Named.kt
+package shop
+fun kotlin.String.short(): kotlin.String
+fun <T> (() -> T).twice(): T
+
+// shop.jar/shop/Price.kt
+package shop
+data class Price(val amount: kotlin.Long, val currency: kotlin.String = 0) {
+operator fun component1(): kotlin.Long
+operator fun component2(): kotlin.String
+fun copy(amount: kotlin.Long = 0, currency: kotlin.String = 0): shop.Price
+open operator fun equals(other: kotlin.Any?): kotlin.Boolean
+open fun hashCode(): kotlin.Int
+open fun toString(): kotlin.String
+}
+
+// shop.jar/shop/Stock.kt
+package shop
+val stock: kotlin.collections.Map<kotlin.String, kotlin.collections.MutableList<shop.Item>>
+var shop.Item.count: kotlin.Int get() = 0
+fun <T : shop.Item> kotlin.collections.List<T>.cheapest(most: kotlin.Int = 0, by: (T) -> kotlin.Int): T?
+operator fun shop.Item.plus(other: shop.Item): shop.Item
+suspend fun fetch(name: kotlin.String, then: suspend shop.Item.(kotlin.Int) -> kotlin.String?, block: shop.Item.() -> kotlin.Unit): kotlin.collections.List<shop.Item>
+infix fun <K : kotlin.Any, V> K.with(value: V): kotlin.collections.Map<K, V> where K : kotlin.Comparable<K>
+fun late(call: ((kotlin.String) -> kotlin.Unit)?, all: kotlin.Array<out shop.Item>, ints: kotlin.IntArray, any: kotlin.collections.List<*>): kotlin.Unit
+
+// shop.jar/shop/Taker.kt
+package shop
+fun interface Taker<in T> {
+fun take(it: T): kotlin.Unit
+}
+

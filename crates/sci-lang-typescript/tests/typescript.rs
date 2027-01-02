@@ -234,6 +234,68 @@ fn what_the_grammar_does_not_know_is_mended() {
         assert!(tree.unread.is_empty());
         assert_eq!(tree.functions().count(), 2);
     }
+    let source = "let a: { b?: import('svelte').Snippet<[{ n: number }]>; c: import('../x').Item[] } = d;\nconst later = () => import('./y').then(f);\n";
+    for adapter in [&TypeScript as &dyn Adapter, &Tsx] {
+        let tree = read(adapter, source);
+        assert!(tree.unread.is_empty(), "{}", tree.dump(0));
+        assert!(!tree.dump(0).contains("__import"), "{}", tree.dump(0));
+    }
+    let source = "vi.mock('./x', async (load) => {\n  const real = await load<typeof import('./x')>();\n  const some = await load<Partial<typeof import(\"./(y)/z\")>>();\n  return { ...real, some };\n});\n";
+    for adapter in [&TypeScript as &dyn Adapter, &Tsx] {
+        let tree = read(adapter, source);
+        assert!(tree.unread.is_empty(), "{}", tree.dump(0));
+        assert!(["typeof import('./x')", "typeof import(\"./(y)/z\")"].iter().all(|t| tree.dump(0).contains(&format!("{t:?}")[1..format!("{t:?}").len() - 1])), "{}", tree.dump(0));
+    }
+}
+
+/// Names the grammar takes for modifiers, and `import('x').infer<…>`.
+#[test]
+fn names_the_grammar_takes_for_modifiers_are_read() {
+    for source in [
+        "export interface RecordItem {\n  id: string;\n  abstract: string;\n}\n",
+        "export type RecordItem = { abstract?: string; accessor: number };\n",
+        "export class RecordItem { abstract: string; accessor?: number }\n",
+        "export interface A { x: import('zod').infer<typeof import('pkg').schema>; }\n",
+        "export function f(using: string) { return using; }\n",
+    ] {
+        for adapter in [&TypeScript as &dyn Adapter, &Tsx] {
+            let tree = read(adapter, source);
+            assert!(tree.unread.is_empty(), "{source}: {}", tree.dump(0));
+        }
+    }
+    let tree = read(&Tsx, "export function View() { const using = 'hi'; return <p>{using}</p>; }\n");
+    assert!(tree.unread.is_empty(), "{}", tree.dump(0));
+    assert_eq!(tree.functions().count(), 1);
+    let tree = read(&TypeScript, "export interface A { x: import('zod').infer<typeof import('pkg').schema>; }\n");
+    assert!(tree.dump(0).contains("infer"), "{}", tree.dump(0));
+    assert!(!tree.dump(0).contains("__import"), "{}", tree.dump(0));
+    // The modifier and the declaration, where they are those, stay as they are.
+    let tree = read(&TypeScript, "export abstract class C {\n  accessor z = 1;\n  abstract draw(): void;\n}\nusing file = open(1);\n");
+    assert!(tree.unread.is_empty(), "{}", tree.dump(0));
+    assert!(tree.dump(0).contains("\"draw\""), "{}", tree.dump(0));
+    // Still wrong.
+    assert!(!read(&TypeScript, "export interface RecordItem {\n  abstract: ;\n}\n").unread.is_empty());
+}
+
+/// Newer than the grammar: read whole, and nothing of what is written is lost.
+#[test]
+fn what_is_newer_than_the_grammar_is_read() {
+    for (source, kept) in [
+        (r"type P<S extends string> = S extends `\\${infer R}` ? P<R> : S;", r"\\"),
+        (r"type Q<S extends string> = S extends `\`${infer R}\`` ? R : `a\${S}\n${S}`;", "`"),
+        ("class C<in out T> { x!: T }", "C"),
+        ("interface I<out A, in B extends A> { f(b: B): A }", "I"),
+        ("type F<\n  in A,\n  out B,\n> = (a: A) => B;", "F"),
+    ] {
+        for adapter in [&TypeScript as &dyn Adapter, &Tsx] {
+            let text = format!("{source}\nexport function f(a: number) {{ return `\\n${{a}}` + [a, out as string].length; }}\n");
+            let tree = read(adapter, &text);
+            assert!(tree.unread.is_empty(), "{source}: {}", tree.dump(0));
+            assert!(tree.strings.iter().any(|s| s.contains(kept)) && !tree.strings.iter().any(|s| s.contains(['\u{1}', '\u{2}', '\u{3}', '\u{4}'])), "{}", tree.dump(0));
+        }
+    }
+    // Still wrong.
+    assert!(!read(&TypeScript, "class C<in out T { }").unread.is_empty());
 }
 
 /// Contract 4: every word of the source is in the tree. `SCI_CORPUS=<dir>`

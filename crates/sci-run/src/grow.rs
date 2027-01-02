@@ -86,7 +86,7 @@ impl M<'_> {
     pub(crate) fn joined(&mut self, bytes: usize) {
         if let Some(m) = &mut self.meter {
             // The others extend the text in place, or join it when it is read.
-            if matches!(self.r.lang, Lang::Go | Lang::CSharp | Lang::Ruby | Lang::Cpp) {
+            if matches!(self.r.lang, Lang::Go | Lang::CSharp | Lang::Java | Lang::Kotlin | Lang::Swift | Lang::Ruby | Lang::Cpp) {
                 m.work.bytes += bytes as u64;
             }
         }

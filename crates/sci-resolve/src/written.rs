@@ -1,4 +1,4 @@
-//! Types as people write them, in ten languages, read by one small parser.
+//! Types as people write them, in every language, read by one small parser.
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Written {

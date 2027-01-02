@@ -1,5 +1,5 @@
-//! Looking for one value among many: every way the ten languages write it.
-use crate::facts::{Cx, Shape};
+//! Looking for one value among many: every way each language writes it.
+use crate::facts::{Cx, Def, How, Shape};
 use sci_uast::{Kind, Lang, NodeId, Op, Role};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,7 +34,12 @@ pub fn search(cx: &Cx, id: NodeId) -> Option<Search> {
     match n.kind {
         Kind::Binary if matches!(n.op, Op::In | Op::NotIn) && t.lang == Lang::Python => {
             let (l, r) = (t.child(id, Role::Left)?, t.child(id, Role::Right)?);
-            (cx.shape(r) == Shape::List && cx.place(r).is_some()).then_some(())?;
+            (told(cx, r) && cx.place(r).is_some()).then_some(())?;
+            found(r, l, n.op == Op::NotIn)
+        }
+        Kind::Binary if matches!(n.op, Op::In | Op::NotIn) && t.lang == Lang::Kotlin => {
+            let (l, r) = (t.child(id, Role::Left)?, t.child(id, Role::Right)?);
+            (told(cx, r) && cx.place(r).is_some()).then_some(())?;
             found(r, l, n.op == Op::NotIn)
         }
         Kind::Binary => {
@@ -54,7 +59,7 @@ pub fn search(cx: &Cx, id: NodeId) -> Option<Search> {
                 _ => return None,
             };
             let list = c.recv?;
-            (listed(cx, list)).then_some(())?;
+            (told(cx, list)).then_some(())?;
             if c.name == "findIndex" {
                 let (key, what) = keyed(cx, *c.args.first()?)?;
                 return Some(Search { whole: id, list, what, negated, gives: Gives::Found, key: Some(key), looped: false });
@@ -66,11 +71,13 @@ pub fn search(cx: &Cx, id: NodeId) -> Option<Search> {
             let up = cx.up[id as usize];
             match (t.lang, c.recv, c.name) {
                 (Lang::Go, Some(r), "Contains") if cx.text(r) == "slices" && c.args.len() == 2 => return found(c.args[0], c.args[1], false),
-                (Lang::Php, None, "in_array") if c.args.len() >= 2 => return (cx.shape(c.args[1]) != Shape::Map).then(|| found(c.args[1], c.args[0], false))?,
-                (Lang::JavaScript | Lang::TypeScript, Some(r), "includes") if c.args.len() == 1 => return listed(cx, r).then(|| found(r, c.args[0], false))?,
-                (Lang::Ruby, Some(r), "include?" | "member?") if c.args.len() == 1 => return listed(cx, r).then(|| found(r, c.args[0], false))?,
-                (Lang::Rust, Some(r), "contains") if c.args.len() == 1 => return listed(cx, r).then(|| found(r, cx.bare(c.args[0]), false))?,
-                (Lang::CSharp, Some(r), "Contains") if c.args.len() == 1 => return listed(cx, r).then(|| found(r, c.args[0], false))?,
+                (Lang::Php, None, "in_array") if c.args.len() >= 2 => return found(c.args[1], c.args[0], false),
+                (Lang::JavaScript | Lang::TypeScript, Some(r), "includes") if c.args.len() == 1 => return told(cx, r).then(|| found(r, c.args[0], false))?,
+                (Lang::Ruby, Some(r), "include?" | "member?") if c.args.len() == 1 => return told(cx, r).then(|| found(r, c.args[0], false))?,
+                (Lang::Rust, Some(r), "contains") if c.args.len() == 1 => return told(cx, r).then(|| found(r, cx.bare(c.args[0]), false))?,
+                (Lang::Java | Lang::Kotlin, Some(r), "contains") if c.args.len() == 1 => return told(cx, r).then(|| found(r, c.args[0], false))?,
+                (Lang::Swift, Some(r), "contains") if c.args.len() == 1 && cx.kind(c.args[0]) != Kind::Function => return told(cx, r).then(|| found(r, c.args[0], false))?,
+                (Lang::CSharp, Some(r), "Contains") if c.args.len() == 1 => return told(cx, r).then(|| found(r, c.args[0], false))?,
                 _ => {}
             }
             // Python writes it as a comprehension: `next((y for y in ys if y.id == x), None)`.
@@ -88,6 +95,9 @@ pub fn search(cx: &Cx, id: NodeId) -> Option<Search> {
                 let (key, what) = equality(cx, test, &elem)?;
                 return Some(Search { whole: id, list, what, negated: false, gives, key: Some((elem, key)), looped: false });
             }
+            if t.lang == Lang::Java {
+                return streamed(cx, id);
+            }
             let f = *c.args.last()?;
             (cx.kind(f) == Kind::Function && c.args.len() == 1).then_some(())?;
             let mut list = c.recv?;
@@ -104,7 +114,13 @@ pub fn search(cx: &Cx, id: NodeId) -> Option<Search> {
                 (Lang::Ruby, "any?") => Gives::Found,
                 (Lang::CSharp, "FirstOrDefault" | "Find") => Gives::Item,
                 (Lang::CSharp, "Where" | "FindAll") => Gives::Items,
+                (Lang::Swift, "first") => Gives::Item,
+                (Lang::Swift, "filter") => Gives::Items,
+                (Lang::Swift, "contains") => Gives::Found,
                 (Lang::CSharp, "Any" | "Exists") => Gives::Found,
+                (Lang::Kotlin, "find" | "firstOrNull") => Gives::Item,
+                (Lang::Kotlin, "filter") if listed(cx, list) => Gives::Items,
+                (Lang::Kotlin, "any" | "none") => Gives::Found,
                 (Lang::Rust, "find") => Gives::Item,
                 (Lang::Rust, "any") => Gives::Found,
                 _ => return None,
@@ -113,7 +129,7 @@ pub fn search(cx: &Cx, id: NodeId) -> Option<Search> {
                 return None;
             }
             let (key, what) = keyed(cx, f)?;
-            Some(Search { whole: id, list, what, negated: false, gives, key: Some(key), looped: false })
+            Some(Search { whole: id, list, what, negated: c.name == "none", gives, key: Some(key), looped: false })
         }
         // `[y for y in ys if y.k == x.k]`
         Kind::Comp if t.lang == Lang::Python && matches!(n.op, Op::ListOf) || n.kind == Kind::Comp && t.lang == Lang::Python && n.op == Op::None => {
@@ -141,6 +157,23 @@ pub fn search(cx: &Cx, id: NodeId) -> Option<Search> {
     }
 }
 
+/// `users.stream().filter(u -> u.id == x).findFirst().orElse(null)`, seen from its end.
+fn streamed(cx: &Cx, id: NodeId) -> Option<Search> {
+    let c = cx.called(id)?;
+    let step = |at: NodeId, names: &[&str]| cx.called(cx.bare(at)).filter(|c| names.contains(&c.name));
+    let (gives, by) = match (c.name, &c.args[..]) {
+        ("anyMatch" | "noneMatch", [_]) => (Gives::Found, c.clone()),
+        ("orElse", [none]) if cx.t.node(*none).op == Op::Null => (Gives::Item, step(step(c.recv?, &["findFirst", "findAny"])?.recv?, &["filter"])?),
+        ("toList", []) => (Gives::Items, step(c.recv?, &["filter"])?),
+        ("collect", [to]) if step(*to, &["toList"]).is_some() => (Gives::Items, step(c.recv?, &["filter"])?),
+        _ => return None,
+    };
+    let list = step(by.recv?, &["stream"])?;
+    let list = list.recv.filter(|r| cx.text(*r) != "Arrays").or(list.args.first().copied())?;
+    let (key, what) = keyed(cx, *by.args.first()?)?;
+    Some(Search { whole: id, list, what, negated: c.name == "noneMatch", gives, key: Some(key), looped: false })
+}
+
 /// `a == b && more`: the group of `b` is enough, the rest is still tested.
 fn first_equality(cx: &Cx, id: NodeId) -> NodeId {
     let n = cx.t.node(id);
@@ -154,6 +187,125 @@ fn first_equality(cx: &Cx, id: NodeId) -> NodeId {
 
 fn listed(cx: &Cx, id: NodeId) -> bool {
     cx.shape(id) == Shape::List
+}
+
+/// A search of a list is told, unless the list is a parameter declared by an
+/// interface that may hold a set, and every caller seen gives it one: then
+/// the search is a lookup in that set, not a walk from the start. A parameter
+/// whose type says nothing of the sort, `Collection` or `Container`, is not
+/// told when no caller was read; one caller giving a list keeps the finding.
+fn told(cx: &Cx, r: NodeId) -> bool {
+    if cx.list_kind(r) == Some(false) {
+        return false;
+    }
+    match broad(cx, r) {
+        Some(head) => {
+            let v = callers(cx, r);
+            if !v.any {
+                listed(cx, r) && !matches!(head.as_str(), "Collection" | "Container")
+            } else if v.any_list {
+                true
+            } else if v.all_set {
+                false
+            } else {
+                listed(cx, r)
+            }
+        }
+        None => listed(cx, r),
+    }
+}
+
+/// The caller that gives a list where a set was hoped for, when one was seen.
+pub fn list_caller(cx: &Cx, r: NodeId) -> Option<String> {
+    broad(cx, r)?;
+    callers(cx, r).list_by
+}
+
+/// The parameter `r` is, when it is one.
+fn param(cx: &Cx, r: NodeId) -> Option<Def> {
+    cx.defs(cx.bare(r)).iter().find(|d| d.how == How::Param).copied()
+}
+
+/// Declared as an interface that a set may fill, by the head of its type.
+fn broad(cx: &Cx, r: NodeId) -> Option<String> {
+    let ty = param(cx, r).and_then(|d| cx.t.child(d.node, Role::Type))?;
+    let head = cx.text(ty).split(['<', '[', '(']).next().unwrap_or("").rsplit(['.', ':', '\\']).next().unwrap_or("");
+    matches!(head, "ICollection" | "IEnumerable" | "IReadOnlyCollection" | "Collection" | "Container" | "Iterable").then(|| head.to_owned())
+}
+
+/// What a caller gives that already answers a search at once: a set, a
+/// frozenset, a map, a view of one, a set built in a comprehension, or nothing.
+pub(crate) fn set_like(cx: &Cx, a: NodeId) -> bool {
+    matches!(cx.shape(a), Shape::Set | Shape::Map) || empty_tuple(cx, a)
+}
+
+/// What a caller gives that a search walks from the start.
+pub(crate) fn list_like(cx: &Cx, a: NodeId) -> bool {
+    cx.shape(a) == Shape::List && !empty_tuple(cx, a)
+}
+
+fn empty_tuple(cx: &Cx, a: NodeId) -> bool {
+    let a = cx.bare(a);
+    (cx.t.lang == Lang::Python && cx.text(a).trim() == "()")
+        || cx.kind(a) == Kind::Tuple && cx.t.children(a).all(|c| cx.kind(c) == Kind::Type)
+        || cx.t.lang == Lang::Python && cx.called(a).is_some_and(|c| c.recv.is_none() && c.name == "tuple" && c.args.is_empty())
+}
+
+/// What the callers of the function that takes `r` give at its place: whether
+/// any was read, whether each one answers at once, and who gives a list.
+struct Given {
+    any: bool,
+    all_set: bool,
+    any_list: bool,
+    list_by: Option<String>,
+}
+
+fn callers(cx: &Cx, r: NodeId) -> Given {
+    let t = cx.t;
+    let mut v = Given { any: false, all_set: true, any_list: false, list_by: None };
+    let Some(d) = param(cx, r) else { return v };
+    let Some(home) = cx.above(d.node).find(|a| cx.kind(*a) == Kind::Function) else { return v };
+    let Some(pos) = t.with_role(home, Role::Param).position(|p| p == d.node) else { return v };
+    let pos = if t.with_role(home, Role::Param).next().is_some_and(|p| matches!(t.name(p), "self" | "cls" | "this")) {
+        match pos.checked_sub(1) {
+            Some(p) => p,
+            None => return v,
+        }
+    } else {
+        pos
+    };
+    if cx.project.is_some() {
+        if let Some((any, all, list, by)) = cx.project.and_then(|p| p.given.get(&(t.name(home).to_owned(), pos))) {
+            v.any = *any;
+            v.all_set = *all;
+            v.any_list = *list;
+            v.list_by = by.clone();
+        }
+        return v;
+    }
+    for call in cx.calls_of(t.name(home)) {
+        // Its own calls may hand this very parameter on: they say nothing of
+        // what the callers of the project give.
+        if t.subtree(home).contains(&call) {
+            continue;
+        }
+        let Some(c) = cx.called(call) else { continue };
+        let named = c.args.iter().copied().find(|a| cx.kind(*a) == Kind::NamedArg && t.name(*a) == t.name(r));
+        let arg = named.and_then(|a| t.child(a, Role::Value)).or_else(|| c.args.get(pos).copied().filter(|a| cx.kind(*a) != Kind::NamedArg));
+        let Some(a) = arg else { continue };
+        v.any = true;
+        v.all_set &= set_like(cx, a);
+        if list_like(cx, a) {
+            v.any_list = true;
+            if v.list_by.is_none() {
+                let h = cx.home(call);
+                if h != 0 && !t.name(h).is_empty() {
+                    v.list_by = Some(t.name(h).to_owned());
+                }
+            }
+        }
+    }
+    v
 }
 
 fn std_find(cx: &Cx, id: NodeId) -> Option<(NodeId, NodeId)> {
@@ -192,11 +344,24 @@ pub fn keyed(cx: &Cx, f: NodeId) -> Option<((String, NodeId), NodeId)> {
 fn equality(cx: &Cx, id: NodeId, elem: &str) -> Option<(NodeId, NodeId)> {
     let t = cx.t;
     let n = t.node(id);
+    // `a.equals(b)`, `Objects.equals(a, b)`
+    if let Some(c) = cx.called(id).filter(|c| c.name == "equals" && matches!(t.lang, Lang::Java | Lang::Kotlin)) {
+        let sides = match (c.recv, &c.args[..]) {
+            (Some(l), [r]) => (l, *r),
+            (Some(o), [l, r]) if cx.text(o) == "Objects" => (*l, *r),
+            _ => return None,
+        };
+        return split(cx, sides, elem);
+    }
     (n.kind == Kind::Binary && n.op == Op::Eq).then_some(())?;
     if cx.js() && !cx.text(id).contains("===") {
         return None;
     }
-    let (l, r) = (t.child(id, Role::Left)?, t.child(id, Role::Right)?);
+    split(cx, (t.child(id, Role::Left)?, t.child(id, Role::Right)?), elem)
+}
+
+fn split(cx: &Cx, (l, r): (NodeId, NodeId), elem: &str) -> Option<(NodeId, NodeId)> {
+    let t = cx.t;
     let (on_l, on_r) = (cx.names_in(l).iter().any(|x| x == elem), cx.names_in(r).iter().any(|x| x == elem));
     let (key, what) = match (on_l, on_r) {
         (true, false) => (l, r),

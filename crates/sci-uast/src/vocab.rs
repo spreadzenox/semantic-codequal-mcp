@@ -22,7 +22,7 @@ macro_rules! words {
 
 words! { Lang {
     Python => "python", TypeScript => "typescript", JavaScript => "javascript", Go => "go",
-    Rust => "rust", C => "c", Cpp => "cpp", CSharp => "csharp", Ruby => "ruby", Php => "php",
+    Rust => "rust", C => "c", Cpp => "cpp", CSharp => "csharp", Ruby => "ruby", Php => "php", Java => "java", Kotlin => "kotlin", Swift => "swift",
 } }
 
 words! { Kind {
@@ -32,7 +32,7 @@ words! { Kind {
     Function => "function",
     /// `sym` = name, `op` = flavour. Decorator* TypeParam* Base* Body?
     Class => "class",
-    /// `sym` = name. Type? Default?
+    /// `sym` = name. Key? (Swift: the word callers write) Type? Default?
     Param => "param",
     /// `sym` = module path as written, normalised to `a.b.c` or a file path. Child* (ImportName)
     Import => "import",
@@ -199,6 +199,7 @@ pub mod flag {
     pub const STATIC: u16 = 1 << 2;
     pub const METHOD: u16 = 1 << 3;
     pub const CONSTRUCTOR: u16 = 1 << 4;
+    /// On a Member: the function itself, `A::b` in Java and Kotlin.
     pub const LAMBDA: u16 = 1 << 5;
     pub const ACCESSOR: u16 = 1 << 6;
     /// No body: abstract, prototype, trait or interface member.
@@ -215,6 +216,9 @@ pub mod flag {
     pub const PRIVATE: u16 = 1 << 14;
     /// Conditional or block used for its value; `const`/`final` on a Let.
     pub const VALUED: u16 = 1 << 15;
+    /// On a Function, where `NEW` has no meaning: it can throw, by Swift's
+    /// `throws` or `rethrows`.
+    pub const THROW: u16 = NEW;
     /// On a Literal, where no other flag has a meaning: it is not in the
     /// source, a tool added it.
     pub const ADDED: u16 = 1;
@@ -235,6 +239,7 @@ impl Lang {
         match self {
             Lang::JavaScript => Lang::TypeScript,
             Lang::Cpp => Lang::C,
+            Lang::Kotlin => Lang::Java,
             other => other,
         }
     }

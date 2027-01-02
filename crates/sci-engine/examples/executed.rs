@@ -51,7 +51,7 @@ fn said(v: &Verdict) -> Value {
     };
     match v {
         Verdict::Same => json!({"kind": "same"}),
-        Verdict::Different { input, left, right } => json!({"kind": "different", "input": input, "left": left, "right": right}),
+        Verdict::Different { input, left, right, .. } => json!({"kind": "different", "input": input, "left": left, "right": right}),
         Verdict::Unsupported { .. } => json!({"kind": "unsupported"}),
         Verdict::Hollow { worlds, coverage } => row("hollow", *worlds, coverage, 0, 0, 0),
         Verdict::Equal { worlds, coverage, assuming } => row("equal", *worlds, coverage, assuming.len(), 0, 0),

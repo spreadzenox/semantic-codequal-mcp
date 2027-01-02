@@ -9,11 +9,13 @@ rs slice.chunks, slice.chunks_exact
 cs Enumerable.Chunk
 rb Enumerable.each_slice
 php array_chunk
+java collections.chunked
 
 consecutive pairs of a list; each element with the next one; sliding window; compare with previous element
 py itertools.pairwise
 rs slice.windows
 rb Enumerable.each_cons
+java collections.zipWithNext, collections.windowed
 
 flatten a list of lists; nested arrays into one; merge many lists into a single list
 py itertools.chain.from_iterable, itertools.chain
@@ -23,6 +25,7 @@ rs Iterator.flatten, slice.concat, Iterator.flat_map
 cs Enumerable.SelectMany
 rb Array.flatten, Enumerable.flat_map
 php array_merge, array_walk_recursive
+java Stream.flatMap, collections.flatten, collections.flatMap
 
 concatenate two lists; append all elements of one array to another; join two arrays; extend a vector with another
 py list.extend, itertools.chain
@@ -33,6 +36,7 @@ c vector.insert
 cs Enumerable.Concat, List.AddRange
 rb Array.concat
 php array_merge
+java ArrayList.addAll, Stream.concat, collections.plus
 
 remove duplicates from a list; unique values; distinct elements; deduplicate an array
 py dict.fromkeys, builtins.set
@@ -43,6 +47,7 @@ c algorithm.unique
 cs Enumerable.Distinct, Enumerable.DistinctBy
 rb Array.uniq
 php array_unique
+java Stream.distinct, collections.distinct, collections.distinctBy, LinkedHashSet.add
 
 check if a list contains a value; item exists in array; is element in vector; membership test
 ts Array.includes
@@ -52,6 +57,7 @@ c algorithm.find
 cs Enumerable.Contains, List.Contains
 rb Array.include?, Enumerable.include?
 php in_array
+java ArrayList.contains, collections.contains
 
 find the index of an item in a list; position of an element in an array
 py list.index
@@ -62,6 +68,7 @@ c algorithm.find
 cs Array.IndexOf, List.IndexOf, List.FindIndex
 rb Array.index, Array.find_index
 php array_search
+java ArrayList.indexOf, collections.indexOf, collections.indexOfFirst
 
 find the first element that matches a condition; get object from array by property value; search a list of objects
 py builtins.next
@@ -72,6 +79,7 @@ c algorithm.find_if
 cs Enumerable.FirstOrDefault, Enumerable.First, List.Find
 rb Enumerable.find, Enumerable.detect
 php array_find, array_filter
+java Stream.findFirst, collections.firstOrNull, collections.first
 
 keep only the elements that satisfy a condition; filter a list; select items; remove items that match
 py builtins.filter
@@ -82,6 +90,7 @@ c algorithm.copy_if, algorithm.remove_if
 cs Enumerable.Where, List.RemoveAll
 rb Array.select, Array.reject, Array.delete_if
 php array_filter
+java Stream.filter, collections.filter, Collection.removeIf
 
 apply a function to every element; transform each item of a list; convert all items; list of strings to list of ints
 py builtins.map
@@ -91,6 +100,7 @@ c algorithm.transform
 cs Enumerable.Select, List.ConvertAll
 rb Array.map, Array.collect
 php array_map, array_walk
+java Stream.map, collections.map
 
 loop over a list with its index; index and value in a for loop; iterate with a counter
 py builtins.enumerate
@@ -99,6 +109,7 @@ rs Iterator.enumerate
 cs Enumerable.Index
 rb Enumerable.each_with_index, Enumerator.with_index
 php array_keys
+java collections.forEachIndexed, collections.withIndex, IntStream.range
 
 iterate over two lists at the same time; combine lists into pairs; loop in parallel
 py builtins.zip, itertools.zip_longest
@@ -106,6 +117,7 @@ rs Iterator.zip
 cs Enumerable.Zip
 rb Array.zip
 php array_map
+java collections.zip
 
 combine everything into one value; fold a list; accumulate
 py functools.reduce
@@ -115,6 +127,7 @@ c numeric.accumulate, numeric.reduce
 cs Enumerable.Aggregate
 rb Enumerable.inject, Enumerable.reduce
 php array_reduce
+java Stream.reduce, collections.fold, collections.reduce
 
 sum the numbers of a list; total of an array; add up all values
 py builtins.sum
@@ -124,6 +137,7 @@ c numeric.accumulate
 cs Enumerable.Sum
 rb Array.sum, Enumerable.sum
 php array_sum
+java IntStream.sum, collections.sumOf, collections.sum
 
 largest value of a list; maximum of an array; find the biggest number
 py builtins.max
@@ -134,6 +148,7 @@ c algorithm.max_element
 cs Enumerable.Max, Enumerable.MaxBy
 rb Enumerable.max, Enumerable.max_by
 php max
+java Collections.max, Stream.max, collections.maxOrNull, collections.maxByOrNull
 
 smallest value of a list; minimum of an array; find the lowest number
 py builtins.min
@@ -144,6 +159,7 @@ c algorithm.min_element
 cs Enumerable.Min, Enumerable.MinBy
 rb Enumerable.min, Enumerable.min_by
 php min
+java Collections.min, Stream.min, collections.minOrNull, collections.minByOrNull
 
 sort a list; order an array; sort numbers ascending; sort strings alphabetically
 py builtins.sorted, list.sort
@@ -154,6 +170,7 @@ c algorithm.sort, stdlib.qsort
 cs List.Sort, Array.Sort, Enumerable.Order
 rb Array.sort, Array.sort!
 php sort, asort, ksort
+java Collections.sort, List.sort, Stream.sorted, collections.sorted
 
 sort objects by a property; order a list of dictionaries by a key; sort by field; custom comparison; sort descending
 py builtins.sorted, operator.itemgetter, operator.attrgetter
@@ -164,6 +181,7 @@ c algorithm.sort
 cs Enumerable.OrderBy, Enumerable.OrderByDescending, Enumerable.ThenBy
 rb Enumerable.sort_by, Array.sort_by!
 php usort, uasort, uksort, array_multisort
+java Comparator.comparing, Comparator.thenComparing, collections.sortedBy, collections.sortedByDescending
 
 reverse a list; iterate backwards; last to first; invert the order
 py builtins.reversed, list.reverse
@@ -174,16 +192,19 @@ c algorithm.reverse
 cs Enumerable.Reverse, Array.Reverse
 rb Array.reverse
 php array_reverse
+java Collections.reverse, collections.reversed
 
 reverse a string; text backwards
 rb String.reverse
 php strrev
+java StringBuilder.reverse, text.reversed
 
 count occurrences of each value; frequency of items; how many times each element appears; histogram
 py collections.Counter
 cs Enumerable.CountBy, Enumerable.GroupBy
 rb Enumerable.tally
 php array_count_values
+java Collectors.counting, Collectors.groupingBy, collections.eachCount, Map.merge
 
 count how many elements satisfy a condition; occurrences of one value in a list
 py list.count
@@ -192,6 +213,7 @@ c algorithm.count, algorithm.count_if
 cs Enumerable.Count
 rb Array.count, Enumerable.count
 php count
+java Stream.count, collections.count
 
 group a list by a key; group objects by property; bucket items by field
 py itertools.groupby, collections.defaultdict
@@ -199,11 +221,13 @@ ts Object.groupBy, Map.groupBy
 rs slice.chunk_by
 cs Enumerable.GroupBy, Enumerable.ToLookup
 rb Enumerable.group_by
+java Collectors.groupingBy, collections.groupBy
 
 split a list in two by a condition; those that match and the others
 rs Iterator.partition
 c algorithm.partition
 rb Enumerable.partition
+java Collectors.partitioningBy, collections.partition
 
 first n elements; take the beginning of a list; limit the number of items
 py itertools.islice
@@ -213,6 +237,7 @@ c algorithm.copy_n
 cs Enumerable.Take
 rb Array.first, Array.take
 php array_slice
+java Stream.limit, collections.take
 
 skip the first n elements; everything but the first; rest of a list; sub array between two indexes
 py itertools.islice
@@ -221,6 +246,7 @@ rs Iterator.skip
 cs Enumerable.Skip, List.GetRange
 rb Array.drop, Array.[]
 php array_slice, array_shift
+java Stream.skip, collections.drop
 
 last element of a list; get the final item of an array
 ts Array.at
@@ -228,6 +254,7 @@ rs slice.last
 cs Enumerable.Last, Enumerable.LastOrDefault
 rb Array.last
 php array_key_last, end, array_pop
+java collections.last, collections.lastOrNull
 
 first element of an array; head of a list
 ts Array.at
@@ -235,6 +262,7 @@ rs slice.first
 cs Enumerable.First, Enumerable.FirstOrDefault
 rb Array.first
 php reset, array_key_first, array_shift, current
+java Stream.findFirst, collections.first, collections.firstOrNull
 
 remove an element from a list by value; delete an item of an array
 py list.remove
@@ -245,6 +273,7 @@ c algorithm.remove, vector.erase
 cs List.Remove, List.RemoveAll
 rb Array.delete, Array.delete_at
 php unset, array_splice, array_search
+java ArrayList.remove, Collection.removeIf
 
 remove an element at an index; delete the nth item
 py list.pop
@@ -255,6 +284,7 @@ c vector.erase
 cs List.RemoveAt
 rb Array.delete_at
 php array_splice
+java ArrayList.remove
 
 insert an element at a position; add an item at the start of a list; prepend
 py list.insert, deque.appendleft
@@ -265,6 +295,7 @@ c vector.insert
 cs List.Insert, Enumerable.Prepend
 rb Array.insert, Array.unshift, Array.prepend
 php array_splice, array_unshift
+java ArrayList.add
 
 copy a list; clone an array; duplicate without sharing
 py list.copy, copy.copy
@@ -274,6 +305,7 @@ rs slice.to_vec, Clone.clone
 c algorithm.copy
 cs Array.Clone, Enumerable.ToList, Array.Copy
 rb Kernel.dup, Kernel.clone
+java Arrays.copyOf, List.copyOf, collections.toList
 
 deep copy an object; clone with everything inside
 py copy.deepcopy
@@ -291,6 +323,7 @@ c algorithm.any_of
 cs Enumerable.Any
 rb Enumerable.any?, Array.any?
 php array_any
+java Stream.anyMatch, collections.any
 
 do all elements satisfy a condition; every item matches
 py builtins.all
@@ -300,18 +333,21 @@ c algorithm.all_of
 cs Enumerable.All
 rb Enumerable.all?, Array.all?
 php array_all
+java Stream.allMatch, Stream.noneMatch, collections.all, collections.none
 
 compare two lists; are two arrays equal; same elements in the same order
 ts util.isDeepStrictEqual
 go slices.Equal, reflect.DeepEqual
 c algorithm.equal
 cs Enumerable.SequenceEqual
+java Arrays.equals
 
 compare two objects deeply; equality of maps or structs
 py dataclasses.asdict
 ts util.isDeepStrictEqual, assert.deepStrictEqual
 go reflect.DeepEqual, maps.Equal
 rb Kernel.eql?
+java Arrays.deepEquals, Objects.equals
 
 elements that two lists have in common; intersection of arrays
 py set.intersection
@@ -321,6 +357,7 @@ c algorithm.set_intersection
 cs Enumerable.Intersect
 rb Array.intersection, Array.intersect?
 php array_intersect, array_intersect_key
+java ArrayList.retainAll, collections.intersect
 
 elements of one list that are not in another; difference of arrays; missing values
 py set.difference
@@ -330,6 +367,7 @@ c algorithm.set_difference
 cs Enumerable.Except
 rb Array.difference
 php array_diff, array_diff_key
+java ArrayList.removeAll, collections.subtract, collections.minus
 
 all combinations of elements; choose k of n
 py itertools.combinations
@@ -348,6 +386,7 @@ running total; cumulative sum; partial sums
 py itertools.accumulate
 rs Iterator.scan
 c numeric.partial_sum, numeric.inclusive_scan
+java collections.runningFold, collections.runningReduce
 
 transpose a matrix; swap rows and columns
 py builtins.zip
@@ -358,6 +397,7 @@ py deque.rotate
 rs slice.rotate_left, slice.rotate_right
 c algorithm.rotate
 rb Array.rotate
+java Collections.rotate
 
 create a list with n times the same value; fill an array; initialize an array with zeros
 py itertools.repeat
@@ -368,6 +408,7 @@ c algorithm.fill, string.memset, stdlib.calloc
 cs Enumerable.Repeat, Array.Fill
 rb Array.fill
 php array_fill, array_pad, array_fill_keys
+java Collections.nCopies, Arrays.fill
 
 list of numbers from a to b; range of integers; loop from 1 to n; with a step
 py builtins.range
@@ -377,6 +418,7 @@ c numeric.iota
 cs Enumerable.Range
 rb Integer.upto, Range.step, Integer.times
 php range
+java IntStream.range, IntStream.rangeClosed, ranges.until
 
 search in a sorted list; binary search; where to insert to keep the order
 py bisect.bisect_left, bisect.insort
@@ -385,6 +427,7 @@ rs slice.binary_search, slice.partition_point
 c algorithm.lower_bound, algorithm.binary_search, stdlib.bsearch
 cs List.BinarySearch, Array.BinarySearch
 rb Array.bsearch
+java Collections.binarySearch, Arrays.binarySearch
 
 n largest elements of a list; top k; priority queue; heap
 py heapq.nlargest, heapq.nsmallest, heapq.heappush
@@ -393,6 +436,7 @@ rs BinaryHeap.push, slice.select_nth_unstable
 c algorithm.partial_sort, algorithm.nth_element
 cs PriorityQueue.Enqueue
 rb Enumerable.max
+java PriorityQueue.add, Stream.limit
 
 shuffle a list; random order; randomize an array
 py random.shuffle, random.sample
@@ -401,6 +445,7 @@ c algorithm.shuffle
 cs Random.Shuffle
 rb Array.shuffle
 php shuffle
+java Collections.shuffle, collections.shuffled
 
 pick a random element of a list; random choice
 py random.choice, secrets.choice, random.choices
@@ -409,6 +454,7 @@ c algorithm.sample
 cs Random.GetItems, Random.Next
 rb Array.sample
 php array_rand
+java Random.nextInt, collections.random
 
 random number between two values; random integer in a range
 py random.randint, random.randrange, secrets.randbelow
@@ -418,6 +464,7 @@ c stdlib.rand, random.uniform_int_distribution
 cs Random.Next, RandomNumberGenerator.GetInt32
 rb Random.rand, Kernel.rand
 php random_int, mt_rand, rand
+java ThreadLocalRandom.current, Random.nextInt, SecureRandom.nextInt
 
 random string; secure random token; random bytes; random password
 py secrets.token_hex, secrets.token_urlsafe, os.urandom
@@ -427,6 +474,7 @@ c getrandom
 cs RandomNumberGenerator.GetBytes, RandomNumberGenerator.GetString, RandomNumberGenerator.GetHexString
 rb SecureRandom.hex, SecureRandom.alphanumeric, SecureRandom.random_bytes
 php random_bytes, openssl_random_pseudo_bytes
+java SecureRandom.nextBytes
 
 create a unique id; generate a uuid; guid
 py uuid.uuid4
@@ -434,6 +482,7 @@ ts crypto.randomUUID
 cs Guid.NewGuid
 rb SecureRandom.uuid
 php uniqid
+java UUID.randomUUID
 
 make a dictionary from two lists; keys and values into a map; pairs to a dictionary; list to map
 py builtins.dict, builtins.zip
@@ -443,6 +492,7 @@ rs Iterator.collect
 cs Enumerable.ToDictionary
 rb Array.to_h, Enumerable.to_h
 php array_combine, array_column
+java collections.associateWith, Collectors.toMap, collections.toMap
 
 keys of a map; list the keys of a dictionary; property names of an object
 py dict.keys
@@ -451,6 +501,7 @@ go maps.Keys
 rs HashMap.keys
 rb Hash.keys
 php array_keys
+java HashMap.keySet
 
 values of a map; list the values of a dictionary or object
 py dict.values
@@ -459,12 +510,14 @@ go maps.Values
 rs HashMap.values
 rb Hash.values
 php array_values
+java HashMap.values
 
 iterate over a dictionary; loop through the keys and values of a map or an object
 py dict.items
 ts Object.entries, Map.forEach
 rs HashMap.iter
 rb Hash.each, Hash.each_pair
+java HashMap.entrySet, Map.forEach
 
 does a key exist in a map; object has a property; dictionary contains a key
 ts Object.hasOwn, Object.hasOwnProperty, Map.has
@@ -472,6 +525,7 @@ rs HashMap.contains_key
 cs Dictionary.ContainsKey, Dictionary.TryGetValue
 rb Hash.key?, Hash.has_key?
 php array_key_exists, property_exists
+java HashMap.containsKey
 
 value of a key or a default; read a dictionary without an error when the key is missing
 py dict.get, dict.setdefault, collections.defaultdict
@@ -479,11 +533,13 @@ rs HashMap.get, Option.unwrap_or, Entry.or_insert, Entry.or_default
 cs Dictionary.TryGetValue, CollectionExtensions.GetValueOrDefault
 rb Hash.fetch, Hash.dig
 php array_key_exists
+java Map.getOrDefault, collections.getOrElse, collections.getOrDefault
 
 update or insert a key of a map; increment a counter in a map
 py dict.setdefault, collections.Counter
 rs HashMap.entry, Entry.or_insert, Entry.or_insert_with, Entry.and_modify
 cs Dictionary.TryAdd, ConcurrentDictionary.AddOrUpdate
+java Map.merge, Map.computeIfAbsent, Map.putIfAbsent, collections.getOrPut
 
 remove a key from a dictionary; delete a property of an object
 py dict.pop
@@ -493,6 +549,7 @@ rs HashMap.remove
 cs Dictionary.Remove
 rb Hash.delete, Hash.except
 php unset
+java HashMap.remove
 
 merge two dictionaries; combine objects; merge hashes; copy properties to another object
 py dict.update, collections.ChainMap
@@ -501,16 +558,19 @@ go maps.Copy
 rs Extend.extend
 rb Hash.merge, Hash.merge!
 php array_merge, array_replace, array_merge_recursive, array_replace_recursive
+java HashMap.putAll, Map.putAll
 
 keep only some keys of a map; subset of a hash; pick properties
 py operator.itemgetter
 rs HashMap.retain
 rb Hash.slice, Hash.select
 php array_intersect_key
+java collections.filterKeys
 
 change every value of a map; transform the values of a hash
 rb Hash.transform_values, Hash.transform_keys
 php array_map, array_walk
+java Map.replaceAll, collections.mapValues, collections.mapKeys
 
 swap keys and values; invert a dictionary
 rb Hash.invert
@@ -520,6 +580,7 @@ one column of a list of rows; pluck a field from an array of objects
 py operator.itemgetter
 rb Enumerable.map
 php array_column
+java Stream.map, collections.map
 
 remove empty or null values from a list; drop nil; without blanks
 py builtins.filter
@@ -528,6 +589,7 @@ rs Iterator.flatten, Iterator.filter_map
 cs Enumerable.OfType, Enumerable.Where
 rb Array.compact, Enumerable.filter_map, Hash.compact
 php array_filter
+java collections.filterNotNull, collections.mapNotNull, Objects.nonNull
 
 is an array empty; length of a list; number of elements; size of an array
 py builtins.len
@@ -536,6 +598,7 @@ rs slice.len, slice.is_empty
 cs Enumerable.Count, Enumerable.Any
 rb Array.empty?, Array.length, Array.size
 php count, empty
+java ArrayList.isEmpty, collections.isNullOrEmpty
 
 split a string by a delimiter; separate text on commas; string to list; parse a comma separated string; tokenize
 py str.split, re.split
@@ -546,6 +609,7 @@ c string.strtok, string.strtok_r, string.strsep, string.getline
 cs String.Split
 rb String.split
 php explode, preg_split, str_getcsv
+java String.split, text.split, StringTokenizer.nextToken
 
 split a string on whitespace; words of a sentence; number of words
 py str.split
@@ -554,6 +618,7 @@ rs str.split_whitespace
 c string.strtok
 rb String.split
 php str_word_count, preg_split
+java String.split, StringTokenizer.nextToken
 
 split a string in two at the first separator; text before and after a character; key=value
 py str.partition, str.rpartition
@@ -561,6 +626,7 @@ go strings.Cut
 rs str.split_once, str.rsplit_once
 rb String.partition, String.rpartition
 php strstr, strtok, strrchr
+java text.substringBefore, text.substringAfter, String.split
 
 lines of a text; split a string by newline; read a string line by line
 py str.splitlines
@@ -569,6 +635,7 @@ rs str.lines
 c string.getline
 cs StringReader.ReadLine
 rb String.lines, String.each_line
+java String.lines, text.lines, text.lineSequence
 
 join strings with a separator; list to comma separated string; concatenate a list of strings; implode
 py str.join
@@ -578,6 +645,7 @@ rs slice.join, slice.concat
 cs String.Join
 rb Array.join
 php implode, join
+java String.join, Collectors.joining, collections.joinToString, StringJoiner.add
 
 concatenate strings efficiently; build a string in a loop; append to a string
 py str.join
@@ -588,6 +656,7 @@ c string.append, string.strcat, string.strncat, stdio.snprintf, stdio.asprintf
 cs StringBuilder.Append, String.Concat, String.Join
 rb String.concat
 php implode
+java StringBuilder.append
 
 does a string contain a substring; text includes a word
 py str.find
@@ -598,6 +667,7 @@ c string.find, string.strstr, string.contains
 cs String.Contains, String.IndexOf
 rb String.include?, String.match?
 php str_contains, strpos, stripos
+java String.contains, text.contains
 
 does a string start with a prefix; begins with
 py str.startswith
@@ -608,6 +678,7 @@ c string.starts_with, string.strncmp
 cs String.StartsWith
 rb String.start_with?
 php str_starts_with, strncmp
+java String.startsWith, text.startsWith
 
 does a string end with a suffix; file name ends with an extension
 py str.endswith
@@ -618,6 +689,7 @@ c string.ends_with
 cs String.EndsWith
 rb String.end_with?
 php str_ends_with
+java String.endsWith, text.endsWith
 
 remove a prefix from a string; strip the beginning when it matches
 py str.removeprefix
@@ -625,6 +697,7 @@ go strings.TrimPrefix, strings.CutPrefix
 rs str.strip_prefix, str.trim_start_matches
 rb String.delete_prefix
 php ltrim
+java text.removePrefix, String.substring
 
 remove a suffix from a string; strip the end when it matches; remove trailing characters; remove the last character
 py str.removesuffix, str.rstrip
@@ -634,6 +707,7 @@ rs str.strip_suffix, str.trim_end_matches, String.pop
 cs String.TrimEnd, String.Remove, String.Substring
 rb String.delete_suffix, String.chomp, String.chop
 php rtrim, substr
+java text.removeSuffix, String.substring
 
 remove whitespace around a string; trim spaces at both ends; strip newline
 py str.strip, str.lstrip, str.rstrip
@@ -644,6 +718,7 @@ c string.find_first_not_of, string.find_last_not_of
 cs String.Trim, String.TrimStart, String.TrimEnd
 rb String.strip, String.lstrip, String.rstrip, String.chomp
 php trim, ltrim, rtrim
+java String.trim, String.strip, text.trim, text.trimStart, text.trimEnd
 
 replace all occurrences in a string; substitute text; remove a character from a string; replace a substring
 py str.replace, str.translate
@@ -654,6 +729,7 @@ c string.replace, algorithm.replace
 cs String.Replace, StringBuilder.Replace
 rb String.gsub, String.sub, String.tr, String.delete
 php str_replace, strtr, substr_replace, str_ireplace
+java String.replace, text.replace
 
 replace with a regular expression; remove everything but digits or letters; remove special characters; strip multiple spaces
 py re.sub
@@ -663,6 +739,7 @@ c regex.regex_replace
 cs Regex.Replace
 rb String.gsub
 php preg_replace, preg_replace_callback
+java String.replaceAll, Matcher.replaceAll, Regex.replace
 
 does a string match a regular expression; validate an email or a number with a pattern
 py re.match, re.fullmatch, re.search
@@ -672,6 +749,7 @@ c regex.regex_match, regex.regex_search, regex.h.regexec
 cs Regex.IsMatch, Regex.Match
 rb String.match?, Regexp.match?, String.match
 php preg_match
+java String.matches, Matcher.matches, Pattern.matches, Regex.matches, Regex.containsMatchIn
 
 all matches of a regular expression; extract numbers or groups from a text
 py re.findall, re.finditer, re.Match.group
@@ -681,6 +759,7 @@ c regex.regex_search
 cs Regex.Matches
 rb String.scan
 php preg_match_all
+java Matcher.find, Regex.findAll
 
 escape a text for a regular expression
 py re.escape
@@ -688,6 +767,7 @@ go regexp.QuoteMeta
 cs Regex.Escape
 rb Regexp.escape
 php preg_quote
+java Pattern.quote, Regex.Companion.escape
 
 find where a substring is in a string; index of a character; last occurrence; nth occurrence
 py str.find, str.index, str.rfind
@@ -698,6 +778,7 @@ c string.find, string.rfind, string.strchr, string.strrchr, string.strstr, strin
 cs String.IndexOf, String.LastIndexOf
 rb String.index, String.rindex
 php strpos, strrpos, stripos
+java String.indexOf, String.lastIndexOf, text.indexOf
 
 how many times a substring or character appears in a string
 py str.count
@@ -714,11 +795,13 @@ c string.substr, string.strncpy, string.strndup
 cs String.Substring
 rb String.[]
 php substr, mb_substr
+java String.substring, text.substring
 
 shorten a text to a length; truncate a string with an ellipsis
 py textwrap.shorten
 rs String.truncate
 php mb_strimwidth, substr
+java text.take
 
 upper case; lower case; convert to capital letters; case insensitive
 py str.upper, str.lower, str.casefold
@@ -729,6 +812,7 @@ c ctype.toupper, ctype.tolower
 cs String.ToUpper, String.ToLower, String.ToUpperInvariant, String.ToLowerInvariant
 rb String.upcase, String.downcase
 php strtoupper, strtolower, mb_strtoupper, mb_strtolower
+java String.toUpperCase, String.toLowerCase, text.uppercase, text.lowercase
 
 make the first letter upper case; capitalize a word; title case; first letter of each word
 py str.capitalize, str.title, string.capwords
@@ -739,6 +823,7 @@ c ctype.toupper
 cs TextInfo.ToTitleCase, Char.ToUpper
 rb String.capitalize
 php ucfirst, ucwords, lcfirst
+java text.replaceFirstChar, Character.toUpperCase
 
 compare strings ignoring case; case insensitive equality or search
 py str.casefold, str.lower
@@ -749,6 +834,7 @@ c strings.strcasecmp, strings.strncasecmp, string.strcasestr
 cs String.Equals, String.Compare
 rb String.casecmp?, String.casecmp
 php strcasecmp, stripos
+java String.equalsIgnoreCase, String.compareToIgnoreCase, text.equals
 
 compare two strings; equality of strings; alphabetical order
 ts String.localeCompare
@@ -758,6 +844,7 @@ c string.strcmp, string.strncmp, string.compare
 cs String.Compare, String.Equals, String.CompareOrdinal
 rb String.casecmp
 php strcmp, strnatcmp, strcoll
+java String.compareTo, String.equals
 
 pad a number with zeros; leading zeros; fixed width; align a text left or right; add spaces
 py str.zfill, str.rjust, str.ljust, str.center, builtins.format
@@ -767,6 +854,7 @@ c iomanip.setw, iomanip.setfill, stdio.snprintf
 cs String.PadLeft, String.PadRight, Int32.ToString
 rb String.rjust, String.ljust, String.center
 php str_pad, sprintf
+java String.format, text.padStart
 
 repeat a string n times
 ts String.repeat
@@ -774,6 +862,7 @@ go strings.Repeat
 rs str.repeat
 cs Enumerable.Repeat
 php str_repeat
+java String.repeat, text.repeat
 
 characters of a string; string to array of characters; iterate over each letter
 ts Array.from, String.split
@@ -781,12 +870,14 @@ rs str.chars, str.char_indices, str.bytes
 cs String.ToCharArray
 rb String.chars, String.each_char
 php str_split, mb_str_split
+java String.toCharArray, String.chars, text.toList
 
 is a string empty or only spaces; null or blank
 rs str.is_empty
 cs String.IsNullOrEmpty, String.IsNullOrWhiteSpace
 rb String.empty?
 php empty, trim
+java String.isBlank, String.isEmpty, text.isNullOrBlank, text.isNullOrEmpty
 
 length of a string; number of characters; count the characters of a unicode text
 py builtins.len
@@ -795,6 +886,7 @@ rs str.len
 c string.strlen, string.strnlen
 rb String.length, String.size, String.bytesize
 php strlen, mb_strlen
+java String.length
 
 is a string a number; check numeric; only digits; is it an integer
 py str.isdigit, str.isnumeric, str.isdecimal
@@ -805,6 +897,7 @@ c ctype.isdigit, stdlib.strtol
 cs Int32.TryParse, Char.IsDigit, Double.TryParse
 rb Kernel.Integer, Kernel.Float
 php is_numeric, ctype_digit, filter_var, is_int
+java text.toIntOrNull, text.toDoubleOrNull, Character.isDigit
 
 only letters or digits; is a character a letter; is it alphanumeric; is it upper case
 py str.isalpha, str.isalnum, str.isupper, str.islower
@@ -813,6 +906,7 @@ rs char.is_alphabetic, char.is_alphanumeric, char.is_uppercase, char.is_whitespa
 c ctype.isalpha, ctype.isalnum, ctype.isspace, ctype.isupper
 cs Char.IsLetter, Char.IsLetterOrDigit, Char.IsUpper, Char.IsWhiteSpace
 php ctype_alpha, ctype_alnum, ctype_upper, ctype_space
+java Character.isLetter, Character.isLetterOrDigit, Character.isUpperCase, Character.isWhitespace, text.isLetterOrDigit
 
 convert a string to an integer; parse a number from text; text to int
 py builtins.int
@@ -823,6 +917,7 @@ c stdlib.strtol, stdlib.atoi, string.stoi, charconv.from_chars, stdlib.strtoul
 cs Int32.Parse, Int32.TryParse, Convert.ToInt32
 rb String.to_i, Kernel.Integer
 php intval
+java Integer.parseInt, text.toInt, text.toIntOrNull
 
 convert a string to a decimal number; parse a float; text to double
 py builtins.float, decimal.Decimal
@@ -833,6 +928,7 @@ c stdlib.strtod, stdlib.atof, string.stod
 cs Double.Parse, Double.TryParse, Convert.ToDouble, Decimal.Parse
 rb String.to_f, Kernel.Float
 php floatval
+java Double.parseDouble, text.toDouble, text.toDoubleOrNull
 
 convert a number to a string; int to text; object to string
 py builtins.str, builtins.repr
@@ -843,6 +939,7 @@ c string.to_string, stdio.snprintf, stdio.sprintf, charconv.to_chars
 cs Int32.ToString, Object.ToString, Convert.ToString
 rb Integer.to_s, Kernel.to_s
 php strval
+java String.valueOf, Integer.toString
 
 format a string with variables; string interpolation; placeholders; printf into a string
 py str.format, builtins.format
@@ -852,6 +949,7 @@ c stdio.snprintf, stdio.sprintf, stdio.asprintf, format.format
 cs String.Format
 rb Kernel.format, Kernel.sprintf
 php sprintf, vsprintf
+java String.format, String.formatted, text.format
 
 number with two decimals; round to n places; round a float; limit decimals
 py builtins.round, builtins.format, decimal.Decimal.quantize
@@ -862,6 +960,7 @@ c math.round, iomanip.setprecision
 cs Math.Round, Double.ToString
 rb Float.round, Kernel.format
 php round, number_format
+java String.format, BigDecimal.setScale, DecimalFormat.format
 
 round up; round down; integer part; truncate a decimal number; ceiling division
 py math.ceil, math.floor, math.trunc
@@ -872,12 +971,14 @@ c math.ceil, math.floor, math.trunc
 cs Math.Ceiling, Math.Floor, Math.Truncate
 rb Float.ceil, Float.floor, Float.truncate
 php ceil, floor, intdiv
+java Math.ceil, Math.floor, Math.round, math.ceil, math.floor
 
 thousands separator; format a number as money; currency; commas in a number
 py builtins.format, locale.currency, locale.format_string
 ts Number.toLocaleString, NumberFormat.format
 cs Decimal.ToString, Int32.ToString
 php number_format, NumberFormatter.format, NumberFormatter.formatCurrency
+java NumberFormat.getInstance, String.format
 
 absolute value; without the sign; distance between two numbers
 py builtins.abs, math.fabs
@@ -888,6 +989,7 @@ c stdlib.abs, math.fabs
 cs Math.Abs
 rb Integer.abs
 php abs
+java Math.abs, math.abs
 
 limit a number between a minimum and a maximum; clamp; keep in a range
 ts Math.min, Math.max
@@ -896,6 +998,7 @@ rs Ord.clamp, f64.clamp
 c algorithm.clamp
 cs Math.Clamp
 rb Comparable.clamp
+java Math.clamp, ranges.coerceIn
 
 power of a number; square root; exponent; logarithm
 py math.sqrt, builtins.pow, math.log, math.isqrt
@@ -906,11 +1009,13 @@ c math.pow, math.sqrt, math.log
 cs Math.Pow, Math.Sqrt, Math.Log
 rb Integer.pow, Math.sqrt, Math.log
 php pow, sqrt, log
+java Math.pow, Math.sqrt, Math.log, math.pow, math.sqrt
 
 average of a list; mean; median; standard deviation; statistics
 py statistics.mean, statistics.median, statistics.stdev, statistics.fmean
 cs Enumerable.Average
 php array_sum
+java IntStream.average, Collectors.averagingInt, collections.average
 
 greatest common divisor; least common multiple; simplify a fraction
 py math.gcd, math.lcm, fractions.Fraction
@@ -918,6 +1023,7 @@ c numeric.gcd, numeric.lcm
 cs BigInteger.GreatestCommonDivisor
 rb Integer.gcd, Integer.lcm
 php gmp_gcd
+java BigInteger.gcd
 
 distance between two points; hypotenuse; length of a vector
 py math.dist, math.hypot
@@ -927,6 +1033,7 @@ rs f64.hypot
 c math.hypot
 rb Math.hypot
 php hypot
+java Math.hypot, math.hypot
 
 degrees to radians; angle conversion; angle of a vector
 py math.radians, math.degrees, math.atan2
@@ -936,6 +1043,7 @@ rs f64.to_radians, f64.to_degrees, f64.atan2
 c math.atan2
 cs Math.Atan2
 php deg2rad, rad2deg, atan2
+java Math.toRadians, Math.toDegrees, Math.atan2
 
 are two floats almost equal; compare floating point numbers
 py math.isclose
@@ -948,6 +1056,7 @@ c stdio.printf
 cs Convert.ToString, Int32.ToString
 rb Integer.to_s
 php dechex, decbin, base_convert, bin2hex
+java Integer.toBinaryString, Integer.toHexString, Integer.toString, text.toString
 
 hexadecimal or binary string to number; parse hex
 py builtins.int
@@ -958,6 +1067,7 @@ c stdlib.strtol, stdlib.strtoul, string.stoi
 cs Convert.ToInt32, Int32.Parse
 rb String.hex, String.to_i
 php hexdec, bindec
+java Integer.parseInt, text.toInt
 
 bytes to a hex string; byte array to hexadecimal; and back
 py bytes.hex, binascii.hexlify, bytes.fromhex, binascii.unhexlify
@@ -966,6 +1076,7 @@ go hex.EncodeToString, hex.DecodeString
 cs Convert.ToHexString, Convert.FromHexString, BitConverter.ToString
 rb String.unpack1, String.unpack, Array.pack
 php bin2hex, hex2bin
+java HexFormat.formatHex, HexFormat.parseHex
 
 string to bytes; encode a text as utf-8; bytes to string; change the encoding; decode bytes
 py str.encode, bytes.decode
@@ -974,6 +1085,7 @@ rs str.as_bytes, String.into_bytes, String.from_utf8, String.from_utf8_lossy, st
 cs Encoding.GetBytes, Encoding.GetString
 rb String.encode, String.force_encoding, String.bytes, String.unpack
 php mb_convert_encoding, iconv, utf8_encode
+java String.getBytes, text.toByteArray, text.decodeToString, text.encodeToByteArray
 
 code of a character; ascii value; character from a code
 py builtins.ord, builtins.chr
@@ -982,6 +1094,7 @@ rs char.from_u32, char.from_digit, char.to_digit
 cs Convert.ToInt32, Convert.ToChar
 rb String.ord, Integer.chr
 php ord, chr, mb_ord, mb_chr
+java Character.getNumericValue, String.charAt
 
 remove accents; normalize unicode; slug
 py unicodedata.normalize
@@ -989,6 +1102,7 @@ ts String.normalize
 cs String.Normalize
 rb String.unicode_normalize
 php iconv, transliterator_transliterate, Normalizer.normalize
+java Normalizer.normalize
 
 pack integers into bytes; read binary numbers; endianness; swap bytes
 py struct.pack, struct.unpack, int.to_bytes, int.from_bytes
@@ -999,6 +1113,7 @@ c arpa/inet.h.htonl, arpa/inet.h.ntohl, bit.byteswap
 cs BitConverter.GetBytes, BitConverter.ToInt32, BinaryPrimitives.ReadInt32BigEndian
 rb Array.pack, String.unpack
 php pack, unpack
+java ByteBuffer.putInt, ByteBuffer.getInt, ByteBuffer.wrap
 
 number of bits set; population count; highest bit; is it a power of two; next power of two
 py int.bit_count, int.bit_length
@@ -1007,6 +1122,7 @@ rs u32.count_ones, u32.leading_zeros, u32.trailing_zeros, u32.is_power_of_two, u
 c bit.popcount, bit.countl_zero, bit.has_single_bit, bit.bit_ceil
 cs BitOperations.PopCount, BitOperations.Log2, BitOperations.IsPow2
 rb Integer.bit_length
+java Integer.bitCount, Integer.highestOneBit
 
 wrap a long text at a width; break lines; indent every line; remove common indentation
 py textwrap.wrap, textwrap.fill, textwrap.indent, textwrap.dedent
@@ -1053,6 +1169,7 @@ go base64.Encoding.EncodeToString, base64.Encoding.DecodeString
 cs Convert.ToBase64String, Convert.FromBase64String
 rb Base64.encode64, Base64.strict_encode64, Base64.decode64
 php base64_encode, base64_decode
+java Base64.getEncoder, Base64.getDecoder
 
 hash of a string; md5; sha256 checksum of a file; digest
 py hashlib.sha256, hashlib.md5, hashlib.file_digest
@@ -1061,6 +1178,7 @@ go sha256.Sum256, md5.Sum, sha256.New
 cs SHA256.HashData, MD5.HashData
 rb Digest.hexdigest, Digest.Instance.hexdigest
 php hash, md5, sha1, hash_file, md5_file
+java MessageDigest.getInstance, MessageDigest.digest
 
 sign a message; hmac; compare secrets in constant time; hash a password
 py hmac.new, hashlib.pbkdf2_hmac
@@ -1068,6 +1186,7 @@ ts crypto.createHmac, crypto.timingSafeEqual, crypto.scrypt
 go hmac.New, hmac.Equal, subtle.ConstantTimeCompare
 cs HMACSHA256.HashData, CryptographicOperations.FixedTimeEquals, Rfc2898DeriveBytes.Pbkdf2
 php hash_hmac, hash_equals, password_hash, password_verify
+java Mac.doFinal, Mac.getInstance
 
 escape html; prevent xss; encode special characters for a web page; html entities; strip tags
 py html.escape, html.unescape
@@ -1083,6 +1202,7 @@ go url.QueryEscape, url.PathEscape, url.QueryUnescape
 cs Uri.EscapeDataString, WebUtility.UrlEncode, Uri.UnescapeDataString, HttpUtility.UrlEncode
 rb URI.encode_www_form_component, CGI.escape, CGI.unescape
 php urlencode, rawurlencode, urldecode
+java URLEncoder.encode, URLDecoder.decode
 
 build a query string from parameters; parse the query string of a url; read url parameters
 py parse.urlencode, parse.parse_qs, parse.parse_qsl
@@ -1099,6 +1219,7 @@ go url.Parse, url.URL.Hostname, url.JoinPath
 cs Uri.TryCreate, Uri.IsWellFormedUriString
 rb URI.parse, URI.join
 php parse_url, filter_var
+java URI.create, URL.getHost
 
 download a file; http get request; fetch a url; call an api; post json
 py request.urlopen, request.urlretrieve
@@ -1107,6 +1228,7 @@ go http.Get, http.Post, http.NewRequest, http.Client.Do
 cs HttpClient.GetStringAsync, HttpClient.GetAsync, HttpClient.PostAsync, WebClient.DownloadFile
 rb HTTP.get, HTTP.post, HTTP.get_response, URI.open
 php file_get_contents, curl_exec, curl_init, curl_setopt
+java HttpClient.send, URL.openStream, URL.openConnection, io.readText
 
 start a small web server; serve files over http; handle requests
 py server.HTTPServer
@@ -1122,6 +1244,7 @@ c stdio.fread, stdio.fopen
 cs File.ReadAllText, File.ReadAllBytes, StreamReader.ReadToEnd
 rb IO.read
 php file_get_contents, fread
+java Files.readString, Files.readAllBytes, io.readText, io.readBytes
 
 read a file line by line; lines of a file into a list
 py fileinput.input, linecache.getline
@@ -1132,6 +1255,7 @@ c stdio.getline, stdio.fgets, string.getline
 cs File.ReadLines, File.ReadAllLines, StreamReader.ReadLine
 rb IO.foreach, IO.readlines
 php file, fgets
+java Files.lines, Files.readAllLines, BufferedReader.readLine, io.readLines, io.forEachLine, io.useLines
 
 write a string to a file; save text; create a file with content
 py Path.write_text, builtins.open
@@ -1142,6 +1266,7 @@ c stdio.fwrite, stdio.fputs, stdio.fprintf
 cs File.WriteAllText, File.WriteAllLines, File.WriteAllBytes, StreamWriter.WriteLine
 rb IO.write
 php file_put_contents, fwrite
+java Files.writeString, Files.write, io.writeText, io.writeBytes
 
 append text to an existing file; add a line to a file
 py builtins.open
@@ -1151,6 +1276,7 @@ rs fs.OpenOptions.append, OpenOptions.append
 cs File.AppendAllText, File.AppendAllLines
 rb File.open
 php file_put_contents
+java io.appendText, Files.writeString
 
 does a file exist; check that a path or a folder exists; is it a directory
 py os.path.exists, os.path.isfile, os.path.isdir, Path.exists, Path.is_file, Path.is_dir
@@ -1161,6 +1287,7 @@ c unistd.access, sys/stat.h.stat, filesystem.exists, filesystem.is_directory
 cs File.Exists, Directory.Exists
 rb File.exist?, File.file?, File.directory?, Dir.exist?
 php file_exists, is_file, is_dir
+java Files.exists, File.exists
 
 create a folder with its parents; make a directory if it does not exist; mkdir -p
 py os.makedirs, Path.mkdir
@@ -1171,6 +1298,7 @@ c sys/stat.h.mkdir, filesystem.create_directories
 cs Directory.CreateDirectory
 rb FileUtils.mkdir_p
 php mkdir
+java Files.createDirectories, File.mkdirs
 
 delete a file; remove a file if it exists
 py os.remove, os.unlink, Path.unlink
@@ -1181,6 +1309,7 @@ c stdio.remove, unistd.unlink, filesystem.remove
 cs File.Delete
 rb File.delete, FileUtils.rm, FileUtils.rm_f
 php unlink
+java Files.deleteIfExists, Files.delete, File.delete
 
 delete a folder and everything in it; remove a non empty directory; rm -rf
 py shutil.rmtree
@@ -1191,6 +1320,7 @@ c filesystem.remove_all, ftw.h.nftw
 cs Directory.Delete
 rb FileUtils.rm_rf, FileUtils.remove_dir
 php rmdir
+java io.deleteRecursively, Files.walk
 
 copy a file; copy a folder with its content
 py shutil.copy, shutil.copy2, shutil.copyfile, shutil.copytree
@@ -1201,6 +1331,7 @@ c filesystem.copy, filesystem.copy_file
 cs File.Copy
 rb FileUtils.cp, FileUtils.cp_r
 php copy
+java Files.copy, io.copyTo
 
 move or rename a file or a folder
 py shutil.move, os.rename, os.replace
@@ -1211,6 +1342,7 @@ c stdio.rename, filesystem.rename
 cs File.Move, Directory.Move
 rb FileUtils.mv, File.rename
 php rename, move_uploaded_file
+java Files.move, File.renameTo
 
 list the files of a folder; names of all files in a directory; read a directory
 py os.listdir, os.scandir, Path.iterdir, glob.glob
@@ -1221,6 +1353,7 @@ c dirent.h.readdir, dirent.h.opendir, filesystem.directory_iterator
 cs Directory.GetFiles, Directory.EnumerateFiles, Directory.GetDirectories
 rb Dir.entries, Dir.children, Dir.glob, Dir.each_child
 php scandir, glob, readdir
+java Files.list, File.listFiles
 
 find files recursively; walk a directory tree; all files with an extension in subfolders
 py os.walk, Path.rglob, glob.glob, Path.walk
@@ -1230,6 +1363,7 @@ c filesystem.recursive_directory_iterator, ftw.h.nftw
 cs Directory.EnumerateFiles, Directory.GetFiles
 rb Dir.glob, Find.find
 php glob, RecursiveDirectoryIterator.getSubPathname
+java Files.walk, Files.find, io.walk, io.walkTopDown
 
 join parts of a path; build a file path; combine folder and file name
 py os.path.join, PurePath.joinpath
@@ -1238,6 +1372,7 @@ go filepath.Join, path.Join
 rs Path.join, PathBuf.push
 cs Path.Combine, Path.Join
 rb File.join
+java Path.resolve, Path.of, io.resolve
 
 file name of a path; name without the folder; last part of a path
 py os.path.basename
@@ -1248,6 +1383,7 @@ c libgen.h.basename, path.filename
 cs Path.GetFileName
 rb File.basename
 php basename, pathinfo
+java Path.getFileName, File.getName
 
 file name without extension; extension of a file; change the extension
 py os.path.splitext, PurePath.with_suffix, PurePath.with_name
@@ -1268,6 +1404,7 @@ c libgen.h.dirname, path.parent_path
 cs Path.GetDirectoryName, Directory.GetParent
 rb File.dirname, Kernel.__dir__
 php dirname, realpath
+java Path.getParent, File.getParentFile
 
 absolute path; resolve dots and links; full path of a relative file
 py os.path.abspath, os.path.realpath, Path.resolve
@@ -1278,6 +1415,7 @@ c stdlib.realpath, filesystem.absolute, filesystem.canonical
 cs Path.GetFullPath
 rb File.expand_path, File.realpath
 php realpath
+java Path.toAbsolutePath, File.getAbsolutePath, File.getCanonicalPath
 
 relative path from one folder to another; path relative to a base
 py os.path.relpath, PurePath.relative_to
@@ -1287,6 +1425,7 @@ rs Path.strip_prefix
 c filesystem.relative
 cs Path.GetRelativePath
 rb Pathname.relative_path_from
+java Path.relativize, io.relativeTo
 
 current working directory; change directory
 py os.getcwd, os.chdir, Path.cwd
@@ -1297,6 +1436,7 @@ c unistd.getcwd, filesystem.current_path
 cs Directory.GetCurrentDirectory
 rb Dir.pwd, Dir.chdir
 php getcwd, chdir
+java System.getProperty
 
 home directory of the user; expand a tilde
 py os.path.expanduser, Path.home
@@ -1305,6 +1445,7 @@ go os.UserHomeDir
 rs env.home_dir
 cs Environment.GetFolderPath
 rb Dir.home, File.expand_path
+java System.getProperty
 
 size of a file; when a file was modified; file date; file information
 py os.path.getsize, os.stat, os.path.getmtime, Path.stat
@@ -1315,6 +1456,7 @@ c sys/stat.h.stat, filesystem.file_size, filesystem.last_write_time
 cs File.GetLastWriteTime, File.GetLastWriteTimeUtc
 rb File.size, File.mtime, File.stat
 php filesize, filemtime
+java Files.size, File.length, File.lastModified, Files.getLastModifiedTime
 
 temporary file; temporary folder that is deleted after
 py tempfile.NamedTemporaryFile, tempfile.TemporaryDirectory, tempfile.mkdtemp, tempfile.mkstemp, tempfile.gettempdir
@@ -1325,6 +1467,7 @@ c stdlib.mkstemp, stdlib.mkdtemp, stdio.tmpfile, filesystem.temp_directory_path
 cs Path.GetTempFileName, Path.GetTempPath, Path.GetRandomFileName
 rb Tempfile.create, Dir.mktmpdir, Dir.tmpdir
 php tempnam, tmpfile, sys_get_temp_dir
+java Files.createTempFile, Files.createTempDirectory, File.createTempFile
 
 change the permissions of a file; make a script executable
 py os.chmod, Path.chmod
@@ -1334,6 +1477,7 @@ rs fs.set_permissions
 c sys/stat.h.chmod
 rb File.chmod, FileUtils.chmod
 php chmod
+java File.setExecutable, File.setReadable
 
 zip or unzip files; compress data with gzip; extract an archive; decompress
 py zipfile.ZipFile.extractall, zipfile.ZipFile.write, shutil.make_archive, shutil.unpack_archive, gzip.open, gzip.compress, gzip.decompress, tarfile.open
@@ -1342,6 +1486,7 @@ go gzip.NewReader, gzip.NewWriter, zip.OpenReader, tar.NewReader
 cs ZipFile.ExtractToDirectory, ZipFile.CreateFromDirectory
 rb GzipReader.open, Zlib.gunzip, Zlib.gzip
 php gzcompress, gzdecode, gzencode, ZipArchive.extractTo, ZipArchive.addFile
+java ZipOutputStream.putNextEntry, ZipInputStream.getNextEntry
 
 current date and time; now; today; timestamp
 py datetime.now, date.today, time.time, datetime.utcnow
@@ -1352,6 +1497,7 @@ c time.h.time, system_clock.now, time.h.clock_gettime, steady_clock.now
 cs DateTimeOffset.ToUnixTimeSeconds
 rb Time.now, Date.today, Process.clock_gettime
 php date, time, microtime
+java System.currentTimeMillis, Instant.now, LocalDateTime.now
 
 format a date; date to string; day month year; yyyy-mm-dd; year of a date
 py datetime.isoformat, time.strftime, date.strftime
@@ -1361,6 +1507,7 @@ c time.h.strftime, iomanip.put_time
 cs DateTime.ToString, DateTimeOffset.ToString
 rb Time.strftime, Date.strftime, Time.iso8601
 php date, DateTime.format, date_format, strftime
+java DateTimeFormatter.format, DateTimeFormatter.ofPattern, SimpleDateFormat.format
 
 parse a date; string to date; iso 8601 date
 py datetime.strptime, datetime.fromisoformat, time.strptime
@@ -1370,6 +1517,7 @@ c time.h.strptime, iomanip.get_time
 cs DateTime.Parse, DateTime.ParseExact, DateTime.TryParse, DateTime.TryParseExact
 rb Time.parse, Date.parse, Date.strptime, DateTime.parse, Time.strptime
 php strtotime, DateTime.createFromFormat, date_create, date_parse
+java LocalDate.parse, LocalDateTime.parse, DateTimeFormatter.ofPattern
 
 add days, hours or months to a date; subtract time; yesterday; tomorrow
 py datetime.timedelta
@@ -1379,6 +1527,7 @@ rs Instant.checked_add, SystemTime.checked_add
 cs DateTime.AddDays, DateTime.AddMonths, DateTime.AddHours, DateTime.Add
 rb Date.next_day, Date.prev_day, Date.next_month
 php strtotime, DateTime.modify, DateTime.add, DateTime.sub, date_add
+java LocalDate.plusDays, LocalDate.plusMonths, Calendar.add
 
 days between two dates; difference of dates; elapsed time; compare two dates; age from birthday
 py timedelta.total_seconds
@@ -1389,6 +1538,7 @@ c time.h.difftime
 cs DateTime.Subtract, DateTime.Compare
 rb Time.to_i
 php DateTime.diff, date_diff, DateInterval.format
+java ChronoUnit.between, Duration.between
 
 unix timestamp to a date; seconds since epoch; date to timestamp
 py datetime.fromtimestamp, datetime.timestamp, time.localtime, calendar.timegm
@@ -1398,6 +1548,7 @@ c time.h.mktime
 cs DateTimeOffset.FromUnixTimeSeconds, DateTimeOffset.ToUnixTimeSeconds, DateTimeOffset.FromUnixTimeMilliseconds
 rb Time.at, Time.to_i
 php date, DateTime.setTimestamp, mktime
+java Instant.ofEpochSecond, Instant.ofEpochMilli, Instant.toEpochMilli
 
 convert between time zones; local time to utc
 py zoneinfo.ZoneInfo, datetime.astimezone
@@ -1407,6 +1558,7 @@ c time.h.timegm
 cs TimeZoneInfo.ConvertTime, TimeZoneInfo.ConvertTimeFromUtc, TimeZoneInfo.FindSystemTimeZoneById, DateTime.ToUniversalTime, DateTime.ToLocalTime
 rb Time.utc, Time.localtime, Time.getlocal
 php DateTime.setTimezone, date_default_timezone_set
+java ZonedDateTime.withZoneSameInstant, TimeZone.getTimeZone
 
 number of days in a month; leap year; day of the week; first or last day of the month
 py calendar.monthrange, calendar.isleap
@@ -1415,11 +1567,13 @@ go time.Time.Weekday, time.Time.YearDay, time.Time.ISOWeek
 cs DateTime.DaysInMonth, DateTime.IsLeapYear
 rb Date.leap?, Date.valid_date?, Date.wday
 php cal_days_in_month, checkdate, date
+java Calendar.getActualMaximum
 
 format a duration; parse a duration such as 1h30m
 go time.ParseDuration, time.Duration.String
 cs TimeSpan.ToString, TimeSpan.Parse
 php DateInterval.format
+java Duration.toMillis
 
 wait some seconds; sleep; delay the execution; pause
 py time.sleep, asyncio.sleep
@@ -1430,12 +1584,14 @@ c unistd.sleep, unistd.usleep, time.h.nanosleep
 cs Thread.Sleep, Task.Delay
 rb Kernel.sleep
 php sleep, usleep
+java Thread.sleep, coroutines.delay
 
 run a function every n seconds; timer; repeat periodically; later
 py threading.Timer
 ts setInterval, clearInterval, setTimeout
 go time.NewTicker, time.AfterFunc, time.Tick
 cs PeriodicTimer.WaitForNextTickAsync
+java Timer.schedule, Timer.scheduleAtFixedRate, ScheduledExecutorService.scheduleAtFixedRate
 
 measure how long some code takes; execution time; benchmark
 py time.perf_counter, time.monotonic, timeit.timeit
@@ -1446,6 +1602,7 @@ c steady_clock.now, time.h.clock, time.h.clock_gettime
 cs Stopwatch.StartNew, Stopwatch.GetElapsedTime
 rb Benchmark.measure, Benchmark.realtime, Process.clock_gettime
 php microtime, hrtime
+java System.nanoTime, system.measureTimeMillis, time.measureTime
 
 run a shell command and get its output; execute a program; call an external process
 py subprocess.run, subprocess.check_output, subprocess.Popen, os.system
@@ -1456,6 +1613,7 @@ c stdlib.system, stdio.popen, unistd.execvp, unistd.fork
 cs Process.Start, Process.WaitForExit
 rb Kernel.system, Open3.capture3, Open3.capture2, Kernel.exec, Kernel.spawn, IO.popen
 php exec, shell_exec, proc_open, passthru, system
+java ProcessBuilder.start, Runtime.exec
 
 escape an argument for the shell; split a command line into words
 py shlex.quote, shlex.split, shlex.join
@@ -1473,6 +1631,7 @@ rs env.var, env.vars, env.set_var
 c stdlib.getenv, stdlib.setenv
 cs Environment.GetEnvironmentVariable, Environment.SetEnvironmentVariable
 php getenv, putenv
+java System.getenv
 
 command line arguments; parse options and flags
 py argparse.ArgumentParser.parse_args, argparse.ArgumentParser
@@ -1493,6 +1652,7 @@ c stdio.scanf, stdio.fgets, string.getline
 cs Console.ReadLine, Console.ReadKey
 rb Kernel.gets
 php readline, fgets
+java Scanner.nextLine, BufferedReader.readLine, io.readln
 
 print to the console; print without a newline; print to standard error; log a message
 py builtins.print, logging.info, logging.basicConfig
@@ -1502,6 +1662,7 @@ c stdio.printf, stdio.puts, stdio.fprintf
 cs Console.WriteLine, Console.Write
 rb Kernel.puts, Kernel.print, Kernel.warn
 php printf, print_r, error_log, var_dump
+java PrintStream.println, PrintStream.printf, io.println
 
 pretty print a structure; show an object with its fields for debugging; dump a variable
 py pprint.pprint, pprint.pformat, builtins.vars, builtins.repr
@@ -1519,6 +1680,7 @@ c stdlib.exit, stdlib.atexit
 cs Environment.Exit
 rb Kernel.exit, Kernel.at_exit, Kernel.abort
 php register_shutdown_function
+java System.exit, system.exitProcess
 
 cache the result of a function; memoize; compute once
 py functools.lru_cache, functools.cache, functools.cached_property
@@ -1526,6 +1688,7 @@ go sync.OnceValue, sync.Once.Do
 rs OnceLock.get_or_init, LazyLock.new
 c mutex.call_once
 cs ConcurrentDictionary.GetOrAdd
+java Map.computeIfAbsent, collections.getOrPut
 
 fix some arguments of a function; partial application; bind
 py functools.partial
@@ -1538,6 +1701,7 @@ py contextlib.suppress, contextlib.contextmanager, contextlib.closing
 go errors.Join, errors.Is, errors.As
 cs ExceptionDispatchInfo.Throw
 rb Kernel.catch
+java kotlin.runCatching
 
 type of a variable; is it an instance of a class; is it a string, a list or a number
 py builtins.isinstance, builtins.type, builtins.callable, builtins.issubclass
@@ -1547,6 +1711,7 @@ rs any.type_name, any.type_name_of_val
 cs Object.GetType, Type.IsAssignableFrom, Type.IsInstanceOfType
 rb Kernel.is_a?, Kernel.kind_of?, Kernel.instance_of?, Kernel.respond_to?
 php gettype, get_class, is_array, is_string, is_object, get_debug_type, is_a
+java Object.getClass, Class.isInstance
 
 methods and attributes of an object; read a field by its name; call a method by its name; introspection
 py builtins.getattr, builtins.setattr, builtins.hasattr, builtins.dir, inspect.signature, inspect.getmembers
@@ -1555,16 +1720,19 @@ go reflect.Value.MethodByName, reflect.Value.FieldByName, reflect.Type.Field
 cs Type.GetMethod, Type.GetProperties, Type.GetProperty, MethodBase.Invoke, Activator.CreateInstance
 rb Kernel.send, Kernel.public_send, Kernel.methods, Kernel.instance_variable_get, Kernel.instance_variables, Kernel.define_singleton_method
 php method_exists, get_object_vars, call_user_func, call_user_func_array, get_class_methods
+java Class.getMethod, Class.getDeclaredFields, Method.invoke
 
 values of an enum; string to enum; enum to string
 cs Enum.GetValues, Enum.Parse, Enum.TryParse, Enum.GetName, Enum.IsDefined, Enum.GetNames
 rs mem.discriminant
+java Enum.valueOf
 
 import a module by its name; load code at run time
 py importlib.import_module, importlib.reload
 cs Assembly.LoadFrom, Assembly.GetExecutingAssembly
 rb Kernel.require, Kernel.require_relative
 php spl_autoload_register, class_exists
+java Class.forName
 
 run functions in parallel; thread pool; wait for several tasks
 py futures.ThreadPoolExecutor, futures.as_completed, multiprocessing.Pool, asyncio.gather, asyncio.run, threading.Thread
@@ -1574,6 +1742,7 @@ rs thread.spawn, thread.scope, JoinHandle.join
 c future.async, pthread.h.pthread_create, pthread.h.pthread_join
 cs Task.WhenAll, Task.Run, Parallel.ForEach, Parallel.ForEachAsync, Task.WhenAny
 rb Thread.join
+java CompletableFuture.supplyAsync, CompletableFuture.allOf, ExecutorService.invokeAll, coroutines.async, coroutines.awaitAll
 
 limit the time of an operation; timeout; cancel
 py asyncio.wait_for, asyncio.timeout, signal.alarm
@@ -1582,6 +1751,7 @@ go context.WithTimeout, context.WithCancel, context.WithDeadline
 cs CancellationTokenSource.CancelAfter, Task.WaitAsync
 rb Timeout.timeout
 php set_time_limit
+java Future.get, coroutines.withTimeout, coroutines.withTimeoutOrNull
 
 lock; protect shared data between threads; atomic counter; semaphore
 py threading.Lock, threading.Semaphore, asyncio.Semaphore, queue.Queue
@@ -1590,12 +1760,14 @@ rs Mutex.lock, RwLock.read, RwLock.write
 c mutex.scoped_lock, pthread.h.pthread_mutex_lock
 cs Monitor.Enter, Interlocked.Increment, SemaphoreSlim.WaitAsync
 rb Mutex.synchronize
+java ReentrantLock.lock, AtomicInteger.incrementAndGet, concurrent.withLock, sync.withLock
 
 send messages between threads; queue of work; channel
 py queue.Queue.put, queue.Queue.get, asyncio.Queue
 rs Sender.send, Receiver.recv
 cs Channel.CreateUnbounded, Channel.CreateBounded, BlockingCollection.Add
 rb Queue.push, Queue.pop
+java BlockingQueue.put, BlockingQueue.take, LinkedBlockingQueue.offer
 
 ip address of the machine; host name; resolve a domain; is it a valid ip
 py socket.gethostname, socket.gethostbyname, ipaddress.ip_address, ipaddress.ip_network
@@ -1605,6 +1777,7 @@ c arpa/inet.h.inet_pton, arpa/inet.h.inet_ntop, netdb.h.getaddrinfo, unistd.geth
 cs Dns.GetHostEntry, IPAddress.TryParse, Dns.GetHostName
 rb Socket.gethostname, IPSocket.getaddress
 php gethostbyname, gethostname, inet_pton, filter_var
+java InetAddress.getLocalHost, InetAddress.getByName, InetAddress.getHostAddress
 
 operating system name; number of processors; memory used; platform
 py platform.system, os.cpu_count, platform.platform, os.getpid
@@ -1615,11 +1788,13 @@ c unistd.sysconf, unistd.getpid
 cs RuntimeInformation.IsOSPlatform
 rb Etc.nprocessors
 php php_uname, phpversion, memory_get_usage
+java System.getProperty
 
 copy memory; move bytes that overlap; duplicate a string; compare memory
 c string.memcpy, string.memmove, string.strdup, string.memcmp, string.strlcpy, string.strncpy
 rs slice.copy_from_slice, slice.clone_from_slice, slice.copy_within, mem.swap, mem.replace, mem.take
 cs Buffer.BlockCopy, Array.Copy, Span.CopyTo
+java System.arraycopy, Arrays.copyOfRange
 
 swap two values
 c utility.swap, utility.exchange
@@ -1636,6 +1811,7 @@ value of an option or a default; handle none; convert option to result
 rs Option.unwrap_or, Option.unwrap_or_else, Option.unwrap_or_default, Option.ok_or, Option.map, Option.and_then, Option.is_some_and, Option.as_ref, Option.as_deref, Result.ok, Result.map_err
 go cmp.Or
 c optional.value_or
+java Optional.orElse, Optional.map, Optional.orElseThrow, Optional.ofNullable, kotlin.requireNotNull
 
 find an element of the page by id, class or selector; select dom nodes
 ts document.querySelector, document.querySelectorAll, document.getElementById, document.getElementsByClassName, Element.querySelector, Element.querySelectorAll
@@ -1712,6 +1888,7 @@ ts Geolocation.getCurrentPosition, Geolocation.watchPosition
 prevent an object from changing; constant object; define a property with a getter
 ts Object.freeze, Object.defineProperty, Object.isFrozen, Object.seal
 rb Kernel.freeze, Kernel.frozen?
+java Collections.unmodifiableList, List.of, List.copyOf
 
 class of an object; prototype; call the parent function; call a function with an array of arguments
 ts Function.apply, Function.call, Object.getPrototypeOf, Object.create, Reflect.apply, Reflect.construct
@@ -1719,6 +1896,7 @@ ts Function.apply, Function.call, Object.getPrototypeOf, Object.create, Reflect.
 compare or sort strings with accents, in the order of a language; natural sort of numbers in strings
 ts String.localeCompare, Collator.compare
 php strnatcmp, natsort, strnatcasecmp, Collator.compare, natcasesort
+java Collator.compare
 
 emit an event; subscribe to an event of an object
 ts EventEmitter.emit, EventEmitter.on, EventEmitter.once, EventEmitter.off
@@ -1731,16 +1909,19 @@ rs io.copy, Read.read_to_end, Read.read_to_string, BufWriter.new, BufReader.new
 cs Stream.CopyTo, Stream.CopyToAsync, StreamReader.ReadToEnd
 php stream_copy_to_stream, stream_get_contents, readfile
 rb IO.copy_stream
+java InputStream.transferTo, io.copyTo
 
 join several buffers of bytes; compare bytes; search in bytes
 ts Buffer.concat, Buffer.compare, Buffer.equals, Buffer.slice
 go bytes.Join, bytes.Equal, bytes.Compare, bytes.Contains, bytes.Index
 rs slice.concat, slice.starts_with
 cs Buffer.BlockCopy, Enumerable.SequenceEqual, MemoryExtensions.SequenceEqual
+java System.arraycopy, ByteArrayOutputStream.write
 
 callback function to a promise; promisify
 ts util.promisify, Promise.then, Promise.resolve, Promise.reject
 cs TaskCompletionSource.SetResult
+java CompletableFuture.complete, coroutines.suspendCancellableCoroutine
 
 put a value at the end of a list; push; add an item
 py list.append
@@ -1750,6 +1931,7 @@ rs Vec.push
 cs List.Add
 rb Array.push, Array.append
 php array_push
+java ArrayList.add
 
 empty a list or a map; remove all elements
 py list.clear, dict.clear
@@ -1758,6 +1940,7 @@ go builtin.clear
 rs Vec.clear, HashMap.clear, Vec.drain, Vec.truncate
 cs List.Clear, Array.Clear
 rb Array.clear, Hash.clear
+java ArrayList.clear, HashMap.clear
 
 take elements out of a vector and keep them; move out of a vector; split a vector in two; drain a range
 rs Vec.drain, Vec.split_off, slice.split_at, slice.split_at_mut, mem.take, slice.split_first, slice.split_last
@@ -1770,15 +1953,18 @@ rs slice.to_vec, TryInto.try_into, TryFrom.try_from, Vec.as_slice, Vec.into_boxe
 
 element at an index without panicking; safe access to a slice; default when missing
 rs slice.get, slice.get_mut, slice.first, Iterator.nth, Option.unwrap_or, Option.copied, Option.cloned
+java collections.getOrNull, collections.getOrElse, collections.elementAtOrNull
 
 look at the next item without consuming it; peek; iterator with lookahead
 rs Iterator.peekable, Peekable.peek, Peekable.next_if, Iterator.by_ref
+java Queue.peek
 
 take items while a condition holds; skip until; stop the iteration on an error
 rs Iterator.take_while, Iterator.skip_while, Iterator.map_while, Iterator.try_fold, Iterator.try_for_each
 cs Enumerable.TakeWhile, Enumerable.SkipWhile
 rb Enumerable.take_while, Enumerable.drop_while
 py itertools.takewhile, itertools.dropwhile
+java Stream.takeWhile, Stream.dropWhile, collections.takeWhile, collections.dropWhile
 
 collect results and stop at the first error; vector of results to result of vector
 rs Iterator.collect, Iterator.sum, Result.ok, Iterator.try_fold
@@ -1787,10 +1973,12 @@ repeat a list forever; cycle; infinite iterator; iterator from a function
 py itertools.cycle, itertools.count, itertools.repeat
 rs Iterator.cycle, iter.repeat, iter.from_fn, iter.successors, iter.repeat_with, iter.once
 rb Array.cycle, Enumerable.cycle
+java Stream.iterate, Stream.generate, sequences.generateSequence
 
 build two lists from pairs; split pairs into two vectors
 rs Iterator.unzip
 go maps.Collect
+java collections.unzip
 
 sort floating point numbers; total order of floats; compare floats; largest float of a list
 rs f64.total_cmp, PartialOrd.partial_cmp, f64.max, slice.sort_by
@@ -1802,6 +1990,7 @@ compare by several fields; reverse the order of a comparison
 rs Ordering.then, Ordering.then_with, Ordering.reverse, slice.sort_by_key, slice.sort_by_cached_key
 go cmp.Compare, cmp.Or, sort.Sort, sort.Reverse, sort.SliceStable
 cs Enumerable.ThenBy, Enumerable.ThenByDescending, Comparer.Create
+java Comparator.thenComparing, comparisons.compareValuesBy, comparisons.compareBy, comparisons.thenBy
 
 convert &str to string; string to &str; own a string; string from characters; borrow a string
 rs ToString.to_string, ToOwned.to_owned, String.as_str, Iterator.collect, Into.into, FromIterator.from_iter
@@ -1812,6 +2001,7 @@ go utf8.DecodeRuneInString, utf8.DecodeLastRuneInString, utf8.RuneCountInString
 rb String.[], String.chr
 php mb_substr, substr
 cs Enumerable.First, Enumerable.ElementAt
+java String.charAt
 
 insert text into a string at a position; replace a character at an index; remove a range of a string
 rs String.insert, String.insert_str, String.replace_range, String.remove, String.drain, String.retain
@@ -1819,6 +2009,7 @@ cs String.Insert, String.Remove, StringBuilder.Insert
 rb String.insert, String.[]=, String.slice!
 php substr_replace
 c string.insert
+java StringBuilder.insert
 
 digits of a number; character to digit; digit to character
 rs char.to_digit, char.from_digit, str.parse
@@ -1826,6 +2017,7 @@ rb Integer.digits, String.to_i
 go strconv.Itoa, strconv.Atoi
 cs Char.GetNumericValue, Int32.Parse
 php str_split
+java Character.getNumericValue, Character.digit, text.digitToInt
 
 value inside an option without moving it; option of a reference; take the value and leave none
 rs Option.as_ref, Option.as_mut, Option.take, Option.as_deref, Option.get_or_insert_with, Option.replace, Option.insert
@@ -1840,6 +2032,7 @@ global variable initialized once; lazy static
 rs OnceLock.get_or_init, LazyLock.new, LazyLock.force, OnceCell.get_or_init
 cs LazyInitializer.EnsureInitialized
 go sync.Once.Do, sync.OnceFunc
+java kotlin.lazy
 
 size of a type; read bytes as a type; view memory as another type; raw pointer
 rs mem.size_of, mem.size_of_val, slice.from_raw_parts, ptr.read, ptr.write, mem.align_of, slice.align_to, ptr.null, Box.into_raw, Box.from_raw
@@ -1850,6 +2043,7 @@ arithmetic without overflow; detect an overflow; wrap around; saturate; modulo t
 rs i32.checked_add, i32.wrapping_add, i32.saturating_sub, i32.overflowing_add, i32.rem_euclid, u32.checked_sub, u32.saturating_sub, u32.wrapping_sub, u32.abs_diff, i32.div_euclid
 go bits.Add64, bits.Mul64
 cs Math.DivRem, Math.BigMul
+java Math.addExact, Math.multiplyExact, Math.toIntExact
 
 send text to a program and read what it prints; environment and folder of a command; wait for a process
 rs Command.arg, Command.args, Command.stdin, Command.stdout, Child.wait_with_output, Command.env, Command.current_dir, Child.wait, Child.kill
@@ -1857,6 +2051,7 @@ go exec.Cmd.StdinPipe, exec.Cmd.StdoutPipe, exec.Cmd.Start, exec.Cmd.Wait, exec.
 cs Process.WaitForExit, Process.Kill, Process.GetProcessesByName, Process.GetCurrentProcess
 rb Open3.popen3, Process.wait, Process.kill, IO.popen, Process.daemon
 c unistd.pipe, unistd.dup2, sys/wait.h.waitpid, signal.h.kill
+java Process.getInputStream, Process.waitFor, Process.getOutputStream
 
 print to standard error or flush the output; formatted output into a writer or a buffer
 rs Write.flush, io.stdout, io.stderr, Write.write_fmt, Write.write_all
@@ -1864,6 +2059,7 @@ go fmt.Fprintf, fmt.Fprint, bufio.Writer.Flush, bufio.NewWriter, io.WriteString
 c stdio.fflush, stdio.vsnprintf, stdio.setvbuf, stdio.vfprintf
 rb IO.flush, IO.puts, IO.write
 cs TextWriter.WriteLine, TextWriter.Flush, Console.SetOut, Console.SetCursorPosition, Console.Clear
+java PrintStream.flush, PrintStream.println
 
 wrap an error with a message; create an error; compare an error; print the stack
 go fmt.Errorf, errors.New, errors.Is, errors.As, errors.Unwrap, debug.Stack, debug.PrintStack
@@ -1871,6 +2067,7 @@ py traceback.format_exc, traceback.print_exc
 rb Kernel.raise, Kernel.caller, Exception.backtrace, Exception.full_message
 php debug_backtrace, debug_print_backtrace, trigger_error, set_error_handler
 cs Exception.ToString, Exception.GetBaseException
+java Throwable.initCause, Throwable.getCause
 
 catch ctrl c; handle a signal; graceful shutdown
 go signal.Notify, signal.NotifyContext, http.Server.Shutdown, signal.Stop
@@ -1878,9 +2075,11 @@ py signal.signal
 c signal.h.sigaction
 rb Kernel.trap, Signal.trap
 ts Process.on
+java Runtime.addShutdownHook
 
 fields and tags of a struct; is a value nil or zero; set a field by its name; type name
 go reflect.Value.Field, reflect.Value.NumField, reflect.StructTag.Get, reflect.Value.IsNil, reflect.Value.IsZero, reflect.Value.Set, reflect.Type.Name, reflect.Value.Interface, reflect.Value.Kind, reflect.Indirect
+java Class.getDeclaredFields, Field.get, Field.setAccessible
 
 fill a template with values; render text from a template
 go template.Template.Execute, template.New, template.Template.Parse, template.ParseFiles, template.Must, template.Template.Funcs
@@ -1901,11 +2100,13 @@ c sys/socket.h.socket, sys/socket.h.bind, sys/socket.h.listen, sys/socket.h.conn
 ts net.createConnection, net.createServer, net.connect
 rb Socket.tcp
 php fsockopen, stream_socket_client, socket_create
+java Socket.connect, ServerSocket.accept
 
 rows of a database query; prepared statement; last inserted id; transaction
 go sql.DB.Query, sql.DB.QueryRow, sql.Rows.Scan, sql.DB.Exec, sql.DB.Prepare, sql.Result.LastInsertId, sql.DB.Begin, sql.Rows.Columns
 php PDO.prepare, PDOStatement.execute, PDOStatement.fetchAll, PDO.lastInsertId, PDOStatement.fetch, PDO.beginTransaction, PDO.quote, mysqli_query, mysqli_real_escape_string, PDOStatement.fetchColumn, PDOStatement.rowCount, PDOStatement.bindValue
 py sqlite3.connect, sqlite3.Connection.execute, sqlite3.Cursor.fetchall, sqlite3.Cursor.executemany
+java PreparedStatement.executeQuery, ResultSet.next, ResultSet.getString, Connection.prepareStatement
 
 resize an image; create a thumbnail; draw text on an image; image size; save an image
 php imagecopyresampled, imagescale, getimagesize, imagecreatefromjpeg, imagecreatefromstring, imagepng, imagejpeg, imagettftext, imagecopymerge, imagerotate, imagecrop
@@ -1921,11 +2122,13 @@ mime type of a file; type of the content of a file
 py mimetypes.guess_type, mimetypes.guess_extension
 go http.DetectContentType, mime.TypeByExtension
 php mime_content_type, finfo_file, finfo_open
+java URLConnection.guessContentTypeFromName
 
 free space on a disk; size of a folder
 py shutil.disk_usage
 php disk_free_space, disk_total_space
 cs DriveInfo.GetDrives
+java File.getFreeSpace, File.getUsableSpace
 
 lock a file; only one instance of a program
 py fcntl.flock, fcntl.lockf
@@ -1933,6 +2136,7 @@ php flock
 c fcntl.h.fcntl
 rb File.flock
 cs FileStream.Lock, Mutex.TryOpenExisting
+java FileChannel.lock, FileChannel.tryLock
 
 position in a file; go back to the beginning of a file; last lines of a file; end of a file
 c stdio.fseek, stdio.ftell, stdio.rewind, stdio.feof, unistd.lseek
@@ -1941,6 +2145,7 @@ php fseek, rewind, feof, ftell
 rb IO.seek, IO.rewind, IO.eof?, IO.pos
 rs Seek.seek, Seek.rewind, Seek.stream_position
 cs Stream.Seek, FileStream.Seek, StreamReader.Peek
+java RandomAccessFile.seek
 
 create a symbolic link; where does a link point to
 py os.symlink, os.readlink, Path.symlink_to
@@ -1963,6 +2168,7 @@ cs Enumerable.Union, HashSet.IsSubsetOf, HashSet.UnionWith, HashSet.IntersectWit
 rb Set.subset?, Array.union, Set.superset?
 ts Set.isSubsetOf, Set.union, Set.symmetricDifference
 c algorithm.includes, algorithm.set_union
+java HashSet.containsAll, collections.union, collections.intersect
 
 keep a list sorted while adding; ordered map; smallest key of a map; keys in a range; sort a map by key or value
 py bisect.insort, builtins.sorted
@@ -1971,6 +2177,7 @@ go maps.Keys, slices.Sorted, slices.SortedFunc
 php ksort, asort, arsort, krsort, uksort, uasort
 rb Enumerable.sort_by
 cs Enumerable.OrderBy, SortedDictionary.Add, SortedList.Add
+java TreeMap.put, TreeSet.add
 
 stack and queue; last in first out; first in first out; double ended queue; bounded history
 py collections.deque, deque.popleft, deque.appendleft, deque.append, list.pop
@@ -1979,6 +2186,7 @@ cs Queue.Enqueue, Queue.Dequeue, Stack.Push, Stack.Pop, ConcurrentQueue.TryDeque
 ts Array.push, Array.shift, Array.pop
 rb Array.shift, Array.pop
 php array_shift, array_pop, SplQueue.enqueue
+java ArrayDeque.push, ArrayDeque.pop, ArrayDeque.poll, ArrayDeque.addLast, ArrayDeque.removeFirst
 
 remove an element while iterating; delete map entries that match a condition
 rs HashMap.retain, Vec.retain, Vec.retain_mut, HashSet.retain, Vec.extract_if
@@ -1986,6 +2194,7 @@ go maps.DeleteFunc, slices.DeleteFunc
 rb Hash.reject, Hash.delete_if, Array.reject!, Hash.filter
 cs List.RemoveAll, HashSet.RemoveWhere, Dictionary.Remove
 c erase_if
+java Collection.removeIf, Iterator.remove, collections.removeAll
 
 key of the largest value; element with the smallest property; argmax
 py builtins.max, builtins.min
@@ -1994,6 +2203,7 @@ cs Enumerable.MaxBy, Enumerable.MinBy
 rb Enumerable.max_by, Enumerable.min_by, Enumerable.minmax
 php array_search, array_keys
 c algorithm.max_element, iterator.distance
+java collections.maxByOrNull, Collections.max
 
 is a list sorted
 rs slice.is_sorted, slice.is_sorted_by_key, Iterator.is_sorted
@@ -2006,6 +2216,7 @@ rb Enumerable.tally, Array.uniq
 php array_unique, array_count_values, array_diff_assoc
 cs Enumerable.GroupBy, Enumerable.Distinct, HashSet.Add
 rs HashSet.insert, Iterator.all
+java HashSet.add, Stream.distinct, collections.distinct
 
 big integers; arbitrary precision; exact decimal arithmetic
 py decimal.Decimal, fractions.Fraction, decimal.getcontext
@@ -2013,12 +2224,14 @@ ts BigInt.toString, BigInt.asUintN
 go big.Int.Add, big.NewInt, big.Int.Exp, big.Int.SetString, big.Int.String, big.Int.Mul
 php bcadd, bcmul, bcdiv, bcpow, gmp_add, gmp_strval
 cs BigInteger.Parse, BigInteger.Pow, BigInteger.ModPow, Decimal.Round
+java BigInteger.pow, BigInteger.modPow, BigDecimal.setScale
 
 prime number; factorial; number of combinations; modular exponentiation and inverse
 py math.factorial, math.comb, builtins.pow, math.perm
 go big.Int.ProbablyPrime, big.Int.ModInverse, big.Int.Exp, big.Int.Binomial
 rb Integer.pow
 php gmp_prob_prime, gmp_fact, gmp_powm, gmp_invert
+java BigInteger.isProbablePrime
 
 remainder of a division; quotient and remainder; is a number even or odd
 py builtins.divmod, math.fmod
@@ -2028,6 +2241,7 @@ rb Integer.divmod, Integer.even?, Integer.odd?, Integer.remainder
 cs Math.DivRem, Math.IEEERemainder
 c math.fmod, stdlib.div
 rs i32.rem_euclid
+java Math.floorMod, Math.floorDiv, kotlin.mod
 
 is a value nan or infinite; largest or smallest value of a type
 py math.isnan, math.isinf, math.isfinite
@@ -2038,6 +2252,7 @@ c math.isnan, math.isinf
 cs Double.IsNaN, Double.IsInfinity, Double.IsFinite
 php is_nan, is_infinite, is_finite
 rb Float.nan?, Float.infinite?, Float.finite?
+java Double.isNaN, Double.isInfinite, kotlin.isFinite
 
 sign of a number; number to scientific notation; significant digits
 ts Math.sign, Number.toExponential, Number.toPrecision
@@ -2046,6 +2261,7 @@ cs Math.Sign
 c math.copysign
 py math.copysign
 rb Integer.negative?, Integer.positive?
+java Math.signum, Integer.signum, math.sign
 
 join a list with "and" before the last; list as a sentence; plural
 ts ListFormat.format, PluralRules.select
@@ -2059,6 +2275,7 @@ py date.isocalendar
 cs Calendar.GetWeekOfYear, ISOWeek.GetWeekOfYear
 rb Date.cweek
 php date, DateTime.setISODate
+java Calendar.get
 
 round a date or a duration to the hour or to the day; start of the day; midnight
 go time.Time.Truncate, time.Time.Round, time.Date, time.Duration.Round, time.Duration.Truncate
@@ -2066,6 +2283,7 @@ py datetime.replace, datetime.combine
 cs DateTime.AddTicks, TimeSpan.FromMinutes
 rb Time.round, Time.floor
 php DateTime.setTime
+java Duration.ofSeconds
 
 seconds to hours, minutes and seconds; duration in seconds or milliseconds
 py builtins.divmod, timedelta.total_seconds
@@ -2074,12 +2292,14 @@ rs Duration.as_secs, Duration.as_millis, Duration.from_secs, Duration.as_secs_f6
 cs TimeSpan.FromSeconds, TimeSpan.ToString, TimeSpan.FromMilliseconds
 c chrono.duration_cast
 php gmdate, DateInterval.format
+java Duration.ofSeconds, TimeUnit.toMinutes
 
 range of dates; every day between two dates
 php DatePeriod.getStartDate, DateTime.add
 rb Date.upto, Date.step, Date.downto
 go time.Time.AddDate
 cs DateTime.AddDays, Enumerable.Range
+java LocalDate.datesUntil, LocalDate.plusDays
 
 current function name; caller; file and line of the code
 py inspect.stack, inspect.currentframe, inspect.getsource
@@ -2087,6 +2307,7 @@ go runtime.Caller, runtime.FuncForPC, runtime.Callers
 cs StackTrace.GetFrame, MethodBase.GetCurrentMethod
 rb Kernel.__method__, Kernel.caller, Kernel.caller_locations
 php debug_backtrace
+java Thread.getStackTrace
 
 does a function, a class, a constant or a variable exist; is a value defined or empty
 php function_exists, class_exists, defined, empty, is_null, is_callable, extension_loaded
@@ -2117,10 +2338,12 @@ php serialize, unserialize, var_export
 rb Marshal.dump, Psych.dump, Psych.load_file, Psych.load, PStore.transaction
 cs XmlSerializer.Serialize, XmlSerializer.Deserialize, JsonSerializer.SerializeAsync, DataContractSerializer.WriteObject
 go gob.NewEncoder, gob.Encoder.Encode, xml.Marshal, xml.MarshalIndent
+java ObjectOutputStream.writeObject, ObjectInputStream.readObject
 
 read a configuration file; ini file; toml; settings
 py configparser.RawConfigParser.read, configparser.ConfigParser.get, tomllib.load, tomllib.loads
 php parse_ini_file, parse_ini_string
+java Properties.load, Properties.getProperty
 
 walk through the nodes of an xml or html document; find elements by path; attribute of a node
 php DOMXPath.query, DOMDocument.getElementsByTagName, SimpleXMLElement.xpath, DOMElement.getAttribute, DOMDocument.saveHTML, SimpleXMLElement.children, SimpleXMLElement.attributes
@@ -2134,6 +2357,7 @@ go sync.Cond.Wait, sync.Cond.Broadcast
 rs Condvar.wait, Condvar.notify_one, Condvar.wait_while, Barrier.wait, thread.park
 rb ConditionVariable.wait
 c pthread.h.pthread_cond_wait
+java CountDownLatch.await, Object.wait, Condition.await
 
 run code on another thread and get its result; run something in the background; id of a thread
 cs Task.Run, Thread.Start, ThreadPool.QueueUserWorkItem, Task.ContinueWith, Task.Wait, TaskFactory.StartNew, Task.GetAwaiter, Thread.Join
@@ -2141,6 +2365,7 @@ c future.async, pthread.h.pthread_detach
 py futures.Executor.submit, asyncio.create_task, asyncio.to_thread, multiprocessing.Process, threading.get_ident, asyncio.run_coroutine_threadsafe
 rs thread.spawn, JoinHandle.join, thread.current, thread.Builder.spawn, JoinHandle.is_finished
 rb Thread.value, Thread.join
+java ExecutorService.submit, Thread.start, Thread.join, CompletableFuture.supplyAsync, coroutines.launch, coroutines.withContext
 
 type of a template parameter; are two types the same; check a type at compile time
 c utility.forward, utility.move

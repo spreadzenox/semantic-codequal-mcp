@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Every duplicate family of a repository, in ten languages, without a budget"
+description = "Every duplicate family of a repository, in every language, without a budget"
 
 [dependencies]
 sci-uast.workspace = true

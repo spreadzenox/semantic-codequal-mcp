@@ -159,16 +159,28 @@ pub fn package_names(path: &str) -> Vec<String> {
     out
 }
 
+const SYSTEMS: &[&str] = &[
+    "aix", "android", "darwin", "dragonfly", "freebsd", "illumos", "ios", "js", "netbsd",
+    "openbsd", "plan9", "solaris", "wasip1", "windows", "linux",
+];
+const MACHINES: &[&str] = &[
+    "386", "amd64", "arm", "arm64", "loong64", "mips", "mips64", "mips64le", "mipsle",
+    "ppc64", "ppc64le", "riscv64", "s390x", "wasm",
+];
+
+/// Held back for other systems by its name or a `//go:build` line: its
+/// definitions are variants of the ones written for this system.
+pub fn constrained(path: &str, source: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    let name = name.trim_end_matches(".go").trim_end_matches("_test");
+    if name.split('_').skip(1).any(|p| SYSTEMS.contains(&p) || MACHINES.contains(&p)) {
+        return true;
+    }
+    source.lines().take_while(|l| !l.starts_with("package ")).any(|l| l.strip_prefix("//go:build ").is_some())
+}
+
 /// Built on linux/amd64? Files for other systems define the same names again.
 pub fn built(path: &str, source: &str) -> bool {
-    const SYSTEMS: &[&str] = &[
-        "aix", "android", "darwin", "dragonfly", "freebsd", "illumos", "ios", "js", "netbsd",
-        "openbsd", "plan9", "solaris", "wasip1", "windows", "linux",
-    ];
-    const MACHINES: &[&str] = &[
-        "386", "amd64", "arm", "arm64", "loong64", "mips", "mips64", "mips64le", "mipsle",
-        "ppc64", "ppc64le", "riscv64", "s390x", "wasm",
-    ];
     let name = path.rsplit('/').next().unwrap_or(path);
     let name = name.trim_end_matches(".go").trim_end_matches("_test");
     let mut parts: Vec<&str> = name.split('_').skip(1).collect();
@@ -474,6 +486,11 @@ mod tests {
         assert!(built("a/b.go", "//go:build linux && !race\n\npackage b\n"));
         assert!(!built("a/b_windows_test.go", "package b\n"));
         assert!(!built("a/b.go", "//go:build ignore\npackage main\n"));
+        assert!(constrained("a/b_linux.go", "package b\n"));
+        assert!(constrained("a/b_windows_test.go", "package b\n"));
+        assert!(constrained("a/b.go", "//go:build linux && amd64\n\npackage b\n"));
+        assert!(!constrained("a/b.go", "package b\n"));
+        assert!(!constrained("a/b_test.go", "package b\n"));
         assert!(package_names("gopkg.in.yaml.v3").contains(&"yaml".to_owned()));
         assert!(package_names("github.com.nats-io.nats.go").contains(&"nats".to_owned()));
         assert_eq!(package_names("github.com.mattn.go-sqlite3")[1], "sqlite3");

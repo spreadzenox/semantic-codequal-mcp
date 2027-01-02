@@ -40,7 +40,7 @@ struct Layout {
     parts: &'static [(&'static str, &'static str, Take)],
 }
 
-pub const NAMES: [&str; 8] = ["python", "typescript", "go", "rust", "c", "csharp", "ruby", "php"];
+pub const NAMES: [&str; 10] = ["python", "typescript", "go", "rust", "c", "csharp", "java", "ruby", "php", "swift"];
 
 const LAYOUTS: &[Layout] = &[
     Layout {
@@ -74,6 +74,11 @@ const LAYOUTS: &[Layout] = &[
         ],
     },
     Layout {
+        name: "java",
+        langs: &[Lang::Java, Lang::Kotlin],
+        parts: &[("java", "jdk", Take::All), ("java", "android", Take::As("android")), ("kotlin", "", Take::As("kotlin")), ("jvm/packages", "", Take::Each)],
+    },
+    Layout {
         name: "ruby",
         langs: &[Lang::Ruby],
         parts: &[("ruby", "core", Take::All), ("ruby", "stdlib", Take::All), ("ruby", "gems", Take::Each)],
@@ -82,6 +87,11 @@ const LAYOUTS: &[Layout] = &[
         name: "php",
         langs: &[Lang::Php],
         parts: &[("php", "", Take::All), ("php-testing", "", Take::Each), ("php-laravel", "", Take::Each)],
+    },
+    Layout {
+        name: "swift",
+        langs: &[Lang::Swift],
+        parts: &[("swift/std", "", Take::All), ("swift/frameworks", "", Take::Each)],
     },
 ];
 
@@ -93,8 +103,10 @@ const SHIPPED: &[&[u8]] = &[
     include_bytes!("../packs/rust.pack"),
     include_bytes!("../packs/c.pack"),
     include_bytes!("../packs/csharp.pack"),
+    include_bytes!("../packs/java.pack"),
     include_bytes!("../packs/ruby.pack"),
     include_bytes!("../packs/php.pack"),
+    include_bytes!("../packs/swift.pack"),
 ];
 #[cfg(not(feature = "all-languages"))]
 const SHIPPED: &[&[u8]] = &[include_bytes!("../packs/python.pack")];
@@ -213,8 +225,11 @@ impl Pack {
         for name in empty {
             groups.push((Group { marks: vec![name.clone()], name, needs: vec![], start: 0, end: 0 }, Files::new()));
         }
+        if groups.is_empty() {
+            return None;
+        }
         groups.sort_by(|a, b| (!a.0.marks.is_empty(), &a.0.name).cmp(&(!b.0.marks.is_empty(), &b.0.name)));
-        let spaces = matches!(layout.name, "csharp" | "php");
+        let spaces = matches!(layout.name, "csharp" | "java" | "php");
         let units: Vec<Vec<Unit>> = each(groups.len(), |i| parse(&groups[i].1));
         let general = |g: &Group| g.marks.is_empty() || g.marks == ["net10"] || g.marks == ["net8"];
         if spaces {
@@ -228,6 +243,9 @@ impl Pack {
                     groups[i].0.marks.extend(own);
                 }
             }
+        }
+        if groups.is_empty() {
+            return None;
         }
         let marks = marks(groups.iter().map(|g| &g.0));
         let needed: Vec<Vec<u32>> = each(groups.len(), |i| {
@@ -407,7 +425,7 @@ fn slim(mut unit: Unit) -> Unit {
             *f = FnDecl { flags: f.flags, ..FnDecl::new(f.name.clone(), f.path.clone(), f.node, f.span, owner) };
         }
         for c in &mut unit.classes {
-            *c = ClassDecl::new(c.name.clone(), c.path.clone(), c.node, c.op, c.outer);
+            *c = ClassDecl::new(c.name.clone(), c.path.clone(), c.node, c.span, c.op, c.outer);
         }
         unit.bounds = Vec::new();
     }
@@ -416,7 +434,7 @@ fn slim(mut unit: Unit) -> Unit {
 
 fn readable(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or("");
-    sci_resolve::is_manifest(name) || sci_langs::may_read(path) || path.ends_with(".rbs")
+    sci_resolve::is_manifest(name) || sci_langs::may_read(path) && !path.ends_with(".html") && !path.ends_with(".htm") || path.ends_with(".rbs")
 }
 
 fn below(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -578,6 +596,6 @@ mod tests {
             let base = Base::new();
             assert!((0..pack.groups.len()).all(|g| pack.files(g, &base).is_some()));
         }
-        assert!(SHIPPED.iter().all(|p| p.len() < 5_000_000) && SHIPPED.iter().map(|p| p.len()).sum::<usize>() < 15_000_000);
+        assert!(SHIPPED.iter().all(|p| p.len() < 5_000_000) && SHIPPED.iter().map(|p| p.len()).sum::<usize>() < 18_000_000);
     }
 }

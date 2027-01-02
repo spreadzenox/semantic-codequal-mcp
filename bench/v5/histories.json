@@ -1,0 +1,27 @@
+{
+ "about": "Public histories written for a large part with agents. `tuned`: the rule of `rule.py` was changed after their pairs were judged. `confirm`: chosen and written here on 2026-12-28, before any of them was replayed; they only confirm.",
+ "tuned": [
+  {"repo": "amatsuda/rubish", "commit": "8b6cc6c850090cf3e96f0736e48f40b16cc4bd3c"},
+  {"repo": "ek33450505/claude-agent-team", "commit": "fdb76989ab25e5520da1ea7dd77a86d1a77c8dee"},
+  {"repo": "etherfunlab/eros-engine", "commit": "e370e2f1d1c39e1c54bd9c131daccf386e137617"},
+  {"repo": "JR3DFUL/HALBERD", "commit": "6bec75b1b2324030162966b03431cf92502f6347"},
+  {"repo": "mattytap/Mattytap-Sermons", "commit": "319d73e75f3a68e047334e224bd0e1647d68b896"},
+  {"repo": "nixfred/blip", "commit": "fcdfda11a837ee975f322fa16d8b0d52e6f03ea5"},
+  {"repo": "rios0rios0/autoupdate", "commit": "eaf00eecc2ccf10b01a43fa4f1503f15eb25d945"},
+  {"repo": "tarwin/tinyjsapp", "commit": "80e4688bf59a45ab282ac8680ff50e3b3f0cc024"},
+  {"repo": "Timmoth/RackPeek", "commit": "6e1c97601c91fa1990b83c5ac2ffca9e9abda36e"},
+  {"repo": "travnie/twojstar", "commit": "76e79d17943f7bf312603db0887da66584f90e51"}
+ ],
+ "confirm": [
+  {"repo": "Dis1092006/agterm-win", "commit": "9c886d0242804961b99f8dde317d0464de266da2", "commits": 466, "language": "C#", "kind": "desktop"},
+  {"repo": "marselcerebrum-jpg/SiMarsel_v2", "commit": "eebb21ba4432047bb6740865abbdb7c3d944f212", "commits": 744, "language": "PHP", "kind": "web"},
+  {"repo": "squared-netizen/sqIDE", "commit": "712930afac61670411557939b967d68eb6ffc9e2", "commits": 998, "language": "C++", "kind": "IDE"},
+  {"repo": "dithrkit/dithr", "commit": "231df743ee9af7661348124e180965d5ce707aaf", "commits": 810, "language": "C", "kind": "game engine"},
+  {"repo": "lhns/remote-docker", "commit": "60b101201e3a4b2190cd1935d52b34a8b803ec21", "commits": 668, "language": "Go", "kind": "command line"},
+  {"repo": "darkharasho/axidps", "commit": "d20b2180a361524af989426d60a499b67b52e816", "commits": 669, "language": "Rust", "kind": "overlay for a game"},
+  {"repo": "emp3thy/better-memory", "commit": "9d5be264043a15f6488a239ee6f9f84ed57034b2", "commits": 667, "language": "Python", "kind": "library and tool"},
+  {"repo": "anglican-kr/common-bible", "commit": "a54a645a39091df9c8d16c108d2241ae855a9e92", "commits": 1717, "language": "JavaScript", "kind": "web"},
+  {"repo": "TortoiseWolfe/runit", "commit": "4d7d355f907e055a8cb33a1c6ea6bba44b6fac72", "commits": 571, "language": "TypeScript", "kind": "mobile"},
+  {"repo": "michaelvanhoutte/cockpit", "commit": "4a9a3dfa5d65929a6cecaf731c26e8325d8e2bd9", "commits": 1233, "language": "TypeScript", "kind": "web"}
+ ]
+}

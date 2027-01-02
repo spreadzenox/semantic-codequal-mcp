@@ -20,6 +20,9 @@ fn read(lang: &str, code: &str) -> Option<(Tree, NodeId)> {
         "javascript" => "js",
         "typescript" => "ts",
         "csharp" => "cs",
+        "java" => "java",
+        "kotlin" => "kt",
+        "swift" => "swift",
         "ruby" => "rb",
         "rust" => "rs",
         other => other,
@@ -27,7 +30,7 @@ fn read(lang: &str, code: &str) -> Option<(Tree, NodeId)> {
     // Methods live in a class; PHP lives after its tag.
     let wrap = |inner: &str| match lang {
         "php" => format!("<?php class K {{\n{inner}\n}}"),
-        "csharp" => format!("class K {{\n{inner}\n}}"),
+        "csharp" | "java" => format!("class K {{\n{inner}\n}}"),
         "javascript" | "typescript" => format!("class K {{\n{inner}\n}}"),
         _ => inner.to_owned(),
     };

@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Work that grows faster than the data, with the fix and its measured gain, in ten languages"
+description = "Work that grows faster than the data, with the fix and its measured gain, in every language"
 
 [dependencies]
 sci-uast.workspace = true
@@ -16,12 +16,15 @@ serde.workspace = true
 serde_json.workspace = true
 
 [features]
-default = ["python", "typescript", "go", "rust", "c", "csharp", "ruby", "php"]
+default = ["python", "typescript", "go", "rust", "c", "csharp", "java", "kotlin", "swift", "ruby", "php"]
 python = ["sci-langs/python"]
 typescript = ["sci-langs/typescript"]
 go = ["sci-langs/go"]
 rust = ["sci-langs/rust"]
 c = ["sci-langs/c"]
+swift = ["sci-langs/swift"]
 csharp = ["sci-langs/csharp"]
+java = ["sci-langs/java"]
+kotlin = ["sci-langs/kotlin"]
 ruby = ["sci-langs/ruby"]
 php = ["sci-langs/php"]

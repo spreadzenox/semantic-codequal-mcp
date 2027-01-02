@@ -40,6 +40,7 @@ H qualifies when it is a function of at least 55 tree nodes and 5 lines, outside
 | `proven.py`, `equal.py` | share of the families of duplicates proven by execution; blind reading of the pairs said to give the same results |
 | `train_chance.py` | fits and checks the chances `check` and `find` announce: on functions real commits added (`crates/sci-engine/examples/chances.rs`), judged by two open models and drawn as the alerts are printed; and, for what looks for other words too, on rewrites of `train_rewrite.py`, counted as one question in ten |
 | `reader.py` | does a model that reads both functions beat the trees: the comparison, fixed before any was trained; `known.model` |
+| `unwritten.py` | `chance.model`, `reuse.model` and `known.model` as they are now: the same pairs, counted as if the function asked about were not written yet, on the votes of DeepSeek V4.1 Flash alone |
 | `both/` | that model, in this order: `merged.py` (copies a later commit merged), `weak.py` and `pool.py` (what to train on), `teacher.py` and `student.py` (on a GPU), `rewritten.py`, `recipe.py` and `settle.py` (rewrites, and the chance announced), `pack.py` (8 bits a weight, for `crates/sci-meaning/src/both.rs`) |
 | `unproven.py`, `equal_read.py` | families proven, by kind of proof, and why the others are not; pairs said equal whose text differs, to be read (`crates/sci-engine/examples/{families,proofs}.rs`) |
 | `same_hook.py` | does the hook decide the same with two builds |

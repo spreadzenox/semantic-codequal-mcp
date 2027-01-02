@@ -1,6 +1,6 @@
 //! Python for the universal tree. The reference adapter: read it first when
 //! writing another one.
-use sci_uast::{fields, flag, has_token, named, ts, Adapter, Cx, Kind, Lang, Op, Role};
+use sci_uast::{fields, flag, has_token, named, ts, Adapter, Cx, Kind, Lang, Op, Role, Tree};
 
 pub struct Python;
 
@@ -13,9 +13,55 @@ impl Adapter for Python {
         Lang::Python
     }
 
+    fn read(&self, source: &str) -> Tree {
+        self.read_as(source, &without_comments(source))
+    }
+
     fn module(&self, cx: &mut Cx<'_>, root: ts::Node<'_>) {
         statements(cx, root);
     }
+}
+
+/// The code without its comments, byte for byte as long: the grammar's scanner
+/// goes over a tail of comments again for every token after them, which is
+/// square in their number. A `#` in a text stays.
+fn without_comments(source: &str) -> String {
+    let bytes = source.as_bytes();
+    let mut out = bytes.to_vec();
+    let mut at = 0;
+    while at < bytes.len() {
+        match bytes[at] {
+            b'#' => {
+                let start = at;
+                while at < bytes.len() && bytes[at] != b'\n' {
+                    at += 1;
+                }
+                out[start..at].fill(b' ');
+            }
+            b'"' | b'\'' => {
+                let quote = bytes[at];
+                let triple = bytes.get(at + 1) == Some(&quote) && bytes.get(at + 2) == Some(&quote);
+                at += if triple { 3 } else { 1 };
+                while at < bytes.len() {
+                    if bytes[at] == b'\\' {
+                        at += 2;
+                    } else if triple && bytes[at] == quote && bytes.get(at + 1) == Some(&quote) && bytes.get(at + 2) == Some(&quote) {
+                        at += 3;
+                        break;
+                    } else if !triple && bytes[at] == quote {
+                        at += 1;
+                        break;
+                    } else if !triple && bytes[at] == b'\n' {
+                        break;
+                    } else {
+                        at += 1;
+                    }
+                }
+            }
+            _ => at += 1,
+        }
+    }
+    String::from_utf8(out).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
 }
 
 fn statements(cx: &mut Cx<'_>, node: ts::Node<'_>) {
@@ -27,6 +73,10 @@ fn statements(cx: &mut Cx<'_>, node: ts::Node<'_>) {
 fn block(cx: &mut Cx<'_>, node: ts::Node<'_>, role: Role) {
     cx.open(Kind::Block, role, node);
     statements(cx, node);
+    // `def g(x):` and nothing below: the grammar takes it, Python does not.
+    if !node.has_error() && node.start_byte() > 0 && named(node).is_empty() {
+        cx.b.unread(node.start_byte(), node.end_byte());
+    }
     cx.close();
 }
 
@@ -154,20 +204,27 @@ fn dispatch(cx: &mut Cx<'_>, node: ts::Node<'_>, role: Role) {
         }
         "type_alias_statement" => {
             cx.open(Kind::Let, role, node);
-            // `type Pair[T] = tuple[T, T]`
-            let generic = node
-                .child_by_field_name("left")
-                .and_then(|left| left.named_child(0))
-                .filter(|left| left.kind() == "generic_type")
-                .map(named);
-            match generic.as_deref() {
-                Some([name, params @ ..]) => {
-                    visit(cx, *name, Role::Target);
-                    for list in params {
-                        type_params(cx, *list);
+            // `type Pair[T] = tuple[T, T]` and `type Pair = ...`: the name
+            // stands in a `type` node, the parameters in a `generic_type`.
+            if let Some(left) = node.child_by_field_name("left") {
+                let inner = if left.kind() == "type" {
+                    left.named_child(0).unwrap_or(left)
+                } else {
+                    left
+                };
+                if inner.kind() == "generic_type" {
+                    let parts = named(inner);
+                    if let Some((name, params)) = parts.split_first() {
+                        visit(cx, *name, Role::Target);
+                        for list in params {
+                            type_params(cx, *list);
+                        }
                     }
+                } else if inner.kind() == "identifier" {
+                    visit(cx, inner, Role::Target);
+                } else {
+                    visit(cx, left, Role::Target);
                 }
-                _ => field(cx, node, "left", Role::Target),
             }
             field(cx, node, "right", Role::Value);
             cx.close();
@@ -555,6 +612,10 @@ fn dispatch(cx: &mut Cx<'_>, node: ts::Node<'_>, role: Role) {
                 visit(cx, *key, Role::Key);
                 visit(cx, *value, Role::Value);
                 cx.close();
+            }
+            // `**rest` binds the rest, with no key of its own.
+            for splat in named(node).into_iter().filter(|n| n.kind() == "splat_pattern") {
+                visit(cx, splat, Role::Child);
             }
             cx.close();
         }

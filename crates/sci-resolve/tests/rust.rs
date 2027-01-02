@@ -306,8 +306,8 @@ fn signatures_carry_types() {
 fn macros_declare() {
     check(&[
         ("macro_rules! m { ($t:ident, $f:ident) => { impl $t { fn first(&self) -> &Side { &self.$f } } }; } struct A { x: Side } m!(A, x);", "A { x: Side(1) }.first().half()", "Side.half"),
-        ("macro_rules! m { ($t:ident) => { impl $t { fn first(&self) {} } }; } struct A; m!(A);", "A.first()", "main.m.$t.first"),
-        ("macro_rules! m { ($($t:ty => $v:expr),+ $(,)?) => { $(impl Shape for $t { fn area(&self) -> u32 { $v } })+ }; } struct A; struct B; m! { A => 1, B => 2, }", "B.area()", "main.m.$t.area"),
+        ("macro_rules! m { ($t:ident) => { impl $t { fn first(&self) {} } }; } struct A; m!(A);", "A.first()", "main.m.first"),
+        ("macro_rules! m { ($($t:ty => $v:expr),+ $(,)?) => { $(impl Shape for $t { fn area(&self) -> u32 { $v } })+ }; } struct A; struct B; m! { A => 1, B => 2, }", "B.area()", "main.m.area"),
         ("macro_rules! m { () => {}; ($n:ident $($rest:tt)*) => { struct $n; impl $n { fn go(&self) -> Side { Side(1) } } m!($($rest)*); }; } m!(A B C);", "C.go().half()", "Side.half"),
         ("macro_rules! m { ($(#[$a:meta])* $v:vis struct $n:ident { $($f:ident : $t:ty),* }) => { $(#[$a])* $v struct $n { $($f: $t),* } }; } m! { #[derive(Clone)] pub struct A { x: Side } }", "A { x: Side(1) }.clone().x.half()", "Side.half"),
         ("macro_rules! m { ($($f:ident: $t:ty),*) => { $(fn $f(&self) -> $t { loop {} })* }; } struct A; impl A { m!(one: u8, two: Side); }", "A.two().half()", "Side.half"),

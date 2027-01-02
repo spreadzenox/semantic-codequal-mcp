@@ -1,0 +1,11 @@
+[package]
+name = "sci-lang-kotlin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Kotlin for the universal tree"
+
+[dependencies]
+sci-uast.workspace = true
+tree-sitter-kotlin-ng.workspace = true

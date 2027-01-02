@@ -70,6 +70,14 @@ pub fn count_names(lines: &[String]) -> usize {
     n
 }
 
+pub fn no_optional_map(x: Option<i64>) -> Option<bool> {
+    x.map(|_| Regex::new(r"^a$").unwrap().is_match("a"))
+}
+
+pub fn yes_iter_map(xs: Vec<i64>) -> Vec<bool> {
+    xs.iter().map(|_| Regex::new(r"^a$").unwrap().is_match("a")).collect()
+}
+
 pub fn job(text: &str) {
     let lines: Vec<String> = text.lines().map(String::from).collect();
     yes_seen(&lines);

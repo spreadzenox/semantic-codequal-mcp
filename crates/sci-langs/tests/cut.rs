@@ -1,7 +1,7 @@
 //! Text cut anywhere: no reader stops, and every node covers whole characters.
 
 const PIECES: [&str; 12] = ["\"", "'", "`", "\n", "é", "日", "\\", "/*", "${", "#", "a", "R\"("];
-const FILES: [&str; 12] = ["a.py", "a.ts", "a.tsx", "a.js", "a.go", "a.rs", "a.c", "a.h", "a.cpp", "a.cs", "a.rb", "a.php"];
+const FILES: [&str; 15] = ["a.py", "a.ts", "a.tsx", "a.js", "a.go", "a.rs", "a.c", "a.h", "a.cpp", "a.cs", "a.java", "a.kt", "a.swift", "a.rb", "a.php"];
 
 #[test]
 fn every_short_text_of_awkward_pieces() {

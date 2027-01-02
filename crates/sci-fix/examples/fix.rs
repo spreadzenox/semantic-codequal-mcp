@@ -25,7 +25,7 @@ fn each(engine: &Engine, out: &Path) {
     std::fs::create_dir_all(out).expect("a folder");
     let state = engine.refresh(|_, _| {}).expect("readable");
     let functions = engine.functions(&state);
-    let families = engine.copies(&state, &functions);
+    let families = engine.copies(&state, &functions, true);
     let project = Project::new(engine, &state);
     let mut refused: BTreeMap<String, (usize, u32)> = BTreeMap::new();
     let mut list = Vec::new();
@@ -51,7 +51,7 @@ fn each(engine: &Engine, out: &Path) {
         }
     }
     let lines: u32 = functions.files.iter().map(|(_, f)| f.lines).sum();
-    let removed: u64 = list.iter().filter_map(|f| f["removed"].as_u64()).sum();
+    let removed: i64 = list.iter().filter_map(|f| f["removed"].as_i64()).sum();
     println!("{} families, {} corrections, {removed} lines of {lines}", families.len(), list.len());
     let mut refused: Vec<_> = refused.into_iter().collect();
     refused.sort_by_key(|r| std::cmp::Reverse(r.1 .1));
@@ -68,7 +68,7 @@ fn all(engine: &Engine, every: bool, out: Option<&Path>) {
     for round in 1..=12 {
         let state = engine.refresh(|_, _| {}).expect("readable");
         let functions = engine.functions(&state);
-        let families = engine.copies(&state, &functions);
+        let families = engine.copies(&state, &functions, true);
         let project = Project::new(engine, &state);
         let mut touched: HashSet<String> = HashSet::new();
         let mut done = 0;

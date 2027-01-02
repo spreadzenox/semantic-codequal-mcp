@@ -17,7 +17,7 @@ const LAYERS: usize = 3;
 const HEADS: usize = 4;
 /// Pieces read of a question, as when it was taught.
 const QUESTION: usize = 48;
-/// In the order of the languages the network was taught.
+/// In the order of the languages the network was taught. Swift has no trained row.
 const LANGS: [Lang; 10] = [Lang::Python, Lang::JavaScript, Lang::TypeScript, Lang::Go, Lang::Rust, Lang::C, Lang::Cpp, Lang::CSharp, Lang::Ruby, Lang::Php];
 const NONE: u16 = u16::MAX;
 
@@ -178,6 +178,9 @@ mod tests {
     fn each_function_has_its_vector() {
         for (lang, pack) in crate::STANDARD {
             let functions = crate::unpack(pack).unwrap();
+            if matches!(*lang, Lang::Java | Lang::Swift) {
+                continue; // The network was not taught these: their functions are found by their words.
+            }
             assert_eq!((vectors(*lang).len(), split(*lang).1.len()), (functions.len() * BYTES, functions.len().div_ceil(8)), "{lang:?}");
         }
         let python = crate::unpack(crate::STANDARD[0].1).unwrap();

@@ -1,0 +1,17 @@
+[package]
+name = "sci-rules"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Tables, constants, queries and conditions a project holds several times"
+
+[dependencies]
+sci-uast.workspace = true
+sci-langs.workspace = true
+sci-dup.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+sci-langs = { workspace = true, features = ["python", "typescript", "go", "rust", "c", "csharp", "java", "kotlin", "swift", "ruby", "php"] }

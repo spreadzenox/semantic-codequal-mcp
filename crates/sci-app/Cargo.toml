@@ -7,9 +7,12 @@ rust-version.workspace = true
 description = "What sci answers: its tools, the same from a terminal and over MCP"
 
 [dependencies]
+blake3.workspace = true
 sci-engine = { workspace = true }
+sci-rules.workspace = true
 sci-run.workspace = true
 sci-dup.workspace = true
+sci-dead.workspace = true
 sci-find.workspace = true
 sci-fix = { workspace = true }
 sci-libs = { workspace = true }
@@ -19,10 +22,9 @@ sci-slow.workspace = true
 sci-uast.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tokio.workspace = true
-
-[dev-dependencies]
+similar.workspace = true
 tempfile.workspace = true
+tokio.workspace = true
 
 [features]
 default = ["all-languages"]

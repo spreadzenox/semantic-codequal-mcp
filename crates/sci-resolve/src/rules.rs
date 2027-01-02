@@ -145,7 +145,9 @@ pub fn of(lang: Lang) -> Rules {
         Lang::Rust => lang::rust::RULES,
         Lang::C => lang::c::RULES,
         Lang::Cpp => lang::c::CPP,
+        Lang::Swift => lang::swift::RULES,
         Lang::CSharp => lang::csharp::RULES,
+        Lang::Java | Lang::Kotlin => lang::jvm::RULES,
         Lang::Ruby => lang::ruby::RULES,
         Lang::Php => lang::php::RULES,
     }

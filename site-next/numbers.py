@@ -17,6 +17,8 @@ CALLS = "bench/v4/results/contract.json, 20 repositories per language"
 AGAIN = "bench/v4/train_rewrite.py, the 695 rewrites never learnt from"
 TOLD = "bench/v4/results/chances-and-proofs.json, 140 alerts of `check` on repositories kept closed until then"
 FIX = "bench/v4/repair/results-5-4.0.1.json, 30 repositories never seen, version 4.0.1"
+SHARE = "bench/v5/shares/RESULTS.md, two readers, 22 repositories and 20 histories"
+AUDIT = "bench/v5/audit/FLOOR.md, the fifth draw: 120 lines of 81 repositories, two readers"
 LIVE = "bench/v4/run_codex.py and codex_report.py"
 
 
@@ -33,8 +35,8 @@ def contract():
 
 
 FIGURES = {
-    "version": ("4.0.1", "Cargo.toml"),
-    "size.binary": ("75 MB", "release build, Linux x86-64"), "size.archive": ("46 MB", "release files"),
+    "version": ("5.0.0", "Cargo.toml"),
+    "size.binary": ("106 MB", "release build, Linux x86-64"), "size.archive": ("58 MB", "release files"),
     "find.long.sci": ("325", SEARCH), "find.long.n": ("342", SEARCH), "find.short.sci": ("302", SEARCH), "find.short.n": ("341", SEARCH),
     "find.long.semble": ("265", SEARCH), "find.short.semble": ("202", SEARCH), "find.long.jscpd": ("238", SEARCH), "find.short.jscpd": ("149", SEARCH),
     "find.words.long.sci": ("322", SEARCH), "find.words.short.sci": ("300", SEARCH), "find.words.long.semble": ("258", SEARCH), "find.words.short.semble": ("194", SEARCH),
@@ -45,7 +47,7 @@ FIGURES = {
     "near.n": ("143", NEAR), "near.first.sci": ("131", NEAR), "near.five.sci": ("138", NEAR), "near.first.jscpd": ("109", NEAR), "near.five.jscpd": ("115", NEAR),
     "near.first.semble": ("60", NEAR), "near.five.semble": ("113", NEAR), "near.first.cbm": ("42", NEAR), "near.five.cbm": ("63", NEAR),
     "find.pct": ("92 %", NEW),
-    "again.before": ("0.21", AGAIN), "again.now": ("0.73", AGAIN), "told.45": ("46 %", TOLD), "told.55": ("54 %", TOLD),
+    "again.before": ("0.21", AGAIN), "again.now": ("0.73", AGAIN), "audit.n": ("120", AUDIT), "audit.codex": ("76 %", AUDIT), "audit.sonnet": ("77 %", AUDIT), "audit.kept": ("92", AUDIT), "audit.sorted": ("91 %", AUDIT), "share.reuse": ("72 %", SHARE), "share.long": ("81 %", SHARE), "share.short": ("57 %", SHARE), "told.45": ("46 %", TOLD), "told.55": ("54 %", TOLD),
     "pair.model": ("0.863", "bench/v4/train_pair.py, repositories held out"), "pair.rules": ("0.705", "same"), "pair.unseen": ("0.858", "same, language held out"),
     "calls.typescript.all": ("76.3 %", "examples/resolve_bench.rs, the first ten repositories"),
     **contract(),
@@ -56,6 +58,8 @@ FIGURES = {
     "meaning.size": ("8.7 MB", "crates/sci-meaning/src"),
     "slow.useful": ("one in four", "blind reading, 18 alerts of the last round"),
     "hook.time": ("0.15 s", "sci hook, index warm, this repository"),
+    "broken.false": ("32", "crates/sci-engine/examples/broken.rs, versions in a row kept in the history of public repositories, all told counted wrong, 12 languages"),
+    "broken.files": ("89,883", "crates/sci-engine/examples/broken.rs, versions in a row kept in the history of public repositories, all told counted wrong, 12 languages"),
     "fix.passed": ("195", FIX), "fix.covered": ("207", FIX), "fix.pct": ("94 %", FIX),
     "live.none": ("56 of 62", LIVE), "live.sci": ("61 of 62", LIVE),
 }

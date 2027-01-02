@@ -47,8 +47,18 @@ impl<'t> M<'t> {
                     _ => self.sym(fr.prog, n),
                 };
                 let Some(object) = tree.child(n, Role::Object) else {
+                    // `.none`, `.red`
+                    if tree.lang == Lang::Swift {
+                        return Ok(if tree.name(n) == "none" { V::Null } else { V::Sym(self.global(&format!(".{}", tree.name(n)))) });
+                    }
                     return self.lookup(fr, name);
                 };
+                if self.swift_own(fr, object) {
+                    return self.lookup_own(fr.prog, name);
+                }
+                if node.is(flag::LAMBDA) {
+                    return self.referred(fr, object, name);
+                }
                 let v = self.eval(fr, object)?;
                 if node.is(flag::OPTIONAL) && self.null_test(&v)? {
                     return Ok(if self.r.overflow == Overflow::Double { V::Undef } else { V::Null });
@@ -81,6 +91,9 @@ impl<'t> M<'t> {
                         return Ok(V::Undef);
                     }
                     return self.index(&v, &key);
+                }
+                if let Some(v) = self.swift_default(fr, n, &keys, &v)? {
+                    return Ok(v);
                 }
                 let mut all = Vec::new();
                 for key in keys {
@@ -144,6 +157,9 @@ impl<'t> M<'t> {
                 }
             }
             Kind::Range => {
+                if let Some(v) = self.letters_between(fr, n)? {
+                    return Ok(v);
+                }
                 let mut ends = Vec::new();
                 for role in [Role::Lo, Role::Hi, Role::Step] {
                     ends.push(match tree.child(n, role) {
@@ -168,6 +184,13 @@ impl<'t> M<'t> {
                 let v = self.eval(fr, value)?;
                 let ty = tree.child(n, Role::Type).map_or("", |t| tree.name(t));
                 let k = self.progs[fr.prog as usize].ty(ty).hint.kinds;
+                if tree.lang == Lang::Swift && node.is(flag::OPTIONAL) {
+                    if self.look(&v)?.is_null() {
+                        return Ok(V::Null);
+                    }
+                    let ty = self.type_value(fr.prog, ty)?;
+                    return Ok(if self.instance(&v, &ty)? { v } else { V::Null });
+                }
                 let kept = self.look(&v)?;
                 if tree.lang == Lang::Go {
                     match (&kept, k) {
@@ -212,6 +235,7 @@ impl<'t> M<'t> {
                 let name = self.sym(fr.prog, n);
                 self.module_name(fr.prog, name)
             }
+            Kind::Let if tree.lang == Lang::Swift => self.swift_let(fr, n),
             // `if let Some(x) = y`
             Kind::Let if tree.lang == Lang::Rust => {
                 let (Some(pattern), Some(value)) = (tree.child(n, Role::Target), tree.child(n, Role::Value)) else { return Ok(V::Null) };
@@ -234,6 +258,18 @@ impl<'t> M<'t> {
                 flow => Err(Stop::Jump(Box::new(flow))),
             },
         }
+    }
+
+    /// `'a'..'z'`
+    fn letters_between(&mut self, fr: &Frame, n: NodeId) -> Res<Option<V>> {
+        let tree = self.progs[fr.prog as usize].tree;
+        let end = |role| tree.child(n, role).filter(|e| tree.node(*e).op == Op::Char);
+        let (Some(from), Some(to)) = (end(Role::Lo), end(Role::Hi)) else { return Ok(None) };
+        let (V::Str(from), V::Str(to)) = (self.literal(fr.prog, from)?, self.literal(fr.prog, to)?) else { return Ok(None) };
+        let (Some(from), Some(to)) = (from.chars().next(), to.chars().next()) else { return Ok(None) };
+        let to = if tree.node(n).is(flag::INCLUSIVE) { to as u32 + 1 } else { to as u32 };
+        let all = (from as u32..to).filter_map(char::from_u32).map(|c| V::str(&c.to_string())).collect();
+        self.list(all).map(Some)
     }
 
     pub(super) fn eval_yield(&mut self, fr: &mut Frame, n: NodeId) -> Res<V> {
@@ -282,7 +318,7 @@ impl<'t> M<'t> {
                 self.world.text(hash_str(text), text);
                 V::Sym(self.path(P::Item(regex, hash_str(text), 0)))
             }
-            None => return Err(Stop::Unsupported(format!("literal {}", text.chars().take(20).collect::<String>()))),
+            None => return Err(Stop::Unsupported(format!("literal {}", sci_uast::cut(text, 21)))),
         };
         self.progs[prog as usize].lits.insert(n, v.clone());
         Ok(v)
@@ -565,7 +601,7 @@ impl<'t> M<'t> {
             let stop = match op {
                 Op::And => !self.truthy(&a)?,
                 Op::Or => self.truthy(&a)?,
-                _ => !self.null_test(&a)?,
+                _ => !self.swift_null(tree, l, &a)?,
             };
             self.sides.insert((fr.prog, n, stop));
             let v = if stop { a } else { self.eval(fr, r)? };
@@ -573,12 +609,25 @@ impl<'t> M<'t> {
         }
         let b = self.eval(fr, r)?;
         self.real(fr, n);
+        if crate::jvm::is(tree.lang) {
+            if let Some(v) = self.jvm_operator(op, (&a, tree.node(l).op), (&b, tree.node(r).op))? {
+                return Ok(v);
+            }
+        }
         if op == Op::Shl && self.r.lang == Lang::Ruby && self.unknown(&a).is_none() && matches!(self.look(&a)?, V::Str(_)) {
             let new = self.binary(Op::Add, &a, &b)?;
             self.assign(fr, l, new.clone(), false)?;
             return Ok(new);
         }
-        let v = self.binary(op, &a, &b)?;
+        // `a &+ b` never fails.
+        let around = tree.lang == Lang::Swift && tree.name(n).starts_with('&');
+        let before = self.r.overflow;
+        if around {
+            self.r.overflow = Overflow::Wrap(64);
+        }
+        let v = self.binary(op, &a, &b);
+        self.r.overflow = before;
+        let v = v?;
         if op.compares() {
             let yes = match &v {
                 V::Bool(yes) => Some(*yes),
@@ -635,7 +684,7 @@ impl<'t> M<'t> {
                 _ => self.fail(Fail::Type),
             },
             Op::NonNull => {
-                if self.look(&v)?.is_null() && self.r.lang == Lang::CSharp {
+                if self.look(&v)?.is_null() && matches!(self.r.lang, Lang::CSharp | Lang::Kotlin | Lang::Swift) {
                     return self.fail(Fail::Null);
                 }
                 Ok(v)
@@ -787,7 +836,27 @@ impl<'t> M<'t> {
                 return self.index(&map, &key);
             }
         }
-        if c.kind == Kind::Member {
+        if tree.lang == Lang::Swift && c.kind == Kind::Name {
+            let name = self.sym(fr.prog, callee);
+            if fr.scope.get(name).is_none() && !self.progs[fr.prog as usize].functions.contains_key(&name) && !self.progs[fr.prog as usize].methods.contains_key(&name) {
+                let args = self.args(fr, n)?;
+                if let Some(v) = self.swift_function(tree.name(callee), &args, n)? {
+                    self.real(fr, n);
+                    return Ok(v);
+                }
+                let mut f = self.lookup(fr, name)?;
+                if matches!(f, V::Lib(_)) && !args.named.is_empty() {
+                    f = V::Sym(self.global(tree.name(callee)));
+                }
+                if let V::Sym(id) = &f {
+                    if let Some(v) = self.construct(*id, &args)? {
+                        return Ok(v);
+                    }
+                }
+                return self.call_at(&f, args, discard, n);
+            }
+        }
+        if c.kind == Kind::Member && !tree.child(callee, Role::Object).is_some_and(|o| self.swift_own(fr, o)) {
             if let Some(object) = tree.child(callee, Role::Object) {
                 let recv = self.eval(fr, object)?;
                 let name = match self.holes.get(&callee).copied() {
@@ -798,6 +867,30 @@ impl<'t> M<'t> {
                     return Ok(if self.r.overflow == Overflow::Double { V::Undef } else { V::Null });
                 }
                 let args = self.args(fr, n)?;
+                // Several definitions have this name: the receiver type
+                // says which one this call takes, so run that one.
+                if crate::dispatch::runs(tree.lang) {
+                    if let Some((prog, def)) = self.settled(fr, n) {
+                        let owner = self.progs[prog as usize].tree;
+                        let is_static = owner.node(def).is(flag::STATIC);
+                        let mut all = args;
+                        if matches!(owner.lang, Lang::Rust | Lang::Go) && !is_static {
+                            all.pos.insert(0, recv.clone());
+                        }
+                        let this = if is_static { None } else { Some(recv.clone()) };
+                        let calls = self.run.calls;
+                        let v = self.enter(&Closure { prog, node: def, scope: Scope::new(None, true), this }, all)?;
+                        if self.run.calls == calls {
+                            self.real(fr, n);
+                        }
+                        return Ok(v);
+                    }
+                }
+                if tree.lang == Lang::Swift {
+                    if let Some(v) = self.swift_changed(fr, object, &recv, name, &args)? {
+                        return Ok(v);
+                    }
+                }
                 if let Some(v) = self.text_change(fr, object, &recv, name, &args)? {
                     return Ok(v);
                 }
@@ -820,6 +913,21 @@ impl<'t> M<'t> {
         if let (Lang::Go, "make" | "new", Some(ty)) = (tree.lang, tree.name(callee), tree.child(n, Role::Arg)) {
             if tree.node(ty).kind == Kind::Type {
                 return self.make(fr, n, ty);
+            }
+        }
+        // Several definitions have this name: the argument types say
+        // which one this call takes, so run that one.
+        if c.kind == Kind::Name && crate::dispatch::runs(tree.lang) && fr.scope.get(self.sym(fr.prog, callee)).is_none() {
+            if let Some((prog, def)) = self.settled(fr, n) {
+                let args = self.args(fr, n)?;
+                let is_static = self.progs[prog as usize].tree.node(def).is(flag::STATIC);
+                let this = if is_static { None } else { fr.this.clone() };
+                let calls = self.run.calls;
+                let v = self.enter(&Closure { prog, node: def, scope: Scope::new(None, true), this }, args)?;
+                if self.run.calls == calls {
+                    self.real(fr, n);
+                }
+                return Ok(v);
             }
         }
         // `raise T(…)` and `T(…)` for exception types.
@@ -866,7 +974,7 @@ impl<'t> M<'t> {
                     None => V::Int(0),
                 };
                 let V::Int(size) = size else { return self.fail(Fail::Type) };
-                self.memory(size.max(0) as u64 * 32)?;
+                self.room(size, 32)?;
                 self.list(vec![zero; size.max(0) as usize])
             }
             _ => {
@@ -883,7 +991,10 @@ impl<'t> M<'t> {
         }
         let name = self.names.text(name);
         let grows = matches!(&*name, "push" | "push_str" | "push_back" | "append" | "concat");
-        if !grows && !matches!(&*name, "pop" | "pop_back" | "clear") {
+        if !grows && !matches!(&*name, "pop" | "pop_back" | "clear" | "insert" | "insert_str" | "extend") {
+            return Ok(None);
+        }
+        if &*name == "extend" && self.r.lang != Lang::Rust {
             return Ok(None);
         }
         let V::Str(old) = self.look(recv)? else { return Ok(None) };
@@ -893,6 +1004,49 @@ impl<'t> M<'t> {
             let new = self.binary(Op::Add, &V::Str(old), more)?;
             self.in_place(before);
             (new.clone(), if self.r.lang == Lang::Ruby { new } else { V::Null })
+        } else if matches!(&*name, "insert" | "insert_str") {
+            // `insert(at, ch)`: at is a byte index, and must land on a character.
+            if args.pos.len() != 2 {
+                return Ok(None);
+            }
+            let V::Int(at) = self.look(&args.pos[0])? else { return Ok(None) };
+            let Ok(at) = usize::try_from(at) else { return Ok(None) };
+            let more = self.look(&args.pos[1])?;
+            let text = match more {
+                V::Int(n) => u32::try_from(n).ok().and_then(char::from_u32).map_or_else(String::new, |c| c.to_string()),
+                ref v => self.text(v)?,
+            };
+            let mut rest = String::new();
+            let mut placed = false;
+            for (i, ch) in old.char_indices() {
+                if i == at {
+                    rest.push_str(&text);
+                    placed = true;
+                }
+                rest.push(ch);
+            }
+            if at == old.len() {
+                rest.push_str(&text);
+                placed = true;
+            }
+            if !placed {
+                return Ok(None);
+            }
+            let grown = V::Str(rest.into());
+            let out = if self.r.lang == Lang::Ruby { grown.clone() } else { V::Null };
+            (grown, out)
+        } else if &*name == "extend" {
+            let Some(more) = args.pos.first() else { return Ok(None) };
+            let items = match self.drain(more) {
+                Ok(v) => v,
+                Err(e @ Stop::Restart) => return Err(e),
+                Err(_) => return Ok(None),
+            };
+            let mut rest = old.to_string();
+            for item in &items {
+                rest.push_str(&self.text(item)?);
+            }
+            (V::Str(rest.into()), V::Null)
         } else if &*name == "clear" {
             (V::str(""), V::Null)
         } else {

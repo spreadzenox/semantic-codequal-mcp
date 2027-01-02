@@ -111,6 +111,8 @@ fn drafts(path: &str) {
             "javascript" => "js",
             "rust" => "rs",
             "csharp" => "cs",
+            "kotlin" => "kt",
+            "swift" => "swift",
             "ruby" => "rb",
             other => other,
         };
@@ -133,7 +135,7 @@ fn main() {
     let root = std::path::Path::new(&args[0]);
     let mut left: usize = args.get(1).map_or(usize::MAX, |n| n.parse().unwrap());
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
-    for entry in files::list(root, std::path::Path::new("")).unwrap().0 {
+    for entry in files::list(root, std::path::Path::new("")).unwrap().files {
         let Ok(bytes) = std::fs::read(root.join(&entry.path)) else { continue };
         let source = String::from_utf8_lossy(&bytes).into_owned();
         if files::generated(&source) || bytes.iter().take(8000).any(|b| *b == 0) {

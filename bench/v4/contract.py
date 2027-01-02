@@ -22,8 +22,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 LANGS = {"python": "Python", "typescript": "TypeScript", "javascript": "JavaScript", "go": "Go", "rust": "Rust",
-         "c": "C", "cpp": "C++", "csharp": "C#", "ruby": "Ruby", "php": "PHP"}
-EXT = {"python": ".py", "typescript": ".ts", "javascript": ".js", "go": ".go", "rust": ".rs", "c": ".c", "cpp": ".cpp", "csharp": ".cs", "ruby": ".rb", "php": ".php"}
+         "c": "C", "cpp": "C++", "csharp": "C#", "ruby": "Ruby", "php": "PHP", "swift": "Swift"}
+EXT = {"python": ".py", "typescript": ".ts", "javascript": ".js", "go": ".go", "rust": ".rs", "c": ".c", "cpp": ".cpp", "csharp": ".cs", "ruby": ".rb", "php": ".php", "swift": ".swift"}
 PACK = {"javascript": "typescript", "cpp": "c"}
 NONE = "not measured"
 FUNCTIONS = 1500
@@ -101,9 +101,9 @@ def library_calls(bins, repos, work, lang):
 def product(bins, repos, work, lang):
     """The commands on the smallest repository, and the exit codes that differ from what they promise."""
     def sources(root):
-        """Tests and generated bundles aside."""
+        """Tests, generated bundles and manifests aside."""
         return [p for p in root.rglob(f"*{EXT[lang]}") if p.is_file() and p.stat().st_size < 60_000
-                and not re.search(r"test|spec|dist|vendor|\.min\.|/\.", str(p.relative_to(root)))]
+                and not re.search(r"test|spec|dist|vendor|\.min\.|/\.|^(Package|Project)\.swift", str(p.relative_to(root)))]
 
     repo = min((r for r in repos if len(sources(r)) > 2), key=lambda r: sum(p.stat().st_size for p in r.rglob("*") if p.is_file()))
     home, tree = work / "home", work / "small"
@@ -125,8 +125,8 @@ def product(bins, repos, work, lang):
     out([*git, "add", "-A"]), out([*git, "commit", "-qm", "init", "--allow-empty"])
     sci("check, nothing new", 0, "check")
     sci("find", 0, "find", "read", "or", "write", "a", "value")
-    # The file with the most calls and definitions.
-    file = max(sources(tree), key=lambda p: p.read_bytes().count(b"("))
+    # The file with the most calls and definitions, tests last: `check` only counts what is new there.
+    file = max(sources(tree), key=lambda p: ("test" not in p.relative_to(tree).as_posix().lower(), p.read_bytes().count(b"(")))
     sci("find a draft", 0, "find", "--code", file, "--path", file.relative_to(tree))
     shutil.copyfile(file, file.with_name(f"again_{file.name}"))
     said = sci("check, a file copied", 1, "check")
@@ -154,7 +154,7 @@ def slow(bins, repos, work, lang):
 
 def cost(lang):
     """What stands behind point 8 in one language: read from the sources and from the last blind reading of alerts."""
-    slow_, shared = HERE / "../../crates/sci-slow", {"typescript": "javascript", "c": "rust", "cpp": "rust"}
+    slow_, shared = HERE / "../../crates/sci-slow", {"typescript": "javascript", "c": "rust", "cpp": "rust", "swift": "rust"}
     timed = {".js": "javascript", ".cs": "csharp", ".go": "go", ".php": "php", ".py": "python", ".rb": "ruby", ".rs": "rust"}
     timed = {timed[p.suffix] for p in (slow_ / "calibrate").iterdir()}
     cases = {name for p in (slow_ / "tests/cases").rglob(f"*{EXT[lang]}") for name in re.findall(r"\b_?(?:get)?_?yes\w*", p.read_text(), re.I)}
@@ -186,6 +186,8 @@ def standard(lang, name, file):
              "csharp": "Microsoft.NETCore.App.Ref/", "ruby": ("core/", "stdlib/")}
     if lang in first:
         return file.startswith(first[lang])
+    if lang == "swift":
+        return bool(file) and not file.startswith(("XCTest/", "Testing/"))
     return bool(file) and "." not in file.split("/")[0] if lang == "go" else bool(file)
 
 
@@ -193,7 +195,7 @@ def ends(name):
     """`Path.join` and `join`; a constructor goes by the name of its class."""
     # `std::string` is declared as `basic_string`.
     name = re.sub(r"\bbasic_(?=string|[io]?f?stream|regex)", "", name)
-    name = re.sub(r"\.(__init__|__new__|__construct|initialize|new|new\(\)|\(\))$", "", name).replace("[T]", "slice")
+    name = re.sub(r"\.(__init__|__new__|__construct|initialize|init|new|new\(\)|\(\))$", "", name).replace("[T]", "slice")
     parts = [p for p in re.split(r"[.:#/]+", re.sub(r"(?<=\w)Constructor\b", "", name).lower()) if p]
     return ".".join(parts[-2:]), parts[-1] if parts else ""
 

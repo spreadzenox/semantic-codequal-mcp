@@ -97,8 +97,8 @@ fn holds(ty: &str, v: &Value) -> bool {
 }
 
 const STOPS: usize = 12;
-/// Most functions take two milliseconds.
-const PATIENCE: Duration = Duration::from_millis(30);
+/// Most functions take two milliseconds; a slow machine, or a busy one, must give the same answer as a fast one.
+const PATIENCE: Duration = Duration::from_millis(300);
 const ORDERS: [&[&[usize]]; 4] = [&[&[]], &[&[0]], &[&[0, 1], &[1, 0]], &[&[0, 1, 2], &[0, 2, 1], &[1, 0, 2], &[1, 2, 0], &[2, 0, 1], &[2, 1, 0]]];
 
 /// Names of the functions that answer as `side` does to every question put to
@@ -121,8 +121,9 @@ pub fn answered(side: &Side) -> Vec<&'static str> {
     let budget = Budget { steps: 4_000, memory: 1 << 18, ..Budget::default() };
     let mut out = Vec::new();
     // What the interpreter cannot do once, it will not do later.
+    let blocks = blocks();
     let (mut stopped, start) = (0, Instant::now());
-    for block in blocks() {
+    for block in blocks {
         let mut names = block.names.iter().filter(|n| speaks(n.0)).map(|n| n.1).peekable();
         if names.peek().is_none() || block.tries[0].0.len() != count {
             continue;

@@ -1,8 +1,9 @@
 //! Ruby for the universal tree.
-use sci_uast::{flag, has_token, ts, Adapter, Cx, Kind, Lang, NodeId, Op, Role};
+use sci_uast::{flag, has_token, ts, Adapter, Cx, Kind, Lang, NodeId, Op, Role, Tree};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
 
+mod endless;
 mod literal;
 mod pattern;
 
@@ -15,6 +16,23 @@ impl Adapter for Ruby {
 
     fn lang(&self) -> Lang {
         Lang::Ruby
+    }
+
+    fn read(&self, source: &str) -> Tree {
+        let tree = self.read_as(source, source);
+        if tree.unread.is_empty() {
+            return tree;
+        }
+        let grammar = self.grammar();
+        let Some((text, added)) = endless::closed(source, |part| endless::whole(&grammar, part)) else { return tree };
+        // What is missing takes no place.
+        let bad = |t: &Tree| (t.coverage().unread_bytes, t.unread.len());
+        let mut other = self.read_as(&text, &text);
+        if bad(&other) >= bad(&tree) {
+            return tree;
+        }
+        endless::back(&mut other, &added);
+        other
     }
 
     fn module(&self, cx: &mut Cx<'_>, root: ts::Node<'_>) {

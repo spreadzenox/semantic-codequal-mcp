@@ -1,0 +1,319 @@
+# What came to Java after version 7, in our own words. <class>, then `name: what it does`.
+<java.lang.String>
+isBlank: Whether a string is empty or made of white space only.
+strip: The string without the white space at both ends.
+stripLeading: The string without the white space at its start.
+stripTrailing: The string without the white space at its end.
+lines: The lines of a string, one after the other, without their line endings.
+repeat: The string written n times, one after the other.
+join: Join several strings, or the strings of a collection, with a separator between them.
+chars: The characters of a string as a stream of numbers.
+formatted: Fill the format written in the string with these values.
+<java.lang.Math>
+floorMod: Remainder that is never negative when the divisor is positive: wrap an index around.
+floorDiv: Divide two integers and round down, towards minus infinity.
+clamp: Keep a number between a lowest and a highest value.
+addExact: Add two integers; throws when the result does not fit.
+multiplyExact: Multiply two integers; throws when the result does not fit.
+toIntExact: Turn a long into an int; throws when it does not fit.
+<java.lang.Integer>
+sum: Add two integers; made to be given as a function.
+compare: Compare two integers: negative, zero or positive.
+<java.util.Objects>
+equals: Whether two objects are equal, where either may be null.
+hash: One hash code made of several values.
+toString: The text of an object, or another text when it is null.
+requireNonNull: Give the object back, or throw when it is null.
+requireNonNullElse: Give the object back, or another one when it is null.
+isNull: Whether an object is null; made to be given as a function.
+nonNull: Whether an object is not null; made to be given as a function.
+checkIndex: Give an index back, or throw when it is outside of a length.
+<java.util.List>
+of: An unmodifiable list of these values.
+copyOf: An unmodifiable copy of a collection, as a list.
+removeIf: Remove from the list every value that passes a test.
+replaceAll: Replace each value of the list by what a function makes of it.
+sort: Sort the list itself with an order.
+stream: The values of a collection as a stream, to filter, map and collect them.
+<java.util.Set>
+of: An unmodifiable set of these values.
+copyOf: An unmodifiable copy of a collection, as a set.
+<java.util.Collection>
+removeIf: Remove from the collection every value that passes a test.
+stream: The values of the collection as a stream, to filter, map and collect them.
+parallelStream: The values of the collection as a stream worked on by several threads.
+<java.util.Map>
+of: An unmodifiable map of these keys and values.
+entry: One key and its value, to give to `Map.ofEntries`.
+copyOf: An unmodifiable copy of a map.
+getOrDefault: The value of a key, or another value when the map does not have it.
+putIfAbsent: Set the value of a key only when the map does not have it yet.
+computeIfAbsent: The value of a key, made and stored by a function the first time: a cache, or lists by key.
+computeIfPresent: Replace the value of a key the map has by what a function makes of it.
+compute: Set the value of a key from its present one, which may be missing.
+merge: Set the value of a key, or combine it with the present one: count or add up by key.
+forEach: Call a function with each key and its value.
+replaceAll: Replace each value of the map by what a function makes of the key and the value.
+<java.util.Comparator>
+comparing: An order made from what a function reads on each object: sort objects by a field.
+comparingInt: An order made from a number read on each object.
+thenComparing: The order to use between two objects that the first order finds equal: sort by several fields.
+reversed: The same order, from the last to the first.
+naturalOrder: The usual order of numbers, strings and dates.
+reverseOrder: The usual order from the last to the first.
+nullsFirst: An order that puts null before everything else.
+nullsLast: An order that puts null after everything else.
+<java.util.Arrays>
+stream: The values of an array as a stream.
+setAll: Fill an array with what a function makes of each index.
+<java.util.Optional>
+of: An optional that holds this value.
+ofNullable: An optional that holds this value, or is empty when it is null.
+map: What a function makes of the value, when there is one.
+flatMap: The optional a function makes of the value, when there is one.
+filter: The same optional when its value passes a test, else an empty one.
+orElse: The value, or another one when there is none.
+orElseGet: The value, or what a function gives when there is none.
+orElseThrow: The value; throws when there is none.
+ifPresent: Call a function with the value when there is one.
+ifPresentOrElse: Call a function with the value, or another function when there is none.
+isPresent: Whether there is a value.
+<java.util.StringJoiner>
+add: Add one part to a text whose parts are separated, between a prefix and a suffix.
+<java.util.UUID>
+randomUUID: A new random unique identifier.
+fromString: Read a unique identifier written as text.
+<java.util.Base64>
+getEncoder: What turns bytes into Base64 text.
+getDecoder: What turns Base64 text into bytes.
+getUrlEncoder: What turns bytes into Base64 text that can stand in an address.
+<java.util.HexFormat>
+formatHex: Write bytes as hexadecimal text.
+parseHex: Read bytes from hexadecimal text.
+<java.util.stream.Stream>
+filter: Keep the values that pass a test.
+map: Each value turned into another by a function.
+mapToInt: Each value turned into an int, to sum them or take the largest.
+mapToLong: Each value turned into a long.
+mapToDouble: Each value turned into a double.
+flatMap: Each value turned into several, all of them in one stream.
+distinct: Without the values already seen.
+sorted: The values in order.
+peek: Call a function with each value as it goes by.
+limit: The first n values.
+skip: Without the first n values.
+takeWhile: The first values, until one fails a test.
+dropWhile: Without the first values, until one fails a test.
+forEach: Call a function with each value.
+toArray: The values in an array.
+reduce: Combine all the values into one with a function.
+collect: Gather the values into a list, a map, groups or a text, as a collector says.
+toList: The values in an unmodifiable list.
+min: The smallest value in an order.
+max: The largest value in an order.
+count: How many values there are.
+anyMatch: Whether at least one value passes a test.
+allMatch: Whether every value passes a test.
+noneMatch: Whether no value passes a test.
+findFirst: The first value, when there is one.
+findAny: One of the values, when there is one.
+of: A stream of these values.
+iterate: Values made one from the other by a function, starting with one.
+generate: Values made one after the other by a function, without end.
+concat: The values of one stream, then those of another.
+<java.util.stream.IntStream>
+range: The integers from one number up to another, which is left out.
+rangeClosed: The integers from one number up to another, which is included.
+sum: The sum of the numbers.
+average: The mean of the numbers, when there is one.
+max: The largest number, when there is one.
+min: The smallest number, when there is one.
+boxed: The same numbers as objects.
+mapToObj: Each number turned into an object by a function.
+summaryStatistics: Count, sum, smallest, largest and mean of the numbers at once.
+<java.util.stream.Collectors>
+toList: Gather the values of a stream into a list.
+toSet: Gather the values of a stream into a set.
+toMap: Gather the values of a stream into a map, with a function for the keys and one for the values: index by a field.
+joining: Join the strings of a stream with a separator, a prefix and a suffix.
+groupingBy: Group the values of a stream by what a function says of each: lists by key.
+partitioningBy: Split the values of a stream in two by a test.
+counting: Count the values; made for each group of `groupingBy`.
+summingInt: Add up a number read on each value.
+summingLong: Add up a long read on each value.
+summingDouble: Add up a double read on each value.
+averagingInt: Mean of a number read on each value.
+averagingDouble: Mean of a double read on each value.
+mapping: Turn each value before it is gathered, inside of a group.
+collectingAndThen: Gather the values, then turn the result into something else.
+toCollection: Gather the values of a stream into a collection of this kind.
+teeing: Gather the values in two ways at once and combine both results.
+<java.nio.file.Files>
+readString: The whole text of a file.
+writeString: Write a text to a file.
+readAllLines: The lines of a text file, in a list.
+readAllBytes: The whole content of a file, as bytes.
+write: Write bytes or lines to a file.
+lines: The lines of a text file, read as they are asked for.
+newBufferedReader: Open a text file for reading, with a buffer.
+newBufferedWriter: Open a text file for writing, with a buffer.
+exists: Whether a file or a directory exists.
+notExists: Whether a file or a directory does not exist.
+isDirectory: Whether a path is a directory.
+isRegularFile: Whether a path is a plain file.
+size: The size of a file in bytes.
+createDirectory: Make one directory.
+createDirectories: Make a directory and those above it that are missing.
+createTempFile: Make a new empty file in the directory for temporary files.
+createTempDirectory: Make a new directory for temporary files.
+copy: Copy a file, or a stream to a file.
+move: Move or rename a file.
+delete: Delete a file; throws when it is not there.
+deleteIfExists: Delete a file when it is there.
+list: What is directly in a directory.
+walk: Every file and directory below a directory, at any depth.
+find: The files below a directory that pass a test.
+getLastModifiedTime: When a file was last changed.
+<java.nio.file.Path>
+of: A path made of these parts.
+resolve: The path of a file inside of this directory: join two paths.
+relativize: How to go from this path to another one.
+normalize: The path without its `.` and `..`.
+getFileName: The last part of a path: the name of the file.
+getParent: The directory that a path is in.
+toAbsolutePath: The path from the root of the disk.
+startsWith: Whether a path begins with another one.
+<java.time.Instant>
+now: The present moment, on the clock of the machine.
+parse: Read a moment written like 2024-01-31T10:15:30Z.
+ofEpochMilli: The moment that is so many milliseconds after 1970.
+ofEpochSecond: The moment that is so many seconds after 1970.
+toEpochMilli: How many milliseconds after 1970 the moment is.
+<java.time.LocalDate>
+now: The date of today.
+of: The date of this year, month and day.
+parse: Read a date written like 2024-01-31, or in a given format.
+plusDays: The date so many days later.
+minusDays: The date so many days earlier.
+plusMonths: The date so many months later.
+isBefore: Whether a date is before another one.
+isAfter: Whether a date is after another one.
+atStartOfDay: The midnight at which a date starts.
+getDayOfWeek: The day of the week of a date.
+datesUntil: Every date from this one up to another.
+<java.time.LocalDateTime>
+now: The present date and time of the machine.
+parse: Read a date and time written as text, in the usual format or a given one.
+<java.time.ZonedDateTime>
+now: The present date and time in a time zone.
+withZoneSameInstant: The same moment on the clocks of another time zone.
+<java.time.Duration>
+between: How much time there is between two moments.
+ofSeconds: A length of time of so many seconds.
+ofMillis: A length of time of so many milliseconds.
+toMillis: A length of time in milliseconds.
+<java.time.format.DateTimeFormatter>
+format: Write a date or a time as text in this format.
+ofPattern: A format for dates and times, like `yyyy-MM-dd HH:mm`.
+<java.time.temporal.ChronoUnit>
+between: How many whole days, hours or other units there are between two dates.
+<java.util.concurrent.CompletableFuture>
+supplyAsync: Run a function in another thread and give its result later.
+runAsync: Run a task in another thread.
+thenApply: What a function makes of the result, once it is there.
+thenCompose: Start another asynchronous task from the result, once it is there.
+thenCombine: Combine the results of two asynchronous tasks.
+thenAccept: Call a function with the result, once it is there.
+exceptionally: A result to use instead when the task failed.
+allOf: Wait for several asynchronous tasks to be done.
+join: Wait for the result and give it.
+<java.util.concurrent.ThreadLocalRandom>
+current: The random numbers of the present thread, without waiting for the others.
+<java.net.http.HttpClient>
+newHttpClient: A client that sends HTTP requests, with the usual settings.
+send: Send an HTTP request and wait for its answer.
+sendAsync: Send an HTTP request and give its answer later.
+<java.io.InputStream>
+readAllBytes: Everything left in a stream, as bytes.
+transferTo: Copy everything left in a stream to another one.
+# Classes of Java whose documentation is not under a free licence, in our own words too.
+<java.lang.String>
+charAt: The character at an index.
+compareTo: Compare two strings by their letters, to sort them.
+compareToIgnoreCase: Compare two strings in alphabetical order without looking at upper and lower case.
+contains: Whether a string contains another one: substring test.
+endsWith: Whether a string ends with this suffix.
+startsWith: Whether a string starts with this prefix.
+equalsIgnoreCase: Whether two strings are equal when upper and lower case are the same: case-insensitive comparison.
+format: Fill a format such as %s, %d or %.2f with values: string interpolation, numbers with decimals or leading zeros.
+getBytes: Encode a string to bytes in a charset such as UTF-8.
+indexOf: The position of the first occurrence of a character or a substring, or -1.
+lastIndexOf: The position of the last occurrence of a character or a substring, or -1.
+isEmpty: Whether a string has no character.
+length: The number of characters of a string.
+matches: Whether the whole string matches a regular expression.
+replace: Replace every occurrence of a character or a substring by another.
+replaceAll: Replace every match of a regular expression.
+split: Cut a string into parts at each match of a separator, a regular expression.
+substring: The part of a string between two indexes.
+toCharArray: The characters of a string as an array.
+toLowerCase: A string in lower case.
+toUpperCase: A string in upper case.
+trim: A string without the white space at both ends.
+valueOf: The text of any value: a number, a boolean, a character, an object.
+<java.lang.Object>
+getClass: The class of an object while the program runs.
+wait: Let the thread wait until another one calls notify on this object.
+notifyAll: Wake up all the threads that wait on this object.
+<java.lang.Class>
+forName: Load a class by its full name.
+getDeclaredFields: The fields a class declares, private ones too: reflection.
+getMethod: Find a public method of a class by its name and the types of its parameters: reflection.
+isInstance: Whether an object is an instance of this class, known only while the program runs.
+<java.lang.Enum>
+valueOf: The constant of an enum that has this name: parse an enum from a string.
+<java.lang.Thread>
+getStackTrace: The calls that led a thread where it is: the current stack trace.
+join: Wait until a thread has ended.
+sleep: Pause the current thread for some milliseconds.
+start: Start a new thread, which runs its task in parallel.
+<java.lang.reflect.Field>
+get: Read the value of a field of an object: reflection.
+setAccessible: Allow access to a private field: reflection.
+<java.lang.reflect.Method>
+invoke: Call a method known only while the program runs: reflection.
+<java.security.MessageDigest>
+getInstance: Get a hash function by its name: SHA-256, SHA-1, MD5.
+digest: Finish a hash and give its bytes: the checksum of some data.
+<javax.crypto.Mac>
+getInstance: Get a keyed hash by its name, such as HmacSHA256.
+doFinal: Compute the HMAC of some data: sign a message with a secret key.
+<java.security.SecureRandom>
+nextBytes: Fill an array with random bytes fit for cryptography: a token, a salt, a key.
+nextInt: A random integer nobody can guess, fit for cryptography.
+<java.util.ArrayList>
+indexOf: The position of an element in a list, or -1.
+isEmpty: Whether a list has no element.
+removeAll: Remove from a list all the elements another collection has: difference of two lists.
+retainAll: Keep in a list only the elements another collection has: intersection of two lists.
+<java.util.HashSet>
+containsAll: Whether a set contains all the elements of another: subset test.
+<java.util.LinkedHashSet>
+add: Add an element to a set that keeps the order of insertion: remove duplicates and keep the order.
+<java.util.TreeMap>
+put: Add a key and its value to a map whose keys stay sorted.
+<java.util.concurrent.CompletableFuture>
+complete: Give a future its value by hand, when a callback is called.
+<java.util.zip.ZipInputStream>
+getNextEntry: Go to the next file of a ZIP archive that is being read: unzip.
+<java.util.zip.ZipOutputStream>
+putNextEntry: Start a new file in a ZIP archive that is being written.
+<java.text.DecimalFormat>
+format: Write a number with a pattern: thousands separators, fixed number of decimals.
+<java.sql.Connection>
+prepareStatement: Prepare an SQL query with ? parameters: safe from injection.
+<java.sql.PreparedStatement>
+executeQuery: Run an SQL query that was prepared and get its rows.
+<java.sql.ResultSet>
+next: Go to the next row of the result of an SQL query.
+getString: The text of a column in the current row of an SQL result.

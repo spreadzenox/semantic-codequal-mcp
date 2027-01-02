@@ -177,11 +177,15 @@ fn elementary(tree: &Tree, id: NodeId, above: Kind, alone: bool, whole: bool, ou
         Kind::Binary | Kind::Assign => {
             out.extend(slip(node.op).map(|op| Change::Operator(id, op)));
             if node.kind == Kind::Binary && !node.op.compares() && node.op != Op::InstanceOf {
-                out.extend([Role::Left, Role::Right].iter().filter_map(|r| tree.child(id, *r)).map(|side| Change::Only(id, side)));
+                // `if let a = b, a.c`: nobody forgets the first half, it would not compile.
+                let binds = |side: NodeId| tree.lang == Lang::Swift && tree.subtree(id).any(|n| tree.node(n).kind == Kind::Let && !tree.subtree(side).contains(&n));
+                out.extend([Role::Left, Role::Right].iter().filter_map(|r| tree.child(id, *r)).filter(|side| !binds(*side)).map(|side| Change::Only(id, side)));
             }
         }
         Kind::Literal if !statement => out.extend(value(tree, id).map(|v| Change::Says(id, v))),
         Kind::Template => out.extend(longer(tree.name(id)).map(|t| Change::Says(id, t))),
+        // `if let a = a`: without it, `a` is the same value.
+        Kind::Name if tree.lang == Lang::Swift && above == Kind::Let && node.role == Role::Target && tree.nodes.get(id as usize + 1).is_some_and(|v| (v.kind, v.role, v.sym) == (Kind::Name, Role::Value, node.sym)) => {}
         Kind::Name | Kind::Member | Kind::Entry | Kind::NamedArg if node.sym != NONE => out.push(Change::Says(id, format!("{}_other", tree.name(id)))),
         Kind::If if whole => out.push(Change::Swapped(id)),
         _ => {}

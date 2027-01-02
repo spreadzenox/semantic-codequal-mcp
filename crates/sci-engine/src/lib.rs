@@ -1,19 +1,38 @@
-//! One index for ten languages, kept up to date file by file.
+//! One index for every language, kept up to date file by file.
+pub mod around;
+pub mod aside;
 mod base;
 pub mod block;
+pub mod broken;
 pub mod calls;
 pub mod copies;
 pub mod files;
 pub mod helpers;
+mod closest;
+mod either;
+pub mod kin;
 pub mod library;
+pub mod lines;
+pub mod list;
+mod imposed;
 mod installed;
+mod jars;
+mod laid;
 mod names;
+pub mod once;
 pub mod model;
+mod modules;
 pub mod pair;
+mod parts;
 pub mod record;
 pub mod reuse;
+mod rules;
 mod store;
+pub mod theirs;
+pub mod twins;
+mod untyped;
 mod words;
+pub mod wrote;
 
 use files::Skipped;
 use library::Pack;
@@ -27,8 +46,9 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
-use std::time::Instant;
-use store::{Part, Seen, Store};
+use std::time::{Duration, Instant};
+pub use store::Seen;
+use store::{Part, Store};
 
 pub struct Engine {
     root: PathBuf,
@@ -42,7 +62,15 @@ pub struct Engine {
     sites: Vec<PathBuf>,
     /// Where what was read of the libraries is kept.
     libraries: PathBuf,
+    texts: Mutex<Texts>,
+    /// What was seen when two functions of them were run.
+    tried: Mutex<reuse::Tried>,
 }
+
+/// Files read to be compared, those last asked for at the end: a server is asked about the same ones again.
+type Texts = Vec<Arc<pair::Text>>;
+/// Bytes of them kept: what is read of a file takes some twenty times its size.
+const TEXTS: usize = 4 << 20;
 
 /// Files of the project as they are now.
 #[derive(Clone, Debug, Default)]
@@ -52,12 +80,44 @@ pub struct State {
     pub calls_only: Vec<Seen>,
     /// Left out, and why.
     pub skipped: BTreeMap<Skipped, Vec<String>>,
+    /// Files of code in languages that are not read, by language: a clean answer says nothing of them.
+    pub other: BTreeMap<String, usize>,
     /// Changed since they were read: there was no time.
     pub late: Vec<String>,
     pub report: Report,
 }
 
+/// Whose turn it is to read a project for the first time.
+pub enum Turn {
+    /// Ours, for as long as this is held.
+    Ours(std::fs::File),
+    Taken,
+    /// Nothing can be written there: everyone reads for himself.
+    Nowhere,
+}
+
 impl State {
+    /// Files of which only the scripts are read: HTML, Vue and Svelte.
+    pub fn pages(&self) -> usize {
+        self.files.iter().filter(|f| sci_langs::is_page(&f.path)).count()
+    }
+
+    /// What no answer knows: see [`files::unread`].
+    pub fn unread(&self) -> Option<String> {
+        self.unread_except(&[])
+    }
+
+    /// The same, leaving out languages the caller reads another way.
+    pub fn unread_except(&self, read: &[&str]) -> Option<String> {
+        let broken = self.files.iter().filter(|f| f.broken && f.limit.is_empty()).map(|f| f.path.as_str());
+        let limited = self.files.iter().filter(|f| f.broken && !f.limit.is_empty()).map(|f| (f.path.as_str(), f.limit.as_str()));
+        if read.is_empty() {
+            return files::unread(&self.other, &self.skipped, broken, limited);
+        }
+        let other: BTreeMap<String, usize> = self.other.iter().filter(|(l, _)| !read.contains(&l.as_str())).map(|(l, n)| (l.clone(), *n)).collect();
+        files::unread(&other, &self.skipped, broken, limited)
+    }
+
     /// Whether nothing that is searched or linked changed.
     pub fn same(&self, other: &Self) -> bool {
         let equal = |a: &[Seen], b: &[Seen]| {
@@ -83,15 +143,61 @@ pub struct Outline {
     pub lang: sci_uast::Lang,
     pub lines: u32,
     pub unread: Vec<(u32, u32)>,
+    /// What stopped the reading for want of fuel, empty when nothing did.
+    pub limit: String,
     pub functions: Vec<Function>,
 }
 
-/// Every function of the project, searchable.
+/// Every function of the project, searchable. Cheap to clone.
+#[derive(Clone)]
 pub struct Functions {
+    held: Arc<Listed>,
+    pub index: Index,
+}
+
+impl Functions {
+    /// The same as if one of them, that says `terms`, were not written yet. How rare its
+    /// words are makes most of a chance: once it is in the index they are one function
+    /// less rare, and the same pair would be told less likely than before it was written.
+    /// Of two functions both there, the one asked about is the one left out.
+    pub fn without(&self, terms: &Terms) -> Self {
+        Self { held: self.held.clone(), index: self.index.without(terms) }
+    }
+
+    /// The function `name` of `path`, that now says `terms`: it may be written already, as
+    /// asked or as it was. For a `path` that is no file of the project but a language,
+    /// `draft.py`, the function that says exactly this under this name.
+    pub(crate) fn written(&self, path: &str, name: &str, terms: &Terms) -> Option<(u32, u32)> {
+        let named = |i: usize| self.files[i].1.functions.iter().enumerate().filter(|(_, f)| f.name == name).map(move |(j, _)| (i, j));
+        let says = |(i, j): &(usize, usize)| self.terms_in(*i).get(*j) == Some(terms);
+        let found = match self.files.iter().position(|f| f.0 == path) {
+            Some(i) => named(i).find(says).or_else(|| named(i).next()),
+            None if path.starts_with("draft.") => (0..self.files.len()).flat_map(named).find(says),
+            None => None,
+        };
+        found.map(|(i, j)| (i as u32, j as u32))
+    }
+
+    /// As if this one were not written yet.
+    pub(crate) fn before(&self, own: Option<(u32, u32)>) -> Self {
+        let said = own.and_then(|(i, j)| self.terms_in(i as usize).get(j as usize));
+        said.map_or_else(|| self.clone(), |terms| self.without(terms))
+    }
+}
+
+impl std::ops::Deref for Functions {
+    type Target = Listed;
+
+    fn deref(&self) -> &Listed {
+        &self.held
+    }
+}
+
+/// What [`Functions`] holds beside the index.
+pub struct Listed {
     pub files: Vec<(String, Arc<Outline>)>,
     /// `(file, function)` of each document of the index.
     pub docs: Vec<(u32, u32)>,
-    pub index: Index,
     seen: Vec<Seen>,
     /// Of the functions of each file.
     terms: Vec<OnceLock<Vec<Terms>>>,
@@ -211,7 +317,39 @@ impl Engine {
             sites: Vec::new(),
             // The same for all the projects of a user.
             libraries: cache.map_or_else(user_cache, Path::to_owned),
+            texts: Mutex::default(),
+            tried: Mutex::default(),
         })
+    }
+
+    /// A file of the project as it is now; `None` when it cannot be read.
+    fn text(&self, path: &str) -> Option<Arc<pair::Text>> {
+        self.text_of(path, &files::read(&self.root.join(path)).ok()?)
+    }
+
+    fn text_of(&self, path: &str, bytes: &[u8]) -> Option<Arc<pair::Text>> {
+        let key = store::key(path, bytes);
+        let texts = || self.texts.lock().unwrap_or_else(|e| e.into_inner());
+        let known = |texts: &mut Texts| {
+            let text = texts.iter().rposition(|t| t.key == Some(key)).map(|i| texts.remove(i))?;
+            texts.push(text.clone());
+            Some(text)
+        };
+        if let Some(text) = known(&mut texts()) {
+            return Some(text);
+        }
+        let text = Arc::new(pair::Text { key: Some(key), ..pair::Text::of(path, bytes)? });
+        let mut texts = texts();
+        texts.push(text.clone());
+        let mut left = TEXTS;
+        let kept = texts.iter().rev().take_while(|t| {
+            let fits = t.source.len() <= left;
+            left = left.saturating_sub(t.source.len());
+            fits
+        });
+        let old = texts.len() - kept.count();
+        texts.drain(..old);
+        Some(text)
     }
 
     fn base(&self) -> MutexGuard<'_, Option<Arc<base::Base>>> {
@@ -240,8 +378,47 @@ impl Engine {
         self.store.dir()
     }
 
+    /// The same for this folder alone: worktrees of a repository share the index.
+    pub fn own(&self) -> &Path {
+        &self.home
+    }
+
     pub fn index_bytes(&self) -> usize {
         self.store.bytes()
+    }
+
+    /// Wait until nobody else reads the project for the first time, until `until` at
+    /// most: two that do it at once take twice as long.
+    pub fn turn(&self, until: Option<Instant>) -> Turn {
+        let open = || std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(self.home.join("reading"));
+        let Ok(file) = open() else { return Turn::Nowhere };
+        loop {
+            match file.try_lock() {
+                Ok(()) => break,
+                Err(std::fs::TryLockError::WouldBlock) if until.is_none_or(|u| Instant::now() < u) => std::thread::sleep(Duration::from_millis(20)),
+                Err(std::fs::TryLockError::WouldBlock) => return Turn::Taken,
+                Err(std::fs::TryLockError::Error(_)) => return Turn::Nowhere,
+            }
+        }
+        // What the one before did is done.
+        self.follow();
+        Turn::Ours(file)
+    }
+
+    /// Take what another process kept of the project since this one began.
+    fn follow(&self) {
+        self.store.follow();
+        let mut base = self.base();
+        if base.is_none() {
+            *base = base::Base::load(&self.home.join("index.bin")).map(|b| Arc::new(b.0));
+        }
+    }
+
+    /// The project as far as another process has read it, looked at until `until`: nothing is
+    /// read here that is not kept, and nothing is written.
+    pub fn refresh_kept(&self, until: Instant) -> io::Result<State> {
+        self.store.follow();
+        self.refresh_as(Some(until), true, |_, _| {})
     }
 
     /// Read again what changed since last time. `tell(done, total)` as it goes.
@@ -252,8 +429,13 @@ impl Engine {
     /// The same, for as long as `until`: what is left is searched as it was
     /// last read, named in [`State::late`], and read by the next one.
     pub fn refresh_until(&self, until: Option<Instant>, tell: impl Fn(usize, usize) + Sync) -> io::Result<State> {
+        self.refresh_as(until, false, tell)
+    }
+
+    /// `kept`: only what is kept already counts, the rest is late.
+    fn refresh_as(&self, until: Option<Instant>, kept: bool, tell: impl Fn(usize, usize) + Sync) -> io::Result<State> {
         let start = Instant::now();
-        let (entries, mut skipped) = files::list(&self.root, &self.home.join("names.bin"))?;
+        let files::Listed { files: entries, mut skipped, other } = files::list(&self.root, &self.home.join("names.bin"))?;
         let known = Known::load(&self.home).map_or_else(Vec::new, |k| k.files);
         let before: HashMap<&str, &Seen> = known.iter().map(|s| (s.path.as_str(), s)).collect();
         let held = |s: &&&Seen| self.store.has(&s.key, s.parts());
@@ -279,7 +461,9 @@ impl Engine {
             while until.is_none_or(|until| Instant::now() < until) {
                 let Some(i) = todo.get(next.fetch_add(1, Ordering::Relaxed)) else { break };
                 let size = frames.len();
-                out.push((*i, self.read(&entries[*i], &mut frames)));
+                if let Some(seen) = self.read(&entries[*i], kept, &mut frames) {
+                    out.push((*i, seen));
+                }
                 read.fetch_add(usize::from(frames.len() > size), Ordering::Relaxed);
                 done.fetch_add(1, Ordering::Relaxed);
                 if frames.len() > 1 << 20 || flushed.elapsed().as_millis() > 100 {
@@ -309,16 +493,16 @@ impl Engine {
         }
         let all: Vec<Seen> = out.into_iter().flatten().collect();
         let mut unsaved = false;
-        if all != known {
+        if all != known && !kept {
             let list = Known { version: record::VERSION, root: self.root.to_string_lossy().into_owned(), files: all };
             let bytes = postcard::to_stdvec(&list).expect("plain data");
             unsaved = store::save(&self.home.join("files.bin"), &bytes).is_err();
             // A cleaning that fails leaves the store as it was.
             let _ = self.store.compact(&list.files, || self.elsewhere());
-            return Ok(self.state(list.files, skipped, late, unsaved, read.into_inner(), start));
+            return Ok(State { other, ..self.state(list.files, skipped, late, unsaved, read.into_inner(), start) });
         }
         skipped.values_mut().for_each(|list| list.sort_unstable());
-        Ok(self.state(all, skipped, late, unsaved, read.into_inner(), start))
+        Ok(State { other, ..self.state(all, skipped, late, unsaved, read.into_inner(), start) })
     }
 
     fn state(
@@ -332,7 +516,8 @@ impl Engine {
     ) -> State {
         let (mut files, mut calls_only) = (Vec::with_capacity(all.len()), Vec::new());
         for seen in all {
-            let source = sci_langs::lang_of(&seen.path, "").is_some();
+            let name = seen.path.rsplit('/').next().unwrap_or("");
+            let source = sci_langs::lang_of(&seen.path, "").is_some() || sci_langs::unsure(&seen.path) && !sci_resolve::is_manifest(name);
             let why = seen.skipped.or((seen.calls_only && source).then_some(Skipped::Generated));
             if let Some(why) = why {
                 skipped.entry(why).or_default().push(seen.path.clone());
@@ -349,7 +534,7 @@ impl Engine {
             seconds: start.elapsed().as_secs_f64(),
             unsaved: unsaved || self.store.unsaved(),
         };
-        State { files, calls_only, skipped, late, report }
+        State { files, calls_only, skipped, other: BTreeMap::new(), late, report }
     }
 
     /// What the other working trees use; those that are gone are forgotten.
@@ -368,7 +553,8 @@ impl Engine {
 
     /// What a file is. Never fails, never waits: a pipe, a file no one may
     /// read or that makes a reader fall is skipped, and said to be.
-    fn read(&self, entry: &files::Entry, frames: &mut Vec<u8>) -> Seen {
+    /// `kept`: `None` for what would have to be computed.
+    fn read(&self, entry: &files::Entry, kept: bool, frames: &mut Vec<u8>) -> Option<Seen> {
         let mut seen = Seen {
             path: entry.path.clone(),
             modified: entry.settled(),
@@ -376,23 +562,34 @@ impl Engine {
             key: store::Key::default(),
             calls_only: false,
             skipped: None,
+            broken: false,
+            limit: String::new(),
         };
         let bytes = match files::read(&self.root.join(&entry.path)) {
             Ok(bytes) => bytes,
-            Err(why) => return Seen { skipped: Some(why), ..seen },
+            Err(why) => return Some(Seen { skipped: Some(why), ..seen }),
         };
         seen.key = store::key(&entry.path, &bytes);
-        let source = String::from_utf8_lossy(&bytes);
+        let spaced = files::spaced(&bytes);
+        let source = String::from_utf8_lossy(&spaced);
         let name = entry.path.rsplit('/').next().unwrap_or(&entry.path);
         let manifest = sci_resolve::is_manifest(name);
         // `.install` is PHP for some, and a list of files for others.
         let code = manifest || sci_langs::lang_of(&entry.path, &source).is_some();
-        if !code || bytes.iter().take(8000).any(|b| *b == 0) || source.starts_with("<?xml") {
-            return Seen { skipped: Some(Skipped::NotText), ..seen };
+        if !code || files::binary(&bytes) || source.starts_with("<?xml") {
+            return Some(Seen { skipped: Some(Skipped::NotText), ..seen });
         }
         seen.calls_only = manifest || files::generated(&source);
         if self.store.has(&seen.key, seen.parts()) {
-            return seen;
+            let outline: Option<Outline> = self.store.get(&seen.key, Part::Functions).filter(|_| !seen.calls_only);
+            if let Some(outline) = outline {
+                seen.broken = broken::unsound(outline.lang, &outline.unread, source.len());
+                seen.limit.clone_from(&outline.limit);
+            }
+            return Some(seen);
+        }
+        if kept {
+            return None;
         }
         // Of these only the calls count: what a bundle of a megabyte on one line
         // says would take longer to read than the rest of the project.
@@ -405,15 +602,18 @@ impl Engine {
                 Some(unit) => frames.extend(Store::pack(&seen.key, Part::Unit, &unit)),
                 None => seen.skipped = Some(Skipped::Failed),
             }
-            return seen;
+            return Some(seen);
         }
         let Some(Some(record)) = safely(|| record::compute(&entry.path, &source, "")) else {
-            return Seen { skipped: Some(Skipped::Failed), ..seen };
+            return Some(Seen { skipped: Some(Skipped::Failed), ..seen });
         };
+        seen.broken = broken::unsound(record.lang, &record.unread, source.len());
+        seen.limit.clone_from(&record.limit);
         let outline = Outline {
             lang: record.lang,
             lines: record.lines,
             unread: record.unread,
+            limit: record.limit,
             functions: record.functions,
         };
         frames.extend(Store::pack(&seen.key, Part::Unit, &record.unit));
@@ -421,7 +621,8 @@ impl Engine {
         frames.extend(Store::pack(&seen.key, Part::Copies, &record.copies));
         frames.extend(Store::pack(&seen.key, Part::Meanings, &record.meanings));
         frames.extend(Store::pack(&seen.key, Part::Terms, &record.terms));
-        seen
+        frames.extend(Store::pack(&seen.key, Part::Rules, &record.rules));
+        Some(seen)
     }
 
     /// The functions closest to a text, by its terms and by its meaning, with
@@ -466,19 +667,32 @@ impl Engine {
                 .entry(functions.get(*doc).0)
                 .or_insert_with_key(|path| {
                     let bytes = files::read(&self.root.join(path)).unwrap_or_default();
-                    String::from_utf8_lossy(&bytes).into_owned()
+                    sci_langs::code(path, &String::from_utf8_lossy(&bytes)).into_owned()
                 });
         }
         let parts = |doc: sci_find::Doc| {
             let (path, _, function) = functions.get(doc);
             function.parts(path, &sources[path])
         };
+        let mut trees: HashMap<&str, Option<sci_uast::Tree>> = HashMap::new();
         for (doc, score) in &mut out {
             let terms = (terms[*doc as usize] / own).min(1.0);
             let alike = query.alike(&meanings[*doc as usize]);
-            let more = reader
-                .as_mut()
-                .map(|r| r.correction(&parts(*doc), terms, alike));
+            // The re-reading hears the words of the object as the terms do.
+            let (path, _, function) = functions.get(*doc);
+            let mut part = function.parts(path, &sources[path]);
+            let owned;
+            let tree = trees.entry(path).or_insert_with(|| sci_langs::read(path, &sources[path]));
+            if let Some(tree) = tree {
+                if let Some(f) = tree.functions().find(|&n| tree.node(n).start == function.start) {
+                    let (held, values) = sci_find::terms::object_words(tree, f);
+                    if !held.is_empty() || !values.is_empty() {
+                        owned = format!("{} {held} {}", part.comment, values.join(" ")).trim().to_owned();
+                        part.comment = &owned;
+                    }
+                }
+            }
+            let more = reader.as_mut().map(|r| r.correction(&part, terms, alike));
             *score += rare(*doc) * more.unwrap_or(0.0);
             if !asked.is_code && sci_find::way::opposite(asked.text, &functions.get(*doc).2.name) {
                 *score *= OPPOSITE;
@@ -508,6 +722,20 @@ impl Engine {
             score: score.min(last),
             copies: Vec::new(),
         }));
+        // What exists only in the tests comes after the others.
+        if !asked.for_tests {
+            let mut prod: Vec<Near> = Vec::with_capacity(near.len());
+            let mut test: Vec<Near> = Vec::new();
+            for n in near {
+                if tested[n.doc as usize] {
+                    test.push(n);
+                } else {
+                    prod.push(n);
+                }
+            }
+            prod.extend(test);
+            near = prod;
+        }
         near.truncate(limit);
         for n in &mut near {
             n.score = (n.score / (1.0 + share)).clamp(0.0, 1.0);
@@ -522,11 +750,16 @@ impl Engine {
 
     /// Those that `keep` wants; the others are held a few hundred at a time.
     fn units_that(&self, state: &State, keep: impl Fn(&Unit) -> bool) -> Vec<Unit> {
+        // A minified bundle is read as text where names are searched, never
+        // as code here: its unit would only be loaded to be resolved.
         let all: Vec<Seen> = state
             .files
             .iter()
-            .chain(&state.calls_only)
             .cloned()
+            .chain(state.calls_only.iter().filter(|f| {
+                let name = f.path.rsplit('/').next().unwrap_or(&f.path);
+                sci_resolve::is_manifest(name) || files::text(&self.root.join(&f.path)).is_ok_and(|t| !files::minified(&t))
+            }).cloned())
             .collect();
         let paths: HashSet<&str> = all.iter().map(|f| f.path.as_str()).collect();
         let some = |files| self.load(files, Part::Unit).into_iter().flatten().filter(&keep).collect::<Vec<Unit>>();

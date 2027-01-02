@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "The v4 engine: one incremental index, ten languages"
+description = "The v4 engine: one incremental index for every language"
 
 [dependencies]
 sci-uast.workspace = true
@@ -14,9 +14,12 @@ sci-dup.workspace = true
 sci-meaning.workspace = true
 sci-run.workspace = true
 sci-resolve.workspace = true
+sci-jar.workspace = true
+sci-rules.workspace = true
 serde = { workspace = true, features = ["rc"] }
 blake3.workspace = true
 rustix.workspace = true
+similar.workspace = true
 postcard = { version = "1", features = ["use-std"] }
 zstd = { version = "0.13", default-features = false }
 

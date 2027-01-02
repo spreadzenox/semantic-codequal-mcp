@@ -49,11 +49,18 @@ fn leaves(text: &Text, run: &[NodeId]) -> bool {
 /// Is the last of the lines the value of the block they end?
 fn is_value(text: &Text, last: NodeId) -> bool {
     let (tree, node) = (&text.tree, text.tree.node(last));
+    let up = |n: NodeId| text.parents.get(n as usize).copied().filter(|p| *p != NONE).unwrap_or(0);
     let value = matches!(node.kind, Kind::Name | Kind::This | Kind::Member | Kind::Index | Kind::Binary | Kind::Unary | Kind::Literal | Kind::Template | Kind::List | Kind::Tuple | Kind::Map | Kind::Composite);
     let ends = node.role == Role::Child && tree.children(text.parents[last as usize]).last() == Some(last);
     ends && match tree.lang {
         Lang::Rust => (value || node.kind == Kind::Call) && !text.source[node.end as usize..].trim_start().starts_with(';'),
         Lang::Ruby => value,
+        // The block of an `if` that is read, not run.
+        Lang::Kotlin => {
+            let of = up(up(last));
+            let of = if tree.node(of).kind == Kind::Case { up(of) } else { of };
+            (value || node.kind == Kind::Call) && tree.node(of).is(flag::VALUED)
+        }
         _ => false,
     }
 }
@@ -171,7 +178,13 @@ fn lift(text: &Text, run: &[NodeId], seam: &Seam, ways: bool) -> (Tree, NodeId) 
         // Its type is written beside the name, or on the declaration.
         let holder = declared.map(|d| if text.tree.node(d).kind == Kind::Param { d } else { text.parents[d as usize] });
         let ty = holder.and_then(|h| text.tree.child(h, Role::Type)).map(|t| text.tree.subtree(t)).unwrap_or(0..0);
-        params.push(node(Kind::Param, Role::Param, *name, 1 + ty.len() as u32));
+        let mut param = node(Kind::Param, Role::Param, *name, 1 + ty.len() as u32);
+        // A local of the function around is no parameter a reader gave: mark
+        // it, so a case lists the inputs and not it.
+        if matches!(declared, Some(d) if text.tree.node(*d).kind != Kind::Param) {
+            param.flags = flag::PRIVATE;
+        }
+        params.push(param);
         params.extend(ty.map(|n| *text.tree.node(n)));
     }
     let mut function = node(Kind::Function, Role::Child, NONE, 1 + params.len() as u32 + block);
@@ -218,6 +231,23 @@ mod tests {
         let body = tree.child(f, Role::Body).expect("a body");
         let last = tree.children(body).last().expect("a statement");
         assert_eq!(tree.dump(last), "(return value:(name \"total\"))");
+    }
+
+    #[test]
+    fn a_case_from_blocks_lists_no_local_of_either() {
+        let source = "def f(rows, limit):\n    skip = 2\n    total = 0\n    for row in rows:\n        if row > limit:\n            total += row - skip\n    return total\n\ndef g(rows, limit):\n    offset = 3\n    total = 0\n    for row in rows:\n        if row > limit:\n            total += row - offset\n            total += row\n    return total\n";
+        let text = Text::read("a.py", source.into()).expect("python");
+        let place = |unit: u32, lines: (u32, u32)| {
+            let (from, to) = text.record.units[unit as usize].steps;
+            let at = |line| (from..to).find(|s| text.record.steps[*s as usize].line == line).expect("a statement");
+            Place { path: "a.py".into(), name: String::new(), lines, unit, steps: (at(lines.0), at(lines.1 + 1)) }
+        };
+        let (a, b) = (place(1, (4, 6)), place(2, (12, 15)));
+        let [f, g] = both((&text, &a), (&text, &b)).expect("two blocks");
+        let alike = sci_run::alike((&f.0, f.1), (&g.0, g.1), &sci_run::Budget::default(), 40);
+        let (input, _, _, _) = alike.example.clone().expect("one differing world");
+        assert!(input.contains("rows="), "{input}");
+        assert!(!input.contains("skip=") && !input.contains("offset="), "{input}");
     }
 
     #[test]

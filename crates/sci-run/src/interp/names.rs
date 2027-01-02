@@ -64,7 +64,7 @@ impl<'t> M<'t> {
             }
         }
         let lang = self.progs[p].rules.lang;
-        if matches!(lang, Lang::CSharp | Lang::Cpp | Lang::Ruby) {
+        if matches!(lang, Lang::CSharp | Lang::Java | Lang::Kotlin | Lang::Swift | Lang::Cpp | Lang::Ruby) {
             if let Some(func) = self.progs[p].methods.get(&name).copied() {
                 return self.function(prog, func, name);
             }
@@ -114,6 +114,10 @@ impl<'t> M<'t> {
     pub fn attr(&mut self, v: &V, name: Name) -> Res<V> {
         let text = self.names.text(name);
         let lang = self.r.lang;
+        // `String.init`
+        if lang == Lang::Swift && matches!(v, V::Lib(_)) && &*text == "init" {
+            return Ok(v.clone());
+        }
         if let V::Sym(id) = v {
             if let Some(v) = self.run.attrs.get(&(*id, name)) {
                 return Ok(v.clone());
@@ -132,7 +136,14 @@ impl<'t> M<'t> {
             }
         }
         let c = self.look(v)?;
+        if lang == Lang::Kotlin {
+            if let Some(v) = self.kotlin_field(&c, &text)? {
+                return Ok(v);
+            }
+        }
         match &c {
+            // `a?.b.c` is nothing as soon as `a` is.
+            V::Null if lang == Lang::Swift => return Ok(V::Null),
             V::Undef | V::Null => return self.fail(Fail::Null),
             V::Sym(id) => {
                 let epoch = self.epoch(*id);
@@ -166,7 +177,12 @@ impl<'t> M<'t> {
                     }
                 }
                 Obj::Tuple(items) => {
-                    if let Some(v) = text.parse::<usize>().ok().and_then(|i| items.get(i)) {
+                    let place = match &*text {
+                        "key" | "offset" | "inserted" if lang == Lang::Swift && items.len() == 2 => Some(0),
+                        "value" | "element" | "memberAfterInsert" if lang == Lang::Swift && items.len() == 2 => Some(1),
+                        _ => text.parse::<usize>().ok(),
+                    };
+                    if let Some(v) = place.and_then(|i| items.get(i)) {
                         return Ok(v.clone());
                     }
                 }
@@ -197,10 +213,17 @@ impl<'t> M<'t> {
             },
             _ => {}
         }
+        if lang == Lang::Swift && &*text == "indices" && self.kind(&c) == kind::LIST {
+            let n = self.drain(&c)?.len() as i128;
+            return self.alloc(Obj::Range(0, n, 1));
+        }
         if let Some(f) = self.method_of(self.kind(&c), name) {
+            // `list.Count` of C# is the length; `list.Count(...)` goes the way of calls.
+            let f = if lang == Lang::CSharp && f == F::Count { F::Len } else { f };
             // Read without a call: a property, or a method kept for later.
             let property = matches!(f, F::Len | F::IsEmpty) && lang != Lang::Python
                 || matches!(f, F::Keys | F::Values) && lang == Lang::CSharp
+                || lang == Lang::Swift && swift::property(f)
                 || lang == Lang::Ruby;
             if property {
                 return self.lib(f, Args::of(vec![c]), 0);
@@ -224,7 +247,7 @@ impl<'t> M<'t> {
 
     /// A compiler checked that members exist: one we do not know is ours to miss.
     pub(super) fn typed_lang(&self) -> bool {
-        matches!(self.r.lang, Lang::Go | Lang::Rust | Lang::C | Lang::Cpp | Lang::CSharp | Lang::TypeScript)
+        matches!(self.r.lang, Lang::Go | Lang::Rust | Lang::C | Lang::Cpp | Lang::CSharp | Lang::Java | Lang::Kotlin | Lang::Swift | Lang::TypeScript)
     }
 
     /// A member nobody described, on a value we know. It may change a container.
@@ -433,7 +456,7 @@ impl<'t> M<'t> {
         Ok(())
     }
 
-    pub(super) fn set_index(&mut self, v: &V, key: &V, x: V) -> Res<()> {
+    pub(crate) fn set_index(&mut self, v: &V, key: &V, x: V) -> Res<()> {
         self.tick(1)?;
         if let V::Sym(id) = v {
             if self.world.hint(*id).kinds == 0 {

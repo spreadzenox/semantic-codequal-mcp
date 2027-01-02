@@ -1,11 +1,12 @@
 //! Reads two functions together and says whether one should call the other.
 //!
 //! A small ModernBERT (7 layers, 256 wide, 16,000 pieces), taught by a larger
-//! one: see `bench/v4/both/` and `NOTICE`. Every machine finds the same
+//! one: see `bench/v4/both/` and `NOTICE`. Among what both learnt from: votes
+//! of DeepSeek V4.1 Flash and of MiniMax M3.1 Flash. Every machine finds the same
 //! bits: products are sums of integers, whatever the width of the registers,
 //! and the rest uses only what IEEE 754 rounds one way (no `exp` of the system).
 use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::sync::{LazyLock, Mutex, MutexGuard, OnceLock};
 
 static FILE: &[u8] = include_bytes!("both.bin");
 
@@ -480,15 +481,20 @@ impl Layer {
     }
 }
 
-/// Whether `new` should call `old` or both share one body, in log odds: above 0, rather yes.
-/// `numbers` are those the trees read of the pair; `trees`, what they say of it, from 0 to 1.
-pub fn both(new: Told, old: Told, numbers: &[f32], trees: f32) -> f32 {
-    let net = net();
-    let ids = asked(net, new, old);
+/// Pairs kept once read, of 4 KB each: after one more edit most of a change is read again as it was.
+const KEPT: usize = 1000;
+
+fn gists() -> MutexGuard<'static, HashMap<Vec<u16>, Vec<f32>>> {
+    static KNOWN: LazyLock<Mutex<HashMap<Vec<u16>, Vec<f32>>>> = LazyLock::new(Mutex::default);
+    KNOWN.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// What is read of two functions side by side, before any number.
+fn gist(net: &Net, ids: &[u16]) -> Vec<f32> {
     let (n, width) = (ids.len(), net.width);
     let mut x = Vec::with_capacity(n * width);
     for id in ids {
-        let (row, scale) = (&net.pieces.rows[usize::from(id) * width..][..width], net.pieces.scales[usize::from(id)]);
+        let (row, scale) = (&net.pieces.rows[usize::from(*id) * width..][..width], net.pieces.scales[usize::from(*id)]);
         x.extend(row.iter().map(|v| f32::from(*v) * scale));
     }
     norm(&mut x, &net.norm, None);
@@ -503,6 +509,24 @@ pub fn both(new: Told, old: Told, numbers: &[f32], trees: f32) -> f32 {
     let mut gist = x[..width].to_vec();
     gist.extend((0..width).map(|i| x.chunks_exact(width).map(|r| r[i]).sum::<f32>() / n as f32));
     norm(&mut gist, &net.scale, Some(&net.shift));
+    gist
+}
+
+/// Whether `new` should call `old` or both share one body, in log odds: above 0, rather yes.
+/// `numbers` are those the trees read of the pair; `trees`, what they say of it, from 0 to 1.
+pub fn both(new: Told, old: Told, numbers: &[f32], trees: f32) -> f32 {
+    let net = net();
+    let ids = asked(net, new, old);
+    let known = gists().get(&ids).cloned();
+    let mut gist = known.unwrap_or_else(|| {
+        let read = gist(net, &ids);
+        let mut kept = gists();
+        if kept.len() >= KEPT {
+            kept.clear();
+        }
+        kept.insert(ids, read.clone());
+        read
+    });
     assert!(numbers.len() == net.mean.len());
     let known = numbers.iter().zip(&net.mean).zip(&net.spread).map(|((v, mean), spread)| ((if v.is_finite() { *v } else { 0.0 } - mean) / spread).clamp(-5.0, 5.0));
     gist.extend(known);

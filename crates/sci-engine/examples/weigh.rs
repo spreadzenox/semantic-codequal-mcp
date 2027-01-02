@@ -5,7 +5,7 @@ use std::time::Instant;
 fn main() {
     let root = std::env::args().nth(1).unwrap();
     let root = Path::new(&root);
-    let (files, skipped) = sci_engine::files::list(root, std::path::Path::new("/dev/null")).unwrap();
+    let sci_engine::files::Listed { files, skipped, .. } = sci_engine::files::list(root, std::path::Path::new("/dev/null")).unwrap();
     let t = Instant::now();
     let (mut lines, mut terms, mut units, mut heads, mut functions, mut calls) =
         (0u64, 0, 0, 0, 0, 0);

@@ -20,9 +20,10 @@ fn speed(lang: Lang) -> Speed {
         Lang::Ruby => s(25.0, 12.0, 1.0, 60.0, 0.05),
         Lang::Php => s(8.0, 4.0, 3.0, 15.0, 0.05),
         Lang::JavaScript | Lang::TypeScript => s(2.0, 1.0, 1.0, 40.0, 0.05),
-        Lang::CSharp => s(1.0, 1.0, 0.3, 15.0, 0.05),
+        Lang::CSharp | Lang::Java | Lang::Kotlin => s(1.0, 1.0, 0.3, 15.0, 0.05),
         Lang::Go => s(0.5, 1.0, 0.3, 30.0, 0.05),
-        Lang::Rust | Lang::C | Lang::Cpp => s(0.5, 0.7, 0.2, 25.0, 0.05),
+        // Swift uses the native estimate until separately calibrated.
+        Lang::Swift | Lang::Rust | Lang::C | Lang::Cpp => s(0.5, 0.7, 0.2, 25.0, 0.05),
     }
 }
 

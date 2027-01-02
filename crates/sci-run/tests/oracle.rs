@@ -142,7 +142,7 @@ fn the_interpreter_answers_like_the_languages() {
     let mut wrong = Vec::new();
     // Those with a toolchain first: the others are compared with them.
     for (lang, like) in [
-        ("py", ""), ("js", ""), ("rs", ""), ("c", ""), ("cpp", ""), ("ts", "js"), ("go", "rs"), ("cs", "rs"), ("php", "rs"), ("rb", "py"),
+        ("py", ""), ("js", ""), ("rs", ""), ("c", ""), ("cpp", ""), ("ts", "js"), ("go", "rs"), ("cs", "rs"), ("java", "rs"), ("kt", "rs"), ("swift", "rs"), ("php", "rs"), ("rb", "py"),
     ] {
         let source = std::fs::read_to_string(format!("{}/tests/oracle/oracle.{lang}", env!("CARGO_MANIFEST_DIR"))).unwrap();
         let tree = sci_langs::read(&format!("oracle.{lang}"), &source).unwrap();

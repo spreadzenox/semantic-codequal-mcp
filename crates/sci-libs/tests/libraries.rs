@@ -1,5 +1,5 @@
 //! Packages as the package managers of each language lay them out.
-use sci_libs::api::full;
+use sci_libs::api::{full, shown_signature, Entry};
 use sci_libs::installed::Places;
 use sci_libs::Libraries;
 use sci_uast::Lang;
@@ -13,6 +13,13 @@ fn put(root: &Path, files: &[(&str, &str)]) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
     }
+}
+
+/// Signatures of the packages, without those of the standard library.
+fn sigs(libs: &Libraries) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = libs.packages.iter().filter(|h| h.package.is_some()).flat_map(|h| (0..h.shelf.len()).map(|i| (full(&h.shelf.entry(i)), h.shelf.entry(i).signature))).collect();
+    out.sort();
+    out
 }
 
 /// Functions of the packages, without those of the standard library.
@@ -61,6 +68,36 @@ const PYTHON: &[(&str, &str)] = &[
 fn only_what_direct_dependencies_show_is_read() {
     let p = project(PYTHON);
     assert_eq!(p.names(Lang::Python), ["bolt.chunked", "bolt.tools.Wrench.turn"]);
+}
+
+#[test]
+fn the_widest_form_is_shown_and_the_stars_stay() {
+    let impl_ = "from typing import Iterable, Literal, overload\n\n\
+        @overload\ndef chunked(items: Iterable[int], n: Literal[1]) -> list: ...\n\
+        @overload\ndef chunked(items: Iterable[int], n: int = 1) -> list: ...\n\
+        def chunked(items, n=1):\n    '''Chunk it.'''\n    return []\n\n\
+        def gather(*args: int, **kwargs: str) -> list:\n    '''Gather them.'''\n    return list(args)\n\n\
+        @overload\ndef pick(mode: Literal[\"a\"]) -> int: ...\n\
+        @overload\ndef pick(mode: str, extra: int) -> int: ...\n\n\
+        class Zip2:\n    '''Zip things.'''\n    def __init__(self, one: Iterable[int], /, *, strict: bool = False):\n        pass\n    def __init__(self, *iterables: Iterable[int], strict: bool = False):\n        pass\n";
+    let p = project(&[
+        ("pyproject.toml", "[project]\nname = \"x\"\ndependencies = [\"Bolt_Lib\"]\n"),
+        ("home/site-packages/bolt_lib-1.2.dist-info/RECORD", "bolt/__init__.py,,\nbolt/_impl.py,,\n"),
+        ("home/site-packages/bolt/__init__.py", "from ._impl import chunked, gather, pick, Zip2\n"),
+        ("home/site-packages/bolt/_impl.py", impl_),
+    ]);
+    let shown_sigs = sigs(&p.open(Lang::Python, Duration::from_secs(60)));
+    let one = |name: &str| shown_sigs.iter().find(|(n, _)| n == name).map(|(_, s)| s.as_str()).unwrap_or("");
+    assert_eq!(one("bolt.chunked"), "chunked(items: Iterable[int], n: int = 1) -> list", "{shown_sigs:?}");
+    assert_eq!(one("bolt.gather"), "gather(*args: int, **kwargs: str) -> list", "{shown_sigs:?}");
+    assert_eq!(one("bolt.pick"), "pick(mode: str, extra: int) -> int (+1 form)", "{shown_sigs:?}");
+    assert_eq!(one("bolt.Zip2"), "Zip2(*iterables: Iterable[int], strict: bool = False)", "{shown_sigs:?}");
+    // A shipped pack keeps the first form: its literals are shown as their type.
+    let packed = Entry { signature: "batched(iterable: Iterable[_T], n: Literal[1], *, strict: Literal[True]) -> batched[tuple[_T]]".into(), ..Entry::default() };
+    assert_eq!(shown_signature(&packed), "batched(iterable: Iterable[_T], n: int, *, strict: bool) -> batched[tuple[_T]] (one of its forms)");
+    // A form read here is shown as written, narrow or not.
+    let read = Entry { signature: "f(mode: Literal[\"a\"])".into(), file: "m.py".into(), ..Entry::default() };
+    assert_eq!(shown_signature(&read), "f(mode: Literal[\"a\"])");
 }
 
 #[test]
@@ -197,4 +234,25 @@ fn a_function_is_named_as_its_language_writes_it() {
     named(Lang::Go, "path/filepath.Join");
     named(Lang::Python, "math.sqrt");
     named(Lang::C, "memcpy");
+}
+
+#[test]
+fn swift_package_sources() {
+    let p = project(&[
+        ("Package.swift", r#".package(url: "https://example.org/Tools.git", from: "1.0.0")"#),
+        (".build/checkouts/Tools/Package.swift", ""),
+        (".build/checkouts/Tools/Sources/Tools/Core.swift", "public func clean(_ s: String) -> String { s }\nfunc internalOnly() {}\nextension Bag: Sequence {\n    public func pick() -> Int { 1 }\n    func kept() -> Int { 2 }\n}"),
+    ]);
+    assert_eq!(p.names(Lang::Swift), ["Tools.Bag.pick", "Tools.clean"]);
+}
+
+#[test]
+fn java_and_kotlin_have_their_own_words() {
+    let found = asked(Lang::Java, &[], "split a string on a separator");
+    assert!(has(&found, "java.lang.String.split"), "{found:?}");
+    let found = asked(Lang::Kotlin, &[], "split a list into chunks of equal size");
+    assert!(has(&found, "kotlin.collections.chunked"), "{found:?}");
+    // What only Kotlin has is not for Java.
+    let found = asked(Lang::Java, &[], "split a list into chunks of equal size");
+    assert!(!has(&found, "kotlin."), "{found:?}");
 }

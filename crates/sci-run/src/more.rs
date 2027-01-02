@@ -66,6 +66,9 @@ impl M<'_> {
 
     /// `f(…)` for the functions `library` does not hold.
     pub(crate) fn more_function(&mut self, name: &str, args: &Args, site: NodeId) -> Res<Option<V>> {
+        if crate::jvm::is(self.r.lang) {
+            return self.jvm_function(name, args, site);
+        }
         let first = args.pos.first().cloned();
         Ok(Some(match (self.r.lang, name, first) {
             (Lang::CSharp, "StringBuilder" | "System.Text.StringBuilder", first) => {
@@ -117,6 +120,14 @@ impl M<'_> {
 
     /// `c.name(…)` for the methods `library` does not hold.
     pub(crate) fn more_method(&mut self, c: &V, name: &str, args: &Args, site: NodeId) -> Res<Option<V>> {
+        let own = match c {
+            V::Str(_) => crate::jvm::is(self.r.lang),
+            V::Int(_) | V::Float(_) => self.r.lang == Lang::Kotlin,
+            _ => false,
+        };
+        if own {
+            return self.jvm_method(c, name, args, site);
+        }
         let V::Ref(id) = c else { return Ok(None) };
         let call = |m: &mut Self, f: &V, x: &V| m.call(f, Args::of(vec![x.clone()]));
         match self.obj(*id).clone() {
@@ -129,6 +140,7 @@ impl M<'_> {
                 }
                 Ok(None)
             }
+            _ if crate::jvm::is(self.r.lang) => self.jvm_method(c, name, args, site),
             Obj::List(_) | Obj::Tuple(_) | Obj::Set(_) => Ok(Some(match (self.r.lang, name, args.pos.first()) {
                 (Lang::CSharp, "ToHashSet", _) | (Lang::Ruby, "to_set", _) => self.lib(F::TSet, Args::of(vec![c.clone()]), site)?,
                 (Lang::CSharp, "FirstOrDefault" | "Find", Some(_)) => {
@@ -201,16 +213,42 @@ impl M<'_> {
     fn builder(&mut self, c: &V, old: &V, name: &str, args: &Args) -> Res<Option<V>> {
         let V::Str(old) = old else { return Ok(None) };
         let more = match (name, args.pos.first()) {
-            ("ToString" | "String", None) => {
+            ("ToString" | "String" | "toString", None) => {
                 self.joined(old.len());
                 return Ok(Some(V::Str(old.clone())));
             }
-            ("Len", None) => return Ok(Some(V::Int(old.len() as i128))),
+            ("Len" | "length", None) => return Ok(Some(V::Int(old.len() as i128))),
+            ("Reset", None) => {
+                let V::Ref(id) = c else { return Ok(None) };
+                let (class, field) = (self.global("strings.Builder"), self.names.id("<text>"));
+                *self.touch(*id) = Obj::Object(Some(V::Sym(class)), vec![(field, V::str(""))]);
+                return Ok(Some(V::Null));
+            }
             ("Grow" | "EnsureCapacity", _) => return Ok(Some(V::Null)),
-            ("AppendLine", None) => "\n".to_owned(),
-            ("Append" | "WriteString" | "AppendLine", Some(x)) => {
+            ("WriteByte" | "WriteRune", Some(x)) => {
+                // A byte or rune is the number of its character.
                 let x = self.look(x)?;
-                let mut s = if x.is_null() { String::new() } else { self.text(&x)?.to_string() };
+                match x {
+                    V::Int(n) => u32::try_from(n).ok().and_then(char::from_u32).map_or_else(String::new, |c| c.to_string()),
+                    ref v => self.text(v)?.to_string(),
+                }
+            }
+            ("Write", Some(x)) => {
+                let mut s = String::new();
+                for item in self.drain(x)? {
+                    let item = self.look(&item)?;
+                    s.push_str(&match item {
+                        V::Int(n) => u32::try_from(n).ok().and_then(char::from_u32).map_or_else(String::new, |c| c.to_string()),
+                        ref v => self.text(v)?.to_string(),
+                    });
+                }
+                s
+            }
+            ("AppendLine", None) => "\n".to_owned(),
+            ("append", Some(_)) if args.pos.len() > 1 => return Err(crate::value::Stop::Unsupported("a part of a text".into())),
+            ("Append" | "WriteString" | "AppendLine" | "append", Some(x)) => {
+                let x = self.look(x)?;
+                let mut s = if x.is_null() && !crate::jvm::is(self.r.lang) { String::new() } else { self.text(&x)?.to_string() };
                 if name == "AppendLine" {
                     s.push('\n');
                 }

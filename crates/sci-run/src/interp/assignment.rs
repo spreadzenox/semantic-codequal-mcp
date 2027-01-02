@@ -29,11 +29,13 @@ impl<'t> M<'t> {
             }
             _ => self.drain(v)?,
         };
-        let strict = matches!(self.r.lang, Lang::Python | Lang::Rust | Lang::Go | Lang::CSharp);
+        let strict = matches!(self.r.lang, Lang::Python | Lang::Rust | Lang::Go | Lang::CSharp | Lang::Java | Lang::Kotlin | Lang::Swift);
         let get = |i: usize| items.get(i).cloned().unwrap_or(V::Undef);
         match star {
             None => {
-                if strict && items.len() != targets.len() {
+                // `val (first, second) = names` leaves the rest.
+                let more = self.r.lang == Lang::Kotlin && items.len() > targets.len();
+                if strict && !more && items.len() != targets.len() {
                     // A key was guessed to be text; it is taken apart here.
                     if let V::Str(s) = v {
                         let keys = self.run.made.iter().filter(|(_, m)| matches!(m, V::Str(t) if t == s)).map(|(id, _)| *id);
@@ -87,6 +89,11 @@ impl<'t> M<'t> {
                     _ => self.sym(fr.prog, target),
                 };
                 match tree.child(target, Role::Object) {
+                    Some(object) if self.swift_own(fr, object) => {
+                        self.run.globals.insert(name, v.clone());
+                        let path = self.path(P::Global(name));
+                        self.wrote(path, &v)
+                    }
                     Some(object) => {
                         let object = self.eval(fr, object)?;
                         self.set_attr(&object, name, v)

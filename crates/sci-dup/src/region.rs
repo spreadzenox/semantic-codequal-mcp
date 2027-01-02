@@ -68,7 +68,9 @@ fn suffixes(text: &[u32]) -> (Vec<u32>, Vec<u32>) {
 }
 
 /// Suffixes in order, and what each shares with the one just before (Kasai).
-fn ordered(text: &[u32]) -> (Vec<u32>, Vec<u32>) {
+pub type Ordered = (Vec<u32>, Vec<u32>);
+
+pub fn ordered(text: &[u32]) -> Ordered {
     let n = text.len();
     let (sa, rank) = suffixes(text);
     let mut lcp = vec![0u32; n + 1];
@@ -91,11 +93,10 @@ fn ordered(text: &[u32]) -> (Vec<u32>, Vec<u32>) {
 
 /// Each place with the `count` places that go on like it for the longest, and
 /// for how long: `each(i, j, length)`, `i < j`.
-pub fn neighbours(text: &[u32], count: usize, mut each: impl FnMut(u32, u32, u32)) {
-    let (sa, lcp) = ordered(text);
+pub fn neighbours((sa, lcp): &Ordered, count: usize, mut each: impl FnMut(u32, u32, u32)) {
     for (r, i) in sa.iter().enumerate() {
         let mut shared = u32::MAX;
-        for (j, l) in sa.iter().zip(&lcp).skip(r + 1).take(count) {
+        for (j, l) in sa.iter().zip(lcp).skip(r + 1).take(count) {
             shared = shared.min(*l);
             if shared == 0 {
                 break;
@@ -106,12 +107,11 @@ pub fn neighbours(text: &[u32], count: usize, mut each: impl FnMut(u32, u32, u32
 }
 
 /// Repeats of at least `least` symbols that cannot grow on either side.
-pub fn repeats(text: &[u32], least: usize, mut each: impl FnMut(Repeat)) {
+pub fn repeats(text: &[u32], (sa, lcp): &Ordered, least: usize, mut each: impl FnMut(Repeat)) {
     let n = text.len();
     if n < 2 {
         return;
     }
-    let (sa, lcp) = ordered(text);
     let mut stack: Vec<(usize, usize)> = Vec::new(); // (length, first place)
     for i in 1..=n {
         let here = lcp[i] as usize;
@@ -165,7 +165,7 @@ mod tests {
                 }
             }
             let mut found = std::collections::BTreeMap::new();
-            repeats(&text, 3, |r| {
+            repeats(&text, &ordered(&text), 3, |r| {
                 let word = text[r.at[0] as usize..r.at[0] as usize + r.len].to_vec();
                 let all: Vec<u32> = (0..=(size - r.len) as u32)
                     .filter(|s| text[*s as usize..*s as usize + r.len] == word[..])

@@ -20,6 +20,10 @@ mod tokens;
 mod types;
 mod walk;
 
+/// What a pasted part of a name stands for in a macro body: `_$`, which no
+/// ordinary name holds. Two bytes, like `##`, so no place in the text moves.
+pub(crate) const PASTE: &str = "_$";
+
 use sci_uast::{ts, Adapter, Builder, Cx, Kind, Lang, Role, Tree};
 
 pub struct C;

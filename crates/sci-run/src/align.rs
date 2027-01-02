@@ -3,12 +3,23 @@
 use crate::interp::{Hole, Prog, Turn};
 use crate::text;
 use crate::world::Names;
-use sci_uast::{flag, Kind, NodeId, Op, Role, Tree};
+use sci_uast::{flag, Kind, Lang, NodeId, Op, Role, Tree};
 use std::collections::HashMap;
 use std::rc::Rc;
 
+/// What the two values of a parameter are in the source, when that is known.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum ParamKind {
+    /// Neither a regular expression nor a list.
+    Other,
+    /// A regular expression on both sides.
+    Regex,
+    /// A list on both sides, with the number of entries on each side.
+    List(u32, u32),
+}
+
 /// A place where the two functions differ.
-#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Parameter {
     pub left: String,
     pub right: String,
@@ -16,6 +27,11 @@ pub struct Parameter {
     pub attribute: bool,
     /// What differs is whole statements: the parameter says which are done.
     pub option: bool,
+    /// A value of no account on each side, under declared return types that
+    /// differ: not one parameter. `left` and `right` are those types.
+    pub types: bool,
+    /// What the two values are in the source.
+    pub kind: ParamKind,
 }
 
 #[derive(Default)]
@@ -116,7 +132,7 @@ fn children(tree: &Tree, id: NodeId) -> Vec<NodeId> {
             // Types and docstrings do not run.
             !(n.role == Role::Type && !matches!(kind, Kind::Catch | Kind::Cast | Kind::Composite))
                 && n.role != Role::Decorator
-                && !(kind == Kind::Block && n.kind == Kind::Literal && n.op == Op::Str)
+                && !(kind == Kind::Block && n.kind == Kind::Literal && n.op == Op::Str && tree.lang != sci_uast::Lang::Swift)
         })
         .collect()
 }
@@ -183,7 +199,9 @@ fn gist(tree: &Tree, statements: &[NodeId]) -> String {
             // A `break` made into a value.
             Kind::Return if tree.subtree(id).take(3).any(|n| tree.node(n).kind == Kind::Literal && tree.node(n).is(flag::ADDED)) => {
                 let word = tree.subtree(id).find(|n| tree.node(*n).kind == Kind::Literal);
-                word.map_or("", |n| tree.name(n)).trim_matches('"').to_owned()
+                let word = word.map_or("", |n| tree.name(n)).trim_matches('"');
+                // The marker of a block that runs on is not a value of the source.
+                if word == "goes on after these lines" { "goes on".into() } else { word.to_owned() }
             }
             Kind::Return => format!("return {}", part(Role::Value)),
             Kind::Call | Kind::Member | Kind::Name => written(tree, id),
@@ -194,6 +212,33 @@ fn gist(tree: &Tree, statements: &[NodeId]) -> String {
         [] => "nothing".into(),
         [s] => one(*s),
         [s, ..] => format!("{} and {} more", one(*s), statements.len() - 1),
+    }
+}
+
+/// What two values are in the source: written as lists, or as regular
+/// expressions.
+fn param_kind(ta: &Tree, x: NodeId, tb: &Tree, y: NodeId) -> ParamKind {
+    let list = |t: &Tree, id: NodeId| match t.node(id).kind {
+        Kind::List | Kind::Set | Kind::Tuple => Some(t.children(id).count() as u32),
+        _ => None,
+    };
+    if let (Some(a), Some(b)) = (list(ta, x), list(tb, y)) {
+        return ParamKind::List(a, b);
+    }
+    if ta.node(x).op == Op::Regex && tb.node(y).op == Op::Regex {
+        return ParamKind::Regex;
+    }
+    ParamKind::Other
+}
+
+/// The kind of two statements told by their gist, from what each gives.
+fn gist_kind(ta: &Tree, mine: &[NodeId], tb: &Tree, others: &[NodeId]) -> ParamKind {
+    match (mine, others) {
+        ([a], [b]) => match (ta.child(*a, Role::Value), tb.child(*b, Role::Value)) {
+            (Some(x), Some(y)) => param_kind(ta, x, tb, y),
+            _ => ParamKind::Other,
+        },
+        _ => ParamKind::Other,
     }
 }
 
@@ -218,6 +263,34 @@ impl Walk<'_, '_> {
         })
     }
 
+    /// Whether `id` calls the function itself by its own name.
+    fn own_call(&mut self, first: bool, id: NodeId) -> bool {
+        let (tree, root) = if first { (self.a.tree, self.a.root) } else { (self.b.tree, self.b.root) };
+        fn bare(name: &str) -> &str {
+            name.rsplit(['.', ':']).next().unwrap_or(name)
+        }
+        let own = bare(tree.name(root));
+        if own.is_empty() || bare(tree.name(id)) != own {
+            return false;
+        }
+        // In a language with overloading, a call by this name may be to another.
+        if matches!(tree.lang, Lang::Swift | Lang::Java | Lang::Kotlin | Lang::CSharp | Lang::Cpp)
+            && tree.functions().any(|g| g != root && bare(tree.name(g)) == own)
+        {
+            return false;
+        }
+        // A bare name in a method is the method itself only where it is called
+        // on `this` without saying so.
+        let implicit = matches!(tree.lang, Lang::Java | Lang::Kotlin | Lang::CSharp | Lang::Swift | Lang::Ruby | Lang::Cpp);
+        implicit || crate::interp::enclosing_class(tree, root).is_none()
+    }
+
+    /// Whether `id` is `this.<itself>` on its side.
+    fn on_this(&mut self, first: bool, id: NodeId) -> bool {
+        let tree = if first { self.a.tree } else { self.b.tree };
+        tree.child(id, Role::Object).is_some_and(|o| tree.node(o).kind == Kind::This) && self.own_call(first, id)
+    }
+
     fn closed(&mut self, first: bool, id: NodeId) -> bool {
         let tree = if first { self.a.tree } else { self.b.tree };
         tree.subtree(id).all(|n| match tree.node(n).kind {
@@ -232,7 +305,7 @@ impl Walk<'_, '_> {
     fn hole(&mut self, x: NodeId, y: NodeId, attribute: bool) -> bool {
         let (ta, tb) = (self.a.tree, self.b.tree);
         let parameter = if attribute {
-            Parameter { left: ta.name(x).into(), right: tb.name(y).into(), attribute, option: false }
+            Parameter { left: ta.name(x).into(), right: tb.name(y).into(), attribute, option: false, types: false, kind: ParamKind::Other }
         } else {
             let value = |t: &Tree, n: NodeId| {
                 let node = t.node(n);
@@ -242,7 +315,19 @@ impl Walk<'_, '_> {
             if !value(ta, x) || !value(tb, y) || !self.giveable(true, x) || !self.giveable(false, y) {
                 return false;
             }
-            Parameter { left: written(ta, x), right: written(tb, y), attribute, option: false }
+            let (left, right) = (written(ta, x), written(tb, y));
+            // A format whose value has another type on each side is not one
+            // parameter: no value of one type formats rightly for both copies.
+            let typed = match (formatted_type(ta, self.a.root, x), formatted_type(tb, self.b.root, y)) {
+                (Some(a), Some(b)) if a.replace(' ', "") != b.replace(' ', "") => Some((a, b)),
+                _ => None,
+            };
+            // No value of no account can stand for another under another return
+            // type: no parameter of a typed language holds both.
+            match typed.or_else(|| no_account(&left, &right).then(|| return_types(ta, self.a.root, tb, self.b.root)).flatten()) {
+                Some((types_left, types_right)) => Parameter { left: types_left, right: types_right, attribute, option: false, types: true, kind: ParamKind::Other },
+                None => Parameter { left, right, attribute, option: false, types: false, kind: param_kind(ta, x, tb, y) },
+            }
         };
         self.out.holes.insert(x, if attribute { Hole::Attribute(y) } else { Hole::Value(y) });
         if !self.out.parameters.contains(&parameter) {
@@ -305,7 +390,7 @@ impl Walk<'_, '_> {
                 }
                 self.options -= 1;
                 self.apart += [(ta, mine), (tb, others)].iter().flat_map(|(t, l)| l.iter().map(|s| t.node(*s).size as usize)).sum::<usize>();
-                self.out.parameters.push(Parameter { left: gist(ta, mine), right: gist(tb, others), attribute: false, option: true });
+                self.out.parameters.push(Parameter { left: gist(ta, mine), right: gist(tb, others), attribute: false, option: true, types: false, kind: gist_kind(ta, mine, tb, others) });
                 turns.extend(others.iter().map(|s| Turn::Other(*s)));
             }
             if i < p.len() {
@@ -367,7 +452,8 @@ impl Walk<'_, '_> {
                 let (i, j) = (self.a.sym(x, self.names), self.b.sym(y, self.names));
                 match (self.local(true, x), self.local(false, y)) {
                     (true, true) if !self.rename(i, j) => return false,
-                    (false, false) if i != j => return false,
+                    // Each side calling itself by its own name is the same call.
+                    (false, false) if i != j && !(self.own_call(true, x) && self.own_call(false, y)) => return false,
                     (p, q) if p != q => return false,
                     _ => {}
                 }
@@ -379,7 +465,7 @@ impl Walk<'_, '_> {
                 };
                 return text(ta, x) == text(tb, y);
             }
-            Kind::Member => attribute = ta.name(x) != tb.name(y),
+            Kind::Member => attribute = ta.name(x) != tb.name(y) && !(self.on_this(true, x) && self.on_this(false, y)),
             Kind::Template => {
                 // The text around the holes; the holes are compared below.
                 let around = |t: &Tree, id: NodeId| {
@@ -418,7 +504,7 @@ impl Walk<'_, '_> {
             return false;
         }
         self.out.holes.insert(x, Hole::Template(y));
-        let parameter = Parameter { left: ta.name(x).into(), right: tb.name(y).into(), attribute: false, option: false };
+        let parameter = Parameter { left: ta.name(x).into(), right: tb.name(y).into(), attribute: false, option: false, types: false, kind: ParamKind::Other };
         if !self.out.parameters.contains(&parameter) {
             self.out.parameters.push(parameter);
         }
@@ -426,22 +512,334 @@ impl Walk<'_, '_> {
     }
 }
 
-/// Source-like text of a small expression.
+/// Both values are of no account: `0`, `nil`, `None`, `false` or no text.
+fn no_account(left: &str, right: &str) -> bool {
+    fn blank(text: &str) -> bool {
+        let text = text.trim();
+        matches!(text, "false" | "nil" | "None" | "null" | "undefined" | "\"\"" | "''") || text.parse::<f64>().is_ok_and(|n| n == 0.0)
+    }
+    left != right && blank(left) && blank(right)
+}
+
+/// The declared return types of two functions when they differ, the first
+/// part in which they do when both declare several.
+pub(crate) fn return_types(a: &Tree, ra: NodeId, b: &Tree, rb: NodeId) -> Option<(String, String)> {
+    let declared = |tree: &Tree, root: NodeId| tree.child(root, Role::Type).map(|t| written(tree, t)).filter(|t| !t.is_empty());
+    let (left, right) = (declared(a, ra)?, declared(b, rb)?);
+    if left == right {
+        return None;
+    }
+    let parts = |text: &str| -> Option<Vec<String>> {
+        let text = text.trim();
+        let inner = text.strip_prefix('(')?.strip_suffix(')')?;
+        let mut depth = 0i32;
+        for (i, c) in text.char_indices() {
+            match c {
+                '(' => depth += 1,
+                ')' => {
+                    depth -= 1;
+                    if depth == 0 && i < text.len() - 1 {
+                        return None;
+                    }
+                }
+                _ => {}
+            }
+        }
+        if depth != 0 {
+            return None;
+        }
+        let (mut parens, mut brackets, mut braces) = (0, 0, 0);
+        let mut out = Vec::new();
+        let mut cur = String::new();
+        for c in inner.chars() {
+            match c {
+                '(' => parens += 1,
+                ')' => parens -= 1,
+                '[' => brackets += 1,
+                ']' => brackets -= 1,
+                '{' => braces += 1,
+                '}' => braces -= 1,
+                _ => {}
+            }
+            if c == ',' && parens == 0 && brackets == 0 && braces == 0 {
+                out.push(cur.trim().to_owned());
+                cur = String::new();
+            } else {
+                cur.push(c);
+            }
+        }
+        out.push(cur.trim().to_owned());
+        Some(out)
+    };
+    match (parts(&left), parts(&right)) {
+        (Some(l), Some(r)) if l.len() == r.len() => l.into_iter().zip(r).find(|(x, y)| x != y),
+        _ => Some((left, right)),
+    }
+}
+
+/// An operator as a reader writes it: `is-not` is two words.
+fn op_text(op: Op) -> String {
+    op.word().replace('-', " ")
+}
+
+/// Source-like text of a small expression: built from the tree, as a reader
+/// would write it, never the tree itself.
 pub fn written(tree: &Tree, id: NodeId) -> String {
     let node = tree.node(id);
     let part = |role| tree.child(id, role).map(|c| written(tree, c)).unwrap_or_default();
     match node.kind {
-        Kind::Name | Kind::Literal | Kind::Template | Kind::Type => tree.name(id).into(),
+        Kind::Name | Kind::Template | Kind::Type => tree.name(id).into(),
+        Kind::Literal => {
+            let name = tree.name(id);
+            // A marker a lifted block returns is a way of leaving, not a value.
+            if node.is(flag::ADDED) {
+                return match name.trim_matches('"') {
+                    "goes on after these lines" => "goes on".into(),
+                    "break" => "break".into(),
+                    "continue" => "continue".into(),
+                    _ => name.into(),
+                };
+            }
+            name.into()
+        }
+        Kind::This | Kind::Super => {
+            let name = tree.name(id);
+            if name.is_empty() { node.kind.word().into() } else { name.into() }
+        }
         Kind::Composite => format!("{} {{ ... }}", part(Role::Type)),
-        Kind::Member => format!("{}.{}", part(Role::Object), tree.name(id)),
+        Kind::Member => {
+            let object = part(Role::Object);
+            if object.is_empty() { tree.name(id).into() } else { format!("{object}.{}", tree.name(id)) }
+        }
         Kind::Call => {
             let args: Vec<String> = tree.with_role(id, Role::Arg).map(|c| written(tree, c)).collect();
             format!("{}({})", part(Role::Callee), args.join(", "))
         }
-        Kind::List | Kind::Tuple | Kind::Set => {
+        Kind::List | Kind::Set => {
             let items: Vec<String> = tree.children(id).map(|c| written(tree, c)).collect();
             format!("[{}]", items.join(", "))
         }
-        _ => tree.dump(id).chars().take(120).collect(),
+        Kind::Tuple => {
+            let items: Vec<String> = tree.children(id).map(|c| written(tree, c)).collect();
+            // Only a tuple of one in Python is written with its comma.
+            let comma = if items.len() == 1 && tree.lang == Lang::Python { "," } else { "" };
+            format!("({}{comma})", items.join(", "))
+        }
+        Kind::Map => {
+            let items: Vec<String> = tree.children(id).map(|c| written(tree, c)).collect();
+            format!("{{{}}}", items.join(", "))
+        }
+        Kind::Entry => {
+            let value = part(Role::Value);
+            let key = tree.child(id, Role::Key).map_or_else(|| tree.name(id).to_owned(), |k| written(tree, k));
+            if key.is_empty() { value } else { format!("{key}: {value}") }
+        }
+        Kind::Index => {
+            let indexes: Vec<String> = tree.with_role(id, Role::Index).map(|c| written(tree, c)).collect();
+            format!("{}[{}]", part(Role::Object), indexes.join(", "))
+        }
+        Kind::Slice => {
+            let (lo, hi) = (part(Role::Lo), part(Role::Hi));
+            match (lo.is_empty(), hi.is_empty()) {
+                (false, false) => format!("{lo}..{hi}"),
+                (false, true) => format!("{lo}.."),
+                (true, false) => format!("..{hi}"),
+                (true, true) => "..".into(),
+            }
+        }
+        Kind::Range => {
+            let (lo, hi) = (part(Role::Lo), part(Role::Hi));
+            let dots = if node.is(flag::INCLUSIVE) { "..=" } else { ".." };
+            match (lo.is_empty(), hi.is_empty()) {
+                (false, false) => format!("{lo}{dots}{hi}"),
+                (false, true) => format!("{lo}{dots}"),
+                (true, false) => format!("{dots}{hi}"),
+                (true, true) => dots.into(),
+            }
+        }
+        Kind::Unary => {
+            let value = part(Role::Value);
+            match node.op {
+                Op::Neg => format!("-{value}"),
+                Op::Pos => format!("+{value}"),
+                Op::BitNot => format!("~{value}"),
+                Op::Not if matches!(tree.lang, Lang::Python | Lang::Ruby) => format!("not {value}"),
+                Op::Not => format!("!{value}"),
+                Op::Deref => format!("*{value}"),
+                Op::Ref => format!("&{value}"),
+                Op::RefMut => format!("&mut {value}"),
+                Op::Await => format!("await {value}"),
+                Op::TypeOf => format!("typeof {value}"),
+                Op::SizeOf => format!("sizeof {value}"),
+                Op::Void => format!("(void){value}"),
+                Op::Receive => format!("<-{value}"),
+                Op::Defined => format!("defined {value}"),
+                Op::Try => format!("{value}?"),
+                Op::NonNull => format!("{value}!"),
+                op => {
+                    let word = op_text(op);
+                    if word.is_empty() {
+                        value
+                    } else if word.chars().all(|c| c.is_alphanumeric() || c == ' ') {
+                        format!("{word} {value}")
+                    } else {
+                        format!("{word}{value}")
+                    }
+                }
+            }
+        }
+        Kind::Binary => format!("{} {} {}", part(Role::Left), op_text(node.op), part(Role::Right)),
+        Kind::Assign | Kind::Let => {
+            let targets: Vec<String> = tree.with_role(id, Role::Target).map(|c| written(tree, c)).collect();
+            let values: Vec<String> = tree.with_role(id, Role::Value).map(|c| written(tree, c)).collect();
+            let targets = targets.join(", ");
+            if values.is_empty() {
+                targets
+            } else if node.op == Op::None {
+                format!("{targets} = {}", values.join(", "))
+            } else {
+                format!("{targets} {}= {}", op_text(node.op), values.join(", "))
+            }
+        }
+        Kind::NamedArg => {
+            let value = part(Role::Value);
+            if tree.lang == Lang::Python { format!("{}={value}", tree.name(id)) } else { format!("{}: {value}", tree.name(id)) }
+        }
+        Kind::Spread => format!("*{}", part(Role::Value)),
+        Kind::Cast => {
+            let (ty, value) = (part(Role::Type), part(Role::Value));
+            if ty.is_empty() { value } else { format!("({ty}){value}") }
+        }
+        Kind::Return => {
+            let value = part(Role::Value);
+            if value.is_empty() { "return".into() } else { format!("return {value}") }
+        }
+        Kind::Throw => format!("throw {}", part(Role::Value)),
+        Kind::Yield | Kind::YieldFrom => {
+            let value = part(Role::Value);
+            if value.is_empty() { "yield".into() } else { format!("yield {value}") }
+        }
+        Kind::Break | Kind::Continue => {
+            let name = tree.name(id);
+            let word = node.kind.word();
+            if name.is_empty() { word.into() } else { format!("{word} {name}") }
+        }
+        Kind::Goto => {
+            let name = tree.name(id);
+            if name.is_empty() { "goto".into() } else { format!("goto {name}") }
+        }
+        Kind::If => format!("if {} ...", part(Role::Cond)),
+        Kind::Function => {
+            let params: Vec<String> =
+                tree.with_role(id, Role::Param).map(|c| if tree.name(c).is_empty() { written(tree, c) } else { tree.name(c).into() }).collect();
+            format!("({}) ...", params.join(", "))
+        }
+        Kind::Block => {
+            let mut items: Vec<String> = tree.children(id).take(3).map(|c| written(tree, c)).collect();
+            if tree.children(id).count() > items.len() {
+                items.push("...".into());
+            }
+            items.join("; ")
+        }
+        Kind::Comp => format!("{} ...", part(Role::Value)),
+        kind => kind.word().into(),
+    }
+}
+
+/// Whether the text holds a conversion: `%lld`, `%.3f`, a bare `%` does not.
+fn has_conversion(text: &str) -> bool {
+    let mut rest = text;
+    while let Some(at) = rest.find('%') {
+        rest = &rest[at + 1..];
+        if let Some(after) = rest.strip_prefix('%') {
+            rest = after;
+            continue;
+        }
+        let rest = rest.trim_start_matches(|c: char| matches!(c, '-' | '+' | '#' | ' ' | '0'..='9' | '.' | '*' | 'h' | 'l' | 'L' | 'z' | 'j' | 't' | 'q'));
+        if rest.chars().next().is_some_and(|c| c.is_ascii_alphabetic()) {
+            return true;
+        }
+    }
+    false
+}
+
+/// The declared type of the value a format literal formats, when the literal
+/// is the format of a printf-like call and the value is a parameter.
+fn formatted_type(tree: &Tree, root: NodeId, literal: NodeId) -> Option<String> {
+    let node = tree.node(literal);
+    if node.kind != Kind::Literal || node.op != Op::Str || !has_conversion(tree.name(literal)) {
+        return None;
+    }
+    let call = tree.parents()[literal as usize];
+    if call == sci_uast::NONE || tree.node(call).kind != Kind::Call {
+        return None;
+    }
+    let callee = tree.child(call, Role::Callee)?;
+    if !tree.name(callee).ends_with("printf") {
+        return None;
+    }
+    let args: Vec<NodeId> = tree.with_role(call, Role::Arg).collect();
+    let at = args.iter().position(|&a| a == literal)?;
+    let value = *args.get(at + 1)?;
+    if tree.node(value).kind != Kind::Name {
+        return None;
+    }
+    let name = tree.name(value);
+    let param = tree.with_role(root, Role::Param).find(|&p| tree.name(p) == name)?;
+    let text = written(tree, tree.child(param, Role::Type)?);
+    (!text.is_empty()).then_some(text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn find(tree: &Tree, kind: Kind) -> NodeId {
+        tree.subtree(0).find(|id| tree.node(*id).kind == kind).expect("a node of this kind")
+    }
+
+    #[test]
+    fn an_expression_is_shown_as_written_not_as_a_tree() {
+        let tree = sci_langs::read("a.c", "unsigned f(const unsigned char *p) { *out = rd(p, 8); return a[2]; }\n").expect("c");
+        assert_eq!(written(&tree, find(&tree, Kind::Unary)), "*out");
+        assert!(!written(&tree, find(&tree, Kind::Assign)).contains("unary"), "{}", written(&tree, find(&tree, Kind::Assign)));
+        assert_eq!(written(&tree, find(&tree, Kind::Index)), "a[2]");
+        let tree = sci_langs::read("a.py", "def f(a, i):\n    return a[i] + 1\n").expect("python");
+        assert_eq!(written(&tree, find(&tree, Kind::Binary)), "a[i] + 1");
+        let tree = sci_langs::read("a.py", "def f(g):\n    return g(lambda x: x + 1)\n").expect("python");
+        let lambda = tree.subtree(0).rev().find(|id| tree.node(*id).kind == Kind::Function).expect("a lambda");
+        let said = written(&tree, lambda);
+        assert!(said.contains("x") && !said.contains("param:"), "{said}");
+    }
+
+    #[test]
+    fn lists_and_patterns_are_known_from_the_source() {
+        let (ta, tb) = (sci_langs::read("a.py", "x = [1, 2]\n").expect("python"), sci_langs::read("b.py", "x = [1, 2, 3]\n").expect("python"));
+        assert_eq!(param_kind(&ta, find(&ta, Kind::List), &tb, find(&tb, Kind::List)), ParamKind::List(2, 3));
+        let (ta, tb) = (sci_langs::read("a.js", "const r = /[0-9]+/;\n").expect("js"), sci_langs::read("b.js", "const r = /[a-z]+/;\n").expect("js"));
+        let re = |t: &Tree| t.subtree(0).find(|id| t.node(*id).op == Op::Regex).expect("a pattern");
+        assert_eq!(param_kind(&ta, re(&ta), &tb, re(&tb)), ParamKind::Regex);
+    }
+
+    #[test]
+    fn no_account_values_under_different_return_types_are_no_parameter() {
+        assert!(no_account("0", "nil") && no_account("None", "\"\"") && no_account("false", "0"));
+        assert!(!no_account("0", "1") && !no_account("x", "nil") && !no_account("0", "0"));
+        let go = |ret: &str, zero: &str| {
+            format!("package g\n\ntype Store struct {{ waiting int }}\n\nfunc (s *Store) Wait(count int, timeout int) {ret} {{\nif s.waiting >= 10 {{\nreturn {zero}, false, nil\n}}\ns.waiting++\nreturn {zero}, false, nil\n}}\n")
+        };
+        let aligned = |a: &str, b: &str| {
+            let (ta, tb) = (sci_langs::read("a.go", a).expect("go"), sci_langs::read("b.go", b).expect("go"));
+            let (fa, fb) = (find(&ta, Kind::Function), find(&tb, Kind::Function));
+            let mut names = crate::world::Names::default();
+            let (mut pa, mut pb) = (crate::interp::Prog::new(&ta, fa, &mut names), crate::interp::Prog::new(&tb, fb, &mut names));
+            align(&mut pa, &mut pb, &mut names, 1).expect("aligned")
+        };
+        let parameters = aligned(&go("(int, bool, error)", "0"), &go("([]string, bool, error)", "nil").replace("Wait(count int, timeout int)", "Wait(timeout int)")).parameters;
+        assert!(parameters.iter().any(|p| p.types && p.left == "int" && p.right == "[]string"), "{parameters:?}");
+        // Under one return type, the same pair of values is a parameter.
+        let parameters = aligned(&go("(int, bool, error)", "0"), &go("(int, bool, error)", "nil").replace("Wait(count int, timeout int)", "Wait(timeout int)")).parameters;
+        assert!(parameters.iter().any(|p| !p.types && p.left == "0" && p.right == "nil"), "{parameters:?}");
+        assert!(!parameters.iter().any(|p| p.types), "{parameters:?}");
     }
 }

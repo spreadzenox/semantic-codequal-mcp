@@ -163,6 +163,30 @@ impl Libraries {
         if shelves.is_empty() {
             return Vec::new();
         }
+        // Asked in words alone: only a language with a quarter at least of the
+        // lines of the first one proposes its library, not that of a script beside. Kotlin entries stand
+        // in the Java shelf: they need Kotlin lines of their own.
+        let (families, kotlin, total): (HashMap<Lang, u64>, u64, u64) = match project {
+            Some(p) => p
+                .files
+                .iter()
+                .fold((HashMap::new(), 0, 0), |(mut families, mut kotlin, mut total), (_, outline)| {
+                    let lines = u64::from(outline.lines);
+                    *families.entry(outline.lang.family()).or_default() += lines;
+                    if outline.lang == Lang::Kotlin {
+                        kotlin += lines;
+                    }
+                    total += lines;
+                    (families, kotlin, total)
+                }),
+            None => (HashMap::new(), 0, 0),
+        };
+        let most = families.values().copied().max().unwrap_or(0);
+        let kotlin_shown = match lang {
+            Some(Lang::Kotlin) => true,
+            Some(_) => false,
+            None => project.is_none() || total == 0 || kotlin * 4 >= most,
+        };
         // A file of C has the headers of C, and nothing of C++.
         let plain = ask.path.ends_with(".c") || ask.side.is_some_and(|s| s.text.tree.lang == Lang::C && !ask.path.ends_with(".h"));
         let mut found: HashMap<Doc, Entry> = HashMap::new();
@@ -176,7 +200,9 @@ impl Libraries {
                 }
                 let e = found.get(&doc).cloned().unwrap_or_else(|| shelves.entry(doc));
                 let gone = lang.is_some_and(|l| l == Lang::Python) && !crate::age::has(self.python, &e.from) && held[shelves.place(doc).0].package.is_none();
-                if plain && !e.from.ends_with(".h>") || gone || e.is_option() || reverse(ask.request, &e) {
+                let foreign = e.from.starts_with("kotlin") && !kotlin_shown;
+                let minor = lang.is_none() && project.is_some() && total > 0 && families.get(&held[shelves.place(doc).0].lang.family()).copied().unwrap_or(0) * 4 < most;
+                if foreign || minor || plain && !e.from.ends_with(".h>") || gone || e.is_option() || reverse(ask.request, &e) {
                     continue;
                 }
                 let twin = *twins.entry((e.last().to_owned(), if e.about.is_empty() { full(&e) } else { e.about.clone() })).or_insert(doc);

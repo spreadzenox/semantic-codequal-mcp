@@ -219,6 +219,9 @@ impl Around {
 pub struct Helper {
     pub path: String,
     pub name: String,
+    /// What holds it, when its name is that of what holds it and not of the
+    /// function itself: it cannot be called by that name.
+    pub holder: Option<String>,
     pub lines: (u32, u32),
     /// How often such a function is one that the author would call.
     pub chance: f32,
@@ -252,12 +255,11 @@ impl Engine {
             }) {
                 twin.chance = (twin.chance + chance).min(0.95);
             } else if out.len() < limit {
-                out.push(Helper {
-                    path: path.to_owned(),
-                    name: function.name.clone(),
-                    lines,
-                    chance,
-                });
+                let holder = {
+                    let text = self.text(path);
+                    text.as_ref().and_then(|t| t.function(function.start, function.end)).and_then(|s| s.text.inside(s.node))
+                };
+                out.push(Helper { path: path.to_owned(), name: function.name.clone(), holder, lines, chance });
             }
         }
         out

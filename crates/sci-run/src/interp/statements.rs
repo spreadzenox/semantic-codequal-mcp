@@ -30,6 +30,9 @@ impl<'t> M<'t> {
                 deferred.extend(tree.child(child, Role::Value));
                 continue;
             }
+            if self.r.lang == Lang::Swift && tree.node(child).kind == Kind::Literal && tree.node(n).size > tree.node(child).size + 1 {
+                self.stands_alone(fr, child)?;
+            }
             out = self.exec(fr, child);
             if !matches!(out, Ok(Flow::Next(_))) {
                 break;
@@ -41,6 +44,15 @@ impl<'t> M<'t> {
         }
         fr.scope = outer;
         out
+    }
+
+    /// `validate { "ab|"; $0.inputs[0]; "ab|" }`: in Swift the braces may gather
+    /// what each statement gives, and a value alone is not there for nothing.
+    fn stands_alone(&mut self, fr: &Frame, n: NodeId) -> Res<()> {
+        let (v, mut text) = (self.literal(fr.prog, n)?, String::from("gives "));
+        self.canon_in(&v, &mut text, 0)?;
+        self.run.events.push(text);
+        Ok(())
     }
 
     /// Run a part of the second function in the middle of the first one: the
@@ -68,13 +80,20 @@ impl<'t> M<'t> {
             Kind::Let | Kind::Assign => self.exec_assign(fr, n).map(|()| Flow::Next(V::Null)),
             Kind::If => {
                 let Some(cond) = tree.child(n, Role::Cond) else { return Ok(Flow::Next(V::Null)) };
+                let outer = fr.scope.clone();
+                // What `if let` names is for its block, what `guard let` names for what follows.
+                if tree.lang == Lang::Swift && tree.node(cond).op != Op::Not {
+                    fr.scope = Scope::new(Some(outer.clone()), false);
+                }
                 let v = self.eval(fr, cond)?;
                 let yes = self.truthy(&v)?;
                 self.sides.insert((fr.prog, n, yes));
-                match tree.child(n, if yes { Role::Then } else { Role::Else }) {
+                let out = match tree.child(n, if yes { Role::Then } else { Role::Else }) {
                     Some(branch) => self.exec(fr, branch),
                     None => Ok(Flow::Next(V::Null)),
-                }
+                };
+                fr.scope = outer;
+                out
             }
             Kind::Loop => self.exec_loop(fr, n),
             Kind::Switch => self.exec_switch(fr, n),
@@ -85,7 +104,10 @@ impl<'t> M<'t> {
                     values.push(self.eval(fr, v)?);
                 }
                 // The last value of a block is a `Return` that starts where its value does.
-                let written = tree.child(n, Role::Value).is_none_or(|v| tree.node(v).start != node.start);
+                let written = match tree.lang {
+                    Lang::Kotlin => self.leaves(tree, fr.func, n)?,
+                    _ => tree.child(n, Role::Value).is_none_or(|v| tree.node(v).start != node.start),
+                };
                 if written && self.progs[fr.prog as usize].blocks.contains(&fr.func) {
                     let v = if values.is_empty() { V::Null } else { values.remove(0) };
                     return Err(Stop::Jump(Box::new(Flow::Leave(v))));
@@ -98,6 +120,11 @@ impl<'t> M<'t> {
                 }))
             }
             Kind::Break => {
+                // `yield x`, which leaves the blocks up to its `switch`.
+                if let Some(value) = tree.child(n, Role::Value).filter(|_| tree.lang == Lang::Java) {
+                    self.yielded = Some(self.eval(fr, value)?);
+                    return Ok(Flow::Break(self.names.id("<yield>")));
+                }
                 let l = label(self);
                 Ok(Flow::Break(l))
             }
@@ -112,12 +139,24 @@ impl<'t> M<'t> {
                         None => Stop::Unsupported("raise outside a handler".into()),
                     });
                 };
-                let v = self.eval(fr, value)?;
+                // `throw E.a(b)`: what makes the error never fails.
+                let raised = if tree.lang == Lang::Swift { std::mem::take(&mut self.world.raised) } else { Vec::new() };
+                let v = self.eval(fr, value);
+                self.world.raised.extend(raised);
+                let v = v?;
+                let made = match v {
+                    V::Sym(id) if tree.lang == Lang::Swift => Some(self.swift_thrown(id)).filter(|ty| ty != "Error"),
+                    _ => None,
+                };
+                if let Some(ty) = made {
+                    return Err(Stop::Raise(Raise { ty: ty.into(), value: v, domain: false }));
+                }
                 let ty: Rc<str> = match self.look(&v)? {
                     V::Ref(id) => match self.obj(id) {
                         Obj::Exc(ty, _) => ty.clone(),
                         _ => "Exception".into(),
                     },
+                    V::Sym(id) if tree.lang == Lang::Swift => self.swift_thrown(id).into(),
                     V::Sym(id) => match self.world.node(id) {
                         P::Exc(n) => self.names.text(n),
                         P::Call(callee, ..) => self.type_name(callee),
@@ -382,7 +421,19 @@ impl<'t> M<'t> {
                     return Ok(());
                 }
             }
+            if self.kind(&c) & (kind::LIST | kind::SET | kind::MAP) != 0 && self.r.lang == Lang::Kotlin {
+                if self.kotlin_grows(tree, fr.func, *target, node.op, &c, &v, n)? {
+                    return Ok(());
+                }
+                if let Some(new) = self.kotlin_operator(node.op, &c, &v)? {
+                    return self.assign(fr, *target, new, false);
+                }
+            }
+            let before = self.before();
             let v = self.binary(node.op, &old, &v)?;
+            if tree.lang == Lang::Swift {
+                self.in_place(before);
+            }
             return self.assign(fr, *target, v, false);
         }
         match values.len() {
@@ -394,8 +445,9 @@ impl<'t> M<'t> {
                 }
                 for t in &targets {
                     let zero = match (tree.lang, hint.kinds) {
-                        (Lang::Go | Lang::Cpp | Lang::CSharp, k) if k & kind::INT != 0 => V::Int(0),
-                        (Lang::Go | Lang::CSharp, kind::BOOL) => V::Bool(false),
+                        (Lang::Go | Lang::Cpp | Lang::CSharp | Lang::Java, k) if k & kind::INT != 0 => V::Int(0),
+                        (Lang::Go | Lang::CSharp | Lang::Java, kind::BOOL) => V::Bool(false),
+                        (Lang::Swift, _) if ty.ends_with('?') => V::Null,
                         (Lang::Go | Lang::Cpp, kind::STR) => V::str(""),
                         (Lang::Go | Lang::Cpp, kind::LIST) => self.list(vec![])?,
                         (Lang::Cpp, kind::MAP) => self.alloc(Obj::Map(vec![], None))?,
@@ -435,10 +487,15 @@ impl<'t> M<'t> {
             }
             1 => {
                 let v = self.eval(fr, values[0])?;
+                let v = if tree.lang == Lang::Swift { self.swift_copy(tree, values[0], v)? } else { v };
                 let v = match tree.child(n, Role::Type) {
                     Some(ty) if tree.lang == Lang::Rust => {
                         let k = self.progs[fr.prog as usize].ty(tree.name(ty)).hint.kinds;
                         self.gathered(v, k)?
+                    }
+                    Some(ty) => {
+                        self.written_type(fr.prog, ty, &v)?;
+                        v
                     }
                     _ => v,
                 };
@@ -460,6 +517,23 @@ impl<'t> M<'t> {
                 Ok(())
             }
         }
+    }
+
+    /// `List<String> known = load();` says what `load` gives, in the languages
+    /// where nearly every variable is written with its type.
+    fn written_type(&mut self, prog: u8, ty: NodeId, v: &V) -> Res<()> {
+        let prog = &self.progs[prog as usize];
+        let V::Sym(id) = v else { return Ok(()) };
+        if !crate::jvm::is(prog.tree.lang) || self.world.hint(*id).kinds != 0 {
+            return Ok(());
+        }
+        let mut ty = prog.ty(prog.tree.name(ty));
+        if ty.hint.kinds == 0 {
+            return Ok(());
+        }
+        ty.hint.null |= self.world.hint(*id).null;
+        crate::types::apply(&mut self.world, &self.names, *id, &ty, 0);
+        Err(Stop::Restart)
     }
 
     pub(super) fn exec_loop(&mut self, fr: &mut Frame, n: NodeId) -> Res<Flow> {
@@ -503,6 +577,9 @@ impl<'t> M<'t> {
                     Some(v) => {
                         // A new variable per turn, for the closures that keep it.
                         let declare = self.r.block_scope;
+                        if let Some(ty) = tree.child(n, Role::Type) {
+                            self.written_type(fr.prog, ty, &v)?;
+                        }
                         self.bind(fr, &targets, v, declare)?;
                         true
                     }
@@ -632,10 +709,12 @@ impl<'t> M<'t> {
         loop {
             let Some(body) = tree.child(cases[at], Role::Body) else { return Ok(Flow::Next(V::Null)) };
             match self.exec(fr, body)? {
-                Flow::Break(NONE) => return Ok(Flow::Next(V::Null)),
+                Flow::Break(NONE) if self.r.lang != Lang::Kotlin => return Ok(Flow::Next(V::Null)),
+                Flow::Break(l) if &*self.names.text(l) == "<yield>" => return Ok(Flow::Next(self.yielded.take().unwrap_or(V::Null))),
                 Flow::Break(l) if &*self.names.text(l) == "fallthrough" && at + 1 < cases.len() => at += 1,
                 Flow::Next(v) => {
-                    let statement = !tree.node(n).is(flag::VALUED);
+                    // Nor does an arm written `case x -> …`, in Java.
+                    let statement = !tree.node(n).is(flag::VALUED) && !tree.node(cases[at]).is(flag::VALUED);
                     at += 1;
                     if !(self.r.fall_through && statement) || at >= cases.len() {
                         return Ok(Flow::Next(v));
@@ -646,6 +725,18 @@ impl<'t> M<'t> {
         }
     }
 
+    /// `return` in a block of Kotlin leaves the function around, `return@map` the block.
+    fn leaves(&self, tree: &Tree, func: NodeId, n: NodeId) -> Res<bool> {
+        let label = tree.name(n);
+        if matches!(label, "" | "^") {
+            return Ok(label == "^");
+        }
+        let given = |call: NodeId| tree.node(call).kind == Kind::Call && tree.with_role(call, Role::Arg).any(|a| a == func);
+        let own = tree.name(func) == label
+            || (0..func).rev().find(|c| given(*c)).and_then(|c| tree.child(c, Role::Callee)).is_some_and(|c| tree.name(c) == label);
+        if own { Ok(false) } else { Err(Stop::Unsupported("return from a function around".into())) }
+    }
+
     /// Does `v` match, binding the names of the pattern?
     pub(super) fn matches(&mut self, fr: &mut Frame, pattern: NodeId, v: &V) -> Res<bool> {
         self.tick(1)?;
@@ -653,7 +744,7 @@ impl<'t> M<'t> {
         let node = *tree.node(pattern);
         let binds = matches!(self.r.lang, Lang::Python | Lang::Rust);
         match node.kind {
-            Kind::Name if self.r.lang == Lang::CSharp && tree.name(pattern) == "_" => Ok(true),
+            Kind::Name if matches!(self.r.lang, Lang::CSharp | Lang::Swift) && tree.name(pattern) == "_" => Ok(true),
             Kind::Type => {
                 let ty = self.type_value(fr.prog, tree.name(pattern))?;
                 self.instance(v, &ty)
@@ -663,6 +754,32 @@ impl<'t> M<'t> {
                 let other = self.eval(fr, other)?;
                 let v = self.binary(node.op, v, &other)?;
                 self.truthy(&v)
+            }
+            // `x?`, which is `.some(x)`
+            Kind::Composite if tree.lang == Lang::Swift && tree.child(pattern, Role::Type).is_some_and(|t| tree.name(t) == ".some") => {
+                if self.null_test(v)? {
+                    return Ok(false);
+                }
+                match tree.children(pattern).nth(1) {
+                    Some(inner) => self.matches(fr, inner, v),
+                    None => Ok(true),
+                }
+            }
+            Kind::Member if tree.lang == Lang::Swift && tree.child(pattern, Role::Object).is_none() && self.swift_case(v).is_some() => {
+                Ok(self.swift_case(v).is_some_and(|case| case == tree.name(pattern)))
+            }
+            // `in 1..10`, `!is Text`
+            Kind::Unary if self.r.lang == Lang::Kotlin && matches!(node.op, Op::In | Op::NotIn | Op::Not) => {
+                let Some(inner) = tree.child(pattern, Role::Value) else { return Ok(false) };
+                if node.op == Op::Not && tree.node(inner).kind == Kind::Type {
+                    return self.matches(fr, inner, v).map(|yes| !yes);
+                }
+                let c = self.eval(fr, inner)?;
+                if node.op == Op::Not {
+                    let other = V::Bool(!self.truthy(&c)?);
+                    return self.eq(v, &other);
+                }
+                self.contains(&c, v).map(|has| has == (node.op == Op::In))
             }
             Kind::Composite => self.matches_object(fr, pattern, v),
             Kind::Map if binds => {
@@ -712,7 +829,7 @@ impl<'t> M<'t> {
                 }
                 Ok(false)
             }
-            Kind::Tuple | Kind::List if binds => {
+            Kind::Tuple | Kind::List if binds || self.r.lang == Lang::Swift => {
                 let parts: Vec<NodeId> = tree.children(pattern).collect();
                 let c = self.need(v, kind::LIST | kind::TUPLE, kind::LIST)?;
                 if self.kind(&c) & (kind::LIST | kind::TUPLE) == 0 {
@@ -799,8 +916,12 @@ impl<'t> M<'t> {
                 (Some(inner), Some(part)) => return self.matches(fr, *part, &inner),
             }
         }
-        if let Some(ty) = ty {
-            let class = self.type_value(fr.prog, tree.name(ty))?;
+        if let Some(case) = self.swift_case(v).filter(|_| name.starts_with('.')) {
+            if case != name[1..] {
+                return Ok(false);
+            }
+        } else if ty.is_some() {
+            let class = if tree.lang == Lang::Swift { V::Sym(self.global(name)) } else { self.type_value(fr.prog, name)? };
             if !self.instance(v, &class)? {
                 return Ok(false);
             }
@@ -841,7 +962,8 @@ impl<'t> M<'t> {
             let r = r.clone();
             for clause in tree.with_role(n, Role::Catch) {
                 let types: Vec<&str> = tree.with_role(clause, Role::Type).map(|t| tree.name(t)).collect();
-                if !types.is_empty() && !types.iter().any(|t| rules::catches(t, &r.ty)) {
+                let catches = |t: &str| if tree.lang == Lang::Swift { Self::swift_catches(t, &r.ty) } else { rules::catches(t, &r.ty) };
+                if !types.is_empty() && !types.iter().any(|t| catches(t)) {
                     continue;
                 }
                 if let Some(target) = tree.child(clause, Role::Target) {

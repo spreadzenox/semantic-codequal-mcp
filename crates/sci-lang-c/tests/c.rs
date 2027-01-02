@@ -1,5 +1,5 @@
 use sci_lang_c::{Cpp, C};
-use sci_uast::{flag, Adapter, Kind, Tree};
+use sci_uast::{flag, Adapter, Kind, Role, Tree};
 
 fn read(adapter: &dyn Adapter, source: &str) -> Tree {
     let tree = adapter.read(source);
@@ -296,6 +296,19 @@ fn a_broken_file_keeps_its_healthy_functions() {
     }
 }
 
+/// `void *MACRO(copy)(void *dst, size_t n)`: `copy` is the name, and `dst`
+/// and `n` are the parameters, in the second pair of parentheses.
+#[test]
+fn a_name_given_by_a_macro_keeps_its_parameters() {
+    for adapter in [&C as &dyn Adapter, &Cpp] {
+        let tree = read(adapter, "void *__not_in_flash_func(copy)(void *dst, size_t n) { return dst; }\n");
+        let f = tree.functions().next().unwrap();
+        let params: Vec<_> = tree.with_role(f, Role::Param).map(|p| tree.name(p).to_owned()).collect();
+        assert_eq!(tree.name(f), "copy");
+        assert_eq!(params, ["dst", "n"]);
+    }
+}
+
 #[test]
 fn extreme_nesting_does_not_overflow() {
     for adapter in [&C as &dyn Adapter, &Cpp] {
@@ -341,6 +354,17 @@ fn nothing_common_is_opaque() {
             tree.unread
         );
     }
+}
+
+#[test]
+fn a_pasted_name_is_no_function_name() {
+    let source = "#define POOL(Item) \\\nstatic Item *acquire_##Item(void) { return &pool_##Item[0]; } \\\nstatic void release_##Item(Item *p) { (void)p; }\nPOOL(Item)\nItem *take_item(void) { return acquire_Item(); }\nint get_9(void) { return 9; }\n#define ONE() int helper9(void) { return 1; }\n";
+    let tree = read(&C, source);
+    let names: Vec<&str> = tree.strings.iter().map(String::as_str).collect();
+    assert!(!names.iter().any(|n| n.contains("_9Item") || n.contains("acquire_") && n.contains("Item") && !matches!(*n, "acquire_Item")), "{names:?} {}", tree.dump(0));
+    let functions: Vec<&str> = tree.functions().map(|f| tree.name(f)).collect();
+    assert!(functions.contains(&"POOL") && functions.contains(&"take_item") && functions.contains(&"get_9") && functions.contains(&"helper9"), "{functions:?}");
+    assert!(!functions.iter().any(|n| n.contains("_9Item")), "{functions:?}");
 }
 
 #[test]

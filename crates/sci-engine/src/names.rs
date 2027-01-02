@@ -15,6 +15,8 @@ const MOST: usize = 50_000;
 
 #[derive(Default, Serialize, Deserialize)]
 pub struct Names {
+    /// Another release may read more languages: its list is another one.
+    version: u32,
     /// Each directory: when an entry last changed, and a checksum of them all.
     directories: Vec<(String, u64, u64)>,
     /// What says which files count: `.gitignore`, the index, settings.
@@ -61,12 +63,12 @@ impl Names {
             time(&dir) == *when || entries(&dir, |_, _| ()) == Some(*sum)
         };
         let rules = out.rules.iter().all(|(path, when)| time(&root.join(path)) == *when);
-        (rules && crate::parallel(&out.directories, still).into_iter().all(|x| x)).then_some(out)
+        (out.version == crate::record::VERSION && rules && crate::parallel(&out.directories, still).into_iter().all(|x| x)).then_some(out)
     }
 
     /// The state of the directories now; to be taken before git is asked.
     pub fn before(root: &Path) -> Option<Self> {
-        let mut out = Self::default();
+        let mut out = Self { version: crate::record::VERSION, ..Self::default() };
         let mut todo = vec![String::new()];
         while let Some(at) = todo.pop() {
             let dir = root.join(&at);
@@ -106,5 +108,22 @@ impl Names {
     pub fn save(&self, path: &Path) {
         // Not kept is only slower.
         let _ = store::save(path, &postcard::to_stdvec(self).expect("plain data"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_list_of_another_version_is_made_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("names.bin");
+        let kept = |version| {
+            Names { version, ..Names::default() }.save(&path);
+            Names::load(dir.path(), &path).is_some()
+        };
+        assert!(kept(crate::record::VERSION));
+        assert!(!kept(crate::record::VERSION - 1));
     }
 }

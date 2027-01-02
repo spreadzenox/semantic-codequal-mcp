@@ -14,4 +14,4 @@ stacker = "0.1"
 
 [dev-dependencies]
 serde_json.workspace = true
-sci-langs = { workspace = true, features = ["python", "go", "typescript", "php", "ruby", "csharp", "rust", "c"] }
+sci-langs = { workspace = true, features = ["python", "go", "typescript", "php", "ruby", "csharp", "java", "kotlin", "swift", "rust", "c"] }

@@ -1,17 +1,17 @@
 {
  "version": {
-  "en": "4.0.1",
-  "fr": "4.0.1",
+  "en": "5.0.0",
+  "fr": "5.0.0",
   "source": "Cargo.toml"
  },
  "size.binary": {
-  "en": "75 MB",
-  "fr": "75 Mo",
+  "en": "106 MB",
+  "fr": "106 Mo",
   "source": "release build, Linux x86-64"
  },
  "size.archive": {
-  "en": "46 MB",
-  "fr": "46 Mo",
+  "en": "58 MB",
+  "fr": "58 Mo",
   "source": "release files"
  },
  "find.long.sci": {
@@ -198,6 +198,46 @@
   "en": "0.73",
   "fr": "0,73",
   "source": "bench/v4/train_rewrite.py, the 695 rewrites never learnt from"
+ },
+ "audit.n": {
+  "en": "120",
+  "fr": "120",
+  "source": "bench/v5/audit/FLOOR.md, the fifth draw: 120 lines of 81 repositories, two readers"
+ },
+ "audit.codex": {
+  "en": "76 %",
+  "fr": "76 %",
+  "source": "bench/v5/audit/FLOOR.md, the fifth draw: 120 lines of 81 repositories, two readers"
+ },
+ "audit.sonnet": {
+  "en": "77 %",
+  "fr": "77 %",
+  "source": "bench/v5/audit/FLOOR.md, the fifth draw: 120 lines of 81 repositories, two readers"
+ },
+ "audit.kept": {
+  "en": "92",
+  "fr": "92",
+  "source": "bench/v5/audit/FLOOR.md, the fifth draw: 120 lines of 81 repositories, two readers"
+ },
+ "audit.sorted": {
+  "en": "91 %",
+  "fr": "91 %",
+  "source": "bench/v5/audit/FLOOR.md, the fifth draw: 120 lines of 81 repositories, two readers"
+ },
+ "share.reuse": {
+  "en": "72 %",
+  "fr": "72 %",
+  "source": "bench/v5/shares/RESULTS.md, two readers, 22 repositories and 20 histories"
+ },
+ "share.long": {
+  "en": "81 %",
+  "fr": "81 %",
+  "source": "bench/v5/shares/RESULTS.md, two readers, 22 repositories and 20 histories"
+ },
+ "share.short": {
+  "en": "57 %",
+  "fr": "57 %",
+  "source": "bench/v5/shares/RESULTS.md, two readers, 22 repositories and 20 histories"
  },
  "told.45": {
   "en": "46 %",
@@ -413,6 +453,16 @@
   "en": "0.15 s",
   "fr": "0,15 s",
   "source": "sci hook, index warm, this repository"
+ },
+ "broken.false": {
+  "en": "32",
+  "fr": "32",
+  "source": "crates/sci-engine/examples/broken.rs, versions in a row kept in the history of public repositories, all told counted wrong, 12 languages"
+ },
+ "broken.files": {
+  "en": "89,883",
+  "fr": "89 883",
+  "source": "crates/sci-engine/examples/broken.rs, versions in a row kept in the history of public repositories, all told counted wrong, 12 languages"
  },
  "fix.passed": {
   "en": "195",

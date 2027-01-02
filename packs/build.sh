@@ -11,6 +11,7 @@ stubs=${1:-target/declarations}
 mkdir -p "$stubs"
 cargo build --release -p sci-engine --example pack
 cargo build --release -p sci-resolve --example gem_rbs
+cargo build --release -p sci-lang-swift --example declare
 cargo build --release -p sci-libs --example standard
 built=${CARGO_TARGET_DIR:-target}/release/examples
 # Again when a server does not answer.
@@ -28,11 +29,15 @@ build typescript "$stubs/typescript"
 build python "$stubs/python"
 build csharp "$stubs/csharp"
 build csharp "$stubs/csharp" --net 8
+build java "$stubs/java"
+build kotlin "$stubs/kotlin"
+build jvm "$stubs/jvm"
 build php "$stubs/php" --cache "$stubs/php-src"
 build php "$stubs/php-testing" --cache "$stubs/php-src" --pack testing
 build php "$stubs/php-laravel" --cache "$stubs/php-src" --pack laravel
 build ruby "$stubs/ruby" --writer "$built/gem_rbs"
 build rust all "$stubs/rust"
+build swift "$stubs/swift" --declare "$built/declare"
 
 "$built/pack" "$stubs" crates/sci-engine/packs
 # What `sci-libs` searches. `calls.json`: how many of 2,134 packages and 90 projects call each function,

@@ -4,7 +4,7 @@
 //! its source changes. Everything that depends on the rest of the project is
 //! left as an expression, [`Ex`], that `link` evaluates.
 use crate::written::When;
-use sci_uast::{Lang, NodeId, Op};
+use sci_uast::{Kind, Lang, NodeId, Op, Role, Tree, NONE};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
@@ -200,6 +200,10 @@ pub enum Owner {
 /// Flag of a function that is another name of the method its `ret` spells.
 pub const ALIAS: u16 = sci_uast::flag::MACRO;
 
+/// On a C or C++ function: a weak definition, replaced by a strong one of the
+/// same name. `VALUED` is never read on a function declaration.
+pub const WEAK: u16 = sci_uast::flag::VALUED;
+
 /// How a class takes the methods of another.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Mix {
@@ -249,6 +253,33 @@ pub struct FnDecl {
     /// The returned value depends on the parameters, on the receiver.
     pub from_params: bool,
     pub from_this: bool,
+    /// In a branch of one build (`#if`, Rust `#[cfg]`): one of the definitions of this name.
+    pub variant: bool,
+}
+
+/// In a branch of a `#if`, or under Rust `#[cfg(...)]` on it or on what holds
+/// it: one of the definitions of this name, and the build chooses which stands.
+pub fn variant(tree: &Tree, parents: &[NodeId], id: NodeId) -> bool {
+    if tree.lang == Lang::Rust {
+        let mut at = id;
+        while at != NONE {
+            if tree.with_role(at, Role::Decorator).any(|d| tree.name(d) == "cfg") {
+                return true;
+            }
+            at = parents[at as usize];
+        }
+    }
+    let mut below = id;
+    let mut up = parents[below as usize];
+    while up != NONE {
+        let node = tree.node(up);
+        if node.kind == Kind::If && node.op == Op::Preproc && (tree.child(up, Role::Then) == Some(below) || tree.child(up, Role::Else) == Some(below)) {
+            return true;
+        }
+        below = up;
+        up = parents[up as usize];
+    }
+    false
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -270,6 +301,8 @@ pub struct ClassDecl {
     pub name: Name,
     pub path: Name,
     pub node: NodeId,
+    /// Where it is written, as a function span is.
+    pub span: (u32, u32),
     pub op: Op,
     pub bases: Vec<Ex>,
     /// `metaclass=M`.
@@ -294,11 +327,28 @@ pub struct ClassDecl {
 pub struct CallSite {
     pub node: NodeId,
     pub span: (u32, u32),
+    /// Byte of the name called: a chained call is at its name, not its receiver.
+    pub at: u32,
     /// Function it is written in.
     pub caller: Option<u32>,
     pub callee: Ex,
     pub args: Arc<[Arg]>,
     pub new: bool,
+}
+
+/// Byte where the name called at `id` is written. A chained call starts at
+/// its receiver, but the call is at the name it calls.
+pub fn callee_at(tree: &Tree, id: NodeId) -> u32 {
+    let node = tree.node(id);
+    let Some(callee) = tree.child(id, Role::Callee) else { return node.start };
+    let at = tree.node(callee);
+    let name = tree.name(callee);
+    let last = name.rsplit(['.', ':']).next().unwrap_or(name);
+    match at.kind {
+        Kind::Name => at.start,
+        Kind::Member | Kind::Type => at.end.saturating_sub(last.len() as u32),
+        _ => node.start,
+    }
 }
 
 /// A type parameter, under a name that no other one has.
@@ -343,9 +393,19 @@ pub struct Unit {
     pub rust: Option<Box<crate::lang::rust::hir::Rusty>>,
     /// What only C and C++ say.
     pub c: Option<Box<crate::lang::c::form::File>>,
+    /// What only Swift says.
+    pub swift: Option<Box<crate::lang::swift::form::File>>,
+    /// What only Java and Kotlin say.
+    pub jvm: Option<Box<crate::lang::jvm::form::File>>,
 }
 
 impl Unit {
+    /// Is the word `word` in what this file gives the macro `name`: `wire_enum! { enum Color { … } }`?
+    pub fn gives_macro(&self, name: &str, word: &str) -> bool {
+        let words = |text: &str| text.split(|c: char| !c.is_alphanumeric() && c != '_').any(|w| w == word);
+        self.rust.as_ref().is_some_and(|r| r.mods.iter().flat_map(|m| &m.calls).any(|c| c.path.last() == name && words(&c.text)))
+    }
+
     /// The namespaces it declares something in.
     pub fn namespaces(&self) -> impl Iterator<Item = &str> {
         self.classes.iter().filter(|c| c.op == Op::Namespace).map(|c| &*c.path)
@@ -371,16 +431,19 @@ impl Unit {
             script: None,
             rust: None,
             c: None,
+            swift: None,
+            jvm: None,
         }
     }
 }
 
 impl ClassDecl {
-    pub fn new(name: Name, path: Name, node: NodeId, op: Op, outer: Option<u32>) -> Self {
+    pub fn new(name: Name, path: Name, node: NodeId, span: (u32, u32), op: Op, outer: Option<u32>) -> Self {
         Self {
             name,
             path,
             node,
+            span,
             op,
             bases: Vec::new(),
             meta: None,
@@ -422,6 +485,7 @@ impl FnDecl {
             hidden: false,
             from_params: false,
             from_this: false,
+            variant: false,
         }
     }
 }

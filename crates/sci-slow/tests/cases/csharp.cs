@@ -37,6 +37,28 @@ class Cases
         return names;
     }
 
+    // The parameter is an interface, but its caller gives a set.
+    public int NoSetFromInterface(List<Order> orders, ICollection<string> blockedIds)
+    {
+        var n = 0;
+        foreach (var order in orders)
+        {
+            if (blockedIds.Contains(order.UserId)) n++;
+        }
+        return n;
+    }
+
+    // The parameter is an interface, and its caller gives a list.
+    public int YesSearchFromInterface(List<Order> orders, ICollection<string> blockedIds)
+    {
+        var n = 0;
+        foreach (var order in orders)
+        {
+            if (blockedIds.Contains(order.UserId)) n++;
+        }
+        return n;
+    }
+
     // A set answers directly.
     public int NoSet(List<Order> orders, HashSet<string> blockedIds)
     {
@@ -74,6 +96,8 @@ class Cases
         YesContains(orders, lines.ToList());
         YesJoin(orders, users);
         NoSet(orders, lines.ToHashSet());
+        NoSetFromInterface(orders, new HashSet<string>(lines));
+        YesSearchFromInterface(orders, new List<string>(lines));
         NoSum(lines.Select(l => l.Length).ToList());
     }
 }

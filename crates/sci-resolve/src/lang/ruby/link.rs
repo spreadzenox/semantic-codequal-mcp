@@ -14,6 +14,12 @@ const OPEN: &[&str] = &["FactoryBot.DefinitionProxy", "ActiveSupport.OrderedOpti
 /// What stands behind `users(:ben)`.
 const FIXTURE: &str = "active_record_fixture_accessor";
 
+/// Names that, called on a model, give an object of the model.
+const MODELS: [&str; 13] = [
+    "find", "find_by", "find_by!", "first", "last", "take", "new", "create", "create!", "build", "find_or_create_by",
+    "find_or_create_by!", "find_or_initialize_by",
+];
+
 type Table = HashMap<Id, HashMap<Name, Vec<Id>>>;
 
 #[derive(Default)]
@@ -68,6 +74,9 @@ pub(super) struct Memo {
     /// Aliases being followed, and how many were since the first of them.
     aliases: RefCell<Vec<(Id, bool, Name)>>,
     followed: Cell<u32>,
+    /// The call being read names its receiver: a top-level `def` is private,
+    /// and no call reaches it that way.
+    explicit: Cell<bool>,
 }
 
 fn is_ruby(unit: &Unit) -> bool {
@@ -634,10 +643,40 @@ impl Eval<'_> {
         true
     }
 
+    /// A `def` at the top of a file: a private method of `Object`, which a
+    /// bare or `self` call reaches and no explicit receiver does.
+    fn rb_top(&self, id: Id) -> bool {
+        matches!(&self.p.function(id).owner, Owner::Named(ex) if *ex == Ex::Within(TOP, "Object".into(), true))
+    }
+
+    /// Run `ask` knowing whether its receiver was written out.
+    fn rb_explicit<T>(&self, on: bool, ask: impl FnOnce() -> T) -> T {
+        let was = self.ruby.explicit.replace(on);
+        let out = ask();
+        self.ruby.explicit.set(was);
+        out
+    }
+
+    /// Whether `of` was written in the source, rather than put there for a
+    /// bare call: the reader builds a bare call (and a written `self`, the
+    /// same way) on the function or class around it, or on the object at
+    /// the top of a file.
+    fn rb_written(of: &Ex) -> bool {
+        !matches!(of, Ex::This(_) | Ex::Class(_) | Ex::Inst(..) | Ex::Unwrap(_))
+    }
+
     fn rb_in(&self, u: u32, class: Id, own: bool, name: &str, receiver: &Ty) -> Option<Ty> {
         let table = if own { &self.rb().own } else { &self.rb().objects };
         let ids = table.get(&class)?.get(name)?;
-        let found = self.rb_defined(u, ids, receiver);
+        let ids: Vec<Id> = if self.ruby.explicit.get() {
+            ids.iter().copied().filter(|i| !self.rb_top(*i)).collect()
+        } else {
+            ids.clone()
+        };
+        if ids.is_empty() {
+            return None;
+        }
+        let found = self.rb_defined(u, &ids, receiver);
         if let Ty::Fn(ids, _) = &found {
             let decl = self.p.function(ids[0]);
             if decl.flags & ALIAS != 0 {
@@ -773,6 +812,26 @@ impl Eval<'_> {
         }
     }
 
+    /// A model: under `ActiveRecord::Base` or `ApplicationRecord`, here or above it.
+    fn rb_model(&self, id: Id) -> bool {
+        let line = self.line(id);
+        let base = |n: &Name| matches!(&**n, "ActiveRecord.Base" | "ApplicationRecord");
+        line.classes.iter().any(|(c, _)| self.rb().full.get(c).is_some_and(base))
+            || line.outside.iter().any(base)
+            || line.promised.iter().any(base)
+    }
+
+    /// The project itself answers `name` on the class, not a library above it.
+    fn rb_defined_on(&self, u: u32, id: Id, name: &str) -> bool {
+        matches!(self.rb_member(u, &Ty::Class(id), name), Ty::Fn(ids, _) if ids.iter().any(|f| !self.rb_library(*f)))
+    }
+
+    /// The model of a relation whose class is not there: `ActiveRecord.Relation[Model]`.
+    fn rb_relation_model(&self, of: &Ty) -> Option<Id> {
+        let Ty::LibObj(name) = of else { return None };
+        self.rb().named(name.strip_prefix("ActiveRecord.Relation[")?.strip_suffix(']')?)
+    }
+
     fn rb_class(&self, u: u32, id: Id, name: &str, receiver: &Ty, after: Option<Id>) -> Ty {
         let line = self.rb_own_line(id);
         let skip = after.and_then(|a| line.0.iter().position(|(c, _, _)| *c == a)).map_or(0, |i| i + 1);
@@ -784,11 +843,19 @@ impl Eval<'_> {
                         return Ty::Class(id);
                     }
                 }
+                // A library says nothing of what a finder gives: the model itself.
+                if MODELS.contains(&name)
+                    && self.rb_model(id)
+                    && matches!(&found, Ty::Fn(ids, _) if ids.iter().all(|f| self.rb_library(*f)) && matches!(self.returned(ids[0]), Ty::Unknown(_)))
+                {
+                    return Ty::Class(id);
+                }
                 return found;
             }
         }
         match line.2.as_slice() {
             _ if name == "new" => Ty::Class(id),
+            _ if MODELS.contains(&name) && self.rb_model(id) => Ty::Class(id),
             _ if line.1 => Ty::Unknown(Why::Mixed),
             [one] => Ty::Lib(format!("{one}.{name}").into()),
             [] => Ty::Unknown(Why::Member),
@@ -1256,6 +1323,43 @@ impl Eval<'_> {
 
     /// The value of `of.name(args)`.
     fn rb_send(&self, u: u32, of: &Ty, name: &str, args: &[Arg]) -> Ty {
+        // `Model.where(…)` is a relation of the model, even when nothing describes it.
+        if name == "where" {
+            if let Ty::Class(id) = of {
+                if self.rb_model(*id) && !self.rb_defined_on(u, *id, name) {
+                    return match self.rb().named("ActiveRecord.Relation") {
+                        Some(rel) => Ty::Obj(rel, vec![Ty::Obj(*id, Arc::new([]))].into()),
+                        None => match self.rb().full.get(id) {
+                            Some(full) => Ty::LibObj(format!("ActiveRecord.Relation[{full}]").into()),
+                            None => Ty::Unknown(Why::Member),
+                        },
+                    };
+                }
+            }
+            if let Ty::Obj(id, args) = of {
+                if self.rb().full.get(id).is_some_and(|n| &**n == "ActiveRecord.Relation") {
+                    if let Some(Ty::Obj(model, _)) = args.first() {
+                        if self.rb_model(*model) && !self.rb_defined_on(u, *model, name) {
+                            return of.clone();
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(model) = self.rb_relation_model(of) {
+            if self.rb_model(model) {
+                if name == "where" && !self.rb_defined_on(u, model, name) {
+                    return of.clone();
+                }
+                if MODELS.contains(&name) {
+                    return if self.rb_defined_on(u, model, name) {
+                        self.rb_send(u, &Ty::Class(model), name, args)
+                    } else {
+                        Ty::Obj(model, Arc::new([]))
+                    };
+                }
+            }
+        }
         let member = self.rb_member(u, of, name);
         if matches!(&member, Ty::Fn(ids, _) if *self.p.function(ids[0]).name == *FIXTURE) {
             if let Some(model) = self.rb_fixture(name) {
@@ -1522,7 +1626,16 @@ impl Eval<'_> {
         Some(self.rb_settled(u, out, f, receiver, &site.args, false))
     }
 
+    /// What an expression is worth does not depend on who asks: a bare call in it has no receiver,
+    /// even when it is read on the way to a method that was called on one.
     pub(super) fn rb_value(&self, u: u32, ex: &Ex) -> Option<Ty> {
+        let was = self.ruby.explicit.replace(false);
+        let out = self.rb_worth(u, ex);
+        self.ruby.explicit.set(was);
+        out
+    }
+
+    fn rb_worth(&self, u: u32, ex: &Ex) -> Option<Ty> {
         // Only links that live as long as the project: those made on the way are never these.
         if !matches!(ex, Ex::Member(..) | Ex::Call(..)) {
             return self.rb_fresh(u, ex);
@@ -1588,7 +1701,9 @@ impl Eval<'_> {
             Ex::Within(from, name, _) => self.rb_constant(u, *from, name),
             Ex::Member(of, name) => match &**of {
                 Ex::Super(f) => self.rb_super(u, *f, name),
-                of => match (self.rb_member(u, &self.rb_receiver(u, of, name), name), of) {
+                of => {
+                    let receiver = self.rb_receiver(u, of, name);
+                    match (self.rb_explicit(Self::rb_written(of), || self.rb_member(u, &receiver, name)), of) {
                     // A block in the body of a class of a gem we do not have: it may run on anything.
                     (Ty::Lib(n), Ex::This(f))
                         if !n.starts_with("RSpec.")
@@ -1597,10 +1712,14 @@ impl Eval<'_> {
                         Ty::Unknown(Why::Mixed)
                     }
                     (ty, _) => ty,
-                },
+                    }
+                }
             },
             Ex::Call(callee, args, _) => match &**callee {
-                Ex::Member(of, name) if !matches!(**of, Ex::Super(_)) => self.rb_send(u, &self.rb_receiver(u, of, name), name, args),
+                Ex::Member(of, name) if !matches!(**of, Ex::Super(_)) => {
+                    let receiver = self.rb_receiver(u, of, name);
+                    self.rb_explicit(Self::rb_written(of), || self.rb_send(u, &receiver, name, args))
+                }
                 _ => {
                     let callee = self.eval(u, callee);
                     self.rb_called(u, &callee, args)
@@ -1662,11 +1781,53 @@ impl Eval<'_> {
         }
     }
 
+    /// `send(:m)`, `obj.try(:m)`, `method(:m).call`: the symbol names the
+    /// method called, unsure, since it is written rather than said.
+    /// The number is how many leading arguments name it instead of filling it.
+    fn rb_via(&self, u: u32, site: &CallSite) -> Option<(Target, usize)> {
+        let named = |args: &[Arg]| match args.first().map(|a| &a.value) {
+            Some(Ex::Symbol(method)) => Some(method.clone()),
+            _ => None,
+        };
+        let (receiver, method, skip) = match &site.callee {
+            Ex::Member(of, name) if matches!(&**name, "send" | "public_send" | "__send__" | "try" | "try!") => (self.rb_receiver(u, of, name), named(&site.args)?, 1),
+            Ex::Member(of, name) if &**name == "call" => {
+                let Ex::Call(inner, args, _) = &**of else { return None };
+                let Ex::Member(recv, what) = &**inner else { return None };
+                if &**what != "method" {
+                    return None;
+                }
+                (self.rb_receiver(u, recv, what), named(args)?, 0)
+            }
+            _ => return None,
+        };
+        let ty = self.rb_member(u, &receiver, &method);
+        let target = self.rb_target(u, &ty, &site.args[skip..]);
+        let ours = |t: &Target| match t {
+            Target::Function(f) => !self.rb_library(*f),
+            Target::OneOf(many) => many.iter().any(|t| matches!(t, Target::Function(f) if !self.rb_library(*f))),
+            _ => false,
+        };
+        if ours(&target) {
+            return Some((target, skip));
+        }
+        match receiver {
+            Ty::Unknown(_) => self.p.only_named(&method).filter(|f| !self.rb_library(*f)).map(|f| (Target::Function(f), skip)),
+            _ => None,
+        }
+    }
+
     pub(super) fn rb_answer(&self, u: u32, site: &CallSite, seen: &mut Vec<(Id, u16, Ty)>) -> Answer {
         self.guess.set(false);
         self.ruby.basis.set(Basis::Written);
         let ty = self.eval(u, &site.callee);
-        let target = self.rb_target(u, &ty, &site.args);
+        let mut target = self.rb_target(u, &ty, &site.args);
+        let mut skip = 0;
+        if let Some((found, n)) = self.rb_via(u, site) {
+            target = found;
+            skip = n;
+            self.guess.set(true);
+        }
         let basis = self.ruby.basis.get();
         let observed = self.guess.get();
         let functions: Vec<Id> = match &target {
@@ -1679,9 +1840,9 @@ impl Eval<'_> {
         };
         for f in functions.into_iter().filter(|f| !self.rb_library(*f)) {
             let params = &self.p.function(f).params;
-            for (a, p) in self.rb_filled(f, &site.args) {
+            for (a, p) in self.rb_filled(f, &site.args[skip..]) {
                 if params[p].ty.is_none() && !params[p].variadic && !params[p].name.starts_with('&') {
-                    seen.push((f, p as u16, self.eval(u, &site.args[a].value)));
+                    seen.push((f, p as u16, self.eval(u, &site.args[a + skip].value)));
                 }
             }
         }

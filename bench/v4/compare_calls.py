@@ -37,7 +37,7 @@ def answers(path):
         if len(found) == 1 and not found[0]["library"]:
             place = f"{found[0]['file']}:{found[0]['line'] if found[0]['kind'] == 'function' else 0}"
         name = "? " + a["why"] if a["why"] else " | ".join(t["name"] for t in found)
-        out[a["path"], *a["bytes"]] = (name, place, a["answer"])
+        out[(a["path"], *a["bytes"])] = (name, place, a["answer"])
     return out
 
 

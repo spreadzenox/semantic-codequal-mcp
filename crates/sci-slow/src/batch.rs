@@ -187,6 +187,7 @@ pub fn batch(cx: &Cx, id: NodeId, q: &Query, key: Key, turn: Option<&Repeat>) ->
             Via::Django => format!("`{model}.objects.bulk_create([...])`"),
             Via::Prisma => format!("`{}.createMany({{ data: [...] }})`", cx.text(c.recv?)),
             Via::Gorm => "`Create(&rows)` with the slice of rows".into(),
+            Via::Builder => "one query with many rows".into(),
             Via::Sql if t.lang == Lang::Python => format!("`{}.executemany(sql, rows)`", cx.text(c.recv?)),
             Via::Sql => "one `INSERT` with many rows".into(),
             _ => return None,
@@ -279,6 +280,7 @@ pub fn batch(cx: &Cx, id: NodeId, q: &Query, key: Key, turn: Option<&Repeat>) ->
                 return Some(format!("one query for all of them, behind `{recv}`: `WHERE {field} IN (...)`"));
             }
         }
+        Via::Builder => return Some(format!("one query for all of them: `WHERE {field} IN (...)` with all the keys")),
         Via::Http => return None,
     };
     Some(format!("one query for all of them: `{line}`"))

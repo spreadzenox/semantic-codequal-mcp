@@ -3,6 +3,12 @@
 version = 4
 
 [[package]]
+name = "adler2"
+version = "2.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
+
+[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -430,6 +436,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "miniz_oxide"
+version = "0.8.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
+dependencies = [
+ "adler2",
+]
+
+[[package]]
 name = "mio"
 version = "1.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -682,8 +697,10 @@ dependencies = [
 
 [[package]]
 name = "sci-app"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
+ "blake3",
+ "sci-dead",
  "sci-dup",
  "sci-engine",
  "sci-find",
@@ -691,18 +708,35 @@ dependencies = [
  "sci-langs",
  "sci-libs",
  "sci-mcp",
+ "sci-rules",
  "sci-run",
  "sci-slow",
  "sci-uast",
  "serde",
  "serde_json",
+ "similar",
  "tempfile",
  "tokio",
 ]
 
 [[package]]
+name = "sci-dead"
+version = "5.0.0"
+dependencies = [
+ "memchr",
+ "sci-engine",
+ "sci-langs",
+ "sci-uast",
+ "serde",
+ "serde_json",
+ "similar",
+ "tempfile",
+ "toml",
+]
+
+[[package]]
 name = "sci-dup"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "blake3",
  "sci-langs",
@@ -715,27 +749,30 @@ dependencies = [
 
 [[package]]
 name = "sci-engine"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "blake3",
  "postcard",
  "rustix",
  "sci-dup",
  "sci-find",
+ "sci-jar",
  "sci-langs",
  "sci-meaning",
  "sci-resolve",
+ "sci-rules",
  "sci-run",
  "sci-uast",
  "serde",
  "serde_json",
+ "similar",
  "tempfile",
  "zstd",
 ]
 
 [[package]]
 name = "sci-find"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-langs",
  "sci-resolve",
@@ -746,11 +783,13 @@ dependencies = [
 
 [[package]]
 name = "sci-fix"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
+ "blake3",
  "sci-dup",
  "sci-engine",
  "sci-langs",
+ "sci-meaning",
  "sci-resolve",
  "sci-run",
  "sci-uast",
@@ -762,8 +801,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "sci-jar"
+version = "5.0.0"
+dependencies = [
+ "miniz_oxide",
+ "sci-langs",
+ "tempfile",
+]
+
+[[package]]
 name = "sci-lang-c"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-uast",
  "tree-sitter-c",
@@ -772,7 +820,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-csharp"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-uast",
  "tree-sitter-c-sharp",
@@ -780,15 +828,31 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-go"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-uast",
  "tree-sitter-go",
 ]
 
 [[package]]
+name = "sci-lang-java"
+version = "5.0.0"
+dependencies = [
+ "sci-uast",
+ "tree-sitter-java",
+]
+
+[[package]]
+name = "sci-lang-kotlin"
+version = "5.0.0"
+dependencies = [
+ "sci-uast",
+ "tree-sitter-kotlin-ng",
+]
+
+[[package]]
 name = "sci-lang-php"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-uast",
  "tree-sitter-php",
@@ -796,7 +860,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-python"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-uast",
  "tree-sitter-python",
@@ -804,7 +868,7 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-ruby"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-uast",
  "tree-sitter-ruby",
@@ -812,15 +876,23 @@ dependencies = [
 
 [[package]]
 name = "sci-lang-rust"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-uast",
  "tree-sitter-rust",
 ]
 
 [[package]]
+name = "sci-lang-swift"
+version = "5.0.0"
+dependencies = [
+ "sci-uast",
+ "tree-sitter-swift",
+]
+
+[[package]]
 name = "sci-lang-typescript"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-uast",
  "tree-sitter-javascript",
@@ -829,15 +901,18 @@ dependencies = [
 
 [[package]]
 name = "sci-langs"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-lang-c",
  "sci-lang-csharp",
  "sci-lang-go",
+ "sci-lang-java",
+ "sci-lang-kotlin",
  "sci-lang-php",
  "sci-lang-python",
  "sci-lang-ruby",
  "sci-lang-rust",
+ "sci-lang-swift",
  "sci-lang-typescript",
  "sci-uast",
  "serde_json",
@@ -845,7 +920,7 @@ dependencies = [
 
 [[package]]
 name = "sci-libs"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "blake3",
  "memmap2",
@@ -866,7 +941,7 @@ dependencies = [
 
 [[package]]
 name = "sci-mcp"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "rmcp",
  "serde_json",
@@ -875,7 +950,7 @@ dependencies = [
 
 [[package]]
 name = "sci-meaning"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "matrixmultiply",
  "serde_json",
@@ -884,7 +959,7 @@ dependencies = [
 
 [[package]]
 name = "sci-resolve"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-langs",
  "sci-uast",
@@ -894,8 +969,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "sci-rules"
+version = "5.0.0"
+dependencies = [
+ "sci-dup",
+ "sci-langs",
+ "sci-uast",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "sci-run"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-langs",
  "sci-uast",
@@ -906,7 +992,7 @@ dependencies = [
 
 [[package]]
 name = "sci-slow"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "sci-langs",
  "sci-run",
@@ -917,7 +1003,7 @@ dependencies = [
 
 [[package]]
 name = "sci-uast"
-version = "4.0.1"
+version = "5.0.0"
 dependencies = [
  "rustix",
  "serde",
@@ -1287,10 +1373,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "tree-sitter-java"
+version = "0.23.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0aa6cbcdc8c679b214e616fd3300da67da0e492e066df01bcf5a5921a71e90d6"
+dependencies = [
+ "cc",
+ "tree-sitter-language",
+]
+
+[[package]]
 name = "tree-sitter-javascript"
 version = "0.25.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68204f2abc0627a90bdf06e605f5c470aa26fdcb2081ea553a04bdad756693f5"
+dependencies = [
+ "cc",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "tree-sitter-kotlin-ng"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e800ebbda938acfbf224f4d2c34947a31994b1295ee6e819b65226c7b51b4450"
 dependencies = [
  "cc",
  "tree-sitter-language",
@@ -1337,6 +1443,16 @@ name = "tree-sitter-rust"
 version = "0.24.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4b9b18034c684a2420722be8b2a91c9c44f2546b631c039edf575ccba8c61be1"
+dependencies = [
+ "cc",
+ "tree-sitter-language",
+]
+
+[[package]]
+name = "tree-sitter-swift"
+version = "0.7.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5b1189cdad97549bf91142e96acc8f2fcebdb88a7ce6f3fd791031534028b0c1"
 dependencies = [
  "cc",
  "tree-sitter-language",

@@ -11,7 +11,7 @@ Read [UAST.md](UAST.md) first: the vocabulary, the contract of an adapter, and t
 3. **The conformance file.** `crates/sci-langs/conformance/conformance.<ext>`: the same functions as the other files, in your language. The test compares the shapes; a gap is a bug of the adapter, or a normal form to write down in `UAST.md`.
 4. **Names and calls.** One constant in `crates/sci-resolve/src/rules.rs`, data only: scopes, imports, constructors, the classes of literals. What no rule can say (a header, a prelude, a macro) goes in `crates/sci-resolve/src/lang/`.
 5. **Execution.** One constant in `crates/sci-run/src/rules.rs`: what division, truth, slices and equality do. The behaviour is checked against the real language, never guessed.
-6. **Libraries.** `packs/<language>.py` reduces the official declarations of the standard library, and of common packages, to a pack. `crates/sci-libs/src/installed.rs` says where installed packages are.
+6. **Libraries.** `packs/<language>.py` reduces the official declarations of the standard library, and of common packages, to a pack. `crates/sci-libs/src/installed.rs` says where installed packages are. Libraries that are only installed compiled need a reader that writes their declarations back as source: `crates/sci-jar` is the one of Java and Kotlin.
 7. **Corrections.** One row in `crates/sci-fix/src/lang.rs`: how a call, an import and the first line of a function are written.
 
 The learned models need nothing: they read numbers measured on the tree. A language they never saw gets nearly the accuracy of the others (0.863 against 0.869 in average precision).

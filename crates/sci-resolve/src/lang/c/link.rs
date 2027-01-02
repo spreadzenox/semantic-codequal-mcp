@@ -1,7 +1,7 @@
 //! Who a C or C++ call reaches, once every file is there.
 use super::form::*;
 use crate::link::{parallel, Answer, Id, Target, Why};
-use crate::unit::{Name, Unit};
+use crate::unit::{Name, Unit, WEAK};
 use sci_uast::{flag, Lang, Op};
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -72,6 +72,16 @@ fn lib(name: Name) -> Den {
 
 fn plain(name: &str) -> V {
     made(Ty::Plain(name.into()))
+}
+
+/// Does this type hold a type parameter?
+fn has_var(ty: &Ty) -> bool {
+    match ty {
+        Ty::Var(_) => true,
+        Ty::Class(_, args) | Ty::Lib(_, args) | Ty::Of(_, args) => args.iter().any(has_var),
+        Ty::Ptr(inner, _) | Ty::Fun(inner, _) => has_var(inner) || matches!(ty, Ty::Fun(_, args) if args.iter().any(has_var)),
+        _ => false,
+    }
 }
 
 /// What a name or an expression stands for.
@@ -337,22 +347,24 @@ impl<'p> World<'p> {
                     unit: u as u32,
                     item: i as u32,
                 };
-                if let Some(class) = eval.owner(id) {
-                    found.push((id, class));
-                }
+                found.push((id, eval.owner(id)));
                 eval.settle();
             }
         }
         drop(eval);
         for (id, class) in found {
-            self.owners.insert(id, class);
+            if let Some(class) = class {
+                self.owners.insert(id, class);
+            }
             let decl = &self.units[id.unit as usize].functions[id.item as usize];
             if decl.flags & (flag::DECLARATION | flag::MACRO) == 0 && !self.library(id.unit) {
-                let class = &self.units[class.unit as usize].classes[class.item as usize].path;
-                self.bodies
-                    .entry(join(class, &decl.name))
-                    .or_default()
-                    .push(id);
+                // `Demo::f`: `Demo` is a namespace, no class owns it; its
+                // written path is the one its prototype is looked up by.
+                let path = match class {
+                    Some(class) => join(&self.units[class.unit as usize].classes[class.item as usize].path, &decl.name),
+                    None => decl.path.clone(),
+                };
+                self.bodies.entry(path).or_default().push(id);
             }
         }
         self.settled = true;
@@ -1157,6 +1169,20 @@ impl<'w, 'p> Eval<'w, 'p> {
                                 return den;
                             }
                             path = up;
+                        }
+                    } else if let Some(owner) = &func.owner {
+                        // `Demo::f`: the body stands in the namespace its
+                        // name is written with, though no scope says so.
+                        let owner = owner.clone();
+                        let mut path: &str = &owner;
+                        loop {
+                            if let Some(den) = self.within(at.file, path, name, kind, 0) {
+                                return den;
+                            }
+                            match path.rsplit_once('.') {
+                                Some((up, _)) => path = up,
+                                None => break,
+                            }
                         }
                     }
                     if let Some(host) = &func.host {
@@ -2570,8 +2596,16 @@ impl<'w, 'p> Eval<'w, 'p> {
         if whole {
             fits.retain(|f| !self.w.func(*f).special);
         }
-        if fits.len() > 1 {
-            fits = self.best(fits, own, args);
+        // An argument of a type that cannot be read: a pack expansion, a type
+        // parameter. Every overload that takes this many may be the one.
+        let unreadable = open || args.iter().any(|a| has_var(&a.ty));
+        if fits.len() > 1 && !unreadable {
+            // None takes these arguments as written: every overload that
+            // takes this many may still be the one.
+            let chosen = self.best(fits.clone(), own, args);
+            if !chosen.is_empty() {
+                fits = chosen;
+            }
         }
         let Some(first) = fits.first().copied() else {
             return (Vec::new(), no(Why::Member));
@@ -2648,6 +2682,15 @@ impl<'w, 'p> Eval<'w, 'p> {
                 {
                     out[i] = f;
                 }
+                // A strong definition replaces a weak one of the same name.
+                Some(i)
+                    if self.w.flags(out[i]) & WEAK != 0
+                        && self.w.flags(f) & WEAK == 0
+                        && self.w.flags(out[i]) & flag::DECLARATION == 0
+                        && self.w.flags(f) & flag::DECLARATION == 0 =>
+                {
+                    out[i] = f;
+                }
                 // Two bodies in one file are two templates, told apart by a condition.
                 Some(i) if self.twins(out[i], f) => out.push(f),
                 Some(_) => {}
@@ -2697,17 +2740,20 @@ impl<'w, 'p> Eval<'w, 'p> {
             (Ty::Class(a, xs), Ty::Class(b, ys)) => {
                 a == b && xs.iter().zip(ys.iter()).all(|(x, y)| self.alike(x, y))
             }
-            (Ty::Lib(a, _), Ty::Lib(b, _)) => a == b,
+            // `vector<int>` is not `vector<double>`: two overloads may differ by that alone.
+            (Ty::Lib(a, xs), Ty::Lib(b, ys)) => a == b && xs.iter().zip(ys.iter()).all(|(x, y)| self.alike(x, y)),
             (Ty::Fun(..), Ty::Fun(..) | Ty::Ptr(..)) | (Ty::Ptr(..), Ty::Fun(..)) => true,
             (a, b) => a == b,
         }
     }
 
-    /// The body behind a prototype.
+    /// The body behind a prototype, or behind a weak definition: the strong
+    /// one of the same name, when the project has one.
     fn body(&self, id: Id, from: u32) -> Id {
         let units = self.w.units;
         let decl = &units[id.unit as usize].functions[id.item as usize];
-        if decl.flags & flag::DECLARATION == 0 || self.w.library(id.unit) {
+        let weak_def = decl.flags & flag::DECLARATION == 0 && decl.flags & WEAK != 0 && matches!(units[id.unit as usize].lang, Lang::C | Lang::Cpp);
+        if (decl.flags & flag::DECLARATION == 0 && !weak_def) || self.w.library(id.unit) {
             return id;
         }
         let func = self.w.func(id);
@@ -2756,6 +2802,16 @@ impl<'w, 'p> Eval<'w, 'p> {
                 fits = exact;
             }
         } else if !c && fits.len() == 1 && all.len() > 1 && !self.same(id, fits[0]) {
+            return id;
+        }
+        // A strong definition replaces a weak one of the same name.
+        if fits.len() > 1 {
+            let strong: Vec<Id> = fits.iter().copied().filter(|b| self.w.flags(*b) & WEAK == 0).collect();
+            if !strong.is_empty() {
+                fits = strong;
+            }
+        }
+        if weak_def && fits.iter().all(|b| self.w.flags(*b) & WEAK != 0) {
             return id;
         }
         let path = &units[id.unit as usize].path;

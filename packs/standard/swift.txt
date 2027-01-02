@@ -1,0 +1,808 @@
+# What functions of Apple's libraries do, for those whose open sources and bindings say nothing.
+# Written for sci, in our words; the most called on twenty public applications first.
+ObjectiveC.NSObject.init: Creates an object with its default state; the root of every class of Objective-C
+ObjectiveC.NSObject.observe: Calls a closure each time the property at a key path changes, as long as the returned observation is kept
+ObjectiveC.NSObject.setValue: Sets the property that a string names (key-value coding)
+ObjectiveC.NSObject.addObserver: Registers an object to be told when the property that a string names changes
+ObjectiveC.NSObject.removeObserver: Stops telling an object about the changes of a property
+ObjectiveC.NSObject.copy: Returns a copy of the object, from its `copy(with:)`
+ObjectiveC.NSKeyValueObservation.invalidate: Stops the observation of a property
+ObjectiveC.autoreleasepool: Runs a closure and frees at its end the temporary objects it made, which keeps memory low in a long loop
+ObjectiveC.class_getInstanceMethod: Finds the implementation of an instance method of a class at run time
+ObjectiveC.NSSelectorFromString: Gives the selector that a string names
+Foundation.CGRect.init: Creates a rectangle from its origin and its size
+Foundation.CGRect.contains: Tells whether a point or another rectangle is inside the rectangle
+Foundation.CGRect.insetBy: Returns the rectangle made smaller, or larger with negative values, around the same centre
+Foundation.CGSize.init: Creates a size from a width and a height
+Foundation.CGPoint.init: Creates a point from its x and y coordinates
+Foundation.NSEdgeInsets.init: Creates the distances to keep from the top, left, bottom and right edges
+Foundation.NSMakeRect: Creates a rectangle from x, y, width and height
+Foundation.UserDefaults.init: Opens the settings of the application, or those shared by a group of applications
+Foundation.UserDefaults.set: Keeps a value under a key in the settings of the user, across launches
+Foundation.UserDefaults.bool: Reads the setting of a key as a Boolean; false when there is none
+Foundation.UserDefaults.integer: Reads the setting of a key as an integer; 0 when there is none
+Foundation.UserDefaults.double: Reads the setting of a key as a floating-point number; 0 when there is none
+Foundation.UserDefaults.string: Reads the setting of a key as a string, or nil
+Foundation.UserDefaults.object: Reads the setting of a key, whatever its type, or nil
+Foundation.UserDefaults.data: Reads the setting of a key as bytes, or nil
+Foundation.UserDefaults.array: Reads the setting of a key as an array, or nil
+Foundation.UserDefaults.dictionary: Reads the setting of a key as a dictionary, or nil
+Foundation.UserDefaults.removeObject: Removes the setting of a key
+Foundation.UserDefaults.register: Gives the values that settings have until the user changes them; not written to disk
+Foundation.UserDefaults.removePersistentDomain: Removes every setting of an application or of a group
+Foundation.UserDefaults.dictionaryRepresentation: Returns every setting that can be read, by key
+Foundation.FileManager.fileExists: Tells whether a file or a folder is at a path
+Foundation.FileManager.removeItem: Deletes a file, or a folder with what it holds
+Foundation.FileManager.createDirectory: Creates a folder, with the folders above it when asked
+Foundation.FileManager.contentsOfDirectory: Lists what is directly inside a folder
+Foundation.FileManager.copyItem: Copies a file or a folder to another place
+Foundation.FileManager.moveItem: Moves or renames a file or a folder
+Foundation.FileManager.enumerator: Walks through everything in a folder and the folders below it
+Foundation.FileManager.createFile: Creates a file with the given bytes and attributes; false when it fails
+Foundation.FileManager.urls: Returns the places of a common folder, such as documents or caches
+Foundation.FileManager.url: Returns the place of a common folder, created when asked
+Foundation.FileManager.attributesOfItem: Reads the size, the dates and the permissions of a file
+Foundation.FileManager.setAttributes: Changes the dates, the permissions or the owner of a file
+Foundation.FileManager.contents: Reads a whole file as bytes, or nil
+Foundation.FileManager.containerURL: Returns the folder shared by a group of applications
+Foundation.FileManager.isExecutableFile: Tells whether the file at a path can be run
+Foundation.FileManager.isReadableFile: Tells whether the file at a path can be read
+Foundation.FileManager.isWritableFile: Tells whether the file at a path can be written
+Foundation.FileManager.createSymbolicLink: Creates a symbolic link to another path
+Foundation.FileManager.trashItem: Moves a file to the trash
+Foundation.String.data: Encodes the string into bytes, or nil when a character has no place in the encoding
+Foundation.StringProtocol.appending: Returns the string followed by another one
+Foundation.NSPredicate.init: Creates a condition for a filter or a query from a format and its arguments
+Foundation.NSCompoundPredicate.init: Joins several conditions with and, or, or not
+Foundation.NSSortDescriptor.init: Creates an order by a key, ascending or descending
+Foundation.NSExpression.init: Creates a part of a condition or of a query from a format, a constant or a key path
+Foundation.NSLocking.withLock: Runs a closure while the lock is held, and gives what it returns
+Foundation.NSLock.init: Creates a lock that one thread holds at a time
+Foundation.NSLock.lock: Waits until the lock is free, then holds it
+Foundation.NSLock.unlock: Frees the lock
+Foundation.NSRecursiveLock.lock: Waits for the lock, which the thread that holds it may take again
+Foundation.NSRecursiveLock.unlock: Frees the lock once
+Foundation.NSRecursiveLock.init: Creates a lock that the thread that holds it may take again
+Foundation.NSNull.init: Creates the object that stands for no value in a collection of Objective-C or in JSON
+Foundation.NSLog: Writes a formatted message to the log of the system
+Foundation.DateFormatter.init: Creates a formatter between dates and text; costly, so keep it instead of making one at each call
+Foundation.DateFormatter.string: Writes a date as text with the format or the styles of the formatter
+Foundation.DateFormatter.date: Reads a date from text with the format of the formatter, or nil
+Foundation.DateFormatter.localizedString: Writes a date as text with the styles given, in the language of the user
+Foundation.DateFormatter.setLocalizedDateFormatFromTemplate: Sets the format from the parts wanted, in the order of the language of the user
+Foundation.ISO8601DateFormatter.init: Creates a formatter between dates and ISO 8601 text, as in JSON
+Foundation.ISO8601DateFormatter.string: Writes a date as ISO 8601 text
+Foundation.ISO8601DateFormatter.date: Reads a date from ISO 8601 text, or nil
+Foundation.RelativeDateTimeFormatter.localizedString: Writes how long ago, or in how long, as text such as "2 days ago"
+Foundation.DateComponentsFormatter.string: Writes a duration as text, such as "1 h 20 min"
+Foundation.NumberFormatter.init: Creates a formatter between numbers and text: decimals, currency, percent; costly, so keep it
+Foundation.NumberFormatter.string: Writes a number as text with the style of the formatter
+Foundation.NumberFormatter.number: Reads a number from text, or nil
+Foundation.ByteCountFormatter.init: Creates a formatter of sizes in bytes
+Foundation.ByteCountFormatter.string: Writes a number of bytes as text with its unit, such as "1.2 MB"
+Foundation.JSONSerialization.jsonObject: Reads JSON bytes into dictionaries, arrays, strings and numbers
+Foundation.JSONSerialization.data: Writes dictionaries and arrays as JSON bytes
+Foundation.JSONSerialization.isValidJSONObject: Tells whether an object can be written as JSON
+Foundation.PropertyListSerialization.propertyList: Reads a property list from bytes, or checks one
+Foundation.PropertyListSerialization.data: Writes a property list as bytes
+Foundation.NSKeyedUnarchiver.unarchivedObject: Reads an object back from the bytes of an archive, of the classes given only
+Foundation.NSKeyedArchiver.archivedData: Writes an object as bytes, to be read back later
+Foundation.Timer.init: Creates a timer that is not scheduled yet
+Foundation.Timer.scheduledTimer: Creates a timer and starts it: a closure or a method is called once, or again and again, after an interval
+Foundation.Timer.invalidate: Stops the timer for good
+Foundation.Timer.fire: Calls what the timer calls, now
+Foundation.RunLoop.add: Adds a timer or a port to the loop, for a mode
+Foundation.RunLoop.run: Runs the loop of the thread, for ever or until a date
+Foundation.Thread.sleep: Blocks the thread for a time
+Foundation.Bundle.init: Opens the bundle at a path or an address, or the one that holds a class
+Foundation.Bundle.object: Reads a key of the Info.plist of the bundle
+Foundation.Bundle.url: Finds a file among the resources of the bundle, by name and extension, or nil
+Foundation.Bundle.path: Finds the path of a file among the resources of the bundle, or nil
+Foundation.Bundle.localizedString: Returns the text of a key in the language of the user
+Foundation.Bundle.load: Loads the code of the bundle
+Foundation.URLSession.init: Creates a session for network requests with a configuration and a delegate
+Foundation.URLSession.dataTask: Prepares a request whose answer comes in memory; it starts with `resume()`
+Foundation.URLSession.downloadTask: Prepares a download written to a temporary file; it starts with `resume()`
+Foundation.URLSession.uploadTask: Prepares a request that sends bytes or a file; it starts with `resume()`
+Foundation.URLSession.webSocketTask: Prepares a WebSocket connection; it starts with `resume()`
+Foundation.URLSession.invalidateAndCancel: Cancels every request of the session and closes it
+Foundation.URLSession.finishTasksAndInvalidate: Closes the session once its requests are done
+Foundation.URLSession.data: Sends a request and waits for its answer: the bytes and the response
+Foundation.URLSessionTask.resume: Starts the request, or goes on with it
+Foundation.URLSessionTask.cancel: Cancels the request
+Foundation.URLSessionTask.suspend: Pauses the request
+Foundation.URLProtocolClient.urlProtocol: Tells the loading system what a custom protocol received: a response, bytes, an error
+Foundation.URLProtocolClient.urlProtocolDidFinishLoading: Tells the loading system that a custom protocol is done
+Foundation.HTTPURLResponse.init: Creates an HTTP response with a status and headers, as for a test
+Foundation.HTTPURLResponse.value: Reads a header of the response, whatever its case
+Foundation.HTTPCookieStorage.setCookie: Keeps a cookie
+Foundation.URLCache.init: Creates a cache of answers, in memory and on disk
+Foundation.NotificationCenter.post: Tells every observer of a name that something happened
+Foundation.NotificationCenter.addObserver: Calls a method or a closure each time a notification of a name is posted
+Foundation.NotificationCenter.removeObserver: Stops telling an observer
+Foundation.NotificationCenter.publisher: Publishes each notification of a name, for Combine
+Foundation.NSAttributedString.init: Creates a text with attributes such as its font and colour
+Foundation.NSMutableAttributedString.init: Creates a text with attributes that can be changed
+Foundation.NSMutableAttributedString.append: Adds another text with its attributes at the end
+Foundation.NSMutableAttributedString.addAttribute: Sets one attribute on a range of the text
+Foundation.NSMutableAttributedString.addAttributes: Sets several attributes on a range of the text
+Foundation.NSMutableAttributedString.setAttributedString: Replaces the whole text and its attributes
+Foundation.NSMutableAttributedString.replaceCharacters: Replaces a range of the text
+Foundation.NSMutableAttributedString.removeAttribute: Removes one attribute from a range of the text
+Foundation.NSAttributedString.enumerateAttribute: Calls a closure for each range where an attribute has one value
+Foundation.NSRegularExpression.init: Compiles a regular expression; costly, so keep it instead of making one at each call
+Foundation.NSRegularExpression.firstMatch: Finds the first match of the expression in a range of a string
+Foundation.NSRegularExpression.matches: Finds every match of the expression in a range of a string
+Foundation.NSRegularExpression.numberOfMatches: Counts the matches of the expression in a range of a string
+Foundation.NSRegularExpression.enumerateMatches: Calls a closure for each match of the expression
+Foundation.NSRegularExpression.stringByReplacingMatches: Returns the string with each match replaced by a template
+Foundation.NSRegularExpression.escapedPattern: Escapes the characters that mean something in an expression
+Foundation.NSTextCheckingResult.range: Returns the range of the match, or of one of its groups
+Foundation.NSString.init: Creates a string of Objective-C
+Foundation.NSString.substring: Returns a part of the string, its places counted in UTF-16 units
+Foundation.NSString.range: Finds a string in the string: its place and its length
+Foundation.NSString.replacingCharacters: Returns the string with a range replaced
+Foundation.NSString.appendingPathComponent: Returns the path with one more part, with a slash between
+Foundation.NSString.appendingPathExtension: Returns the path with an extension
+Foundation.NSDictionary.init: Creates a dictionary of Objective-C
+Foundation.NSDictionary.object: Returns the value of a key, or nil
+Foundation.NSDictionary.value: Returns the value of a key given as a string, or nil
+Foundation.NSArray.init: Creates an array of Objective-C
+Foundation.NSArray.object: Returns the element at an index
+Foundation.NSMutableArray.add: Adds an object at the end of the array
+Foundation.NSMutableDictionary.setObject: Sets the value of a key
+Foundation.NSMutableDictionary.removeObject: Removes a key and its value
+Foundation.NSNumber.init: Wraps a number or a Boolean in an object
+Foundation.NSNumber.compare: Tells which of two numbers is smaller
+Foundation.NSCache.init: Creates a cache that empties itself when memory is short
+Foundation.NSCache.object: Returns what the cache holds for a key, or nil
+Foundation.NSCache.setObject: Keeps an object for a key, with a cost when given
+Foundation.NSCache.removeObject: Removes what the cache holds for a key
+Foundation.NSCache.removeAllObjects: Empties the cache
+Foundation.NSItemProvider.init: Wraps an object or a file to be dragged, pasted or shared
+Foundation.NSItemProvider.loadItem: Loads the shared object of a type, later
+Foundation.NSItemProvider.hasItemConformingToTypeIdentifier: Tells whether the shared object can be given as a type
+Foundation.NSItemProvider.loadObject: Loads the shared object as a class, later
+Foundation.Process.init: Creates a command to run
+Foundation.Process.run: Starts the command
+Foundation.Process.launch: Starts the command (older than `run()`)
+Foundation.Process.terminate: Asks the command to stop
+Foundation.Process.waitUntilExit: Blocks until the command is done
+Foundation.Pipe.init: Creates a pipe, to read what a command writes or write what it reads
+Foundation.FileHandle.init: Opens a file to read, write or update it
+Foundation.FileHandle.readDataToEndOfFile: Reads what is left of the file, or of the pipe until it is closed
+Foundation.FileHandle.readToEnd: Reads what is left of the file
+Foundation.FileHandle.readData: Reads up to a number of bytes
+Foundation.FileHandle.read: Reads up to a number of bytes
+Foundation.FileHandle.write: Writes bytes at the current place
+Foundation.FileHandle.seek: Moves the current place in the file
+Foundation.FileHandle.seekToEndOfFile: Moves to the end of the file, and returns its length
+Foundation.FileHandle.seekToEnd: Moves to the end of the file, and returns its length
+Foundation.FileHandle.synchronize: Makes sure that what was written is on the disk
+Foundation.FileHandle.closeFile: Closes the file
+Foundation.FileHandle.close: Closes the file
+Foundation.OperationQueue.init: Creates a queue that runs operations, several at once unless told otherwise
+Foundation.OperationQueue.addOperation: Adds an operation or a closure to the queue
+Foundation.OperationQueue.cancelAllOperations: Cancels every operation that waits or runs
+Foundation.OperationQueue.waitUntilAllOperationsAreFinished: Blocks until the queue is empty
+Foundation.Operation.init: Creates an operation for a queue
+Foundation.Operation.cancel: Asks the operation to stop
+Foundation.Operation.start: Starts the operation
+Foundation.Operation.main: Does the work of the operation
+Foundation.Operation.addDependency: Makes the operation wait for another one
+Foundation.Operation.willChangeValue: Says that a property is about to change, before the state of an operation changes
+Foundation.Operation.didChangeValue: Says that a property has changed, after the state of an operation changed
+Foundation.NSTemporaryDirectory: Returns the path of the folder for temporary files
+Foundation.NSHomeDirectory: Returns the path of the home folder of the user, or of the application
+Foundation.NSLocalizedString: Returns the text of a key in the language of the user
+ObjectiveC.NSStringFromClass: Returns the name of a class
+ObjectiveC.NSClassFromString: Returns the class of a name, or nil
+Foundation.XMLElement.init: Creates an element of XML
+Foundation.XMLElement.addChild: Adds a node at the end of the element
+Foundation.XMLElement.addAttribute: Adds an attribute to the element
+Foundation.XMLElement.elements: Returns the children of a name
+Foundation.XMLElement.attribute: Returns the attribute of a name, or nil
+Foundation.XMLDocument.init: Reads a document of XML, or creates one
+Foundation.XMLParser.init: Creates a reader of XML that tells its delegate what it meets
+Foundation.XMLParser.parse: Reads the XML; false when it fails
+Foundation.JSONDecoder.DateDecodingStrategy.formatted: Reads the dates of JSON with a formatter
+Foundation.JSONEncoder.DateEncodingStrategy.formatted: Writes the dates of JSON with a formatter
+Foundation.CocoaError.init: Creates an error of Foundation with a code
+Foundation.NSError.init: Creates an error with a domain, a code and details
+Foundation.IndexPath.init: Creates the place of a row or an item: its number and its section
+Foundation.NSURL.init: Creates an address, an object of Objective-C
+Foundation.NSRange.init: Creates a range from its start and its length, or from a range of a string
+Foundation.NSUserActivity.init: Creates an activity of the user, for Handoff, search and links
+Foundation.Progress.init: Creates a count of work done out of a total
+Foundation.NSFileCoordinator.coordinate: Reads or writes a file in turn with the other processes that use it
+Foundation.NSMetadataQuery.start: Starts a Spotlight query
+Foundation.sin: Returns the sine of an angle in radians
+Foundation.cos: Returns the cosine of an angle in radians
+Foundation.tan: Returns the tangent of an angle in radians
+Foundation.atan2: Returns the angle of a point given its y and x
+Foundation.exp: Returns e raised to a power
+Foundation.log: Returns the natural logarithm
+Foundation.log2: Returns the logarithm in base 2
+Foundation.log10: Returns the logarithm in base 10
+Foundation.pow: Raises a number to a power
+Darwin.sqrt: Returns the square root
+Darwin.round: Rounds to the nearest whole number, away from zero at a half
+Darwin.floor: Rounds down to a whole number
+Darwin.ceil: Rounds up to a whole number
+Darwin.exit: Ends the process with a status
+Darwin.usleep: Blocks the thread for a number of microseconds
+Darwin.sleep: Blocks the thread for a number of seconds
+Darwin.memcpy: Copies bytes from one place in memory to another
+Darwin.memset: Fills memory with one byte
+Darwin.strlen: Counts the bytes of a C string
+Darwin.strftime: Writes a date as text with a format
+Darwin.read: Reads bytes from an open file
+Darwin.write: Writes bytes to an open file
+Darwin.open: Opens a file and returns its number
+Darwin.close: Closes an open file by its number
+Darwin.free: Frees memory given by `malloc`
+Darwin.malloc: Asks for memory
+Darwin.getpid: Returns the number of the process
+Darwin.kill: Sends a signal to a process
+Darwin.sysctl: Reads a value of the kernel
+Darwin.sysctlbyname: Reads a value of the kernel by its name, such as the model of the machine
+Darwin.stat: Reads the size, the dates and the permissions of a file
+Darwin.pthread_mutex_lock: Waits until the mutex is free, then holds it
+Darwin.pthread_mutex_unlock: Frees the mutex
+os.os_unfair_lock_lock: Waits until the lock is free, then holds it
+os.os_unfair_lock_unlock: Frees the lock
+Darwin.mach_absolute_time: Returns a clock that only goes forward, in ticks
+Dispatch.DispatchQueue.init: Creates a queue that runs closures one at a time, or several at once when concurrent
+Dispatch.DispatchQueue.async: Adds a closure to the queue and returns at once
+Dispatch.DispatchQueue.sync: Runs a closure on the queue and waits for its result; blocks for ever when called from the same serial queue
+Dispatch.DispatchQueue.asyncAfter: Runs a closure on the queue after a time
+Dispatch.DispatchQueue.global: Returns the shared queue of a priority, outside the main thread
+Dispatch.DispatchQueue.concurrentPerform: Runs a closure a number of times in parallel, and waits for all
+Dispatch.DispatchQueue.setSpecific: Keeps a value with the queue
+Dispatch.DispatchQueue.getSpecific: Reads a value kept with the current queue
+Dispatch.DispatchTime.now: Returns the time now, for a delay or a time limit
+Dispatch.DispatchGroup.init: Creates a group, to know when several tasks are done
+Dispatch.DispatchGroup.enter: Says that one more task has started
+Dispatch.DispatchGroup.leave: Says that one task is done
+Dispatch.DispatchGroup.wait: Blocks until every task of the group is done, or until a time limit
+Dispatch.DispatchGroup.notify: Runs a closure on a queue once every task of the group is done
+Dispatch.DispatchSemaphore.init: Creates a counter that lets a number of threads through
+Dispatch.DispatchSemaphore.wait: Takes one place, and blocks until there is one or until a time limit
+Dispatch.DispatchSemaphore.signal: Gives one place back
+Dispatch.DispatchWorkItem.init: Wraps a closure that can be cancelled or waited for
+Dispatch.DispatchWorkItem.cancel: Cancels the closure if it has not started
+Dispatch.DispatchWorkItem.perform: Runs the closure now
+Dispatch.DispatchSource.makeTimerSource: Creates a timer on a queue
+Dispatch.DispatchSource.makeFileSystemObjectSource: Watches an open file or folder for changes
+Dispatch.DispatchSource.makeReadSource: Watches an open file or socket for bytes to read
+Dispatch.DispatchSource.makeSignalSource: Watches a signal of the system
+Dispatch.DispatchSourceTimer.schedule: Sets when the timer fires, and how often
+Dispatch.DispatchSourceProtocol.setEventHandler: Sets the closure called at each event of the source
+Dispatch.DispatchSourceProtocol.setCancelHandler: Sets the closure called once the source is cancelled
+Dispatch.DispatchSourceProtocol.resume: Starts the source
+Dispatch.DispatchSourceProtocol.suspend: Pauses the source
+Dispatch.DispatchSourceProtocol.cancel: Stops the source for good
+Dispatch.dispatchPrecondition: Stops the program when the code is not on the queue expected
+Combine.PassthroughSubject.init: Creates a subject that hands on what it is sent and keeps nothing
+Combine.PassthroughSubject.send: Sends a value, or the end, to every subscriber
+Combine.CurrentValueSubject.init: Creates a subject that keeps its last value and gives it to each new subscriber
+Combine.CurrentValueSubject.send: Changes the value and sends it to every subscriber, or sends the end
+Combine.ObservableObjectPublisher.send: Says that the object is about to change, so that views are drawn again
+Combine.AnyCancellable.cancel: Stops the subscription
+_Concurrency.CancellationError.init: Creates the error of a task that was cancelled
+Swift.Result.success: The case of a result that holds a value
+Swift.Result.failure: The case of a result that holds an error
+Swift.String.hasPrefix: Tells whether the string begins with another one
+Swift.String.hasSuffix: Tells whether the string ends with another one
+Swift.String.append: Adds a character or a string at the end
+Swift.String.index: Returns the place a number of characters after another; it walks from there, so its cost grows with the distance
+Swift.Array.remove: Removes the element at an index and returns it; those after it move
+Swift.Array.insert: Inserts an element at an index; those after it move
+Swift.Array.removeAll: Removes every element
+Swift.Array.reserveCapacity: Reserves room for a number of elements, so that adding them does not move the array
+Swift.Set.remove: Removes an element from the set and returns it, or nil
+Swift.Set.formUnion: Adds the elements of a sequence to the set
+Swift.SignedInteger.isMultiple: Tells whether the number is a multiple of another
+Swift.ArraySlice.init: Creates a slice of an array; its indices are those of the array it comes from
+os.Logger.init: Creates a logger for a subsystem and a category
+os.Logger.debug: Logs a message for debugging; not kept on disk
+os.Logger.info: Logs a message that helps, without being essential; kept in memory
+os.Logger.notice: Logs a message at the default level; kept on disk
+os.Logger.warning: Logs a warning
+os.Logger.error: Logs an error; kept on disk
+os.Logger.fault: Logs a bug of the program or of the system
+os.Logger.critical: Logs a critical failure
+os.Logger.trace: Logs a detail, below debugging
+os.Logger.log: Logs a message at a level
+os.os_log: Logs a formatted message at a level
+os.OSLog.init: Creates a log for a subsystem and a category
+os.OSAllocatedUnfairLock.init: Creates a fast lock, with the state it protects when given
+os.OSAllocatedUnfairLock.withLock: Runs a closure while the lock is held, with the state it protects
+SwiftUI.Spacer.init: Creates a flexible space that grows along the axis of its stack
+SwiftUI.Divider.init: Creates a line between other views
+SwiftUI.ZStack.init: Creates a view that draws its children over each other
+SwiftUI.HStack.init: Creates a view that puts its children in a row
+SwiftUI.VStack.init: Creates a view that puts its children in a column
+SwiftUI.GeometryReader.init: Creates a view whose content knows the size and the place it is given
+SwiftUI.EdgeInsets.init: Creates the distances to keep from the edges
+SwiftUI.Angle.degrees: Creates an angle from degrees
+SwiftUI.MutableCollection.move: Moves elements to another place, as after a drag in a list
+SwiftUI.RangeReplaceableCollection.remove: Removes the elements at several places, as after a deletion in a list
+Security.SecItemCopyMatching: Finds items of the keychain that answer a query, and returns them when asked
+Security.SecItemAdd: Adds an item to the keychain
+Security.SecItemUpdate: Changes the items of the keychain that answer a query
+Security.SecItemDelete: Deletes the items of the keychain that answer a query
+Security.SecAccessControlCreateWithFlags: Says when an item of the keychain may be read: device unlocked, face, fingerprint or code
+Security.SecAccessControlCreateFlags.init: Creates a set of conditions to read an item of the keychain
+Security.SecRandomCopyBytes: Fills memory with random bytes fit for cryptography
+Security.SecCopyErrorMessageString: Returns the text of an error of the keychain
+UserNotifications.UNUserNotificationCenter.current: Returns the centre of notifications of the application
+UserNotifications.UNUserNotificationCenter.add: Schedules a notification
+UserNotifications.UNUserNotificationCenter.requestAuthorization: Asks the user for the right to show notifications
+UserNotifications.UNUserNotificationCenter.getNotificationSettings: Reads what the user allows for notifications
+UserNotifications.UNUserNotificationCenter.notificationSettings: Reads what the user allows for notifications
+UserNotifications.UNUserNotificationCenter.removePendingNotificationRequests: Cancels scheduled notifications by their identifiers
+UserNotifications.UNUserNotificationCenter.removeAllPendingNotificationRequests: Cancels every scheduled notification
+UserNotifications.UNUserNotificationCenter.removeDeliveredNotifications: Removes shown notifications by their identifiers
+UserNotifications.UNUserNotificationCenter.setNotificationCategories: Declares the kinds of notifications and their buttons
+UserNotifications.UNNotificationRequest.init: Creates a notification to schedule: an identifier, a content and when to show it
+UserNotifications.UNTimeIntervalNotificationTrigger.init: Shows a notification after a number of seconds
+UserNotifications.UNCalendarNotificationTrigger.init: Shows a notification at a date or an hour, once or each time
+CoreData.NSFetchRequest.init: Creates a query of the objects of an entity
+CoreData.NSManagedObject.init: Creates an object of the database in a context
+CoreData.NSManagedObjectContext.init: Creates a context, in which objects are read and changed
+CoreData.NSManagedObjectContext.fetch: Runs a query and returns the objects found
+CoreData.NSManagedObjectContext.save: Writes the changes of the context
+CoreData.NSManagedObjectContext.delete: Marks an object to be deleted at the next save
+CoreData.NSManagedObjectContext.count: Counts the objects of a query without reading them
+CoreData.NSManagedObjectContext.perform: Runs a closure on the queue of the context
+CoreData.NSManagedObjectContext.performAndWait: Runs a closure on the queue of the context, and waits
+CoreGraphics.CGContext.init: Creates an image in memory to draw in
+CoreGraphics.CGContext.setFillColor: Sets the colour of what is filled
+CoreGraphics.CGContext.setStrokeColor: Sets the colour of the lines
+CoreGraphics.CGContext.setLineWidth: Sets the width of the lines
+CoreGraphics.CGContext.fill: Fills one or several rectangles
+CoreGraphics.CGContext.fillPath: Fills the current path
+CoreGraphics.CGContext.strokePath: Draws the line of the current path
+CoreGraphics.CGContext.draw: Draws an image in a rectangle
+CoreGraphics.CGContext.makeImage: Returns what was drawn as an image
+CoreGraphics.CGContext.saveGState: Keeps the colours, the clip and the transformation, to come back to them
+CoreGraphics.CGContext.restoreGState: Comes back to the state kept last
+CoreGraphics.CGContext.move: Starts a new line at a point
+CoreGraphics.CGContext.addLine: Adds a line to a point
+CoreGraphics.CGContext.addPath: Adds a path to the current one
+CoreGraphics.CGContext.translateBy: Moves the origin of what is drawn next
+CoreGraphics.CGContext.scaleBy: Scales what is drawn next
+CoreGraphics.CGContext.rotate: Turns what is drawn next
+CoreGraphics.CGContext.clip: Keeps what is drawn next inside the current path
+CoreGraphics.CGColorSpaceCreateDeviceRGB: Returns the RGB colour space of the device
+CoreGraphics.CGColorSpace.init: Creates a colour space, by name or from a profile
+CoreGraphics.CGAffineTransform.init: Creates a transformation: a move, a scale, a rotation
+CoreGraphics.CGPath.init: Creates a path: a rectangle, an ellipse, a rounded rectangle
+CoreGraphics.CGMutablePath.init: Creates an empty path to add lines and curves to
+QuartzCore.CALayer.init: Creates a layer
+QuartzCore.CALayer.addSublayer: Adds a layer above those of this layer
+QuartzCore.CALayer.insertSublayer: Adds a layer at a place among those of this layer
+QuartzCore.CALayer.removeFromSuperlayer: Takes the layer out of the one that holds it
+QuartzCore.CALayer.add: Starts an animation of the layer, under a key
+QuartzCore.CALayer.removeAnimation: Stops the animation of a key
+QuartzCore.CALayer.removeAllAnimations: Stops every animation of the layer
+QuartzCore.CALayer.setNeedsDisplay: Asks for the layer to be drawn again
+QuartzCore.CAMediaTimingFunction.init: Creates the curve of the speed of an animation
+QuartzCore.CABasicAnimation.init: Creates an animation of a property between two values
+QuartzCore.CATransaction.begin: Starts a group of changes of layers
+QuartzCore.CATransaction.commit: Applies the group of changes of layers
+QuartzCore.CATransaction.setDisableActions: Applies the changes of layers without animation
+QuartzCore.CADisplayLink.init: Creates a timer that fires at each frame of the screen
+UIKit.UIView.init: Creates a view with a place and a size
+UIKit.UIView.addSubview: Adds a view above those of this view
+UIKit.UIView.insertSubview: Adds a view at a place among those of this view
+UIKit.UIView.removeFromSuperview: Takes the view out of the one that holds it
+UIKit.UIView.animate: Animates the changes that a closure makes to views
+UIKit.UIView.transition: Animates the replacement of a view or of its content
+UIKit.UIView.layoutIfNeeded: Places the views now if something changed
+UIKit.UIView.setNeedsLayout: Asks for the views to be placed again, at the next turn
+UIKit.UIView.layoutSubviews: Places the views that this view holds
+UIKit.UIView.setNeedsDisplay: Asks for the view to be drawn again
+UIKit.UIView.addGestureRecognizer: Adds a gesture that the view listens to
+UIKit.UIView.sizeToFit: Resizes the view to what it holds
+UIKit.UIView.sizeThatFits: Returns the size that suits the view inside another size
+UIKit.UIView.convert: Turns a point or a rectangle from the coordinates of one view into those of another
+UIKit.UIView.setContentHuggingPriority: Sets how much the view refuses to be larger than what it holds
+UIKit.UIView.setContentCompressionResistancePriority: Sets how much the view refuses to be smaller than what it holds
+UIKit.UIView.snapshotView: Returns a view that shows what this one shows now
+UIKit.UIViewController.init: Creates a controller of a screen
+UIKit.UIViewController.viewDidLoad: Called once, when the view of the controller is loaded
+UIKit.UIViewController.viewWillAppear: Called each time before the view is shown
+UIKit.UIViewController.viewDidAppear: Called each time after the view is shown
+UIKit.UIViewController.viewWillDisappear: Called each time before the view is hidden
+UIKit.UIViewController.viewDidDisappear: Called each time after the view is hidden
+UIKit.UIViewController.viewDidLayoutSubviews: Called after the views were placed
+UIKit.UIViewController.present: Shows another controller over this one
+UIKit.UIViewController.dismiss: Closes the controller shown over this one
+UIKit.UIViewController.addChild: Adds a controller inside this one
+UIKit.UIViewController.didMove: Tells a controller that it was moved into another one
+UIKit.UIViewController.removeFromParent: Takes the controller out of the one that holds it
+UIKit.UIViewController.performSegue: Goes to the screen that a segue of the storyboard names
+UIKit.UINavigationController.init: Creates a stack of screens with its first one
+UIKit.UINavigationController.pushViewController: Goes to a new screen, on top of the stack
+UIKit.UINavigationController.popViewController: Goes back to the screen before
+UIKit.UINavigationController.popToRootViewController: Goes back to the first screen
+UIKit.UINavigationController.setNavigationBarHidden: Hides or shows the navigation bar
+UIKit.UIColor.init: Creates a colour from its components, a name or another colour
+UIKit.UIColor.withAlphaComponent: Returns the colour with another opacity
+UIKit.UIColor.setFill: Sets the colour of what is filled
+UIKit.UIColor.setStroke: Sets the colour of the lines
+UIKit.UIColor.getRed: Reads the red, green, blue and opacity of the colour
+UIKit.UIImage.init: Loads an image: a name, a file, bytes, or a symbol of the system
+UIKit.UIImage.draw: Draws the image at a point or in a rectangle
+UIKit.UIImage.jpegData: Returns the image as JPEG, with a quality
+UIKit.UIImage.pngData: Returns the image as PNG
+UIKit.UIImage.withRenderingMode: Returns the image drawn as it is, or with the tint colour
+UIKit.UIImage.withTintColor: Returns the image with a tint colour
+UIKit.UIImageView.init: Creates a view that shows an image
+UIKit.UIFont.systemFont: Returns the font of the system at a size and a weight
+UIKit.UIFont.preferredFont: Returns the font for a text style, at the size that the user chose
+UIKit.UIFont.init: Loads a font by name, or from a descriptor, at a size
+UIKit.UILabel.init: Creates a view that shows text
+UIKit.UIButton.init: Creates a button
+UIKit.UIButton.setTitle: Sets the title of the button for a state
+UIKit.UIButton.setImage: Sets the image of the button for a state
+UIKit.UIButton.setTitleColor: Sets the colour of the title for a state
+UIKit.UIControl.addTarget: Calls a method when the control is used
+UIKit.UIControl.addAction: Runs an action when the control is used
+UIKit.UIControl.sendActions: Runs what the control does for an event
+UIKit.UIStackView.init: Creates a view that puts its views in a row or a column
+UIKit.UIStackView.addArrangedSubview: Adds a view at the end of the stack
+UIKit.UIStackView.insertArrangedSubview: Adds a view at a place of the stack
+UIKit.UIStackView.setCustomSpacing: Sets the space after one view of the stack
+UIKit.UIStackView.removeArrangedSubview: Takes a view out of the layout of the stack
+UIKit.UITableView.register: Declares the class of the cells of an identifier
+UIKit.UITableView.dequeueReusableCell: Returns a cell to fill, used before when there is one
+UIKit.UITableView.reloadData: Reads all the rows again and draws those that are seen
+UIKit.UITableView.reloadRows: Draws some rows again
+UIKit.UITableView.insertRows: Adds rows, with an animation
+UIKit.UITableView.deleteRows: Removes rows, with an animation
+UIKit.UITableView.deselectRow: Removes the selection of a row
+UIKit.UITableView.selectRow: Selects a row
+UIKit.UITableView.scrollToRow: Scrolls to a row
+UIKit.UITableView.cellForRow: Returns the cell of a row that is seen, or nil
+UIKit.UITableView.beginUpdates: Starts a group of changes of rows
+UIKit.UITableView.endUpdates: Applies a group of changes of rows
+UIKit.UICollectionView.register: Declares the class of the cells of an identifier
+UIKit.UICollectionView.dequeueReusableCell: Returns a cell to fill, used before when there is one
+UIKit.UICollectionView.cellForItem: Returns the cell of an item that is seen, or nil
+UIKit.UICollectionView.reloadData: Reads all the items again and draws those that are seen
+UIKit.UICollectionView.scrollToItem: Scrolls to an item
+UIKit.UICollectionViewDiffableDataSource.itemIdentifier: Returns the item at a place
+UIKit.UICollectionViewDiffableDataSource.snapshot: Returns what the list shows now, to change it
+UIKit.UICollectionViewDiffableDataSource.apply: Shows a new state of the list, with the differences animated
+UIKit.NSDiffableDataSourceSnapshot.numberOfItems: Counts the items of the snapshot, or of a section
+UIKit.NSDiffableDataSourceSnapshot.appendItems: Adds items at the end of a section
+UIKit.NSDiffableDataSourceSnapshot.appendSections: Adds sections at the end
+UIKit.NSLayoutAnchor.constraint: Creates a rule that places an edge or a centre by another; it acts once activated
+UIKit.NSLayoutDimension.constraint: Creates a rule on a width or a height; it acts once activated
+UIKit.NSLayoutConstraint.activate: Applies several layout rules at once
+UIKit.NSLayoutConstraint.deactivate: Stops several layout rules at once
+UIKit.NSLayoutConstraint.init: Creates a layout rule between two attributes
+UIKit.UIEdgeInsets.init: Creates the distances to keep from the top, left, bottom and right edges
+UIKit.NSDirectionalEdgeInsets.init: Creates the distances to keep from the edges, in the direction of reading
+UIKit.UIAlertController.init: Creates an alert or a list of actions, with a title and a message
+UIKit.UIAlertController.addAction: Adds a button to the alert
+UIKit.UIAlertController.addTextField: Adds a text field to the alert
+UIKit.UIAlertAction.init: Creates a button of an alert, with what it does
+UIKit.UIAction.init: Creates an action with a title, an image and a closure, for a menu or a button
+UIKit.UIMenu.init: Creates a menu of actions and of other menus
+UIKit.UIApplication.open: Opens an address in the application that handles it
+UIKit.UIApplication.canOpenURL: Tells whether an application can open an address
+UIKit.UIApplication.beginBackgroundTask: Asks for more time when the application goes to the background
+UIKit.UIApplication.endBackgroundTask: Says that the work in the background is done
+UIKit.UIApplication.registerForRemoteNotifications: Asks for the token of push notifications
+UIKit.UIApplication.sendAction: Sends an action to a target, or to the first that answers it
+UIKit.UIResponder.becomeFirstResponder: Gives the keyboard to the view
+UIKit.UIResponder.resignFirstResponder: Takes the keyboard from the view
+UIKit.UIBarButtonItem.init: Creates a button of a navigation bar or a toolbar
+UIKit.UIImpactFeedbackGenerator.init: Prepares a short vibration of a style
+UIKit.UIImpactFeedbackGenerator.impactOccurred: Plays the vibration
+UIKit.UINotificationFeedbackGenerator.notificationOccurred: Plays the vibration of a success, a warning or an error
+UIKit.UISelectionFeedbackGenerator.selectionChanged: Plays the vibration of a change of selection
+UIKit.UIGraphicsImageRenderer.init: Creates a renderer of images of a size
+UIKit.UIGraphicsImageRenderer.image: Returns the image that a closure draws
+UIKit.UIGraphicsGetCurrentContext: Returns the context that is drawn in now, or nil
+UIKit.UIGraphicsBeginImageContextWithOptions: Starts drawing in an image in memory
+UIKit.UIGraphicsGetImageFromCurrentImageContext: Returns the image drawn so far
+UIKit.UIGraphicsEndImageContext: Ends drawing in an image
+UIKit.UIBezierPath.init: Creates a path: a rectangle, an oval, rounded corners, an arc
+UIKit.UIBezierPath.move: Starts a new line at a point
+UIKit.UIBezierPath.addLine: Adds a line to a point
+UIKit.UIBezierPath.addArc: Adds an arc of a circle
+UIKit.UIBezierPath.addCurve: Adds a curve to a point
+UIKit.UIBezierPath.fill: Fills the path
+UIKit.UIBezierPath.stroke: Draws the line of the path
+UIKit.UIBezierPath.close: Closes the current line
+UIKit.UITapGestureRecognizer.init: Creates a gesture for taps
+UIKit.UIPanGestureRecognizer.translation: Returns how far the finger went
+UIKit.UIScrollView.setContentOffset: Scrolls to a place
+UIKit.UIActivityViewController.init: Creates the sheet to share text, images or files
+UIKit.UIWindow.init: Creates a window
+UIKit.UIWindow.makeKeyAndVisible: Shows the window and gives it the events
+UIKit.UIPasteboard.setValue: Copies a value to the pasteboard
+UIKit.UIBlurEffect.init: Creates a blur of a style
+UIKit.UIVisualEffectView.init: Creates a view with a blur or another effect
+AppKit.NSView.init: Creates a view with a place and a size
+AppKit.NSView.addSubview: Adds a view above those of this view, or at a place among them
+AppKit.NSView.removeFromSuperview: Takes the view out of the one that holds it
+AppKit.NSView.display: Draws the view now
+AppKit.NSView.draw: Draws the view: to be written by each view
+AppKit.NSView.convert: Turns a point or a rectangle from the coordinates of one view into those of another
+AppKit.NSView.layout: Places the views that this view holds
+AppKit.NSView.layoutSubtreeIfNeeded: Places the views now if something changed
+AppKit.NSView.setNeedsDisplay: Asks for a part of the view to be drawn again
+AppKit.NSView.hitTest: Returns the view under a point, or nil
+AppKit.NSView.setFrameOrigin: Moves the view
+AppKit.NSView.setFrameSize: Resizes the view
+AppKit.NSView.setContentHuggingPriority: Sets how much the view refuses to be larger than what it holds
+AppKit.NSView.setContentCompressionResistancePriority: Sets how much the view refuses to be smaller than what it holds
+AppKit.NSView.updateTrackingAreas: Called when the areas that follow the mouse must be made again
+AppKit.NSView.addTrackingArea: Follows the mouse in an area
+AppKit.NSView.removeTrackingArea: Stops following the mouse in an area
+AppKit.NSView.viewDidMoveToWindow: Called after the view was put in a window
+AppKit.NSView.addGestureRecognizer: Adds a gesture that the view listens to
+AppKit.NSView.registerForDraggedTypes: Says which kinds of data can be dropped on the view
+AppKit.NSView.bitmapImageRepForCachingDisplay: Prepares an image to draw the view in
+AppKit.NSView.cacheDisplay: Draws the view in an image
+AppKit.NSStackView.init: Creates a view that puts its views in a row or a column
+AppKit.NSStackView.addArrangedSubview: Adds a view at the end of the stack
+AppKit.NSStackView.insertArrangedSubview: Adds a view at a place of the stack
+AppKit.NSStackView.removeArrangedSubview: Takes a view out of the layout of the stack
+AppKit.NSStackView.addView: Adds a view to one part of the stack: its start, its centre or its end
+AppKit.NSStackView.setVisibilityPriority: Sets how much a view of the stack must stay when room is short; also hides it
+AppKit.NSStackView.setHuggingPriority: Sets how much the stack refuses to be larger than what it holds
+AppKit.NSStackView.setCustomSpacing: Sets the space after one view of the stack
+AppKit.NSLayoutAnchor.constraint: Creates a rule that places an edge or a centre by another; it acts once activated
+AppKit.NSLayoutDimension.constraint: Creates a rule on a width or a height; it acts once activated
+AppKit.NSLayoutConstraint.activate: Applies several layout rules at once
+AppKit.NSLayoutConstraint.deactivate: Stops several layout rules at once
+AppKit.NSLayoutConstraint.init: Creates a layout rule between two attributes
+AppKit.NSLayoutConstraint.constraints: Creates layout rules from a visual format
+AppKit.NSLayoutConstraint.Priority.init: Creates a priority for a layout rule
+AppKit.NSImage.init: Loads an image: a name, a file, bytes, or a symbol of the system; or an empty one of a size
+AppKit.NSImage.draw: Draws the image in a rectangle
+AppKit.NSImage.lockFocus: Starts drawing in the image
+AppKit.NSImage.unlockFocus: Ends drawing in the image
+AppKit.NSImage.withSymbolConfiguration: Returns the symbol at another size, weight or colour
+AppKit.NSImage.cgImage: Returns the image as a Core Graphics image
+AppKit.NSImage.setName: Registers the image under a name
+AppKit.NSImageSymbolConfiguration.init: Creates a size, a weight or colours for a symbol
+AppKit.NSImageView.init: Creates a view that shows an image
+AppKit.NSTextField.init: Creates a text field, or a label
+AppKit.NSColor.init: Creates a colour from its components, a name or another colour
+AppKit.NSColor.withAlphaComponent: Returns the colour with another opacity
+AppKit.NSColor.set: Sets the colour of what is filled and of the lines
+AppKit.NSColor.setFill: Sets the colour of what is filled
+AppKit.NSColor.setStroke: Sets the colour of the lines
+AppKit.NSColor.usingColorSpace: Returns the colour in another colour space, or nil
+AppKit.NSColor.blended: Mixes the colour with another one
+AppKit.NSFont.init: Loads a font by name, or from a descriptor, at a size
+AppKit.NSFont.systemFont: Returns the font of the system at a size and a weight
+AppKit.NSFont.boldSystemFont: Returns the bold font of the system at a size
+AppKit.NSFont.monospacedSystemFont: Returns the fixed-width font of the system at a size and a weight
+AppKit.NSFont.monospacedDigitSystemFont: Returns the font of the system whose digits have one width
+AppKit.NSFont.systemFontSize: Returns the size of the text of controls
+AppKit.NSAlert.init: Creates an alert
+AppKit.NSAlert.addButton: Adds a button to the alert; the first is the default one
+AppKit.NSAlert.runModal: Shows the alert and waits for the answer
+AppKit.NSAlert.beginSheetModal: Shows the alert in a window, and calls a closure with the answer
+AppKit.NSMenu.init: Creates a menu
+AppKit.NSMenu.addItem: Adds an entry at the end of the menu
+AppKit.NSMenu.insertItem: Adds an entry at a place of the menu
+AppKit.NSMenu.removeItem: Removes an entry of the menu
+AppKit.NSMenu.removeAllItems: Empties the menu
+AppKit.NSMenu.item: Finds an entry of the menu, by place, title or tag
+AppKit.NSMenu.popUp: Shows the menu at a place
+AppKit.NSMenuItem.init: Creates an entry of a menu, with its action and its shortcut
+AppKit.NSMenuItem.separator: Creates a line between entries of a menu
+AppKit.NSWorkspace.open: Opens a file or an address in its application
+AppKit.NSWorkspace.icon: Returns the icon of a file or of a kind of file
+AppKit.NSWorkspace.urlForApplication: Finds where an application is, by its identifier or by what it opens
+AppKit.NSWorkspace.openApplication: Starts an application
+AppKit.NSWorkspace.activateFileViewerSelecting: Shows files in the Finder
+AppKit.NSWorkspace.selectFile: Shows a file in the Finder
+AppKit.NSTableView.reloadData: Reads all the rows again and draws those that are seen
+AppKit.NSTableView.makeView: Returns a cell to fill, used before when there is one
+AppKit.NSTableView.selectRowIndexes: Selects rows
+AppKit.NSTableView.deselectAll: Removes the selection
+AppKit.NSTableView.row: Returns the row under a point or of a view, or -1
+AppKit.NSTableView.rect: Returns the rectangle of a row or a column
+AppKit.NSTableView.addTableColumn: Adds a column
+AppKit.NSTableView.insertRows: Adds rows, with an animation
+AppKit.NSTableView.removeRows: Removes rows, with an animation
+AppKit.NSTableView.scrollRowToVisible: Scrolls to a row
+AppKit.NSTableView.view: Returns the cell of a row and a column
+AppKit.NSTableColumn.init: Creates a column with an identifier
+AppKit.NSTableCellView.init: Creates a cell of a table
+AppKit.NSOutlineView.item: Returns the item of a row
+AppKit.NSOutlineView.row: Returns the row of an item, or -1
+AppKit.NSOutlineView.expandItem: Opens an item, with those below it when asked
+AppKit.NSOutlineView.collapseItem: Closes an item
+AppKit.NSOutlineView.isItemExpanded: Tells whether an item is open
+AppKit.NSOutlineView.reloadItem: Draws an item again, with those below it when asked
+AppKit.NSButton.init: Creates a button, a checkbox or a radio button
+AppKit.NSButton.setButtonType: Sets whether the button is pushed, switched or a radio button
+AppKit.NSPopUpButton.init: Creates a button that opens a menu of choices
+AppKit.NSPopUpButton.addItem: Adds a choice
+AppKit.NSPopUpButton.addItems: Adds several choices
+AppKit.NSPopUpButton.select: Chooses an entry of the menu
+AppKit.NSPopUpButton.selectItem: Chooses an entry by place, title or tag
+AppKit.NSPopUpButton.selectedTag: Returns the tag of the entry chosen
+AppKit.NSPopUpButton.removeAllItems: Removes every choice
+AppKit.NSSegmentedControl.init: Creates a row of buttons
+AppKit.NSSegmentedControl.setTag: Sets the tag of a segment
+AppKit.NSSegmentedControl.setLabel: Sets the text of a segment
+AppKit.NSSegmentedControl.setImage: Sets the image of a segment
+AppKit.NSSegmentedControl.setSelected: Chooses a segment or not
+AppKit.NSControl.sizeToFit: Resizes the control to what it holds
+AppKit.NSControl.sendAction: Calls the action of the control on its target
+AppKit.NSProgressIndicator.init: Creates a progress bar or a spinner
+AppKit.NSProgressIndicator.startAnimation: Starts the spinner
+AppKit.NSProgressIndicator.stopAnimation: Stops the spinner
+AppKit.NSBezierPath.init: Creates a path: a rectangle, an oval, rounded corners
+AppKit.NSBezierPath.fill: Fills the path
+AppKit.NSBezierPath.stroke: Draws the line of the path
+AppKit.NSBezierPath.move: Starts a new line at a point
+AppKit.NSBezierPath.line: Adds a line to a point
+AppKit.NSBezierPath.curve: Adds a curve to a point
+AppKit.NSBezierPath.append: Adds another path
+AppKit.NSBezierPath.appendArc: Adds an arc of a circle
+AppKit.NSBezierPath.addClip: Keeps what is drawn next inside the path
+AppKit.NSBezierPath.close: Closes the current line
+AppKit.NSGradient.init: Creates a gradient between colours
+AppKit.NSGradient.draw: Fills a rectangle or a path with the gradient
+AppKit.NSGraphicsContext.saveGraphicsState: Keeps the state of the drawing, to come back to it
+AppKit.NSGraphicsContext.restoreGraphicsState: Comes back to the state kept last
+AppKit.NSAttributedString.size: Measures the text drawn with its attributes
+AppKit.NSAttributedString.draw: Draws the text with its attributes, at a point or in a rectangle
+AppKit.NSAttributedString.boundingRect: Measures the text drawn inside a size
+AppKit.NSWindow.init: Creates a window with a place, a style and how it is kept
+AppKit.NSWindow.setFrame: Moves and resizes the window, with an animation when asked
+AppKit.NSWindow.setFrameOrigin: Moves the window
+AppKit.NSWindow.setContentSize: Resizes what the window holds
+AppKit.NSWindow.center: Puts the window at the centre of the screen
+AppKit.NSWindow.close: Closes the window
+AppKit.NSWindow.makeKeyAndOrderFront: Shows the window in front and gives it the keyboard
+AppKit.NSWindow.makeKey: Gives the keyboard to the window
+AppKit.NSWindow.makeFirstResponder: Gives the keyboard to a view of the window
+AppKit.NSWindow.orderFront: Shows the window in front
+AppKit.NSWindow.orderFrontRegardless: Shows the window in front even if the application is not active
+AppKit.NSWindow.orderOut: Hides the window
+AppKit.NSWindow.setIsVisible: Shows or hides the window
+AppKit.NSWindow.beginSheet: Shows another window as a sheet of this one
+AppKit.NSWindow.endSheet: Closes a sheet, with an answer
+AppKit.NSWindow.standardWindowButton: Returns the button that closes, minimises or enlarges the window
+AppKit.NSWindow.toggleFullScreen: Goes in or out of full screen
+AppKit.NSWindow.convertToScreen: Turns a rectangle of the window into one of the screen
+AppKit.NSWindow.convertPoint: Turns a point of the window into one of the screen, or back
+AppKit.NSWindow.setFrameAutosaveName: Keeps the place of the window in the settings, under a name
+AppKit.NSWindow.performClose: Closes the window as its button does
+AppKit.NSWindowController.init: Creates a controller of a window
+AppKit.NSWindowController.showWindow: Shows the window
+AppKit.NSWindowController.close: Closes the window
+AppKit.NSWindowController.windowDidLoad: Called once, when the window is loaded
+AppKit.NSViewController.init: Creates a controller of a view
+AppKit.NSViewController.viewDidLoad: Called once, when the view of the controller is loaded
+AppKit.NSViewController.viewWillAppear: Called each time before the view is shown
+AppKit.NSViewController.viewDidAppear: Called each time after the view is shown
+AppKit.NSViewController.viewWillDisappear: Called each time before the view is hidden
+AppKit.NSViewController.dismiss: Closes the controller shown over this one
+AppKit.NSViewController.addChild: Adds a controller inside this one
+AppKit.NSPasteboard.setString: Copies a text to the pasteboard
+AppKit.NSPasteboard.string: Reads the text of the pasteboard, or nil
+AppKit.NSPasteboard.data: Reads the bytes of a kind from the pasteboard, or nil
+AppKit.NSPasteboard.setData: Copies bytes of a kind to the pasteboard
+AppKit.NSPasteboard.clearContents: Empties the pasteboard, before something is copied
+AppKit.NSPasteboard.declareTypes: Says which kinds of data will be copied
+AppKit.NSPasteboard.writeObjects: Copies objects to the pasteboard
+AppKit.NSPasteboard.readObjects: Reads the objects of some classes from the pasteboard
+AppKit.NSPasteboardItem.setString: Sets the text of an item of the pasteboard
+AppKit.NSApplication.sendAction: Sends an action to a target, or to the first that answers it
+AppKit.NSApplication.terminate: Quits the application
+AppKit.NSApplication.activate: Brings the application to the front
+AppKit.NSApplication.setActivationPolicy: Sets whether the application has an icon in the Dock and a menu bar
+AppKit.NSApplication.runModal: Shows a window and waits until it is closed
+AppKit.NSApplication.stopModal: Ends the wait for a window
+AppKit.NSApplication.requestUserAttention: Makes the icon of the Dock jump
+AppKit.NSRunningApplication.init: Finds a running application by its process
+AppKit.NSRunningApplication.runningApplications: Finds the running applications of an identifier
+AppKit.NSRunningApplication.activate: Brings that application to the front
+AppKit.NSRunningApplication.terminate: Asks that application to quit
+AppKit.NSAnimatablePropertyContainer.animator: Returns a stand-in whose changes are animated
+AppKit.NSAnimationContext.runAnimationGroup: Animates together the changes that a closure makes
+AppKit.NSTrackingArea.init: Creates an area that follows the mouse
+AppKit.NSGridView.addRow: Adds a row to the grid
+AppKit.NSGridView.row: Returns a row of the grid
+AppKit.NSGridView.column: Returns a column of the grid
+AppKit.NSGridView.init: Creates a grid of views
+AppKit.NSToolbarItem.init: Creates a button of a toolbar
+AppKit.NSToolbar.init: Creates a toolbar with an identifier
+AppKit.NSEvent.addLocalMonitorForEvents: Sees the events of the application before they are handled, and may change or stop them
+AppKit.NSEvent.addGlobalMonitorForEvents: Sees the events sent to the other applications
+AppKit.NSEvent.removeMonitor: Stops seeing events
+AppKit.NSOpenPanel.init: Creates the panel that chooses files or folders
+AppKit.NSSavePanel.init: Creates the panel that chooses where to save
+AppKit.NSSavePanel.runModal: Shows the panel and waits for the answer
+AppKit.NSSavePanel.begin: Shows the panel and calls a closure with the answer
+AppKit.NSCursor.set: Shows this cursor
+AppKit.NSCursor.push: Shows this cursor, and keeps the one before
+AppKit.NSCursor.pop: Comes back to the cursor before
+AppKit.NSSplitView.setPosition: Moves a divider
+AppKit.NSSplitViewItem.init: Creates a part of a split view, such as a sidebar
+AppKit.NSTabView.addTabViewItem: Adds a tab
+AppKit.NSTabView.selectTabViewItem: Chooses a tab
+AppKit.NSAppearance.init: Finds an appearance by name, such as the dark one
+AppKit.NSAppearance.bestMatch: Returns which of several appearances is the closest
+AppKit.NSStatusBar.statusItem: Adds an item to the menu bar of the system
+AppKit.NSStatusBar.removeStatusItem: Removes an item from the menu bar of the system
+AppKit.NSPopover.show: Shows the popover beside a rectangle of a view
+AppKit.NSPopover.performClose: Closes the popover
+AppKit.NSDocument.init: Creates or opens a document
+AppKit.NSBitmapImageRep.init: Creates an image of pixels, from bytes or empty
+AppKit.NSBitmapImageRep.representation: Returns the image as PNG, JPEG or another format
+AppKit.NSNib.init: Loads an interface file
+AppKit.NSScrollView.init: Creates a view that scrolls another one
+AppKit.NSTextView.init: Creates a view to read and write long text
+AppKit.NSVisualEffectView.init: Creates a view with the blur of the system
+AppKit.NSSound.init: Loads a sound
+AppKit.NSSound.play: Plays the sound
+WebKit.WKWebView.init: Creates a view that shows web pages
+WebKit.WKWebView.load: Loads a page
+WebKit.WKWebView.loadHTMLString: Shows HTML given as text
+WebKit.WKWebView.loadFileURL: Shows a file, with the right to read a folder
+WebKit.WKWebView.evaluateJavaScript: Runs JavaScript in the page and gives its result
+WebKit.WKWebView.reload: Loads the page again
+WebKit.WKWebView.goBack: Goes to the page before
+WebKit.WKWebView.stopLoading: Stops loading the page
+WebKit.WKUserContentController.add: Listens to the messages that a page sends under a name
+WebKit.WKUserContentController.addUserScript: Adds a script run in every page
+WebKit.WKUserScript.init: Creates a script to run at the start or the end of the loading of a page
+JavaScriptCore.JSContext.init: Creates a place to run JavaScript
+JavaScriptCore.JSContext.current: Returns the context of the script that calls, or nil
+JavaScriptCore.JSContext.evaluateScript: Runs JavaScript and returns its result
+JavaScriptCore.JSContext.setObject: Sets a global value of JavaScript
+JavaScriptCore.JSValue.init: Creates a value of JavaScript in a context
+JavaScriptCore.JSValue.call: Calls the function that the value is
+JavaScriptCore.JSValue.toString: Returns the value as a string
+JavaScriptCore.JSValue.toObject: Returns the value as an object of Swift
+JavaScriptCore.JSManagedValue.init: Keeps a value of JavaScript without keeping its context alive
+JavaScriptCore.JSVirtualMachine.addManagedReference: Tells the engine that an object keeps a value alive
+AVFoundation.AVAudioSession.sharedInstance: Returns the audio session of the application
+AVFoundation.AVAudioSession.setCategory: Says how the application uses sound: playing, recording, with others
+AVFoundation.AVAudioSession.setActive: Takes the sound of the device, or gives it back
+AVFoundation.AVPlayer.init: Creates a player of audio or video
+AVFoundation.AVPlayer.play: Starts or goes on playing
+AVFoundation.AVPlayer.pause: Pauses
+AVFoundation.AVPlayer.seek: Goes to a time
+AVFoundation.AVPlayer.replaceCurrentItem: Plays something else
+AVFoundation.AVPlayerItem.init: Creates what a player plays, from an address or an asset
+AVFoundation.AVURLAsset.init: Opens an audio or video file at an address
+AVFoundation.AVAudioPlayer.init: Creates a player of a sound file
+AVFoundation.AVAudioPlayer.play: Plays the sound
+AVFoundation.AVCaptureDevice.requestAccess: Asks the user for the camera or the microphone
+AVFoundation.AVCaptureDevice.authorizationStatus: Tells whether the camera or the microphone is allowed
+AVFoundation.AVCaptureSession.startRunning: Starts the capture; it blocks, so not on the main thread
+AVFoundation.AVCaptureSession.stopRunning: Stops the capture
+MediaPlayer.MPRemoteCommand.addTarget: Calls a closure or a method when a button of the lock screen or of a headset is used
+MediaPlayer.MPRemoteCommandCenter.shared: Returns the buttons of the lock screen and of headsets
+MediaPlayer.MPNowPlayingInfoCenter.default: Returns what the lock screen shows of what is played
+UniformTypeIdentifiers.UTType.init: Finds a kind of file by identifier, extension or MIME type
+UniformTypeIdentifiers.UTType.conforms: Tells whether this kind of file is one of another kind
+CloudKit.CKRecord.init: Creates a record of the iCloud database
+CloudKit.CKQuery.init: Creates a query of the records of a type
+CloudKit.CKDatabase.save: Writes a record
+CloudKit.CKDatabase.fetch: Reads a record
+HealthKit.HKHealthStore.requestAuthorization: Asks the user for the health data to read and write
+HealthKit.HKHealthStore.execute: Starts a query
+HealthKit.HKHealthStore.save: Writes health samples
+HealthKit.HKSampleQuery.init: Creates a query of the health samples of a type, between dates
+HealthKit.HKQuery.predicateForSamples: Creates a condition on the dates of samples
+LocalAuthentication.LAContext.canEvaluatePolicy: Tells whether the face, the finger or the code can be asked for
+LocalAuthentication.LAContext.evaluatePolicy: Asks the user for the face, the finger or the code

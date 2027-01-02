@@ -49,6 +49,20 @@ fn a_broken_file_keeps_its_healthy_functions() {
 }
 
 #[test]
+fn comments_after_a_function_do_not_stop_the_read() {
+    let source = format!("def f(x):\n    return '# not a comment' # one\n{}", "# pad line\n".repeat(10_000));
+    let tree = read(&source);
+    let names: Vec<_> = tree.functions().map(|f| tree.name(f).to_owned()).collect();
+    assert_eq!(names, ["f"], "{names:?}");
+    assert_eq!(tree.coverage().unread, 0, "{}", tree.dump(0));
+    let literal = tree.subtree(0).map(|n| tree.node(n)).find(|n| n.kind == Kind::Literal).unwrap();
+    assert_eq!(tree.text(literal.sym), "'# not a comment'");
+    // The opposite: a fault after the comments is still told apart.
+    let broken = read(&format!("def f(x):\n    return x\n{}def g(:\n", "# pad line\n".repeat(100)));
+    assert!(broken.coverage().unread > 0);
+}
+
+#[test]
 fn extreme_nesting_does_not_overflow() {
     let deep = format!("x = {}1{}", "(".repeat(20_000), ")".repeat(20_000));
     read(&deep);

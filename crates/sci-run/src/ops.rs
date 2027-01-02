@@ -268,6 +268,8 @@ impl M<'_> {
             _ => None,
         };
         let limit = match args.pos.get(2).cloned().or_else(|| self.named(args, "maxsplit")) {
+            // In C# the third argument may be options, not a count: only a number counts.
+            Some(v) if self.r.lang == Lang::CSharp && !matches!(self.look(&v)?, V::Int(_)) => None,
             Some(v) => usize::try_from(self.integer(&v)?).ok(),
             None => None,
         };
@@ -818,7 +820,7 @@ impl M<'_> {
             args.pos.push(V::str(if self.r.lang == Lang::Ruby { "" } else { "," }));
         }
         let least = match f {
-            TStr | TInt | TFloat | TBool | TList | TTuple | TSet | TDict | TBytes | TObject | TNumber | Zip
+            NewStr | TStr | TInt | TFloat | TBool | TList | TTuple | TSet | TDict | TBytes | TObject | TNumber | Zip
             | ZipLongest | Chain | Cnt | Counter | DefaultDict | Product | NewErr => 0,
             Contains | IsInstance | GetAttr | HasAttr | SetAttr | OrElse | DivMod | Join | JoinRev | SplitRev | StartsWith
             | EndsWith | Find | RFind | StrIndex | Repeat | PadStart | PadEnd | Center | ZFill | Partition
@@ -840,6 +842,7 @@ impl M<'_> {
         let null = Ok(V::Null);
         match f {
             // types
+            NewStr => Ok(V::str("")),
             TStr => match args.pos.is_empty() {
                 true => Ok(V::str("")),
                 false => {
@@ -907,6 +910,17 @@ impl M<'_> {
             }
             TSet => {
                 let items = if args.pos.is_empty() { vec![] } else { self.drain(&a)? };
+                // In Python a list, a map or a set cannot go into a set.
+                if self.r.lang == Lang::Python {
+                    for item in &items {
+                        let held = self.look(item)?;
+                        if let V::Ref(id) = held {
+                            if matches!(self.obj(id), Obj::List(_) | Obj::Map(..) | Obj::Set(_)) {
+                                return Err(Stop::Raise(Raise { ty: self.r.error(Fail::Type).into(), value: V::Null, domain: false }));
+                            }
+                        }
+                    }
+                }
                 let items = self.distinct(items)?;
                 self.alloc(Obj::Set(items))
             }
@@ -1376,6 +1390,23 @@ impl M<'_> {
                 let s = self.str(&a)?;
                 Ok(V::Bytes(s.as_bytes().into()))
             }
+            QueryEscape | PathEscape => {
+                let s = self.str(&a)?;
+                // Go `net/url`: a space is `+` in a query, `%20` in a path
+                // segment; `$&+:=@` stay in a path segment, `,` and `?` do not.
+                let kept = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~');
+                let mut out = String::new();
+                for b in s.bytes() {
+                    if f == QueryEscape && b == b' ' {
+                        out.push('+');
+                    } else if kept(b) || f == PathEscape && matches!(b, b'$' | b'&' | b'+' | b':' | b'=' | b'@') {
+                        out.push(b as char);
+                    } else {
+                        out.push_str(&format!("%{b:02X}"));
+                    }
+                }
+                self.string(out)
+            }
             Chars => {
                 let it = self.iter(&a)?;
                 self.lazy(crate::value::Iter::Chain(VecDeque::from([it])))
@@ -1520,6 +1551,8 @@ impl M<'_> {
                     let key = if f == SortBy { Some(b) } else { key };
                     self.sorted(items, key, reverse)?
                 };
+                // Sorted, the order is no longer the set's.
+                self.run.unordered.set(false);
                 if f == Sort || f == SortBy && self.r.lang == Lang::Rust {
                     let (id, _) = self.own_list(&a)?;
                     self.keep(id, items)?;

@@ -1,5 +1,5 @@
 //! What a function is about, as weighted terms.
-use sci_uast::{Kind, NodeId, Op, Tree, NONE};
+use sci_uast::{Kind, NodeId, Op, Role, Tree, NONE};
 use std::collections::HashMap;
 
 /// Where a term comes from. Each field has its own weight in [`crate::Weights`].
@@ -207,6 +207,55 @@ impl Bag {
     }
 }
 
+/// The words an object gives to a function in it: the strings of its `id`,
+/// `name`, `description` and `title` entries, and the name of the constant
+/// or variable that receives the call the object is given to.
+pub fn object_words(tree: &Tree, id: NodeId) -> (String, Vec<String>) {
+    let parents = tree.parents();
+    let (mut object, mut call, mut at) = (None::<NodeId>, None::<NodeId>, id);
+    let mut held = String::new();
+    loop {
+        let up = parents.get(at as usize).copied().unwrap_or(NONE);
+        if up == NONE {
+            break;
+        }
+        let kind = tree.node(up).kind;
+        if kind == Kind::Function || kind == Kind::Class {
+            break;
+        }
+        if object.is_none() && matches!(kind, Kind::Map | Kind::Composite) {
+            object = Some(up);
+        } else if object.is_some() && call.is_none() && kind == Kind::Call {
+            call = Some(up);
+        } else if call.is_some() && matches!(kind, Kind::Let | Kind::Assign) && tree.node(at).role == Role::Value {
+            held = tree.child(up, Role::Target).map_or("", |t| tree.name(t)).to_owned();
+            break;
+        }
+        at = up;
+    }
+    let Some(object) = object.filter(|_| call.is_some()) else {
+        return (String::new(), Vec::new());
+    };
+    let mut values = Vec::new();
+    for entry in tree.children(object) {
+        if !matches!(tree.node(entry).kind, Kind::Entry | Kind::NamedArg | Kind::Let) {
+            continue;
+        }
+        let key = tree.child(entry, Role::Key).map_or("", |k| tree.name(k));
+        let key = if key.is_empty() { tree.name(entry) } else { key };
+        if !matches!(key.trim_matches(['"', '\'', '`']), "id" | "name" | "description" | "title") {
+            continue;
+        }
+        let Some(value) = tree.child(entry, Role::Value) else { continue };
+        let node = tree.node(value);
+        if node.kind != Kind::Literal || node.op != Op::Str {
+            continue;
+        }
+        values.push(tree.text(node.sym).trim_matches(['"', '\'', '`']).to_owned());
+    }
+    (held, values)
+}
+
 /// Terms of function `id`, known as `name`. `source` is the whole file: the comment above the
 /// function counts as part of it.
 pub fn of(tree: &Tree, id: NodeId, name: &str, source: &str) -> Terms {
@@ -221,6 +270,24 @@ pub fn of(tree: &Tree, id: NodeId, name: &str, source: &str) -> Terms {
         }
         if bag.word(Field::Word, token) > 1 {
             bag.add(Field::Whole, &token.to_lowercase());
+        }
+    }
+    // `createTool({ id: "summarize-thread", description: "…", execute: async () => … })`:
+    // the arrow's own text says none of it, so the object it stands in speaks for it.
+    {
+        let (held, values) = object_words(tree, id);
+        for text in &values {
+            for token in text.split(|c: char| !(c.is_alphanumeric() || c == '_')) {
+                if token.is_empty() || token.len() > 64 || token.starts_with(|c: char| c.is_ascii_digit()) {
+                    continue;
+                }
+                if bag.word(Field::Word, token) > 1 {
+                    bag.add(Field::Whole, &token.to_lowercase());
+                }
+            }
+        }
+        if !held.is_empty() {
+            bag.word(Field::Title, &held);
         }
     }
     let mut parents: Vec<(NodeId, Kind)> = Vec::new();
@@ -262,6 +329,12 @@ pub fn of(tree: &Tree, id: NodeId, name: &str, source: &str) -> Terms {
         }
     }
     bag.sorted()
+}
+
+/// What two functions of the same code say alike, whatever their names for their locals: their
+/// statements, operators and constants.
+pub fn made(terms: &Terms) -> impl Iterator<Item = (u32, u16)> + '_ {
+    terms.iter().filter(|t| matches!(t.1, Field::Shape | Field::Operator | Field::Constant)).map(|t| (t.0, t.2))
 }
 
 /// Terms of a description in plain words.
@@ -338,5 +411,25 @@ mod tests {
         let mut out = Vec::new();
         words("HTTPServer2Go", |w| out.push(w.to_owned()));
         assert_eq!(out, ["http", "server", "2", "go"]);
+    }
+
+    /// An `execute` arrow in an object given to a call takes the words of the
+    /// strings beside it and of the constant that receives the call.
+    #[test]
+    fn an_execute_in_an_object_takes_the_objects_words() {
+        let slack = "const summarizeThread = createTool({\n  id: \"summarize-thread\",\n  description: \"Summarize a Slack thread into a short digest\",\n  execute: async ({ threadId }) => {\n    return fetchThread(threadId);\n  },\n});\n";
+        let has = |source: &str, field: Field, word: &str| {
+            let tree = sci_langs::read("tool.ts", source).expect("a tree");
+            let f = tree.functions().next().expect("a function");
+            let terms = of(&tree, f, "execute", source);
+            terms.iter().any(|(t, f2, _)| *f2 == field && *t == hash(field, stem(word)))
+        };
+        assert!(has(slack, Field::Title, "summarize"), "{slack}");
+        assert!(has(slack, Field::Title, "thread"), "{slack}");
+        assert!(has(slack, Field::Word, "slack"), "{slack}");
+        assert!(has(slack, Field::Word, "digest"), "{slack}");
+        let other = slack.replace("summarizeThread", "mangleInvoice").replace("summarize-thread", "mangle-invoice").replace("Summarize a Slack thread into a short digest", "Mangle a paper invoice").replace("threadId", "invoiceId").replace("fetchThread", "fetchInvoice");
+        assert!(!has(&other, Field::Title, "summarize"), "{other}");
+        assert!(!has(&other, Field::Word, "slack"), "{other}");
     }
 }

@@ -1,6 +1,7 @@
 //! The last word on "the same code": the text itself, token by token. The tree
 //! leaves out what an adapter does not know how to say.
 use crate::pair::Text;
+use sci_dup::record::for_builds;
 use sci_uast::{Kind, Lang, NodeId, Op, Role, Tree};
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
@@ -10,8 +11,9 @@ pub struct Stretch<'a> {
     text: &'a Text,
     range: Range<usize>,
     locals: HashSet<&'a str>,
-    /// How the function calls itself.
+    /// How the function calls itself, and whether it does: another one may have its name.
     own: &'a str,
+    again: bool,
 }
 
 fn bound<'a>(tree: &'a Tree, within: NodeId, out: &mut HashSet<&'a str>) {
@@ -28,12 +30,24 @@ fn bound<'a>(tree: &'a Tree, within: NodeId, out: &mut HashSet<&'a str>) {
     });
 }
 
+/// The names a function, or a statement, binds for itself.
+pub fn locals(tree: &Tree, within: NodeId) -> HashSet<&str> {
+    let mut out = HashSet::new();
+    bound(tree, within, &mut out);
+    out
+}
+
 impl<'a> Stretch<'a> {
+    pub fn node(text: &'a Text, id: NodeId) -> Self {
+        let node = text.tree.node(id);
+        Self { text, range: node.start as usize..node.end as usize, locals: HashSet::new(), own: "", again: false }
+    }
+
     pub fn function(text: &'a Text, f: NodeId) -> Self {
         let node = text.tree.node(f);
         let mut locals = HashSet::new();
         bound(&text.tree, f, &mut locals);
-        Self { text, range: node.start as usize..node.end as usize, locals, own: text.tree.name(f) }
+        Self { text, range: node.start as usize..node.end as usize, locals, own: text.tree.name(f), again: !text.overloaded(f) }
     }
 
     pub fn lines(text: &'a Text, lines: (u32, u32)) -> Option<Self> {
@@ -45,19 +59,21 @@ impl<'a> Stretch<'a> {
                 bound(&text.tree, f, &mut locals);
             }
         }
-        Some(Self { text, range: from..to, locals, own: "" })
+        Some(Self { text, range: from..to, locals, own: "", again: false })
     }
 
     /// Its tokens, without comments and documentation. A token says whether it
     /// names something of its own: after a dot, it does not.
-    fn tokens(&self) -> Vec<&'a str> {
+    pub fn tokens(&self) -> Vec<&'a str> {
         let (source, lang) = (self.text.source.as_str(), self.text.tree.lang);
         let tree = &self.text.tree;
         let documents: HashMap<usize, usize> = (0..tree.nodes.len() as NodeId)
-            .filter(|b| tree.node(*b).kind == Kind::Block)
+            .filter(|b| lang != Lang::Swift && tree.node(*b).kind == Kind::Block)
             .flat_map(|b| tree.children(b))
             .map(|n| tree.node(n))
             .filter(|n| n.kind == Kind::Literal && n.op == Op::Str)
+            // Nor what says in which builds a function is.
+            .chain(tree.functions().flat_map(|f| tree.with_role(f, Role::Decorator)).filter(|d| for_builds(tree, *d)).map(|d| tree.node(d)))
             .map(|n| (n.start as usize, n.end as usize))
             .collect();
         let (mut out, mut at) = (Vec::new(), self.range.start);
@@ -120,6 +136,9 @@ fn word(t: &str) -> bool {
     t.starts_with(|c: char| c.is_alphabetic() || c == '_')
 }
 
+/// Who may call a function is no part of what it does: the one that is shared says it, its copy seldom does.
+const OPEN: [&str; 7] = ["export", "default", "pub", "public", "private", "protected", "internal"];
+
 /// Do both say the same, each local standing for one local?
 pub fn same(a: &Stretch, b: &Stretch) -> bool {
     let (x, y) = (a.tokens(), b.tokens());
@@ -139,7 +158,13 @@ pub fn same(a: &Stretch, b: &Stretch) -> bool {
             while head.len() >= 3 && head[head.len() - 1] == ":" && head[head.len() - 2] == ":" {
                 head.truncate(head.len() - 3);
             }
-            head
+            // `func (a *A)`: what the class is for the others; a copy or a pointer is a part of it.
+            if head.len() > 2 && head[0] == "func" && head[1] == "(" {
+                head.retain(|t| !t.starts_with(|c: char| c.is_alphanumeric() || c == '_'));
+            }
+            let part = head.first().is_some_and(|t| t == "pub") && head.get(1).is_some_and(|t| t == "(");
+            let open = if part { head.iter().position(|t| t == ")").map_or(1, |n| n + 1) } else { head.iter().take_while(|t| OPEN.contains(&t.as_str())).count() };
+            head.split_off(open)
         };
         if head(&x, p) != head(&y, q) {
             return false;
@@ -164,7 +189,7 @@ pub fn same(a: &Stretch, b: &Stretch) -> bool {
         if word(s) && word(t) && !member {
             return match (a.locals.contains(s), b.locals.contains(t)) {
                 (true, true) => stand(s, t),
-                (false, false) => s == t || own && s == a.own && t == b.own,
+                (false, false) => s == t || own && a.again && b.again && s == a.own && t == b.own,
                 _ => false,
             };
         }
@@ -233,6 +258,18 @@ mod tests {
         let js = "function f(a) {\n  return { read(n) { return n + a; }, size: 1 };\n}\n";
         assert!(told("a.js", js, &js.replace("n)", "m)").replace("n +", "m +")));
         assert!(!told("a.js", js, &js.replace("read", "write")));
+    }
+
+    #[test]
+    fn who_may_call_it_is_no_part_of_the_code() {
+        let one = "async function f(a) {\n  await g(a);\n  return a + 1;\n}\n";
+        assert!(told("a.js", one, &format!("export {one}")) && told("a.js", &format!("export default {one}"), one));
+        assert!(!told("a.js", one, &format!("export {}", one.replace("async ", ""))));
+        let one = "fn f(a: u32) -> u32 {\n    g(a);\n    a + 1\n}\n";
+        assert!(told("a.rs", one, &format!("pub {one}")) && told("a.rs", one, &format!("pub(in crate::x) {one}")));
+        assert!(!told("a.rs", one, &format!("pub const {one}")));
+        let one = "class A {\n    private int f(int a) {\n        g(a);\n        return a + 1;\n    }\n}\n";
+        assert!(told("A.java", one, &one.replace("private", "public")) && !told("A.java", one, &one.replace("private", "private static")));
     }
 
     #[test]

@@ -7,7 +7,10 @@ Declarations come from the packs of `packs/*.py`. This adds what those leave out
   python   the documentation of the interpreter that runs this (PSF licence)
   ruby     core and stdlib signatures with their comments, ruby/rbs v4.4.0 (BSD-2-Clause or Ruby)
   csharp   the documentation of Microsoft.NETCore.App.Ref 10.0.0 (MIT)
+  java     the documentation of the library of Android 6, which is that of Apache Harmony (Apache-2.0)
+           and of JSR-166 (public domain); packs/standard/java.txt for what came later
   c, cpp   packs/standard/*.txt, written for this
+Kotlin says it in the sources that packs/kotlin.py fetched.
 """
 import importlib
 import inspect
@@ -25,6 +28,9 @@ STUBS, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 HERE = Path(__file__).parent
 RBS = "https://codeload.github.com/ruby/rbs/tar.gz/refs/tags/v4.4.0"
 NET = "https://api.nuget.org/v3-flatcontainer/microsoft.netcore.app.ref/10.0.0/microsoft.netcore.app.ref.10.0.0.nupkg"
+
+ANDROID = "android-6.0.1_r81"
+LIBCORE = f"https://android.googlesource.com/platform/libcore/+archive/refs/tags/{ANDROID}/luni/src/main/java/java.tar.gz"
 
 
 def get(url):
@@ -117,6 +123,19 @@ def words(path, entries=()):
     return out
 
 
+def java():
+    """The sources that are documented, by their package."""
+    with tarfile.open(fileobj=io.BytesIO(get(LIBCORE))) as t:
+        for m in t:
+            if not m.name.endswith(".java") or not re.match(r"(io|lang|math|net|nio|text|util)/", m.name) or re.search(r"util/(jar|logging|prefs|zip)/|ICU", m.name):
+                continue
+            text = t.extractfile(m).read().decode()
+            if "Apache" in text[:1200] or "publicdomain" in text[:1200]:
+                to = OUT / "java" / m.name
+                to.parent.mkdir(parents=True, exist_ok=True)
+                to.write_text(text)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     save = lambda name, what: (OUT / name).write_text(json.dumps(what))
@@ -124,11 +143,14 @@ def main():
     save("ruby.json", ruby())
     save("c.json", words(HERE / "standard/c.txt"))
     save("cpp.json", words(HERE / "standard/cpp.txt"))
+    save("java.json", words(HERE / "standard/java.txt"))
+    java()
     python = ".".join(map(str, sys.version_info[:3]))
     (OUT / "SOURCES.tsv").write_text("".join("\t".join(row) + "\n" for row in (
         ("Python (documentation)", python, "PSF-2.0", f"https://www.python.org/ftp/python/{python}/Python-{python}.tgz"),
         ("ruby/rbs", "4.4.0", "BSD-2-Clause OR Ruby", RBS),
         ("Microsoft.NETCore.App.Ref", "10.0.0", "MIT", NET),
+        ("Android (libcore)", ANDROID, "Apache-2.0", LIBCORE),
     )))
     (OUT / "csharp").mkdir(exist_ok=True)
     with zipfile.ZipFile(io.BytesIO(get(NET))) as z:

@@ -1621,7 +1621,8 @@ pub fn graft(cx: &mut Cx<'_>, tree: &Tree, start: usize, role: Role) {
         cx.op(id, node.op);
         cx.flag(id, node.flags);
         if node.sym != sci_uast::NONE {
-            cx.name(id, tree.text(node.sym));
+            let text = tree.text(node.sym);
+            cx.name(id, if text.contains(crate::PASTE) { "" } else { text });
         }
         ends.push(i + node.size as usize);
     }

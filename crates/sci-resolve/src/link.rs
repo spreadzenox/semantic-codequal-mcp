@@ -241,6 +241,49 @@ fn join(parts: Vec<Ty>) -> Ty {
     }
 }
 
+/// The class of a name, in this file first, then in the files of its
+/// language: what a base spelled for another evaluation resolves to here.
+fn class_named(p: &Project, u: u32, name: &str) -> Option<Id> {
+    let name = name.rsplit('.').next()?;
+    let name = name.split('`').next()?;
+    if name.is_empty() {
+        return None;
+    }
+    let lang = p.units[u as usize].lang;
+    let find = |u: usize| {
+        p.units[u]
+            .classes
+            .iter()
+            .position(|c| !c.name.is_empty() && (&*c.name == name || c.path.rsplit('.').next() == Some(name)))
+            .map(|i| Id { unit: u as u32, item: i as u32 })
+    };
+    find(u as usize).or_else(|| (0..p.units.len()).find_map(|i| (p.units[i].lang.family() == lang.family() && !p.units[i].library).then(|| find(i)).flatten()))
+}
+
+/// The class a written base stands for, when the generic evaluation of it fails.
+fn named_class(p: &Project, u: u32, ex: &Ex) -> Option<Id> {
+    fn name_of(ex: &Ex) -> Option<&Name> {
+        match ex {
+            Ex::Name(name) | Ex::Var(name) | Ex::Within(_, name, _) => Some(name),
+            Ex::Inst(of, _) | Ex::Given(of, _) => name_of(of),
+            Ex::Import(_, Some(name)) | Ex::Member(_, name) => Some(name),
+            _ => None,
+        }
+    }
+    class_named(p, u, name_of(ex)?)
+}
+
+/// The last name of a written type of C: its base, when it has one.
+fn type_name(ty: &crate::lang::c::form::Type) -> Option<&str> {
+    use crate::lang::c::form::Type;
+    match ty {
+        Type::Named(path) => path.parts.last().map(|(name, _)| &**name),
+        Type::Const(of) | Type::Ptr(of) | Type::Pack(of) => type_name(of),
+        Type::Ref(of, _) => type_name(of),
+        _ => None,
+    }
+}
+
 impl Project {
     pub fn new(mut units: Vec<Unit>) -> Self {
         crate::lang::go::name_modules(&mut units);
@@ -289,6 +332,17 @@ impl Project {
                     }
                     list.push(u as u32);
                     full.truncate(full.rfind('.').unwrap_or(0));
+                }
+            }
+            if let Some(other) = crate::other_name(unit) {
+                let other: Name = other.into();
+                let list = p.modules.entry(other.clone()).or_default();
+                if list.is_empty() {
+                    p.tails.entry(other.rsplit('.').next().unwrap_or("").into()).or_default().push(other.clone());
+                }
+                list.push(u as u32);
+                for (e, (name, _)) in unit.exports.iter().enumerate() {
+                    p.globals.entry(format!("{other}.{name}").into()).or_default().push(Id { unit: u as u32, item: e as u32 });
                 }
             }
             for (e, (name, _)) in unit.exports.iter().enumerate() {
@@ -376,9 +430,35 @@ impl Project {
             for (u, unit) in p.units.iter().enumerate().filter(|(i, u)| u.script.is_none() && (!u.library || p.rules[*i].narrows)) {
                 for (c, class) in unit.classes.iter().enumerate() {
                     let id = Id { unit: u as u32, item: c as u32 };
+                    // `extension T: P`, `impl Trait for T`: the conformance
+                    // is the type's own, not the block's.
+                    let subject = (class.op == Op::Impl)
+                        .then(|| {
+                            let name = class.name.rsplit('.').next().unwrap_or("").split('<').next().unwrap_or("");
+                            eval.class_of(&eval.free(u as u32, name))
+                        })
+                        .flatten();
                     for base in class.mixed.iter().map(|m| &m.1).chain(&class.bases) {
-                        if let Some(base) = eval.class_of(&eval.eval(u as u32, base)) {
+                        // A base a language evaluated apart spells (`Within` in C#)
+                        // is unknown here: the class of that name in reach is its base.
+                        if let Some(base) = eval.class_of(&eval.eval(u as u32, base)).or_else(|| named_class(&p, u as u32, base)) {
                             children.entry(base).or_default().push(id);
+                            if let Some(subject) = subject.filter(|s| *s != id) {
+                                children.entry(base).or_default().push(subject);
+                            }
+                        }
+                    }
+                }
+                // C keeps its bases in its own forms, beside these classes.
+                if let Some(file) = &unit.c {
+                    for (c, class) in file.classes.iter().enumerate() {
+                        if c >= unit.classes.len() {
+                            continue;
+                        }
+                        for base in &class.bases {
+                            if let Some(base) = type_name(base).and_then(|name| class_named(&p, u as u32, name)) {
+                                children.entry(base).or_default().push(Id { unit: u as u32, item: c as u32 });
+                            }
                         }
                     }
                 }
@@ -435,6 +515,222 @@ impl Project {
         out
     }
 
+    /// The class a method is written for outside it: `Impl::compute` in C++,
+    /// a Rust method in `impl Trait for Type`. Its path names the class, in
+    /// its own file first, then in the one file that declares it.
+    fn owner_by_path(&self, id: Id) -> Option<Id> {
+        let decl = self.function(id);
+        let lang = self.units[id.unit as usize].lang;
+        if decl.name.is_empty() || (decl.receiver == Receiver::None && lang != Lang::Rust) {
+            return None;
+        }
+        let (head, last) = decl.path.rsplit_once('.')?;
+        if head.is_empty() || last != decl.name.rsplit('.').next().unwrap_or(&decl.name) {
+            return None;
+        }
+        let (mut mine, mut all) = (Vec::new(), Vec::new());
+        for (u, unit) in self.units.iter().enumerate() {
+            if unit.library || unit.lang != lang {
+                continue;
+            }
+            for (i, class) in unit.classes.iter().enumerate() {
+                if !class.name.is_empty() && class.op != Op::Impl && class.op != Op::Namespace && &*class.path == head {
+                    let at = Id { unit: u as u32, item: i as u32 };
+                    if u as u32 == id.unit {
+                        mine.push(at);
+                    }
+                    all.push(at);
+                }
+            }
+        }
+        match mine.as_slice() {
+            [one] => Some(*one),
+            [] if all.len() == 1 => all.first().copied(),
+            _ => None,
+        }
+    }
+
+    /// Methods of `id`'s ancestors that it implements or overrides: a call
+    /// through one of them may land on `id`. By name and arity, as methods
+    /// are held here.
+    pub fn supers(&self, id: Id) -> Vec<Id> {
+        fn is_protocol(base: &Ex) -> bool {
+            match base {
+                Ex::Name(name) | Ex::Member(_, name) => name.rsplit('.').next() == Some("Protocol"),
+                Ex::Within(_, name, _) => name.rsplit('.').next() == Some("Protocol"),
+                Ex::Inst(inner, _) | Ex::Given(inner, _) => is_protocol(inner),
+                _ => false,
+            }
+        }
+        let decl = self.function(id);
+        // A Rust `impl` method has no owner here, or the `impl` block
+        // itself: the shared evaluator does not find its type, as a Rust
+        // file feeds it no exports. A C++ method written outside its class
+        // has none either. The type stands in the function's path.
+        let rust = self.units[id.unit as usize].lang == Lang::Rust;
+        let owner = self
+            .owners
+            .get(&id)
+            .copied()
+            .filter(|o| !rust || self.class(*o).op != Op::Impl)
+            .or_else(|| self.owner_by_path(id));
+        let Some(owner) = owner else { return Vec::new() };
+        let mut parents: HashMap<Id, Vec<Id>> = HashMap::new();
+        for (base, children) in &self.children {
+            for child in children {
+                parents.entry(*child).or_default().push(*base);
+            }
+        }
+        // An explicit implementation is named for its interface here:
+        // `IGreeter.Greet` implements `IGreeter`'s `Greet`.
+        let short = decl.name.rsplit('.').next().unwrap_or(&decl.name);
+        let (mut out, mut stack, mut seen) = (Vec::new(), vec![owner], HashSet::from([owner]));
+        while let Some(at) = stack.pop() {
+            for parent in parents.get(&at).into_iter().flatten() {
+                if !seen.insert(*parent) {
+                    continue;
+                }
+                if let Some(ids) = self.methods.get(parent).and_then(|m| m.get(&decl.name).or_else(|| m.get(short))) {
+                    for via in ids {
+                        let other = self.function(*via);
+                        let arity = other.params.len() == decl.params.len() || other.params.is_empty() || decl.params.is_empty();
+                        if *via != id && arity && !out.contains(via) {
+                            out.push(*via);
+                        }
+                    }
+                }
+                stack.push(*parent);
+            }
+        }
+        // A definition that fills a declaration of its own class, a protocol
+        // default in an extension: calls through that declaration may land here.
+        if decl.flags & flag::DECLARATION == 0 {
+            if let Some(ids) = self.methods.get(&owner).and_then(|m| m.get(&decl.name).or_else(|| m.get(short))) {
+                for via in ids {
+                    let other = self.function(*via);
+                    let arity = other.params.len() == decl.params.len() || other.params.is_empty() || decl.params.is_empty();
+                    if *via != id && other.flags & flag::DECLARATION != 0 && arity && !out.contains(via) {
+                        out.push(*via);
+                    }
+                }
+            }
+        }
+        // Structural interfaces declare no parent: Go, a Rust trait, a
+        // TypeScript interface, a Python Protocol. A type with every method
+        // of one may receive its calls all the same.
+        let lang = self.units[owner.unit as usize].lang;
+        if matches!(lang, Lang::Go | Lang::Rust | Lang::TypeScript | Lang::JavaScript | Lang::Python) {
+            // Without a receiver: Go writes it, an interface method does not.
+            let eff = |f: &FnDecl| f.params.len().saturating_sub(usize::from(f.receiver != Receiver::None));
+            let arity = |a: &FnDecl, b: &FnDecl| eff(a) == eff(b) || eff(a) == 0 || eff(b) == 0;
+            for (u, unit) in self.units.iter().enumerate() {
+                if unit.library || unit.lang.family() != lang.family() {
+                    continue;
+                }
+                for (c, class) in unit.classes.iter().enumerate() {
+                    let iface = Id { unit: u as u32, item: c as u32 };
+                    if iface == owner {
+                        continue;
+                    }
+                    let structural = match lang {
+                        Lang::Rust => class.op == Op::Trait,
+                        Lang::Python => class.op == Op::Interface || class.bases.iter().any(is_protocol),
+                        _ => class.op == Op::Interface,
+                    };
+                    if !structural {
+                        continue;
+                    }
+                    let mut wanted: Vec<(&Name, usize, bool)> = Vec::new();
+                    let (mut stack, mut seen) = (vec![iface], HashSet::from([iface]));
+                    while let Some(at) = stack.pop() {
+                        if let Some(methods) = self.methods.get(&at) {
+                            for (mname, ids) in methods {
+                                if !wanted.iter().any(|(n, _, _)| *n == mname) {
+                                    if let Some(first) = ids.first() {
+                                        let given = lang == Lang::Rust && self.function(*first).flags & flag::DECLARATION == 0;
+                                        wanted.push((mname, eff(self.function(*first)), given));
+                                    }
+                                }
+                            }
+                        }
+                        for parent in parents.get(&at).into_iter().flatten() {
+                            if seen.insert(*parent) {
+                                stack.push(*parent);
+                            }
+                        }
+                    }
+                    if !wanted.iter().any(|(n, count, _)| *n == &decl.name && (*count == eff(decl) || *count == 0 || eff(decl) == 0)) {
+                        continue;
+                    }
+                    let has_all = wanted.iter().all(|(mname, count, given)| {
+                        // A trait default is provided by the trait itself:
+                        // whoever does not write it still has it.
+                        if *given {
+                            return true;
+                        }
+                        let fits = |got: usize| got == *count || got == 0 || *count == 0;
+                        if self.methods.get(&owner).and_then(|own| own.get(*mname)).is_some_and(|ids| ids.iter().any(|oid| fits(eff(self.function(*oid))))) {
+                            return true;
+                        }
+                        // Methods of this type were not registered under
+                        // it, a Rust type in an `impl` block: a function
+                        // of the same file, under the type's path, has it.
+                        let owner_path: &str = &self.class(owner).path;
+                        self.units[owner.unit as usize]
+                            .functions
+                            .iter()
+                            .filter(|f| *f.name == ***mname && f.path.rsplit_once('.').is_some_and(|(h, _)| h == owner_path))
+                            .any(|f| fits(eff(f)))
+                    });
+                    if has_all {
+                        if let Some(ids) = self.methods.get(&iface).and_then(|m| m.get(&decl.name)) {
+                            for via in ids {
+                                if *via != id && arity(self.function(*via), decl) && !out.contains(via) {
+                                    out.push(*via);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // A declaration whose definition stands beside it, a C++ method
+        // written outside its class: callers are written on the definition.
+        let mut more: Vec<Id> = Vec::new();
+        for via in &out {
+            let other = self.function(*via);
+            if other.flags & flag::DECLARATION == 0 {
+                continue;
+            }
+            for (j, f) in self.units[via.unit as usize].functions.iter().enumerate() {
+                let at = Id { unit: via.unit, item: j as u32 };
+                let arity = f.params.len() == decl.params.len() || f.params.is_empty() || decl.params.is_empty();
+                if at != *via && at != id && f.flags & flag::DECLARATION == 0 && f.path == other.path && arity && !out.contains(&at) && !more.contains(&at) {
+                    more.push(at);
+                }
+            }
+        }
+        out.extend(more);
+        out
+    }
+
+    /// Bare name a call site calls, for readers that keep no callee in `Ex`.
+    pub fn call_name(&self, unit: u32, call: usize) -> Option<String> {
+        fn form(ex: &crate::lang::c::form::Ex) -> Option<String> {
+            match ex {
+                crate::lang::c::form::Ex::Name(name) | crate::lang::c::form::Ex::Global(name) => Some(name.to_string()),
+                crate::lang::c::form::Ex::Member(_, name, _) => Some(name.to_string()),
+                crate::lang::c::form::Ex::Given(inner, _) => form(inner),
+                _ => None,
+            }
+        }
+        let unit = &self.units[unit as usize];
+        match unit.calls.get(call).map(|s| &s.callee) {
+            Some(Ex::Name(name)) | Some(Ex::Member(_, name)) => Some(name.to_string()),
+            _ => unit.c.as_ref().and_then(|file| file.sites.get(call)).and_then(|site| form(&site.callee)),
+        }
+    }
+
     pub fn function(&self, id: Id) -> &FnDecl {
         &self.units[id.unit as usize].functions[id.item as usize]
     }
@@ -467,6 +763,12 @@ impl Project {
 
     /// How a call was read and what its callee evaluates to, for whoever debugs a language.
     pub fn explain(&self, unit: u32, call: usize) -> String {
+        if self.units[unit as usize].swift.is_some() {
+            return crate::lang::swift::link::explain(&self.units, unit, call as u32);
+        }
+        if self.units[unit as usize].jvm.is_some() {
+            return crate::lang::jvm::link::explain(&self.units, unit, call as u32);
+        }
         let site = &self.units[unit as usize].calls[call];
         let eval = Eval::new(self);
         let mut out = format!("{:?}\n", site.callee);
@@ -497,6 +799,8 @@ impl Project {
         crate::lang::csharp::resolve(self, &mut out);
         crate::lang::rust::link::resolve(self, &mut out);
         crate::lang::c::link::resolve(&self.units, &mut out);
+        crate::lang::swift::link::resolve(self, &mut out);
+        crate::lang::jvm::link::resolve(self, &mut out);
         out
     }
 
@@ -572,7 +876,7 @@ impl Project {
 
 /// Languages evaluated by the rules of their own compiler.
 fn apart(unit: &Unit) -> bool {
-    unit.script.is_some() || matches!(unit.lang, Lang::CSharp | Lang::Rust | Lang::C | Lang::Cpp)
+    unit.script.is_some() || matches!(unit.lang, Lang::CSharp | Lang::Rust | Lang::C | Lang::Cpp | Lang::Java | Lang::Kotlin | Lang::Swift)
 }
 
 /// Does the same work on many units, each thread with a state of its own.
@@ -888,6 +1192,13 @@ impl<'p> Eval<'p> {
     fn module(&self, u: u32, written: &str) -> Option<Name> {
         let unit = &self.p.units[u as usize];
         let tries = (self.rules(u).candidates)(&unit.module, &unit.path, written);
+        if unit.lang == Lang::Python {
+            // `logging.py` next to a file does not hide the standard one.
+            let known = self.p.modules.get_key_value(written);
+            if let Some((name, _)) = known.filter(|(_, units)| units.iter().any(|u| self.p.units[*u as usize].library)) {
+                return Some(name.clone());
+            }
+        }
         for name in &tries {
             if let Some((found, _)) = self.p.modules.get_key_value(name.as_str()) {
                 return Some(found.clone());
@@ -899,7 +1210,8 @@ impl<'p> Eval<'p> {
         }
         // `src.app.x` imported as `app.x`, or a Go path below the module name.
         // With its `go.mod`, a Go module has its full name.
-        let written = tries.first()?;
+        let absolute = unit.lang == Lang::Python && !written.starts_with('.');
+        let written = if absolute { written } else { tries.first()?.as_str() };
         let tail = written.rsplit(['.', '/']).next()?;
         if matches!(unit.lang, Lang::TypeScript | Lang::JavaScript)
             || self.rules(u).open_modules
@@ -907,16 +1219,16 @@ impl<'p> Eval<'p> {
         {
             return None;
         }
-        let near: Vec<&Name> = self
+        let mut near: Vec<&Name> = self
             .p
             .tails
             .get(tail)?
             .iter()
             .filter(|m| {
                 let (long, short) = if m.len() > written.len() {
-                    (&***m, &**written)
+                    (&***m, written)
                 } else {
-                    (&**written, &***m)
+                    (written, &***m)
                 };
                 !short.is_empty()
                     && long.ends_with(short)
@@ -925,6 +1237,8 @@ impl<'p> Eval<'p> {
                     && (m.len() > written.len() || unit.lang == Lang::Go)
             })
             .collect();
+        // One file under its two names.
+        near.dedup_by(|a, b| self.p.modules[*a] == self.p.modules[*b]);
         match near.as_slice() {
             // `log` of the project is not the `log` of the library.
             [one] if unit.lang != Lang::Go || self.p.modules[*one].iter().all(|u| !self.p.units[*u as usize].library) => {
@@ -1449,6 +1763,8 @@ impl<'p> Eval<'p> {
                     Ty::Lib(format!("{m}.{name}").into())
                 }
                 None if self.rules(u).open_modules => Ty::Lib(format!("{m}.{name}").into()),
+                // A folder of scripts, `redis/`, next to the library.
+                None if self.rules(u).lang == Lang::Python && !self.p.modules.contains_key(m) => Ty::Lib(format!("{m}.{name}").into()),
                 None => Ty::Unknown(Why::Name),
             },
             Ty::LibObj(n) if scalar(n) => Ty::Unknown(Why::Member),
@@ -2833,6 +3149,13 @@ impl<'p> Eval<'p> {
                             return ty;
                         }
                     }
+                    // `from lib import text`: `lib` is a folder without `__init__.py`.
+                    if let (Lang::Python, Some(name)) = (self.rules(u).lang, item) {
+                        let dot = if module.ends_with('.') { "" } else { "." };
+                        if let Some(found) = self.module(u, &format!("{module}{dot}{name}")) {
+                            return Ty::Module(found);
+                        }
+                    }
                     let module = module.trim_start_matches('.');
                     // `import a.b` binds `a`, which may hold known modules only.
                     let inside =
@@ -3214,6 +3537,82 @@ impl<'p> Eval<'p> {
         (built(ty, new), None)
     }
 
+    /// `call_user_func('A\\B::m', …)`, `call_user_func([$t, 'm'], …)`: the
+    /// callable says which method is called, unsure.
+    fn php_via(&self, u: u32, site: &CallSite) -> Option<Target> {
+        let last = match &site.callee {
+            Ex::Name(name) | Ex::Member(_, name) | Ex::Import(_, Some(name)) => name.trim_start_matches('\\').to_ascii_lowercase(),
+            _ => return None,
+        };
+        let array = match last.as_str() {
+            "call_user_func" => false,
+            "call_user_func_array" => true,
+            _ => return None,
+        };
+        let ours = |t: &Target| match t {
+            Target::Function(id) => !self.p.units[id.unit as usize].library,
+            Target::OneOf(many) => many.iter().any(|t| matches!(t, Target::Function(id) if !self.p.units[id.unit as usize].library)),
+            _ => false,
+        };
+        let pick = |ty: &Ty| {
+            let target = self.target(u, ty, if array { &site.args[..0] } else { &site.args[1..] });
+            ours(&target).then_some(target)
+        };
+        let text = |ex: &Ex| match ex {
+            Ex::Exact(Op::Str, name) => Some(name.clone()),
+            _ => None,
+        };
+        match &site.args.first()?.value {
+            Ex::Exact(Op::Str, name) => match name.split_once("::") {
+                Some((class, method)) => {
+                    let receiver = self.php_class(u, site, class)?;
+                    pick(&self.member(u, &receiver, method))
+                }
+                None => {
+                    let ty = self.php_named(u, name)?;
+                    pick(&ty)
+                }
+            },
+            Ex::Tuple(parts) | Ex::Seq(_, parts) => {
+                let receiver = self.php_receiver(u, site, parts.first()?)?;
+                pick(&self.member(u, &receiver, &text(parts.get(1)?)?))
+            }
+            Ex::Inst(class, parts) if class.ends_in("array") => {
+                let receiver = self.php_receiver(u, site, parts.first()?)?;
+                pick(&self.member(u, &receiver, &text(parts.get(1)?)?))
+            }
+            _ => None,
+        }
+    }
+
+    fn php_class(&self, u: u32, site: &CallSite, class: &str) -> Option<Ty> {
+        let class = class.trim_start_matches('\\');
+        if class.eq_ignore_ascii_case("self") || class.eq_ignore_ascii_case("static") {
+            let owner = site.caller.and_then(|f| self.p.owners.get(&Id { unit: u, item: f }).copied())?;
+            return Some(Ty::Class(owner));
+        }
+        self.php_named(u, class)
+    }
+
+    fn php_receiver(&self, u: u32, site: &CallSite, ex: &Ex) -> Option<Ty> {
+        match ex {
+            Ex::Exact(Op::Str, class) => self.php_class(u, site, class),
+            _ => {
+                let ty = self.eval(u, ex);
+                (!matches!(ty, Ty::Unknown(_))).then_some(ty)
+            }
+        }
+    }
+
+    /// A written name, `A\\B\\C`, seen as the name `A.B.C` in reach.
+    fn php_named(&self, u: u32, name: &str) -> Option<Ty> {
+        let full: Name = name.trim_start_matches('\\').replace('\\', ".").into();
+        match self.eval(u, &Ex::Name(full)) {
+            Ty::Unknown(_) => None,
+            ty => Some(ty),
+        }
+    }
+
     fn answer(&self, u: u32, site: &CallSite, seen: &mut Seen) -> Answer {
         if self.p.units[u as usize].lang == Lang::Ruby {
             return self.rb_answer(u, site, &mut seen.passed);
@@ -3225,6 +3624,13 @@ impl<'p> Eval<'p> {
             Ty::LibObj(_) if self.rules(u).lang == Lang::Go => Target::Unknown(Why::Value),
             ty => self.target(u, ty, &site.args),
         };
+        let mut via = false;
+        if self.p.units[u as usize].lang == Lang::Php {
+            if let Some(found) = self.php_via(u, site) {
+                target = found;
+                via = true;
+            }
+        }
         // `shutil.rmtree(…)`: an object of a private class, known by its public name.
         if let (Ty::Obj(id, _), Target::Function(_)) = (&ty, &target) {
             if self.p.units[id.unit as usize].library && self.p.class(*id).name.starts_with('_') {
@@ -3241,20 +3647,22 @@ impl<'p> Eval<'p> {
                 }
             }
         }
-        let observed = self.guess.get();
-        if let Target::Function(id) = target {
-            if !self.p.units[id.unit as usize].library {
-                let bound = matches!(&ty, Ty::Fn(_, Some(r)) if !matches!(**r, Ty::Class(_)) || self.p.function(id).receiver == Receiver::Class)
-                    || matches!(ty, Ty::Class(_) | Ty::Obj(..));
-                let shift = self.shift(id, bound);
-                let decl = self.p.function(id);
-                let partial = matches!(ty, Ty::Partial(_));
-                for (i, arg) in site.args.iter().enumerate().filter(|_| !partial) {
-                    let at = slot(decl, shift, i, arg);
-                    if let Some(at) =
-                        at.filter(|at| decl.params[*at].ty.is_none() && !decl.params[*at].variadic)
-                    {
-                        seen.passed.push((id, at as u16, self.eval(u, &arg.value)));
+        let observed = self.guess.get() || via;
+        if !via {
+            if let Target::Function(id) = target {
+                if !self.p.units[id.unit as usize].library {
+                    let bound = matches!(&ty, Ty::Fn(_, Some(r)) if !matches!(**r, Ty::Class(_)) || self.p.function(id).receiver == Receiver::Class)
+                        || matches!(ty, Ty::Class(_) | Ty::Obj(..));
+                    let shift = self.shift(id, bound);
+                    let decl = self.p.function(id);
+                    let partial = matches!(ty, Ty::Partial(_));
+                    for (i, arg) in site.args.iter().enumerate().filter(|_| !partial) {
+                        let at = slot(decl, shift, i, arg);
+                        if let Some(at) =
+                            at.filter(|at| decl.params[*at].ty.is_none() && !decl.params[*at].variadic)
+                        {
+                            seen.passed.push((id, at as u16, self.eval(u, &arg.value)));
+                        }
                     }
                 }
             }

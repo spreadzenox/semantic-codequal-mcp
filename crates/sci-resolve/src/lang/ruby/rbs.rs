@@ -558,7 +558,7 @@ impl<'a> Parser<'a> {
         let decl = ClassDecl {
             bases,
             vars,
-            ..ClassDecl::new(last, self.inside(&name), start as u32, op, self.class)
+            ..ClassDecl::new(last, self.inside(&name), start as u32, (start as u32, self.at as u32), op, self.class)
         };
         self.unit.classes.push(decl);
         let outer = self.class.replace(index);

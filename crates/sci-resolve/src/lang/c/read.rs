@@ -5,6 +5,21 @@ use sci_uast::{flag, Kind, Lang, NodeId, Op, Role, Sym, Tree, NONE};
 use std::collections::HashMap;
 use std::sync::Arc;
 
+/// `__attribute__((weak))` among the attributes of a declaration.
+fn attribute_weak(head: &str) -> bool {
+    let mut at = 0;
+    while let Some(found) = head[at..].find("__attribute__") {
+        at += found;
+        let segment = &head[at..];
+        let segment = &segment[..segment.find("))").map_or(segment.len(), |e| e + 2)];
+        if segment.split(|c: char| c != '_' && !c.is_alphanumeric()).any(|t| t == "weak") {
+            return true;
+        }
+        at += 2;
+    }
+    false
+}
+
 struct Reader<'a> {
     tree: &'a Tree,
     source: &'a str,
@@ -17,6 +32,7 @@ struct Reader<'a> {
     /// Class without a name just read, by its number, and its end.
     nameless: Option<u32>,
     depth: u32,
+    parents: Vec<NodeId>,
 }
 
 pub fn read(tree: &Tree, source: &str, path: &str, module: &str, library: bool) -> Unit {
@@ -30,6 +46,7 @@ pub fn read(tree: &Tree, source: &str, path: &str, module: &str, library: bool) 
         function: None,
         nameless: None,
         depth: 0,
+        parents: tree.parents(),
     };
     r.out.scopes.push(Scope {
         place: Place::File,
@@ -250,6 +267,7 @@ impl Reader<'_> {
                     name.as_str().into(),
                     join(&self.out.scopes[scope as usize].path, &name),
                     id,
+                    (self.tree.node(id).start, self.tree.node(id).end),
                     Op::Alias,
                     None,
                 ));
@@ -283,7 +301,7 @@ impl Reader<'_> {
         };
         self.unit
             .classes
-            .push(ClassDecl::new(short.into(), path, id, node.op, outer));
+            .push(ClassDecl::new(short.into(), path, id, (node.start, node.end), node.op, outer));
         self.out.classes.push(Class {
             scope: 0,
             vars: vars.clone(),
@@ -391,6 +409,28 @@ impl Reader<'_> {
         out
     }
 
+    /// `__attribute__((weak))`, `__weak`, `#pragma weak`, `WEAK` or
+    /// `[[gnu::weak]]` on this declaration: a strong definition replaces it.
+    fn weak_decl(&self, id: NodeId, short: &str) -> bool {
+        let pragma = self.source.lines().any(|line| {
+            let rest = line.trim_start().strip_prefix("#pragma").map(str::trim_start).and_then(|r| r.strip_prefix("weak"));
+            rest.is_some_and(|r| {
+                let word = r.split(|c: char| !(c == '_' || c.is_alphanumeric() || c == ':')).next().unwrap_or("");
+                word.rsplit("::").next() == Some(short)
+            })
+        });
+        if pragma {
+            return true;
+        }
+        let node = self.tree.node(id);
+        let body = self.tree.child(id, Role::Body).map_or(node.end, |b| self.tree.node(b).start);
+        let start = (node.start as usize).min(self.source.len());
+        let from = self.source[..start].rfind([';', '}', '{']).map_or(0, |at| at + 1);
+        let head = &self.source[from..(body as usize).min(self.source.len())];
+        let word = |w: &str| head.split(|c: char| c != '_' && !c.is_alphanumeric()).any(|t| t == w);
+        word("__weak") || word("WEAK") || head.contains("gnu::weak") || attribute_weak(head)
+    }
+
     fn function(&mut self, id: NodeId) -> u32 {
         let tree = self.tree;
         let node = *tree.node(id);
@@ -449,8 +489,10 @@ impl Reader<'_> {
         } else {
             join(&self.out.scopes[around as usize].path, &full)
         };
+        let weak = !lambda && !node.is(flag::MACRO) && self.weak_decl(id, short);
         self.unit.functions.push(FnDecl {
-            flags: node.flags,
+            variant: unit::variant(self.tree, &self.parents, id),
+            flags: node.flags | if weak { unit::WEAK } else { 0 },
             receiver: match class.is_some() || owner.is_some() {
                 true if node.is(flag::STATIC) => Receiver::Class,
                 true => Receiver::Object,
@@ -624,6 +666,7 @@ impl Reader<'_> {
         self.unit.calls.push(CallSite {
             node: id,
             span: (node.start, node.end),
+            at: crate::unit::callee_at(tree, id),
             caller: self.function,
             callee: unit::Ex::Unknown,
             args: Arc::new([]),

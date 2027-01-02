@@ -1,6 +1,6 @@
 //! Packs the standard libraries that are shipped with sci.
 //!
-//!     standard <stubs directory> <output of packs/standard.py> <out directory> [<calls.json> [<asked.txt>]]
+//!     standard <stubs directory> <output of packs/standard.py> <out directory> [<calls.json> [<asked.txt> [language]...]]
 //!
 //! `calls.json`: `{language: {"module.name": packages that call it}}`, by `examples/uses.rs`.
 //! `asked.txt`: `packs/standard/asked.txt`, how people ask for what a documentation says otherwise.
@@ -81,7 +81,10 @@ fn main() {
         let get = |e: &serde_json::Value, k: &str| e[k].as_str().unwrap_or("").to_owned();
         json(name).as_array().unwrap().iter().map(|e| Entry { name: get(e, "name"), from: get(e, "from"), signature: get(e, "signature"), about: tidy(&get(e, "about")), ..Entry::default() }).collect()
     };
-    for lang in [Lang::Python, Lang::TypeScript, Lang::Go, Lang::Rust, Lang::Ruby, Lang::Php, Lang::CSharp, Lang::C] {
+    for lang in [Lang::Python, Lang::TypeScript, Lang::Go, Lang::Rust, Lang::Ruby, Lang::Php, Lang::CSharp, Lang::Java, Lang::C, Lang::Swift] {
+        if args.len() > 5 && !args[5..].iter().any(|a| a == lang.word()) {
+            continue;
+        }
         let mut entries = match lang {
             Lang::Python => {
                 let private = |k: &str| k.split('/').any(|p| p.starts_with('_') || matches!(p, "lib2to3" | "tkinter" | "turtle" | "distutils" | "ensurepip" | "idlelib" | "pydoc_data" | "this" | "antigravity" | "ntpath" | "macpath"));
@@ -190,7 +193,67 @@ fn main() {
                 }
                 e
             }
+            Lang::Swift => {
+                // One module at a time: a package shows a limited number of functions.
+                let mut e: Vec<Entry> = files(&stubs.join("swift"), ".swift").iter().flat_map(|file| of(lang, std::slice::from_ref(file), |k| k.split('/').nth(1).map(str::to_owned))).collect();
+                // Its sources say nothing of many: ours do, and the protocol that asks for a method.
+                let ours = std::fs::read_to_string(extra.join("swift.txt")).unwrap_or_default();
+                let mut ours: HashMap<&str, &str> = ours.lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split_once(": ")).collect();
+                let bare = |e: &Entry| {
+                    let words = e.signature.split_whitespace().filter(|w| !w.starts_with('@') && !matches!(*w, "public" | "mutating" | "override" | "final" | "nonisolated"));
+                    (e.from.clone(), words.collect::<Vec<_>>().join(" "))
+                };
+                let said: HashMap<(String, String), String> = e.iter().rev().filter(|e| !e.about.is_empty() && e.signature.contains("func ")).map(|e| (bare(e), e.about.clone())).collect();
+                for e in &mut e {
+                    if let Some(text) = ours.remove(sci_libs::api::full(e).as_str()) {
+                        e.about = text.to_owned();
+                    } else if e.about.is_empty() {
+                        e.about = said.get(&bare(e)).cloned().unwrap_or_default();
+                    }
+                }
+                println!("  described for nobody: {:?}", ours.keys());
+                // The frameworks declare thousands of functions: those that say what they do.
+                e.retain(|e| !e.last().starts_with('_') && (!e.about.is_empty() || matches!(&*e.from, "Swift" | "Foundation")));
+                e
+            }
             Lang::CSharp => files(&extra.join("csharp"), ".xml").iter().flat_map(|(_, t)| sci_libs::xml_read(t, "")).collect(),
+            Lang::Java => {
+                // One file at a time: a package shows a limited number of functions.
+                let open = |lang, files: &[(String, String)]| -> Vec<Entry> {
+                    files.iter().flat_map(|(path, text)| read(&Shape { lang, name: String::new(), doors: vec![] }, &[Source { path, text }])).collect()
+                };
+                // What is ours first: it says what each class got later.
+                let declared: HashMap<String, String> = open(lang, &files(&stubs.join("java/jdk"), ".java")).into_iter().map(|e| (sci_libs::api::full(&e), e.signature)).collect();
+                let mut all = listed("java.json");
+                for e in &mut all {
+                    let (package, class) = e.from.trim_matches(['<', '>']).rsplit_once('.').unwrap();
+                    (e.name, e.from) = (format!("{class}.{}", e.name), package.to_owned());
+                    let whole = sci_libs::api::full(e);
+                    // Asked of the class, written in what it extends.
+                    let bases = [
+                        ("java.lang.String.", "java.lang.CharSequence."),
+                        ("java.lang.reflect.Field.", "java.lang.reflect.AccessibleObject."),
+                        ("java.security.SecureRandom.", "java.util.Random."),
+                        ("java.time.LocalDate.", "java.time.chrono.ChronoLocalDate."),
+                        ("java.util.TreeMap.", "java.util.Map."),
+                        ("java.util.ArrayList.", "java.util.List."),
+                        ("java.util.", "java.util.Collection."),
+                    ];
+                    let above = bases.iter().find_map(|(own, base)| whole.strip_prefix(own).and_then(|_| declared.get(&format!("{base}{}", e.last()))));
+                    e.signature = declared.get(&whole).or(above).cloned().unwrap_or_else(|| panic!("{} is not declared", e.name));
+                }
+                all.extend(open(lang, &files(&extra.join("java"), ".java")));
+                // The function of a list says it for all the others.
+                let place = |path: &str| ["_Collections", "/Collections", "/Maps", "Strings", ""].iter().position(|n| path.contains(n) && !path.contains("Arrays")).unwrap_or(9);
+                let mut kotlin = files(&stubs.join("kotlin/kotlin-stdlib"), ".kt");
+                kotlin.extend(files(&stubs.join("kotlin/kotlinx-coroutines-core"), ".kt"));
+                kotlin.sort_by_key(|f| place(&f.0));
+                // `_Collections.kt` is generated, not private.
+                kotlin.iter_mut().for_each(|f| f.0 = f.0.replace("/_", "/"));
+                all.extend(open(Lang::Kotlin, &kotlin));
+                all.retain(|e| !e.about.is_empty() && !e.last().starts_with("component"));
+                all
+            }
             _ => [listed("c.json"), listed("cpp.json")].concat(),
         };
         if lang == Lang::C {

@@ -428,10 +428,42 @@ fn function(
             .unwrap_or("")
             .to_owned();
     }
+    // `void *MACRO(copy)(void *dst, …)`: the macro gives the name, and the
+    // parameters are in the second pair of parentheses.
+    let mut declarators: Vec<ts::Node<'_>> = Vec::new();
+    let mut part = node.child_by_field_name("declarator");
+    while let Some(p) = part {
+        declarators.push(p);
+        part = p.child_by_field_name("declarator");
+    }
+    let given: Option<(ts::Node<'_>, ts::Node<'_>)> = {
+        let fns: Vec<ts::Node<'_>> = declarators.iter().copied().filter(|p| p.kind() == "function_declarator").collect();
+        if fns.len() == 2 {
+            let (outer, inner) = (fns[0], fns[1]);
+            let macro_name = inner.child_by_field_name("declarator").filter(|n| n.kind() == "identifier");
+            let real = inner.child_by_field_name("parameters").map(named).and_then(|args| match args.as_slice() {
+                [one] if one.kind() == "identifier" => Some(*one),
+                [one] if one.kind() == "parameter_declaration" && one.child_by_field_name("declarator").is_none() => {
+                    one.child_by_field_name("type").filter(|n| matches!(n.kind(), "identifier" | "type_identifier" | "primitive_type"))
+                }
+                [one] if one.kind() == "parameter_declaration" && one.child_by_field_name("type").is_none() => {
+                    one.child_by_field_name("declarator").filter(|n| n.kind() == "identifier")
+                }
+                _ => None,
+            });
+            macro_name.zip(real).map(|(_, real)| (real, outer))
+        } else { None }
+    };
+    if let Some((real, _)) = given {
+        name = cx.text(real).to_owned();
+    }
     let untyped = kind.is_none() || halves.is_some();
-    let parameters = bound
+    let mut parameters = bound
         .function
         .and_then(|f| f.child_by_field_name("parameters"));
+    if let Some((_, outer)) = given {
+        parameters = outer.child_by_field_name("parameters");
+    }
     let last = name.rsplit('.').next().unwrap_or("").to_owned();
     let owner = name
         .len()
@@ -485,7 +517,8 @@ fn function(
             self::parameters(cx, id, list, &old_style(cx, node));
         }
     }
-    let result = bound.function.and_then(|f| {
+    let from = given.map_or(bound.function, |(_, outer)| Some(outer));
+    let result = from.and_then(|f| {
         named(f)
             .into_iter()
             .find(|n| n.kind() == "trailing_return_type")
@@ -494,10 +527,19 @@ fn function(
     if let Some(result) = result {
         types::ty(cx, result, Role::Type);
     } else if !untyped {
-        let text = format!("{}{}", types::head(cx, node), bound.suffix);
+        let text = if let Some((_, outer)) = given {
+            let list = outer.child_by_field_name("parameters").map_or(String::new(), |p| {
+                let args: Vec<String> = named(p).into_iter().map(|a| types::whole(cx, a, 1)).collect();
+                format!("({})", args.join(","))
+            });
+            let suffix = bound.suffix.strip_suffix(&list).unwrap_or(&bound.suffix);
+            format!("{}{}", types::head(cx, node), suffix)
+        } else {
+            format!("{}{}", types::head(cx, node), bound.suffix)
+        };
         typed(cx, node, &text, bound);
     }
-    if let Some(function) = bound.function {
+    if let Some(function) = from {
         for clause in named(function)
             .into_iter()
             .filter(|n| n.kind() == "requires_clause")
@@ -1026,6 +1068,11 @@ fn replacement(text: &str) -> String {
                 let from = tokens[i - 1].end.max(2) - 2;
                 let to = tokens.get(i + 1).map_or(token.end, |t| t.start) - 2;
                 out[from..to].fill(b'_');
+                // A pasted name, `acquire_##Item`, keeps this mark: no call
+                // can say it, so it is given no name when the body is grafted.
+                if to > from + 1 {
+                    out[from..from + crate::PASTE.len()].copy_from_slice(crate::PASTE.as_bytes());
+                }
             }
             b"#" => out[token.start - 2] = b' ',
             _ => {}

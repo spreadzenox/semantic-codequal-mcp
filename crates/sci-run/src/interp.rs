@@ -7,6 +7,7 @@ mod iteration;
 mod names;
 mod operators;
 mod statements;
+pub(crate) mod swift;
 mod traces;
 
 use crate::library::{self, F};
@@ -16,6 +17,7 @@ use crate::types;
 use crate::value::*;
 use crate::world::{hash_str, kind, mix, Names, PathId, World, P};
 use sci_uast::{flag, Kind, Lang, NodeId, Op, Role, Tree, NONE};
+use std::cell::Cell;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::rc::Rc;
@@ -34,9 +36,11 @@ pub struct Prog<'t> {
     imports: HashMap<Name, (Rc<str>, Rc<str>)>,
     /// Module variables some function assigns: their first value proves nothing.
     shared: HashSet<Name>,
-    methods: HashMap<Name, NodeId>,
+    pub(crate) methods: HashMap<Name, NodeId>,
     classes: HashMap<Name, NodeId>,
-    /// Ruby blocks: `return` in them leaves the method around.
+    /// Every definition of the file, for calls the types settle.
+    pub(crate) defs: crate::dispatch::Defs,
+    /// Blocks of Ruby and Kotlin: `return` in them leaves the method around.
     blocks: HashSet<NodeId>,
     /// Types this file imports or declares: its `Text` is not a string.
     own_types: HashSet<String>,
@@ -61,6 +65,7 @@ impl<'t> Prog<'t> {
             shared: HashSet::new(),
             methods: HashMap::new(),
             classes: HashMap::new(),
+            defs: crate::dispatch::Defs::default(),
             blocks: HashSet::new(),
             own_types: HashSet::new(),
             locals: HashMap::new(),
@@ -68,7 +73,7 @@ impl<'t> Prog<'t> {
             renamed: HashMap::new(),
         };
         let mut twice = HashSet::new();
-        for id in tree.children(0) {
+        for id in tree.tops() {
             let node = tree.node(id);
             match node.kind {
                 Kind::Function => {
@@ -103,6 +108,9 @@ impl<'t> Prog<'t> {
                     out.classes.insert(name, id);
                     out.own_types.insert(tree.name(id).to_owned());
                 }
+                Kind::Function if tree.lang == Lang::Kotlin && tree.node(id).is(flag::LAMBDA) => {
+                    out.blocks.insert(id);
+                }
                 Kind::Call if tree.lang == Lang::Ruby => {
                     let made = tree.child(id, Role::Callee).is_some_and(|c| matches!(tree.name(c), "lambda" | "proc"));
                     let block = tree.with_role(id, Role::Arg).last().filter(|a| tree.node(*a).kind == Kind::Function);
@@ -133,6 +141,7 @@ impl<'t> Prog<'t> {
                 }
             }
         }
+        out.defs = crate::dispatch::Defs::of(tree);
         out
     }
 
@@ -172,6 +181,20 @@ impl<'t> Prog<'t> {
             let first = module.split('.').next().unwrap_or("");
             let local = names.id(first);
             self.imports.insert(local, (first.into(), "".into()));
+        }
+    }
+
+    /// The methods that Go writes beside the one that runs, on the same type.
+    pub fn beside(&mut self, names: &mut Names) {
+        let tree = self.tree;
+        let on = |f: NodeId| {
+            let ty = tree.with_role(f, Role::Param).next().and_then(|p| tree.child(p, Role::Type)).filter(|_| tree.node(f).is(flag::METHOD))?;
+            tree.subtree(ty).map(|n| tree.name(n)).find(|n| !n.is_empty())
+        };
+        let Some(ours) = on(self.root).filter(|_| tree.lang == Lang::Go) else { return };
+        for id in tree.tops().into_iter().filter(|id| tree.node(*id).kind == Kind::Function && on(*id) == Some(ours)) {
+            let name = self.sym(id, names);
+            self.methods.insert(name, id);
         }
     }
 
@@ -259,7 +282,7 @@ impl<'t> Prog<'t> {
 /// Modules whose `List` and `Map` are the ones everybody knows.
 fn of_library(module: &str) -> bool {
     let first = module.split(['.', ':', '\\', '/']).next().unwrap_or("");
-    matches!(first, "typing" | "typing_extensions" | "collections" | "builtins" | "fractions" | "decimal" | "std" | "core" | "alloc")
+    matches!(first, "typing" | "typing_extensions" | "collections" | "builtins" | "fractions" | "decimal" | "std" | "core" | "alloc" | "java" | "kotlin" | "kotlinx")
 }
 
 pub fn method_in(tree: &Tree, class: NodeId, name: &str) -> Option<NodeId> {
@@ -311,8 +334,8 @@ pub struct Run {
     attrs: HashMap<(PathId, Name), V>,
     items: HashMap<(PathId, u64), V>,
     globals: HashMap<Name, V>,
-    /// Paths written to, in order, with the hash of their last value.
-    pub writes: BTreeMap<PathId, u64>,
+    /// Paths written to, in order, with the hash of their last value and a short text of it.
+    pub writes: BTreeMap<PathId, (u64, String)>,
     written: u64,
     /// Variables declared without a value and not written since, with their type.
     blank: HashMap<Name, Rc<str>>,
@@ -332,6 +355,9 @@ pub struct Run {
     nest: u32,
     /// A function of the same file was left as an unknown call.
     pub local_call: bool,
+    /// A set was read in its own order, and nothing sorted since: a result
+    /// built from it has what order the set happens to have.
+    pub unordered: Cell<bool>,
     pub calls: u32,
     /// Last node evaluated, to say where a run went wrong.
     pub at: (u8, NodeId),
@@ -343,8 +369,17 @@ pub struct Run {
     elided: Option<Rc<[Name]>>,
 }
 
+impl Run {
+    /// Whether nothing but the inputs decided: no answer of an unknown function,
+    /// no value of a name found nowhere. Those are made up.
+    pub fn alone(&self, world: &World) -> bool {
+        let made_up = |v: &V| matches!(v, V::Sym(p) if matches!(world.node(world.root(*p)), P::Global(_)));
+        self.calls == 0 && !self.globals.values().any(made_up)
+    }
+}
+
 pub struct Frame {
-    prog: u8,
+    pub(crate) prog: u8,
     func: NodeId,
     scope: Rc<Scope>,
     this: Option<V>,
@@ -424,6 +459,8 @@ pub struct M<'t> {
     pub inline: bool,
     /// Run the function again when it calls itself.
     pub recursive: bool,
+    /// What `yield` gives to the `switch` around it.
+    pub yielded: Option<V>,
     /// The program whose function runs: its own methods come first.
     pub current: u8,
     pub limits: Limits,
@@ -495,11 +532,16 @@ impl<'t> M<'t> {
     }
 
     pub fn memory(&mut self, bytes: u64) -> Res<()> {
-        self.run.memory += bytes;
+        self.run.memory = self.run.memory.saturating_add(bytes);
         if self.run.memory > self.limits.memory {
             return Err(Stop::Limit("memory"));
         }
         Ok(())
+    }
+
+    /// Before making `n` values of `each` bytes, where the program says `n`.
+    pub fn room(&mut self, n: i128, each: u64) -> Res<()> {
+        self.memory(u64::try_from(n.max(0)).unwrap_or(u64::MAX).saturating_mul(each))
     }
 
     pub fn string(&mut self, s: String) -> Res<V> {

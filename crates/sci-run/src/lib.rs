@@ -15,8 +15,11 @@
 mod align;
 mod apart;
 pub mod change;
+mod dispatch;
 mod grow;
 mod interp;
+mod jvm;
+mod kotlin;
 mod known;
 mod library;
 mod more;
@@ -28,7 +31,7 @@ mod types;
 mod value;
 mod world;
 
-pub use align::Parameter;
+pub use align::{ParamKind, Parameter};
 pub use grow::{grow, Growth, Work};
 pub use known::{run, Outcome, Value};
 
@@ -36,7 +39,7 @@ use align::Aligned;
 use apart::Apart;
 use interp::{Limits, Prog, Run, M};
 use sci_uast::{flag, Kind, Lang, NodeId, Op, Role, Tree, NONE};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use value::{Flow, Stop, V};
 use world::{kind, Names, PathId, World, P};
@@ -74,7 +77,7 @@ impl Default for Budget {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Coverage {
     /// Sides of the branches of both functions, and those reached.
     pub branches: usize,
@@ -85,7 +88,7 @@ pub struct Coverage {
     pub outcomes: usize,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Verdict {
     /// The same code, whatever its locals are called. What it does was not seen
     /// to vary, or could not be run: nothing more is said.
@@ -93,8 +96,10 @@ pub enum Verdict {
     /// They agreed in every world, with two outcomes at least, and all that
     /// differs between them was run. `assuming` says what was taken for granted.
     Equal { worlds: u32, coverage: Coverage, assuming: Vec<String> },
-    /// `input` is a world where `left` and `right` are what they do.
-    Different { input: String, left: String, right: String },
+    /// `input` is a world where `left` and `right` are what they do. `proved`: it
+    /// says it all. Else it also holds answers and values made up for what is
+    /// not known, and a reader could not see it happen.
+    Different { input: String, left: String, right: String, proved: bool },
     /// One function with these parameters does the work of both. `shared`
     /// expressions are written once instead of twice, and the parameters are
     /// used in `places`: many parameters for few shared expressions is a
@@ -122,7 +127,7 @@ enum Trial {
     /// run, and changed nothing in worlds that did not all end alike. `lonely`:
     /// one refused an input that the other took.
     Agree { worlds: u32, coverage: Coverage, assuming: BTreeSet<String>, local_call: bool, same: bool, shown: bool, lonely: bool, apart: Apart },
-    Differ { input: String, left: String, right: String, local_call: bool },
+    Differ { input: String, left: String, right: String, proved: bool, local_call: bool },
     Unknown { what: String, local_call: bool },
 }
 
@@ -144,7 +149,7 @@ pub fn compare(a: Side<'_>, b: Side<'_>, budget: &Budget) -> Verdict {
 }
 
 /// In how many worlds two functions do the same, when a world where they do not ends nothing.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Alike {
     pub same: u32,
     pub differ: u32,
@@ -156,6 +161,8 @@ pub struct Alike {
     pub outcomes: u32,
     /// Once they were told apart more often than this, no other world is run.
     pub most: u32,
+    /// One world where they differed: the input, and what each did there.
+    pub example: Option<(String, String, String, bool)>,
 }
 
 /// The best of the ways to match their parameters.
@@ -163,9 +170,9 @@ pub fn alike(a: Side<'_>, b: Side<'_>, budget: &Budget, most: u32) -> Alike {
     let ok = |(tree, node): Side<'_>| (node as usize) < tree.nodes.len() && tree.node(node).kind == Kind::Function && tree.child(node, Role::Body).is_some();
     let run = || {
         let none = Alike { most, ..Alike::default() };
-        let (mut best, mut spent) = (none, 0);
+        let (mut best, mut spent) = (none.clone(), 0);
         for given in pairings(a, b) {
-            let mut one = none;
+            let mut one = none.clone();
             tried(a, b, &given, None, true, budget, &mut spent, Some(&mut one));
             let share = |x: &Alike| f64::from(x.same) / f64::from((x.same + x.differ + x.lonely).max(1)) * f64::from(x.outcomes.min(4));
             if share(&one) > share(&best) || best == none {
@@ -219,7 +226,7 @@ fn judge(a: Side<'_>, b: Side<'_>, budget: &Budget) -> Verdict {
                         // The same code but for a value: no world showed that
                         // it matters, the value is said all the same.
                         let apart = aligned.filter(|al| budget.values && !al.parameters.is_empty());
-                        return apart.map_or(Some(equal), |al| merge(a, b, al, identity(a, b), false, budget)).unwrap_or(Verdict::Hollow { worlds: *worlds, coverage: *coverage });
+                        return guarded(a, b, apart.map_or(Some(equal), |al| merge(a, b, al, identity(a, b), false, budget)).unwrap_or(Verdict::Hollow { worlds: *worlds, coverage: *coverage }));
                     }
                     *local_call
                 }
@@ -241,7 +248,11 @@ fn judge(a: Side<'_>, b: Side<'_>, budget: &Budget) -> Verdict {
         }
     }
     // Nothing of it could be run to the end, and it is the same text.
-    if matches!(first, Some(Trial::Unknown { .. }) | None) && apart::apart(a, b, &identity(a, b)).none() && !helpers(a, b) {
+    if matches!(first, Some(Trial::Unknown { .. }) | None)
+        && apart::apart(a, b, &identity(a, b)).none()
+        && !helpers(a, b)
+        && dispatch::blocked(a, b, &identity(a, b)).is_none()
+    {
         return Verdict::Same;
     }
     // One template: a value apart is no other work, even when too little was
@@ -257,7 +268,7 @@ fn judge(a: Side<'_>, b: Side<'_>, budget: &Budget) -> Verdict {
         merge(a, b, al, given, differed, budget)
     };
     if let Some(verdict) = merged.or_else(|| (budget.options > 0).then(otherwise).flatten()) {
-        return verdict;
+        return guarded(a, b, verdict);
     }
     match first {
         Some(Trial::Agree { worlds, coverage, .. }) => Verdict::Hollow { worlds, coverage },
@@ -266,14 +277,36 @@ fn judge(a: Side<'_>, b: Side<'_>, budget: &Budget) -> Verdict {
         Some(Trial::Differ { .. }) if (a.0.node(a.1).flags ^ b.0.node(b.1).flags) & flag::ASYNC != 0 => {
             Verdict::Hollow { worlds: 0, coverage: Coverage::default() }
         }
-        Some(Trial::Differ { input, left, right, .. }) => Verdict::Different { input, left, right },
+        Some(Trial::Differ { input, left, right, proved, .. }) => Verdict::Different { input, left, right, proved },
         Some(Trial::Unknown { what, .. }) => Verdict::Unsupported { what },
         None => Verdict::Unsupported { what: "nothing to compare".into() },
     }
 }
 
+/// A merge whose only differences are names of calls the trial could not
+/// run says nothing when the declared return types or the effects set the
+/// two apart: no one return type, and not the same effects, cover both.
+fn guarded(a: Side<'_>, b: Side<'_>, verdict: Verdict) -> Verdict {
+    let Verdict::Mergeable { parameters, worlds, .. } = &verdict else { return verdict };
+    let only_calls = *worlds > 0 && !parameters.is_empty() && parameters.iter().all(|p| p.attribute && !p.types && !p.option);
+    let apart = align::return_types(a.0, a.1, b.0, b.1).is_some() || (a.0.node(a.1).flags ^ b.0.node(b.1).flags) & (flag::ASYNC | flag::THROW) != 0;
+    if only_calls && apart {
+        Verdict::Hollow { worlds: 0, coverage: Coverage::default() }
+    } else {
+        verdict
+    }
+}
+
+/// Whether it is not known that the two do the same: the types around a
+/// call differ where the call may land on another definition, both land
+/// surely but on different ones, or `float` faces `double` where the
+/// rounding can differ.
+pub fn uncertain(a: Side<'_>, b: Side<'_>) -> bool {
+    dispatch::blocked(a, b, &identity(a, b)).is_some() || dispatch::differs(a, b)
+}
+
 /// Names of the functions a function calls.
-fn called((tree, f): Side<'_>) -> BTreeSet<&str> {
+pub fn called((tree, f): Side<'_>) -> BTreeSet<&str> {
     let calls = tree.subtree(f).filter(|n| tree.node(*n).kind == Kind::Call);
     calls.filter_map(|n| tree.child(n, Role::Callee)).map(|c| tree.name(c)).collect()
 }
@@ -367,7 +400,7 @@ fn checks((tree, f): Side<'_>) -> BTreeMap<&str, usize> {
 /// The parameters through which the caller sees what is written, where a
 /// parameter is a copy unless it says otherwise.
 fn handed_back((tree, f): Side<'_>) -> Vec<bool> {
-    let by = |p: NodeId| matches!((tree.lang, tree.node(p).op), (Lang::CSharp, Op::RefMut) | (Lang::Php, Op::Ref));
+    let by = |p: NodeId| matches!((tree.lang, tree.node(p).op), (Lang::CSharp | Lang::Swift, Op::RefMut) | (Lang::Php, Op::Ref));
     let mut given: Vec<_> = params(tree, f).into_iter().map(by).collect();
     given.sort_unstable();
     given.retain(|by| *by);
@@ -424,6 +457,9 @@ const WARM: u32 = 12;
 const RESTARTS: u32 = 400;
 /// Guessed types taken back when no world is valid.
 const REPAIRS: u32 = 8;
+/// Values a parameter like a path is given among the others: the last ones
+/// are picked most often, and a leading `..` is where paths are told apart.
+const PATHS: [&str; 6] = ["", "/", "./a//b/", "..", "a/../../b", "../../foo"];
 
 struct Ran {
     end: End,
@@ -445,6 +481,8 @@ struct Setup<'t> {
     /// For each function: parameter node, path given, and whether it can be left out.
     given: [Vec<(NodeId, Option<PathId>, bool)>; 2],
     shown: Vec<String>,
+    /// Parameters used like a path: `PATHS` are tried for them in alike worlds.
+    paths: Vec<PathId>,
 }
 
 fn setup<'t>(a: Side<'t>, b: Side<'t>, given: &[Given], holes: Option<&Aligned>, inline: bool, budget: &Budget) -> Setup<'t> {
@@ -456,6 +494,9 @@ fn setup<'t>(a: Side<'t>, b: Side<'t>, given: &[Given], holes: Option<&Aligned>,
         third.renamed = al.renamed.iter().map(|(n, name)| (*n, names.id(name))).collect();
         progs.push(third);
     }
+    if budget.inline {
+        progs.iter_mut().for_each(|p| p.beside(&mut names));
+    }
     let own = [names.id(a.0.name(a.1)), names.id(b.0.name(b.1))];
     let mut m = M {
         r: progs[0].rules,
@@ -465,6 +506,7 @@ fn setup<'t>(a: Side<'t>, b: Side<'t>, given: &[Given], holes: Option<&Aligned>,
         run: Run::default(),
         inline,
         recursive: false,
+        yielded: None,
         current: 0,
         limits: Limits { steps: budget.steps, memory: budget.memory, depth: budget.depth },
         spent: 0,
@@ -487,6 +529,7 @@ fn setup<'t>(a: Side<'t>, b: Side<'t>, given: &[Given], holes: Option<&Aligned>,
     let (pa, pb) = (params(a.0, a.1), params(b.0, b.1));
     let mut left = Vec::new();
     let mut shown = Vec::new();
+    let mut paths = Vec::new();
     for (i, p) in pa.iter().enumerate() {
         shown.push(a.0.name(*p).to_owned());
         let path = m.path(P::Param(i as u16));
@@ -498,8 +541,19 @@ fn setup<'t>(a: Side<'t>, b: Side<'t>, given: &[Given], holes: Option<&Aligned>,
             ty = types::meet(ty, declared(&m.progs[1], pb[j]));
         }
         teach(&mut m, path, &ty, a.0, *p);
+        if path_like(a.0, a.1, *p) {
+            paths.push(path);
+            for s in PATHS {
+                m.world.want(path, &V::Str(s.into()));
+            }
+        }
         if let Some(j) = twin {
             teach(&mut m, path, &types::Ty::default(), b.0, pb[j]);
+            if path_like(b.0, b.1, pb[j]) {
+                for s in PATHS {
+                    m.world.want(path, &V::Str(s.into()));
+                }
+            }
         }
         let alone = twin.is_none();
         let path = if alone && (has_default || a.0.node(*p).is(flag::VARIADIC)) { None } else { Some(path) };
@@ -514,6 +568,12 @@ fn setup<'t>(a: Side<'t>, b: Side<'t>, given: &[Given], holes: Option<&Aligned>,
                 let path = m.path(P::Param(100 + j as u16));
                 let ty = declared(&m.progs[1], *q);
                 teach(&mut m, path, &ty, b.0, *q);
+                if path_like(b.0, b.1, *q) {
+                    paths.push(path);
+                    for s in PATHS {
+                        m.world.want(path, &V::Str(s.into()));
+                    }
+                }
                 if m.progs.len() > 2 {
                     let name = m.sym(2, *q);
                     m.extra.push((name, V::Sym(path)));
@@ -522,7 +582,49 @@ fn setup<'t>(a: Side<'t>, b: Side<'t>, given: &[Given], holes: Option<&Aligned>,
             }
         });
     }
-    Setup { m, given: [left, right], shown }
+    Setup { m, given: [left, right], shown, paths }
+}
+
+/// Whether a parameter is named or used like a path: `path`, `file`, `dir`,
+/// a type of a path, or split on `/` in the function.
+fn path_like(tree: &Tree, root: NodeId, param: NodeId) -> bool {
+    let name = tree.name(param);
+    let lower = name.to_lowercase();
+    if lower.contains("path") || lower.contains("file") {
+        return true;
+    }
+    let mut tokens: Vec<String> = Vec::new();
+    let mut word = String::new();
+    for c in name.chars() {
+        if !c.is_alphanumeric() || c.is_uppercase() && word.chars().last().is_some_and(|p| p.is_lowercase()) {
+            if !word.is_empty() {
+                tokens.push(word.to_lowercase());
+                word.clear();
+            }
+            if !c.is_alphanumeric() {
+                continue;
+            }
+        }
+        word.push(c);
+    }
+    if !word.is_empty() {
+        tokens.push(word.to_lowercase());
+    }
+    if tokens.iter().any(|t| t == "dir") || lower.ends_with("dir") {
+        return true;
+    }
+    if tree.child(param, Role::Type).is_some_and(|t| tree.name(t).to_lowercase().contains("path")) {
+        return true;
+    }
+    let sym = tree.node(param).sym;
+    tree.subtree(root).filter(|n| tree.node(*n).kind == Kind::Call).any(|n| {
+        let split = tree.child(n, Role::Callee).is_some_and(|c| tree.name(c).to_lowercase().contains("split"));
+        split
+            && tree.subtree(n).any(|a| tree.node(a).sym == sym)
+            && tree.subtree(n).any(|a| {
+                tree.node(a).kind == Kind::Literal && matches!(tree.name(a).trim_matches(['\'', '"', '`']), "/" | "\\")
+            })
+    })
 }
 
 fn declared(prog: &Prog<'_>, p: NodeId) -> types::Ty {
@@ -572,7 +674,8 @@ fn mine(world: &mut World, tree: &Tree, f: NodeId) {
             world.mined_next.str(tree.name(id));
         }
         let docstring = node.role == Role::Child && node.op == Op::Str;
-        if node.kind != Kind::Literal || docstring {
+        // A value sci added itself, as a marker, is no input of the source.
+        if node.kind != Kind::Literal || docstring || node.is(flag::ADDED) {
             continue;
         }
         match text::literal(node.op, tree.name(id), tree.lang, false) {
@@ -648,7 +751,7 @@ enum Seen {
     /// of both.
     Outside(bool, (u8, NodeId), Vec<PathId>),
     Skipped(&'static str),
-    Differs(String, String),
+    Differs(String, String, bool),
 }
 
 /// Run both functions in the current world.
@@ -656,12 +759,30 @@ fn world(s: &mut Setup<'_>, assuming: &mut BTreeSet<String>, local: &mut bool) -
     let a = go(s, 0)?;
     let b = go(s, 1)?;
     *local |= a.run.local_call || b.run.local_call;
+    let c_lang = [0, 1].iter().any(|&i| s.m.progs[i].tree.lang == Lang::C);
     let show = |e: &End| match e {
-        End::Returned(t) => format!("returns {}", t.chars().take(200).collect::<String>()),
+        End::Returned(t) => {
+            // The first value of a lifted block that runs on past its lines is
+            // a marker of sci, not a value a reader wrote: say that it goes on.
+            if t == "\"goes on after these lines\"" {
+                "goes on".into()
+            } else if let Some(rest) = t.strip_prefix("(\"goes on after these lines\"") {
+                let rest = rest.strip_prefix(',').unwrap_or(rest);
+                let rest = rest.strip_suffix(')').unwrap_or(rest).trim_end_matches(',');
+                if rest.is_empty() { "goes on".into() } else { format!("goes on with {rest}") }
+            } else {
+                format!("returns {}", sci_uast::cut(&another(t), 201))
+            }
+        }
+        End::Raised(t, _) if t == "panic" && c_lang => "stops the program".into(),
         End::Raised(t, _) => format!("raises {t}"),
         End::Limit(w) => format!("does not finish ({w})"),
     };
-    let differs = || Ok(Seen::Differs(show(&a.end), show(&b.end)));
+    let proved = a.run.alone(&s.m.world) && b.run.alone(&s.m.world);
+    let differs = || Ok(Seen::Differs(show(&a.end), show(&b.end), proved));
+    // Both raised: whatever else differed is on a value no caller could give.
+    let both_raised = matches!(a.end, End::Raised(..)) && matches!(b.end, End::Raised(..));
+    let outside = both_raised.then(|| (a.run.at, a.run.looked.clone()));
     match (&a.end, &b.end) {
         (End::Limit(w), End::Limit(_)) => return Ok(Seen::Skipped(w)),
         (End::Limit(w), _) | (_, End::Limit(w)) => {
@@ -674,12 +795,30 @@ fn world(s: &mut Setup<'_>, assuming: &mut BTreeSet<String>, local: &mut bool) -
         (End::Raised(_, true), _) => return Ok(Seen::Outside(true, a.run.at, a.run.looked)),
         (_, End::Raised(_, true)) => return Ok(Seen::Outside(true, b.run.at, b.run.looked)),
         (End::Raised(x, _), End::Raised(y, _)) if x == y || s.m.cross => {}
-        (x, y) if x != y => return differs(),
+        (x, y) if x != y => return if both_raised { Ok(Seen::Outside(false, a.run.at, a.run.looked)) } else { differs() },
         _ => {}
     }
+    // A result in a sequence, whose order came from a set on one side only:
+    // in the other order the set's order is not the order kept.
+    if let End::Returned(text) = &a.end {
+        let ordered = text.starts_with('[') || text.starts_with('(') || text.starts_with("iter[");
+        if ordered && b.run.unordered.get() && !a.run.unordered.get() {
+            return Ok(Seen::Differs(
+                format!("{} in the order given", show(&a.end)),
+                format!("{} in an order of its own", show(&b.end)),
+                proved,
+            ));
+        }
+        if ordered && a.run.unordered.get() && !b.run.unordered.get() {
+            assuming.insert("the order of the results does not matter".into());
+        }
+    }
     if a.run.events != b.run.events {
-        let list = |r: &Run| format!("{} calls for their effect", r.events.len());
-        return Ok(Seen::Differs(format!("{}, {}", show(&a.end), list(&a.run)), format!("{}, {}", show(&b.end), list(&b.run))));
+        if let Some((at, looked)) = &outside {
+            return Ok(Seen::Outside(false, *at, looked.clone()));
+        }
+        let list = |r: &Run| format!("{} call{} for their effect", r.events.len(), if r.events.len() == 1 { "" } else { "s" });
+        return Ok(Seen::Differs(format!("{}, {}", show(&a.end), list(&a.run)), format!("{}, {}", show(&b.end), list(&b.run)), proved));
     }
     if a.run.said != b.run.said {
         assuming.insert("the text of an error does not matter".into());
@@ -692,22 +831,47 @@ fn world(s: &mut Setup<'_>, assuming: &mut BTreeSet<String>, local: &mut bool) -
     let (asked_a, asked_b) = (a.run.asked.clone(), b.run.asked.clone());
     let done = a.run.events.concat();
     let mut states = Vec::new();
+    let mut texts = Vec::new();
     for run in [a.run, b.run] {
         s.m.run = run;
         let mut all = Vec::new();
+        let mut words = Vec::new();
         for p in &paths {
             all.push(s.m.state(*p)?);
+            let written = s.m.run.writes.get(p).map(|(_, t)| t.clone());
+            words.push(match written {
+                Some(t) => Some(t),
+                None => {
+                    let mut t = String::new();
+                    s.m.canon(&V::Sym(*p), &mut t, 0).ok().map(|_| sci_uast::cut(&t, 41))
+                }
+            });
         }
         states.push(all);
+        texts.push(words);
     }
     if let Some(i) = (0..paths.len()).find(|i| states[0][*i] != states[1][*i]) {
+        if let Some((at, looked)) = &outside {
+            return Ok(Seen::Outside(false, *at, looked.clone()));
+        }
         let path = paths.iter().nth(i).copied().unwrap_or(0);
         let name = s.m.world.show(path, &s.m.names, &s.shown);
-        return Ok(Seen::Differs(format!("leaves one value in {name}"), format!("leaves another value in {name}")));
+        let opaque = |t: &str| {
+            t.contains('\u{27e8}')
+                || t.split('@').skip(1).any(|rest| rest.chars().take(12).count() == 12 && rest.chars().take(12).all(|c| c.is_ascii_hexdigit()))
+        };
+        let (left, right) = match (&texts[0][i], &texts[1][i]) {
+            (Some(a), Some(b)) if a != b && !opaque(a) && !opaque(b) => (format!("leaves {a} in {name}"), format!("leaves {b} in {name}")),
+            _ => (format!("changes `{name}`"), format!("changes `{name}`")),
+        };
+        return Ok(Seen::Differs(left, right, proved));
     }
     if let Some((left, right)) = asked_otherwise(&s.m.world, &asked_a, &asked_b) {
+        if let Some((at, looked)) = &outside {
+            return Ok(Seen::Outside(false, *at, looked.clone()));
+        }
         let show = |p| format!("asks {}", s.m.world.show(p, &s.m.names, &s.shown));
-        return Ok(Seen::Differs(show(left), show(right)));
+        return Ok(Seen::Differs(show(left), show(right), proved));
     }
     // What only one of them asks was not seen to matter: it is not known not to.
     let granted = !asked_a.keys().eq(asked_b.keys());
@@ -747,6 +911,14 @@ fn trial(a: Side<'_>, b: Side<'_>, given: &[Given], holes: Option<&Aligned>, inl
 /// With `alike`, a world that tells them apart is counted and the others are run too.
 #[allow(clippy::too_many_arguments)]
 fn tried(a: Side<'_>, b: Side<'_>, given: &[Given], holes: Option<&Aligned>, inline: bool, budget: &Budget, spent: &mut u64, mut alike: Option<&mut Alike>) -> Trial {
+    // A call may land on another definition on one side, or rounding may
+    // differ: the same invented answer on both sides would prove nothing.
+    if let Some(what) = dispatch::blocked(a, b, given) {
+        if let Some(alike) = alike.as_deref_mut() {
+            alike.refused += 1;
+        }
+        return Trial::Unknown { what: what.into(), local_call: false };
+    }
     let mut s = setup(a, b, given, holes, inline, budget);
     let mut assuming = BTreeSet::new();
     let mut local_call = false;
@@ -764,6 +936,12 @@ fn tried(a: Side<'_>, b: Side<'_>, given: &[Given], holes: Option<&Aligned>, inl
             break;
         }
         s.m.world.next(number as u64);
+        // Wanted paths are tried for certain, not left to the pool to pick.
+        if alike.is_some() && number >= WARM && (number - WARM) < PATHS.len() as u32 {
+            for p in &s.paths {
+                s.m.world.fix(*p, V::Str(PATHS[(number - WARM) as usize].into()));
+            }
+        }
         // Functions run in place bring their own constants.
         if s.m.entered.len() > entered {
             entered = s.m.entered.len();
@@ -824,11 +1002,18 @@ fn tried(a: Side<'_>, b: Side<'_>, given: &[Given], holes: Option<&Aligned>, inl
                 *blame.entry(at).or_default() += 1;
                 lonely += u32::from(one);
             }
-            Ok(Seen::Differs(..)) if alike.is_some() => alike.iter_mut().for_each(|x| x.differ += 1),
-            Ok(Seen::Differs(left, right)) => {
+            Ok(Seen::Differs(left, right, proved)) if alike.is_some() => {
+                if let Some(x) = alike.as_deref_mut() {
+                    x.differ += 1;
+                    if x.example.is_none() {
+                        x.example = Some((input(&mut s), left, right, proved));
+                    }
+                }
+            }
+            Ok(Seen::Differs(left, right, proved)) => {
                 *spent += s.m.spent;
                 STEPS.set(STEPS.get() + s.m.spent);
-                return Trial::Differ { input: input(&mut s), left, right, local_call };
+                return Trial::Differ { input: input(&mut s), left, right, proved, local_call };
             }
         }
         let bad: u32 = refused.values().sum();
@@ -926,17 +1111,64 @@ fn cover(m: &M<'_>, sides: [Side<'_>; 2], outcomes: usize) -> Coverage {
     c
 }
 
+/// A made-up value, without the mark sci gives it: `another object`.
+fn another(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '@' {
+            let mut hex = String::new();
+            while chars.peek().is_some_and(|n| n.is_ascii_hexdigit()) {
+                hex.push(chars.next().unwrap());
+            }
+            if hex.len() >= 12 {
+                out.push_str("another object");
+                continue;
+            }
+            out.push('@');
+            out.push_str(&hex);
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// What has no short writing is one mark inside another value: `rows=[…, …]`.
+fn plain(text: &str) -> String {
+    let mut parts = text.split('⟨');
+    let first = parts.next().unwrap_or("").to_owned();
+    parts.fold(first, |out, p| out + "…" + p.split_once('⟩').map_or(p, |(_, rest)| rest))
+}
+
 /// The world as a person would write it.
 fn input(s: &mut Setup<'_>) -> String {
     let mut parts = Vec::new();
+    // A lifted block's locals are its parameters, marked when lifted, but
+    // they are not inputs: only what a caller gave is listed.
+    let locals: Vec<PathId> = s
+        .given
+        .iter()
+        .enumerate()
+        .flat_map(|(side, params)| {
+            let prog = &s.m.progs[side];
+            params.iter().filter_map(|(p, path, _)| {
+                let path = (*path)?;
+                (prog.tree.node(prog.root).is(flag::LAMBDA) && prog.tree.node(*p).is(flag::PRIVATE)).then_some(path)
+            })
+        })
+        .collect();
     let mut paths: Vec<PathId> = s.given.iter().flatten().filter_map(|g| g.1).collect();
     paths.dedup();
     paths.truncate(s.given[0].len().max(s.given[1].len()));
     for path in paths {
+        if locals.contains(&path) {
+            continue;
+        }
         let name = s.m.world.show(path, &s.m.names, &s.shown);
         let text = s.m.repr(&V::Sym(path), 0).unwrap_or_else(|_| "?".into());
         if !text.starts_with('⟨') {
-            parts.push(format!("{name}={}", text.chars().take(120).collect::<String>()));
+            parts.push(format!("{name}={}", sci_uast::cut(&plain(&text), 121)));
         }
     }
     for (path, v) in s.m.decided() {
@@ -946,7 +1178,7 @@ fn input(s: &mut Setup<'_>) -> String {
         let name = s.m.world.show(path, &s.m.names, &s.shown);
         let text = s.m.repr(&v, 0).unwrap_or_else(|_| "?".into());
         if name.len() < 80 && !text.starts_with('⟨') {
-            parts.push(format!("{name}={}", text.chars().take(80).collect::<String>()));
+            parts.push(format!("{name}={}", sci_uast::cut(&plain(&text), 81)));
         }
     }
     parts.join(", ")

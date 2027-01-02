@@ -86,6 +86,29 @@ impl<'t> M<'t> {
                 return Ok(v);
             }
         }
+        if lang == Lang::Swift {
+            if let Some(v) = self.swift_method(recv, &text, &args, site)? {
+                return Ok(v);
+            }
+        }
+        if lang == Lang::Kotlin {
+            if let Some(v) = self.kotlin_any(recv, &text, &args, site)? {
+                return Ok(v);
+            }
+        }
+        // Two unknown values are compared as `==` does where it asks for both.
+        if let (true, "equals", [other]) = (crate::jvm::is(lang), &*text, args.pos.as_slice()) {
+            if !self.is_null(recv)? {
+                return self.jvm_equal(recv, other).map(V::Bool);
+            }
+        }
+        // An `Optional` is its value or null: `users.stream().findFirst().orElse(null)`.
+        if let (Lang::Java, V::Sym(_), "orElse" | "orElseGet" | "orElseThrow" | "isPresent" | "ifPresent") = (lang, recv, &*text) {
+            let held = if self.is_null(recv)? { V::Null } else { recv.clone() };
+            if let Some(v) = self.optional(&held, &text, &args)? {
+                return Ok(v);
+            }
+        }
         if let V::Sym(id) = recv {
             let id = *id;
             if let Some(f) = self.run.attrs.get(&(id, name)).cloned() {
@@ -138,6 +161,11 @@ impl<'t> M<'t> {
             }
         }
         let c = self.look(recv)?;
+        if lang == Lang::Java {
+            if let Some(v) = self.optional(&c, &text, &args)? {
+                return Ok(v);
+            }
+        }
         if c.is_null() && lang != Lang::Ruby {
             return self.fail(Fail::Null);
         }
@@ -267,6 +295,34 @@ impl<'t> M<'t> {
         Ok(None)
     }
 
+    /// The definition a call surely lands on, where a file holds several
+    /// of that name and the types around the call say which one: its own
+    /// file first, then the other function's.
+    pub(super) fn settled(&self, fr: &Frame, call: NodeId) -> Option<(u8, NodeId)> {
+        let tree = self.progs[fr.prog as usize].tree;
+        let parts = {
+            let defs = &self.progs[fr.prog as usize].defs;
+            crate::dispatch::parts_of(tree, fr.func, defs, call)?
+        };
+        let enclosing = enclosing_class(tree, fr.func).map(|c| crate::dispatch::base_ty(tree.name(c)));
+        for p in self.nearest() {
+            if p >= 2 && p != fr.prog as usize {
+                continue;
+            }
+            let defs = &self.progs[p].defs;
+            if defs.count(&parts.name) <= 1 {
+                continue;
+            }
+            if let Some(node) = crate::dispatch::resolve_parts(defs, &parts, enclosing.as_deref()) {
+                if p == fr.prog as usize && node == fr.func {
+                    continue;
+                }
+                return Some((p as u8, node));
+            }
+        }
+        None
+    }
+
     /// `T(…)` where the file says what the constructor does. Only when the
     /// functions of the file are run in place.
     pub(super) fn construct(&mut self, id: PathId, args: &Args) -> Res<Option<V>> {
@@ -280,6 +336,7 @@ impl<'t> M<'t> {
             let make = match tree.lang {
                 Lang::Python => "__init__",
                 Lang::Php => "__construct",
+                Lang::Swift => "init",
                 _ => "constructor",
             };
             let Some(func) = method_in(tree, class, make) else { return Ok(None) };
@@ -419,20 +476,40 @@ impl<'t> M<'t> {
     }
 
     /// Scalars the world decided in this run, to show a counterexample.
+    /// Only what hangs from a parameter is an input: a local the world
+    /// invented on the way is not one.
     pub fn decided(&self) -> Vec<(PathId, V)> {
         let mut out: Vec<(PathId, V)> = self
             .run
             .made
             .iter()
-            .filter(|(p, v)| !matches!(v, V::Sym(_)) && !matches!(self.world.node(**p), P::Param(_) | P::Elem(..) | P::Field(..)))
+            .filter(|(p, v)| {
+                !matches!(v, V::Sym(_))
+                    && !matches!(self.world.node(**p), P::Param(_) | P::Elem(..) | P::Field(..))
+                    && self.param_rooted(**p)
+            })
             .map(|(p, v)| (*p, v.clone()))
             .collect();
         out.sort_by_key(|(p, _)| *p);
         out
     }
 
+    /// Whether the path hangs from a parameter or the receiver.
+    fn param_rooted(&self, mut p: PathId) -> bool {
+        loop {
+            match self.world.node(p) {
+                P::Param(_) | P::This => return true,
+                P::Attr(id, ..) | P::Item(id, ..) | P::Elem(id, _) | P::Field(id, _) | P::Key(id, _) | P::Call(id, ..) => p = id,
+                _ => return false,
+            }
+        }
+    }
+
     pub(super) fn params(&mut self, fr: &mut Frame, func: NodeId, args: Args) -> Res<()> {
         let tree = self.progs[fr.prog as usize].tree;
+        if tree.lang == Lang::Swift {
+            return self.swift_params(fr, func, args);
+        }
         let mut pos = args.pos.into_iter().peekable();
         let mut named = args.named;
         let params: Vec<NodeId> = tree.with_role(func, Role::Param).collect();
@@ -494,7 +571,7 @@ impl<'t> M<'t> {
 fn by_reference(tree: &Tree, param: NodeId) -> bool {
     let ty = tree.child(param, Role::Type).map_or("", |t| tree.name(t));
     match tree.lang {
-        Lang::CSharp => tree.node(param).op == Op::RefMut,
+        Lang::CSharp | Lang::Swift => tree.node(param).op == Op::RefMut,
         Lang::Cpp => ty.ends_with('&') && !ty.ends_with("&&") && !ty.starts_with("const"),
         Lang::Rust => ty.starts_with("&mut"),
         _ => false,

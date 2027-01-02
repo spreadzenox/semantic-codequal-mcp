@@ -14,6 +14,9 @@ sci-lang-go = { workspace = true, optional = true }
 sci-lang-rust = { workspace = true, optional = true }
 sci-lang-c = { workspace = true, optional = true }
 sci-lang-csharp = { workspace = true, optional = true }
+sci-lang-java = { workspace = true, optional = true }
+sci-lang-kotlin = { workspace = true, optional = true }
+sci-lang-swift = { workspace = true, optional = true }
 sci-lang-ruby = { workspace = true, optional = true }
 sci-lang-php = { workspace = true, optional = true }
 
@@ -21,12 +24,15 @@ sci-lang-php = { workspace = true, optional = true }
 serde_json.workspace = true
 
 [features]
-default = ["python", "typescript", "go", "rust", "c", "csharp", "ruby", "php"]
+default = ["python", "typescript", "go", "rust", "c", "csharp", "java", "kotlin", "swift", "ruby", "php"]
 python = ["dep:sci-lang-python"]
 typescript = ["dep:sci-lang-typescript"]
 go = ["dep:sci-lang-go"]
 rust = ["dep:sci-lang-rust"]
 c = ["dep:sci-lang-c"]
 csharp = ["dep:sci-lang-csharp"]
+java = ["dep:sci-lang-java"]
+kotlin = ["dep:sci-lang-kotlin"]
+swift = ["dep:sci-lang-swift"]
 ruby = ["dep:sci-lang-ruby"]
 php = ["dep:sci-lang-php"]

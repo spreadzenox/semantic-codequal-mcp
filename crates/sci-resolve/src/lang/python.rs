@@ -77,30 +77,47 @@ fn module_of(path: &str, paths: &HashSet<&str>) -> String {
     inner.replace('/', ".")
 }
 
+/// The module as it is called from the top of the project, whatever the folders
+/// hold: `lib/text.py` is `lib.text` to a script run from there.
+pub fn from_top(path: &str) -> String {
+    let stem = super::stem(path);
+    stem.strip_suffix("/__init__").unwrap_or(&stem).replace('/', ".")
+}
+
 fn candidates(module: &str, path: &str, written: &str) -> Vec<String> {
-    let dir = super::dir(path);
     let dots = written.len() - written.trim_start_matches('.').len();
     let rest = &written[dots..];
-    if dots == 0 {
-        let mut out = vec![written.to_owned()];
-        // A script sees its neighbours.
-        if !dir.is_empty() {
-            let near = module.rsplit_once('.').map_or("", |(p, _)| p);
-            if !near.is_empty() {
-                out.push(format!("{near}.{written}"));
-            }
-        }
-        return out;
-    }
-    let mut base: Vec<&str> = module.split('.').collect();
     let package = path.ends_with("/__init__.py") || path.ends_with("/__init__.pyi");
-    for _ in 0..dots - usize::from(package) {
-        base.pop();
+    let alone = !package && !module.contains('.');
+    let full = from_top(path);
+    if dots == 0 {
+        // What runs from the folder of a file sees what is below that folder.
+        let mut above: Vec<String> = Vec::new();
+        let mut folder = if package { &*full } else { up(&full) };
+        while !folder.is_empty() {
+            above.push(format!("{folder}.{written}"));
+            folder = up(folder);
+        }
+        let near = up(module);
+        let near = (!near.is_empty() && path.contains('/')).then(|| format!("{near}.{written}"));
+        let own = [written.to_owned()].into_iter().chain(near);
+        return if alone { above.into_iter().chain(own).collect() } else { own.chain(above).collect() };
     }
-    if !rest.is_empty() {
-        base.push(rest);
-    }
-    vec![base.join(".")]
+    let from = |module: &str| {
+        let mut base: Vec<&str> = module.split('.').collect();
+        for _ in 0..dots - usize::from(package) {
+            base.pop();
+        }
+        if !rest.is_empty() {
+            base.push(rest);
+        }
+        base.join(".")
+    };
+    if alone { vec![from(&full), from(module)] } else { vec![from(module)] }
+}
+
+fn up(module: &str) -> &str {
+    module.rsplit_once('.').map_or("", |(up, _)| up)
 }
 
 /// Decorators that say something about a function without replacing it.

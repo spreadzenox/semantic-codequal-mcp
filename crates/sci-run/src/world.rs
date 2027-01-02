@@ -234,6 +234,10 @@ impl World {
         self.learn(id, |h| *h = Hint { null: h.null, ..object })
     }
 
+    /// This world reads `id` as `v`, whatever the pool would pick.
+    pub fn fix(&mut self, id: PathId, v: V) {
+        self.fixed.insert(id, v);
+    }
     /// `id` was compared with `v`: worth trying in a later world.
     pub fn want(&mut self, id: PathId, v: &V) {
         if self.fresh.len() < 4096 && matches!(v, V::Int(_) | V::Str(_)) {
@@ -317,10 +321,7 @@ impl World {
     }
 
     pub fn text(&mut self, hash: u64, text: &str) {
-        self.texts.entry(hash).or_insert_with(|| {
-            let cut: String = text.chars().take(60).collect();
-            cut.into()
-        });
+        self.texts.entry(hash).or_insert_with(|| sci_uast::cut(text, 61).into());
     }
 
     /// Random bits of `id` in this world. Neighbouring worlds share more than

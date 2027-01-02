@@ -94,7 +94,7 @@ impl Reader<'_> {
     fn new_class(&mut self, node: NodeId, name: Name, op: Op, outer: Option<u32>) -> u32 {
         let path = self.path_of(node, &name);
         let index = self.unit.classes.len() as u32;
-        self.unit.classes.push(ClassDecl::new(name, path, node, op, outer));
+        self.unit.classes.push(ClassDecl::new(name, path, node, (self.tree.node(node).start, self.tree.node(node).end), op, outer));
         index
     }
 
@@ -794,6 +794,7 @@ impl Reader<'_> {
             self.unit.calls.push(CallSite {
                 node: id,
                 span: (node.start, node.end),
+                at: crate::unit::callee_at(tree, id),
                 caller: (caller != NONE).then_some(caller),
                 callee,
                 args,
@@ -1279,7 +1280,8 @@ impl Reader<'_> {
             let before = self.source.get(..start)?.trim_end();
             if before.ends_with("*/") {
                 let open = before.rfind("/*")?;
-                return before[open..].starts_with("/**").then(|| &before[open + 3..before.len() - 2]);
+                // `/**/` holds nothing.
+                return before[open..].starts_with("/**").then(|| before.get(open + 3..before.len() - 2)).flatten();
             }
             let up = self.up(at);
             let held = up != NONE
@@ -1291,7 +1293,7 @@ impl Reader<'_> {
                 if self.kind(at) == Kind::Let && matches!(word, "const" | "let" | "var") {
                     let before = before[..before.len() - word.len()].trim_end();
                     let open = before.ends_with("*/").then(|| before.rfind("/**")).flatten()?;
-                    return Some(&before[open + 3..before.len() - 2]);
+                    return before.get(open + 3..before.len() - 2);
                 }
                 return None;
             }

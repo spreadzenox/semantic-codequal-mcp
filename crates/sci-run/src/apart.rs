@@ -66,7 +66,8 @@ fn locals((tree, f): Side<'_>) -> HashSet<&str> {
 
 fn documents(tree: &Tree, id: NodeId, within: Kind) -> bool {
     let node = tree.node(id);
-    within == Kind::Block && node.kind == Kind::Literal && node.op == Op::Str
+    // In Swift it is given to the braces around it.
+    within == Kind::Block && node.kind == Kind::Literal && node.op == Op::Str && tree.lang != Lang::Swift
 }
 
 /// The name or the value a node says, when it is not a local.
@@ -258,13 +259,14 @@ pub fn apart(a: Side<'_>, b: Side<'_>, given: &[Given]) -> Apart {
         names: Default::default(),
         out: Apart::default(),
     };
-    walk.words = [walk.digest(0, a.1), walk.digest(1, b.1)];
-    // A function that calls itself says its own name.
+    // A function that calls itself says its own name: that name is local
+    // here, also in the digests that pair the statements.
     if !walk.locals[0].contains(a.0.name(a.1)) && !walk.locals[1].contains(b.0.name(b.1)) && !a.0.name(a.1).is_empty() && !b.0.name(b.1).is_empty() {
         walk.locals[0].insert(a.0.name(a.1));
         walk.locals[1].insert(b.0.name(b.1));
         walk.bind(a.0.name(a.1), b.0.name(b.1));
     }
+    walk.words = [walk.digest(0, a.1), walk.digest(1, b.1)];
     let (pa, pb) = (params(a.0, a.1), params(b.0, b.1));
     walk.out.written |= pa.len() != pb.len();
     for (j, g) in given.iter().enumerate() {
@@ -312,7 +314,7 @@ pub fn helper((tree, f): Side<'_>, callee: NodeId) -> Option<NodeId> {
                 Kind::Let if tree.child(c, Role::Target).is_some_and(|t| tree.name(t) == name) => tree.child(c, Role::Value).filter(|v| tree.node(*v).kind == Kind::Function),
                 _ => None,
             };
-            tree.children(0).find_map(made).or_else(own)
+            tree.tops().into_iter().find_map(made).or_else(own)
         }
         Kind::Member if tree.child(callee, Role::Object).is_some_and(|o| tree.node(o).kind == Kind::This) => own(),
         _ => None,

@@ -3,7 +3,7 @@
 use crate::edit::{fresh, Edits};
 use crate::facts::{Cx, How, Repeat, Shape};
 use crate::io::{self, Via};
-use crate::search::{search, Gives, Search};
+use crate::search::{list_caller, search, Gives, Search};
 use crate::size::{self, short, Level, Size};
 use crate::trips;
 use crate::words;
@@ -64,7 +64,7 @@ pub fn candidates(cx: &Cx) -> Vec<Cand> {
     let mut out = Vec::new();
     for id in 0..cx.t.nodes.len() as NodeId {
         let kind = cx.kind(id);
-        if !matches!(kind, Kind::Binary | Kind::Call | Kind::Assign | Kind::Let | Kind::Loop | Kind::Comp | Kind::Map | Kind::List | Kind::Member | Kind::Unary) {
+        if !matches!(kind, Kind::Binary | Kind::Call | Kind::Assign | Kind::Let | Kind::Loop | Kind::Comp | Kind::Map | Kind::List | Kind::Member | Kind::Unary) || cx.held(id) {
             continue;
         }
         let repeats = cx.repeats(id);
@@ -85,6 +85,46 @@ pub fn candidates(cx: &Cx) -> Vec<Cand> {
             .or_else(|| trips::wait(cx, id, &repeats))
             .or_else(|| again(cx, id, &repeats));
         out.extend(c.filter(|c| !once(cx, id, &c.turn)));
+    }
+    out
+}
+
+/// Several searches of one container in one function are one finding, at the
+/// first line, with the others named in it. The fix is kept whole. Each comes
+/// with the places it was made of, for when the whole cannot be checked.
+pub fn together(cx: &Cx, all: &[Cand]) -> Vec<(Cand, Vec<Cand>)> {
+    let mut seen: Vec<(NodeId, String, usize)> = Vec::new();
+    let mut out: Vec<(Cand, Vec<Cand>)> = Vec::new();
+    for c in all {
+        let list = (c.what == What::Search).then(|| search(cx, c.at)).flatten().map(|s| s.list);
+        let Some(list) = list else {
+            out.push((c.clone(), Vec::new()));
+            continue;
+        };
+        let home = cx.home(c.at);
+        let container = cx.place(list).unwrap_or_else(|| short(cx.text(list)));
+        let Some(j) = seen.iter().find(|(h, k, _)| *h == home && *k == container).map(|e| e.2) else {
+            seen.push((home, container, out.len()));
+            out.push((c.clone(), Vec::new()));
+            continue;
+        };
+        let (whole, parts) = &mut out[j];
+        if parts.is_empty() {
+            parts.push(whole.clone());
+        }
+        parts.push(c.clone());
+        let (first, line) = (cx.line(cx.t.node(whole.at).start), cx.line(cx.t.node(c.at).start));
+        whole.now += &if line == first { ", and again on the same line".to_owned() } else { format!(", and at line {line}") };
+        for e in &c.edits.0 {
+            if !whole.edits.0.contains(e) {
+                whole.edits.0.push(e.clone());
+            }
+        }
+        if let (Some(a), Some(b)) = (&whole.provided, &c.provided) {
+            if a != b {
+                whole.provided = Some(format!("{a}; {b}"));
+            }
+        }
     }
     out
 }
@@ -136,7 +176,127 @@ fn anchor(cx: &Cx, repeats: &[Repeat], reach: usize) -> Option<(Repeat, NodeId)>
 }
 
 fn over(cx: &Cx, r: &Repeat) -> String {
-    r.over.map_or_else(|| "the loop".into(), |o| format!("the loop over `{}`", short(cx.text(o))))
+    r.over.map_or_else(|| "the loop".into(), |o| if size::number(cx.text(o)) { "the loop".into() } else { format!("the loop over `{}`", short(cx.text(o))) })
+}
+
+/// The type a set or a map built for `s` would hold as its keys, as written.
+fn key_type(cx: &Cx, s: &Search) -> Option<String> {
+    if let Some((_, k)) = &s.key {
+        return cx.written_type(*k);
+    }
+    if let Some(w) = cx.written_type(s.what) {
+        return Some(w);
+    }
+    cx.written_type(s.list)
+        .and_then(|w| crate::facts::element_of(&w, cx.t.lang))
+        .or_else(|| words::element(cx, s.list))
+}
+
+/// Is `head` a type this file declares?
+fn project_type(cx: &Cx, head: &str) -> bool {
+    let t = cx.t;
+    (0..t.nodes.len() as NodeId).any(|n| cx.kind(n) == Kind::Class && crate::facts::type_head(t.name(n)) == head)
+}
+
+/// Whether this file gives `head` a `Hash` derive or impl, by its text.
+fn rust_hash(cx: &Cx, head: &str) -> bool {
+    let src = cx.src;
+    for decl in ["struct ", "enum ", "union "] {
+        let needle = format!("{decl}{head}");
+        let mut at = 0;
+        while let Some(i) = src[at..].find(&needle).map(|i| i + at) {
+            let window = &src[src.floor_char_boundary(i.saturating_sub(600))..i];
+            if let Some(d) = window.rfind("#[derive") {
+                let seg = &window[d..];
+                if seg.contains(']') && seg.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == "Hash") && !seg.contains("struct") && !seg.contains("enum") && !seg.contains("impl") {
+                    return true;
+                }
+            }
+            at = i + needle.len();
+        }
+    }
+    let mut at = 0;
+    while let Some(i) = src[at..].find("impl").map(|i| i + at) {
+        let seg = &src[i..src.floor_char_boundary((i + 160).min(src.len()))];
+        let header = seg.split('{').next().unwrap_or(seg);
+        if header.contains("Hash") && header.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == head) {
+            return true;
+        }
+        at = i + 4;
+    }
+    false
+}
+
+/// Whether this file gives `head` a `Hashable` conformance, by its text.
+fn swift_hashable(cx: &Cx, head: &str) -> bool {
+    let t = cx.t;
+    for n in 0..t.nodes.len() as NodeId {
+        if cx.kind(n) != Kind::Class || crate::facts::type_head(t.name(n)) != head {
+            continue;
+        }
+        let text = cx.text(n);
+        let header = text.split('{').next().unwrap_or(text);
+        if header.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == "Hashable") {
+            return true;
+        }
+    }
+    let src = cx.src;
+    let mut at = 0;
+    while let Some(i) = src[at..].find(&format!("extension {head}")).map(|i| i + at) {
+        let seg = &src[i..src.floor_char_boundary((i + 160).min(src.len()))];
+        if seg.split('{').next().unwrap_or(seg).contains("Hashable") {
+            return true;
+        }
+        at = i + 1;
+    }
+    false
+}
+
+/// Whether a value of the written type `ty` cannot be put in a set: a Rust
+/// float, a type of the project with no `Hash` or `Hashable`, a Python
+/// list, dict, set or array, a Go slice, map or function.
+fn unputtable(cx: &Cx, ty: &str) -> bool {
+    let head = crate::facts::type_head(ty);
+    match cx.t.lang {
+        Lang::Rust => matches!(head.as_str(), "f32" | "f64") || project_type(cx, &head) && !rust_hash(cx, &head),
+        Lang::Swift => project_type(cx, &head) && !swift_hashable(cx, &head),
+        Lang::Python => matches!(head.as_str(), "list" | "dict" | "set") || ty.to_ascii_lowercase().contains("ndarray"),
+        Lang::Go => {
+            let s = ty.trim().trim_start_matches(['&', '*', ' ']);
+            s.starts_with("[]") || s.starts_with("map[") || s.starts_with("func")
+        }
+        _ => false,
+    }
+}
+
+/// The written type a set for `s` would hold, when it cannot be put in one.
+fn bad_key(cx: &Cx, s: &Search) -> Option<String> {
+    if object_searched(cx, s) {
+        return Some(key_type(cx, s).unwrap_or_default());
+    }
+    let ty = key_type(cx, s);
+    if let Some(ty) = &ty {
+        if unputtable(cx, ty) {
+            return Some(ty.clone());
+        }
+    }
+    if cx.t.lang == Lang::Python {
+        let at = s.key.as_ref().map_or(s.what, |(_, k)| *k);
+        if matches!(cx.shape(at), Shape::List | Shape::Set | Shape::Map) {
+            return Some(ty.unwrap_or_default());
+        }
+    }
+    None
+}
+
+/// What to do instead of a set, when the language has an answer for it.
+fn float_advice(lang: Lang, ty: &str) -> String {
+    let head = crate::facts::type_head(ty);
+    if lang == Lang::Rust && matches!(head.as_str(), "f32" | "f64") {
+        format!("`{head}` cannot be put in a set: keep it sorted and use `binary_search`, if it is long")
+    } else {
+        String::new()
+    }
 }
 
 fn searched(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
@@ -152,22 +312,45 @@ fn searched(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         return None;
     }
     let (turn, at) = anchor(cx, repeats, reach)?;
+    let bad = bad_key(cx, &s);
     // A key that calls something else may answer differently later.
     let mut edits = Edits::default();
-    let l = words::lookup(cx, &s, &mut edits)?;
-    edits.before(cx, at, &l.build);
-    if s.looped && cx.t.lang == Lang::Go || s.whole != s.list || s.looped {
-        edits.replace(cx, s.whole, l.used);
+    if bad.is_none() {
+        let l = words::lookup(cx, &s, &mut edits)?;
+        edits.before(cx, at, &l.build);
+        if s.looped && cx.t.lang == Lang::Go || s.whole != s.list || s.looped {
+            edits.replace(cx, s.whole, l.used);
+        }
     }
     let turns = size::turns(cx, &turn);
     let now = match s.gives {
         Gives::Items => format!("`{name}` is walked from end to end to keep what matches `{}`, at each turn of {}", short(cx.text(s.what)), over(cx, &turn)),
         _ => format!("`{name}` is searched from the start for `{}`, at each turn of {}", short(cx.text(s.what)), over(cx, &turn)),
     };
-    let then = match s.gives {
-        Gives::Found => "a set built once answers directly",
-        Gives::Item => "a map built once gives the element directly",
-        _ => "grouped once by that key, each turn reads only what matches",
+    let now = match list_caller(cx, s.list) {
+        Some(by) => format!("{now}. `{by}` passes a list there"),
+        None => now,
+    };
+    let (then, provided) = match &bad {
+        // Objects cannot be put in a set of texts or numbers: told, with
+        // `SplObjectStorage` only for a strict search, and no other advice.
+        Some(ty) if object_searched(cx, &s) => {
+            let then = if strict_search(cx, &s) { "an `SplObjectStorage` built once answers directly".to_owned() } else { float_advice(cx.t.lang, ty) };
+            (then, None)
+        }
+        // The keys cannot be put in a set: the place is told, with no set
+        // advice and no fix that would not compile.
+        Some(ty) => (float_advice(cx.t.lang, ty), None),
+        None => {
+            let then = match s.gives {
+                // The list may be another at each turn of a loop further out.
+                Gives::Found if reach < repeats.len() => "a set kept beside, filled when the list is, answers directly".to_owned(),
+                Gives::Found => "a set built once answers directly".to_owned(),
+                Gives::Item => "a map built once gives the element directly".to_owned(),
+                _ => "grouped once by that key, each turn reads only what matches".to_owned(),
+            };
+            (then, provided_for(cx, &s))
+        }
     };
     Some(Cand {
         what: What::Search,
@@ -176,25 +359,67 @@ fn searched(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         sizes: vec![turns, size::size(cx, s.list)],
         edits,
         now,
-        then: then.into(),
-        provided: hashable(cx.t.lang).map(|h| format!("`{}` {h}", short(cx.text(s.what)))),
+        then,
+        provided,
         through: None,
         sized: None,
         minor: None,
     })
 }
 
+/// What is searched is an object: a set of numbers or texts cannot hold it.
+fn object_searched(cx: &Cx, s: &Search) -> bool {
+    if cx.t.lang != Lang::Php {
+        return false;
+    }
+    let t = cx.t;
+    let what = cx.bare(s.what);
+    if cx.kind(what) == Kind::This || cx.text(what) == "$this" || t.node(what).is(flag::NEW) {
+        return true;
+    }
+    // An enum case: `Suit::Hearts`.
+    if cx.kind(what) == Kind::Member {
+        if let Some(o) = t.child(what, Role::Object) {
+            let cls = cx.text(o).trim().trim_start_matches('\\');
+            if (0..t.nodes.len() as NodeId).any(|n| cx.kind(n) == Kind::Class && t.node(n).op == Op::Enum && t.name(n) == cls) {
+                return true;
+            }
+        }
+    }
+    key_type(cx, s).is_some_and(|ty| {
+        let head = crate::facts::type_head(&ty);
+        head == "object" || (head.chars().next().is_some_and(|c| c.is_uppercase()) && project_type(cx, &head))
+    })
+}
+
+/// `in_array(..., true)`: only the same object itself answers then.
+fn strict_search(cx: &Cx, s: &Search) -> bool {
+    cx.t.lang == Lang::Php && cx.called(s.whole).is_some_and(|c| c.name == "in_array" && c.args.get(2).is_some_and(|a| cx.text(*a).trim() == "true"))
+}
+
+/// What a set needs of the values searched, said plainly when it is not known.
+fn provided_for(cx: &Cx, s: &Search) -> Option<String> {
+    if strict_search(cx, s) {
+        let unknown = key_type(cx, s).is_none_or(|ty| ty.to_ascii_lowercase().contains("mixed") || ty.contains('|'));
+        if unknown {
+            return Some(format!("`{}`: if all are texts, or all are numbers", short(cx.text(s.what))));
+        }
+    }
+    hashable(cx.t.lang).map(|h| format!("`{}` {h}", short(cx.text(s.what))))
+}
+
 fn hashable(lang: Lang) -> Option<&'static str> {
     match lang {
         Lang::Python => Some("must be hashable"),
         Lang::Php => Some("must be a number or a string"),
+        Lang::Swift => Some("must conform to `Hashable`"),
         Lang::Rust => Some("must implement `Hash` and `Eq`"),
         Lang::Cpp => Some("must have a `std::hash`"),
         _ => None,
     }
 }
 
-const APPEND: &[&str] = &["append", "push", "Add", "<<", "push_back", "emplace_back"];
+const APPEND: &[&str] = &["append", "push", "Add", "add", "<<", "push_back", "emplace_back"];
 
 /// The value added by a statement that adds to a list, and the nodes to change.
 fn added(cx: &Cx, id: NodeId, place: &str) -> Option<NodeId> {
@@ -249,6 +474,23 @@ fn seen(cx: &Cx, s: &Search, repeats: &[Repeat]) -> Option<Cand> {
     if !grows || changes.iter().any(|c| !adds.iter().any(|a| a.0 == *c) && !given(*c)) {
         return None;
     }
+    // The elements cannot be put in a set: told, with no set advice.
+    if let Some(ty) = bad_key(cx, s) {
+        let list = short(cx.text(s.list));
+        return Some(Cand {
+            what: What::Search,
+            at: s.whole,
+            sizes: vec![size::turns(cx, &turn), size::size(cx, s.list)],
+            now: format!("`{list}` grows in {} and is searched from the start at each turn", over(cx, &turn)),
+            then: float_advice(t.lang, &ty),
+            turn,
+            edits: Edits::default(),
+            provided: None,
+            through: None,
+            sized: None,
+            minor: None,
+        });
+    }
     let mut edits = Edits::default();
     // Every search of this list in the function.
     let mut tests = Vec::new();
@@ -264,7 +506,7 @@ fn seen(cx: &Cx, s: &Search, repeats: &[Repeat]) -> Option<Cand> {
     let mut measured = 0;
     for u in vars.get(&place)?.uses.iter().filter(|u| !t.subtree(init.node).contains(u)) {
         let p = cx.up[*u as usize];
-        let sized = |n: &str| matches!(n, "len" | "count" | "size" | "Count" | "length" | "is_empty" | "empty?" | "empty");
+        let sized = |n: &str| matches!(n, "len" | "count" | "size" | "Count" | "length" | "is_empty" | "empty?" | "empty" | "isEmpty" | "isNotEmpty");
         let on = cx.kind(p) == Kind::Member && t.node(*u).role == Role::Object && sized(t.name(p));
         if on || cx.kind(p) == Kind::Call && t.node(*u).role == Role::Arg && cx.called(p).is_some_and(|c| c.recv.is_none() && matches!(c.name, "len" | "count")) {
             measured += 1;
@@ -294,6 +536,10 @@ fn seen(cx: &Cx, s: &Search, repeats: &[Repeat]) -> Option<Cand> {
         Lang::Php => if empty { format!("${n} = [];") } else { format!("${n} = array_flip({from});") },
         Lang::Ruby => if empty { format!("{n} = Set.new") } else { format!("{n} = {from}.to_set") },
         Lang::CSharp => format!("var {n} = new HashSet<{}>({from});", e?),
+        Lang::Java => format!("{}<{}> {n} = new {}<>({from});", words::jvm(cx, "java.util.Set"), e?, words::jvm(cx, "java.util.HashSet")),
+        Lang::Kotlin => if empty { format!("val {n} = mutableSetOf<{}>()", e?) } else { format!("val {n} = {from}.toHashSet()") },
+        Lang::Swift if empty => format!("var {n} = Set<{}>()", e?),
+        Lang::Swift => format!("var {n} = Set({from})"),
         Lang::Rust if empty => format!("let mut {n}: std::collections::HashSet<{}> = std::collections::HashSet::new();", e.unwrap_or_else(|| "_".into())),
         Lang::Cpp if empty => format!("std::unordered_set<{}> {n};", e?),
         _ => return None,
@@ -313,8 +559,11 @@ fn seen(cx: &Cx, s: &Search, repeats: &[Repeat]) -> Option<Cand> {
             Lang::Go => format!("{not}{n}[{what}]"),
             Lang::Php => format!("{not}isset(${n}[{what}])"),
             Lang::Ruby => format!("{not}{n}.include?({what})"),
+            Lang::Swift => format!("{not}{n}.contains({what})"),
             Lang::CSharp => format!("{not}{n}.Contains({what})"),
             Lang::Cpp => format!("{n}.count({what}) {} 0", if o.negated { "==" } else { "!=" }),
+            Lang::Kotlin if cx.kind(o.whole) == Kind::Binary => format!("{what} {}in {n}", if o.negated { "!" } else { "" }),
+            Lang::Java | Lang::Kotlin => format!("{not}{n}.contains({what})"),
             _ => continue,
         };
         edits.replace(cx, o.whole, text);
@@ -324,18 +573,18 @@ fn seen(cx: &Cx, s: &Search, repeats: &[Repeat]) -> Option<Cand> {
         let end = if cx.text(*c).ends_with(';') { ";" } else { "" };
         let text = match t.lang {
             Lang::Python => format!("{n}.add({x})"),
-            Lang::JavaScript | Lang::TypeScript => format!("{n}.add({x})"),
+            Lang::JavaScript | Lang::TypeScript | Lang::Java | Lang::Kotlin => format!("{n}.add({x})"),
             Lang::Go => format!("{n}[{x}] = true"),
             Lang::Php => format!("${n}[{x}] = true"),
             Lang::Ruby => format!("{n} << {x}"),
             Lang::CSharp => format!("{n}.Add({x})"),
-            Lang::Rust | Lang::Cpp => format!("{n}.insert({x})"),
+            Lang::Swift | Lang::Rust | Lang::Cpp => format!("{n}.insert({x})"),
             Lang::C => return None,
         };
         if set_init {
             edits.replace(cx, *c, text + end);
         } else {
-            let stop = if matches!(t.lang, Lang::Python | Lang::Ruby | Lang::Go) { "" } else { ";" };
+            let stop = if matches!(t.lang, Lang::Python | Lang::Ruby | Lang::Go | Lang::Kotlin | Lang::Swift) { "" } else { ";" };
             let at = cx.statement(*c)?;
             // `seen << x unless …`: the addition is not a statement of its own.
             (cx.text(at).trim_end_matches(';') == cx.text(*c).trim_end_matches(';')).then_some(())?;
@@ -356,7 +605,7 @@ fn seen(cx: &Cx, s: &Search, repeats: &[Repeat]) -> Option<Cand> {
         then: if set_init { format!("a set in place of the list `{list}`") } else { format!("a set kept beside `{list}` answers directly") },
         turn,
         edits,
-        provided: hashable(t.lang).map(|h| format!("`{}` {h}", short(cx.text(s.what)))),
+        provided: provided_for(cx, s),
         through: None,
         sized: set_init.then(|| place.clone()),
         minor: None,
@@ -374,6 +623,11 @@ fn front(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         (Lang::Rust, Some(r), "remove") if zero(c.args.first()) => (r, ".pop_front().unwrap()"),
         (Lang::Php, None, "array_shift") => (*c.args.first()?, ""),
         (Lang::CSharp, Some(r), "RemoveAt") if zero(c.args.first()) => (r, ".Dequeue()"),
+        (Lang::Java, Some(r), "remove") if zero(c.args.first()) => (r, ".removeFirst()"),
+        (Lang::Kotlin, Some(r), "removeAt") if zero(c.args.first()) => (r, ""),
+        (Lang::Kotlin, Some(r), "removeFirst") if c.args.is_empty() => (r, ""),
+        (Lang::Swift, Some(r), "removeFirst") if c.args.is_empty() => (r, ""),
+        (Lang::Swift, Some(r), "remove") if zero(c.args.first()) => (r, ""),
         _ => return None,
     };
     let place = cx.place(list)?;
@@ -430,6 +684,23 @@ fn front(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
                 edits.span(t.node(*u).end as usize, t.node(call).end as usize, new);
             }
             (Lang::Rust, Some("is_empty" | "len")) => {}
+            (Lang::Java, Some("add" | "addAll")) => fed = true,
+            (Lang::Java, Some("remove")) if cx.called(call).is_some_and(|c| zero(c.args.first())) => edits.span(t.node(*u).end as usize, t.node(call).end as usize, new),
+            (Lang::Java, Some("isEmpty" | "size")) => {}
+            // This one is a list too: the rest of the function reads it as before.
+            (Lang::Kotlin, m) => fed |= matches!(m, Some("add" | "addAll")) || t.node(p).op == Op::Add,
+            (Lang::Swift, Some("append")) => fed = true,
+            // `let next = queue.removeFirst()`
+            (Lang::Swift, Some("removeFirst" | "remove")) => {
+                let line = cx.up[call as usize];
+                (matches!(cx.kind(line), Kind::Let | Kind::Assign) && cx.statement(call) == Some(line)).then_some(())?;
+                edits.replace(cx, call, format!("{place}[{cursor}]"));
+                edits.after(cx, line, &format!("{cursor} += 1"))?;
+            }
+            (Lang::Swift, None) if t.name(p) == "isEmpty" && cx.repeats(p).iter().any(|r| r.node == turn.node) => match cx.kind(call) {
+                Kind::Unary if t.node(call).op == Op::Not => edits.replace(cx, call, format!("{cursor} < {place}.count")),
+                _ => edits.replace(cx, p, format!("({cursor} == {place}.count)")),
+            },
             _ => return None,
         }
     }
@@ -444,12 +715,40 @@ fn front(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
             edits.before(cx, cx.statement(turn.node)?, &format!("let {cursor} = 0;"));
             "an index moves forward instead of the elements"
         }
+        Lang::Swift => {
+            edits.before(cx, cx.statement(turn.node)?, &format!("var {cursor} = 0"));
+            "an index moves forward instead of the elements"
+        }
         Lang::Rust => {
             if let Some(ty) = init.ty {
                 edits.replace(cx, ty, cx.text(ty).replacen("Vec<", "std::collections::VecDeque<", 1));
             }
             edits.replace(cx, value, format!("std::collections::VecDeque::from({text})"));
             "a `VecDeque` removes its first element without moving the others"
+        }
+        Lang::Java => {
+            let deque = words::jvm(cx, "java.util.ArrayDeque");
+            let ty = init.ty?;
+            let c = cx.called(value).filter(|c| c.name == "ArrayList" && t.node(value).is(flag::NEW))?;
+            if cx.text(ty) != "var" {
+                let args = cx.text(ty).find('<').map_or("", |i| &cx.text(ty)[i..]);
+                edits.replace(cx, ty, format!("{deque}{args}"));
+            }
+            let given = c.args.first().map_or("", |a| cx.text(*a));
+            edits.replace(cx, value, format!("new {deque}<>({given})"));
+            "an `ArrayDeque` removes its first element without moving the others"
+        }
+        Lang::Kotlin => {
+            let c = cx.called(value)?;
+            let given = match (c.name, c.recv) {
+                ("mutableListOf" | "arrayListOf", None) if c.args.is_empty() => String::new(),
+                ("mutableListOf" | "arrayListOf", None) => format!("listOf({})", c.args.iter().map(|a| cx.text(*a)).collect::<Vec<_>>().join(", ")),
+                ("toMutableList", Some(r)) => cx.text(r).to_owned(),
+                _ => return None,
+            };
+            let of = t.child(value, Role::Type).map_or(String::new(), |ty| format!("<{}>", cx.text(ty)));
+            edits.replace(cx, value, format!("ArrayDeque{of}({given})"));
+            "an `ArrayDeque` removes its first element without moving the others"
         }
         _ => return None,
     };
@@ -589,9 +888,30 @@ fn copied(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
                 (list.name == "ToList" && c.name != "Union" && acc(c.recv?)).then_some(())?;
                 format!("{place}.{}({})", if c.name == "Concat" { "AddRange" } else { "Add" }, cx.text(*c.args.first()?))
             }
+            (Lang::Kotlin, _) => {
+                let more = match t.node(id).op {
+                    Op::Add => None,
+                    Op::None if t.node(value).op == Op::Add && acc(t.child(value, Role::Left)?) => Some(t.child(value, Role::Right)?),
+                    _ => return None,
+                };
+                // Set once, then only added to: the list itself can grow.
+                let made = cx.called(init.value?).filter(|c| c.recv.is_none() && defs.len() == 2)?;
+                let (was, kind) = match made.name {
+                    "listOf" | "emptyList" => ("List", "mutableListOf"),
+                    "setOf" | "emptySet" => ("Set", "mutableSetOf"),
+                    "mapOf" | "emptyMap" => ("Map", "mutableMapOf"),
+                    _ => return None,
+                };
+                let written = cx.text(init.node).strip_prefix("var ")?;
+                let (name, from) = written.split_once('=')?;
+                let name = name.replacen(&format!(": {was}<"), &format!(": Mutable{was}<"), 1);
+                edits.replace(cx, init.node, format!("val {name}={}", from.replacen(made.name, kind, 1)));
+                more.map_or(String::new(), |more| format!("{place} += {}", cx.text(more)))
+            }
             _ => return None,
         }
     };
+    let glued = matches!(t.lang, Lang::Python | Lang::Php) && !edits.0.is_empty();
     if !add.is_empty() {
         let end = if cx.text(stmt).ends_with(';') { ";" } else { "" };
         edits.replace(cx, stmt, add + end);
@@ -601,7 +921,7 @@ fn copied(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         at: value,
         sizes: vec![size::turns(cx, &turn)],
         now: format!("`{place}` is copied whole to add to it, at each turn of {}", over(cx, &turn)),
-        then: if edits.0.len() == 1 { "added in place, nothing is copied".into() } else { "the pieces are kept in a list and joined once".into() },
+        then: if !glued { "added in place, nothing is copied".into() } else { "the pieces are kept in a list and joined once".into() },
         turn,
         edits,
         provided: None,
@@ -710,7 +1030,7 @@ fn reduced(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         what: What::Copy,
         at: id,
         sizes: vec![size::turns(cx, &turn)],
-        now: format!("`{acc}` is copied whole for each element of `{}`", turn.over.map_or("".into(), |o| short(cx.text(o)))),
+        now: format!("`{acc}` is copied whole {}", turn.over.map_or_else(|| "for each element".to_owned(), |o| if size::number(cx.text(o)) { "at each turn of a loop".to_owned() } else { format!("for each element of `{}`", short(cx.text(o))) })),
         then: "added in place, nothing is copied".into(),
         turn,
         edits,
@@ -725,14 +1045,14 @@ fn reduced(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
 fn text(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
     let t = cx.t;
     let n = t.node(id);
-    if n.kind != Kind::Assign || !matches!(t.lang, Lang::Go | Lang::CSharp | Lang::Ruby | Lang::Cpp) {
+    if n.kind != Kind::Assign || !matches!(t.lang, Lang::Go | Lang::CSharp | Lang::Java | Lang::Kotlin | Lang::Swift | Lang::Ruby | Lang::Cpp) {
         return None;
     }
     let target = t.child(id, Role::Target).filter(|x| cx.kind(*x) == Kind::Name)?;
     let value = t.child(id, Role::Value)?;
     let place = cx.place(target)?;
     let new = match n.op {
-        Op::Add | Op::Concat if t.lang != Lang::Cpp => cx.text(value).to_owned(),
+        Op::Add | Op::Concat if !matches!(t.lang, Lang::Cpp | Lang::Swift) => cx.text(value).to_owned(),
         Op::None if cx.kind(value) == Kind::Binary && t.node(value).op == Op::Add => {
             let full = cx.text(value);
             let mut l = value;
@@ -778,6 +1098,7 @@ fn text(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         let text = match t.lang {
             Lang::Go => format!("{sb}.WriteString({x})"),
             Lang::CSharp => format!("{sb}.Append({x})"),
+            Lang::Java | Lang::Kotlin => format!("{sb}.append({x})"),
             Lang::Ruby => format!("{place} << {x}"),
             _ => format!("{place} += {x}"),
         };
@@ -793,6 +1114,16 @@ fn text(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         Lang::CSharp => {
             edits.before(cx, at, &format!("var {sb} = new System.Text.StringBuilder();"));
             edits.after(cx, at, &format!("{place} += {sb}.ToString();"))?;
+            "a `StringBuilder` adds without copying"
+        }
+        Lang::Java => {
+            edits.before(cx, at, &format!("StringBuilder {sb} = new StringBuilder();"));
+            edits.after(cx, at, &format!("{place} += {sb}.toString();"))?;
+            "a `StringBuilder` adds without copying"
+        }
+        Lang::Kotlin => {
+            edits.before(cx, at, &format!("val {sb} = StringBuilder()"));
+            edits.after(cx, at, &format!("{place} += {sb}.toString()"))?;
             "a `StringBuilder` adds without copying"
         }
         Lang::Ruby => {
@@ -825,7 +1156,11 @@ pub fn compiles(cx: &Cx, id: NodeId) -> bool {
     match cx.t.lang {
         Lang::Go => matches!(full.as_str(), "regexp.MustCompile" | "regexp.Compile" | "regexp.MustCompilePOSIX"),
         Lang::Rust => matches!(full.as_str(), "Regex.new" | "regex.Regex.new" | "RegexBuilder.new" | "regex.bytes.Regex.new"),
+        // A formatter reads the data of its locale: more than a pattern does.
+        Lang::Swift => c.recv.is_none() && matches!(c.name, "Regex" | "NSRegularExpression" | "DateFormatter" | "NumberFormatter" | "ISO8601DateFormatter" | "RelativeDateTimeFormatter" | "DateComponentsFormatter"),
         Lang::CSharp => new && c.name == "Regex",
+        Lang::Java => full.ends_with("Pattern.compile"),
+        Lang::Kotlin => full.ends_with("Pattern.compile") || c.recv.is_none() && c.name == "Regex" || c.name == "toRegex" && c.recv.is_some_and(|r| cx.kind(r) == Kind::Literal),
         Lang::Cpp => matches!(full.as_str(), "std.regex") || new && c.name == "regex",
         Lang::JavaScript | Lang::TypeScript => matches!(full.as_str(), "Intl.NumberFormat" | "Intl.DateTimeFormat" | "Intl.Collator") && new || matches!(c.name, "compile") && matches!(full.as_str(), "ajv.compile" | "Handlebars.compile" | "handlebars.compile"),
         _ => false,
@@ -844,13 +1179,17 @@ fn reads_all(cx: &Cx, id: NodeId) -> Option<NodeId> {
         (Lang::JavaScript | Lang::TypeScript, "Object.keys" | "Object.values" | "Object.entries" | "JSON.stringify" | "JSON.parse") => return first,
         (Lang::Php, "array_keys" | "array_values" | "array_sum" | "array_unique" | "array_flip" | "json_encode" | "json_decode" | "max" | "min") if c.args.len() == 1 => return first,
         (Lang::C | Lang::Cpp, "strlen" | "std.strlen") => return first,
+        (Lang::Java, "Collections.max" | "Collections.min" | "String.join") => return c.args.last().copied(),
+        (Lang::Swift, "Set" | "Array") if c.args.len() == 1 => return first.filter(|f| cx.shape(*f) == Shape::List),
         _ => {}
     }
     let r = c.recv?;
     let ok = match (t.lang, c.name) {
         (Lang::JavaScript | Lang::TypeScript, "filter" | "map" | "reduce" | "join") => cx.shape(r) == Shape::List,
         (Lang::Ruby, "max" | "min" | "sum" | "sort" | "uniq" | "to_set" | "map" | "select") => cx.shape(r) == Shape::List && lambda_free,
+        (Lang::Swift, "min" | "max" | "sorted" | "joined") => lambda_free && cx.shape(r) == Shape::List,
         (Lang::CSharp, "Max" | "Min" | "Sum" | "OrderBy" | "Distinct" | "Count") => c.args.len() <= 1 && cx.shape(r) == Shape::List,
+        (Lang::Kotlin, "max" | "min" | "maxOrNull" | "minOrNull" | "sum" | "average" | "sorted" | "distinct" | "toSet" | "toHashSet" | "joinToString") => cx.shape(r) == Shape::List && lambda_free,
         _ => false,
     };
     ok.then_some(r)
@@ -871,7 +1210,8 @@ fn only_read(cx: &Cx, id: NodeId, turn: &Repeat) -> bool {
         Kind::Member => {
             let call = cx.up[p as usize];
             // `sorted(xs)[0]`, `keys.length`, `keys.includes(x)`
-            t.node(p).role != Role::Callee || cx.called(call).is_some_and(|c| matches!(c.name, "includes" | "indexOf" | "has" | "get" | "forEach" | "map" | "join" | "find" | "index" | "count" | "some" | "every" | "include?" | "Contains" | "filter" | "MatchString" | "is_match" | "format"))
+            let swift = t.lang == Lang::Swift && matches!(t.name(p), "contains" | "firstIndex" | "first" | "firstMatch" | "matches" | "numberOfMatches" | "stringByReplacingMatches" | "string" | "date" | "enumerated" | "sorted");
+            swift || t.node(p).role != Role::Callee || cx.called(call).is_some_and(|c| matches!(c.name, "includes" | "indexOf" | "has" | "get" | "contains" | "equals" | "matcher" | "matches" | "containsMatchIn" | "matchEntire" | "forEach" | "map" | "join" | "find" | "index" | "count" | "some" | "every" | "include?" | "Contains" | "filter" | "MatchString" | "is_match" | "format"))
         }
         Kind::Call => cx.called(p).is_some_and(|c| c.recv.is_none() && matches!(c.name, "len" | "min" | "max" | "sum" | "enumerate" | "zip" | "str" | "float" | "int" | "count" | "in_array" | "isset")),
         _ => false,
@@ -915,6 +1255,17 @@ fn again(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         };
         whole = next;
     }
+    let tried = t.lang == Lang::Swift && cx.src[..t.node(id).start as usize].trim_end().ends_with("try");
+    if t.lang == Lang::Swift && compile {
+        // `try!` and `try?` go with it.
+        let p = cx.up[whole as usize];
+        let above = cx.up.get(p as usize).copied().unwrap_or(0);
+        if cx.text(p).starts_with("try!") {
+            whole = p;
+        } else if cx.text(above).starts_with("try?") {
+            whole = above;
+        }
+    }
     reach = reach.min(outermost(cx, whole, repeats));
     let (turn, at) = anchor(cx, repeats, reach)?;
     // `re, err := regexp.Compile(p)` does not become one name.
@@ -925,6 +1276,12 @@ fn again(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
     if !compile && !only_read(cx, whole, &turn) {
         return None;
     }
+    if tried {
+        // What it throws must reach the same place.
+        let caught = cx.above(id).take_while(|a| *a != turn.node).any(|a| cx.kind(a) == Kind::Try);
+        let own = cx.kind(up) == Kind::Let && cx.statement(up) == Some(up);
+        (!caught && own).then_some(())?;
+    }
     let expr = cx.text(whole);
     let mut edits = Edits::default();
     let own_line = cx.kind(up) == Kind::Let && t.node(up).op == Op::None && t.with_role(up, Role::Target).count() == 1 && cx.statement(up) == Some(up) && {
@@ -934,7 +1291,7 @@ fn again(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
     if own_line {
         edits.before(cx, at, cx.text(up).trim_end_matches(';').to_owned().as_str().trim_end());
         if let Some(e) = edits.0.last_mut() {
-            if !matches!(t.lang, Lang::Go | Lang::Python | Lang::Ruby) {
+            if !matches!(t.lang, Lang::Go | Lang::Python | Lang::Ruby | Lang::Kotlin | Lang::Swift) {
                 let cut = e.text.rfind('\n')?;
                 e.text.insert(cut, ';');
             }
@@ -947,9 +1304,13 @@ fn again(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
             Lang::Python | Lang::Ruby => format!("{n} = {expr}"),
             Lang::Go => format!("{n} := {expr}"),
             Lang::JavaScript | Lang::TypeScript => format!("const {n} = {expr};"),
+            Lang::Swift => format!("let {n} = {expr}"),
             Lang::Rust => format!("let {n} = {expr};"),
             Lang::Php => format!("{n} = {expr};"),
             Lang::CSharp => format!("var {n} = {expr};"),
+            Lang::Java if compile => format!("{} {n} = {expr};", words::jvm(cx, "java.util.regex.Pattern")),
+            Lang::Java => format!("var {n} = {expr};"),
+            Lang::Kotlin => format!("val {n} = {expr}"),
             Lang::C => format!("const size_t {n} = {expr};"),
             Lang::Cpp => format!("const auto {n} = {expr};"),
         };
@@ -993,6 +1354,9 @@ fn query(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
     let q = io::query(cx, id)?;
     let turn = repeats.first()?.clone();
     turn.over?;
+    if cx.failure(id, &turn) {
+        return None;
+    }
     // `rows.Where(r => db.Other.Any(…))` is one query for the database.
     let inside = t.lang == Lang::CSharp && cx.kind(turn.node) != Kind::Loop;
     if q.via == Via::Http || inside || crate::trips::by_lots(cx, &turn) {
@@ -1018,7 +1382,7 @@ fn query(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         what: if insert { What::Insert } else { What::Query },
         at: id,
         sizes: vec![size::turns(cx, &turn)],
-        now: format!("`{n}` runs once per element of `{}`", turn.over.map_or(String::new(), |o| short(cx.text(o)))),
+        now: format!("`{n}` runs {}", cx.per_element(id, &turn)),
         then,
         turn,
         edits,

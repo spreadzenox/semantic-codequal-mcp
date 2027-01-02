@@ -25,12 +25,31 @@ const ROOM_EACH: usize = 100;
 
 const TIME: Duration = Duration::from_secs(5);
 
+/// What ran out: 1 is the time, 2 the steps, 3 the room.
+const BY_TIME: u8 = 1;
+const BY_STEPS: u8 = 2;
+const BY_ROOM: u8 = 3;
+
 thread_local! {
     static LEFT: Cell<u64> = const { Cell::new(u64::MAX) };
     static UNTIL: Cell<Duration> = const { Cell::new(Duration::MAX) };
     static CALLS: Cell<u32> = const { Cell::new(0) };
     /// Bytes tree-sitter took on this thread and did not give back.
     static HELD: Cell<isize> = const { Cell::new(0) };
+    /// One of `BY_TIME`, `BY_STEPS`, `BY_ROOM` for the file being read.
+    static WHY: Cell<u8> = const { Cell::new(0) };
+    /// The steps and the room the file being read was given.
+    static BUDGET: Cell<u64> = const { Cell::new(0) };
+    static ROOMY: Cell<usize> = const { Cell::new(0) };
+}
+
+/// The limit that stopped the reading, as it is told.
+pub fn limit() -> String {
+    match WHY.get() {
+        BY_STEPS => format!("{} steps", BUDGET.get()),
+        BY_ROOM => format!("{} bytes", ROOMY.get()),
+        _ => format!("{} s", TIME.as_secs()),
+    }
 }
 
 /// The allocator of tree-sitter is the one of C; this only looks at the sizes.
@@ -80,6 +99,8 @@ pub fn start(bytes: usize) {
         ts::set_allocator(Some(counted::take), Some(counted::clear), Some(counted::grow), Some(counted::give));
     });
     LEFT.set(LEAST + EACH * bytes as u64);
+    BUDGET.set(LEFT.get());
+    WHY.set(0);
     UNTIL.set(now() + TIME);
 }
 
@@ -89,7 +110,11 @@ pub fn left() -> u64 {
 
 /// Pay for `steps`; `false` once there is nothing left.
 pub fn burn(steps: u64) -> bool {
-    LEFT.set(LEFT.get().saturating_sub(steps));
+    let was = LEFT.get();
+    LEFT.set(was.saturating_sub(steps));
+    if was > 0 && LEFT.get() == 0 && WHY.get() == 0 {
+        WHY.set(BY_STEPS);
+    }
     CALLS.set(CALLS.get().wrapping_add(1));
     if CALLS.get() % 128 == 0 {
         look_at_the_time();
@@ -99,6 +124,9 @@ pub fn burn(steps: u64) -> bool {
 
 fn look_at_the_time() {
     if now() > UNTIL.get() {
+        if LEFT.get() > 0 {
+            WHY.set(BY_TIME);
+        }
         LEFT.set(0);
     }
 }
@@ -112,10 +140,17 @@ pub fn parse(parser: &mut ts::Parser, text: &[u8]) -> Option<ts::Tree> {
     if left() == 0 {
         return None;
     }
-    let full = HELD.get() + (ROOM + ROOM_EACH * text.len()) as isize;
+    ROOMY.set(ROOM + ROOM_EACH * text.len());
+    let full = HELD.get() + ROOMY.get() as isize;
     let mut stop = |_: &ts::ParseState| {
         look_at_the_time();
-        !burn(1) || HELD.get() > full
+        if HELD.get() > full {
+            if LEFT.get() > 0 {
+                WHY.set(BY_ROOM);
+            }
+            return true;
+        }
+        !burn(1)
     };
     let options = ts::ParseOptions::new().progress_callback(&mut stop);
     let mut feed = |at: usize, _: ts::Point| {

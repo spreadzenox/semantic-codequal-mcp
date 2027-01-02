@@ -38,6 +38,12 @@ fn a_program_without_end_gets_an_answer() {
         let o = answer("a.py", source, &[Value::Int(1)]);
         assert!(!format!("{o:?}").contains("internal error"), "{source}: {o:?}");
     }
+    // So many that their size in bytes does not fit in a number.
+    for n in ["4611686018427387904", "1152921504606846976", "9223372036854775807"] {
+        for (file, source) in [("a.swift", format!("func f(_ a: Int) -> Int {{\n    let all = Array(repeating: 0, count: {n})\n    return all.count + a\n}}\n")), ("a.go", format!("package a\n\nfunc f(a int) int {{\n\tall := make([]int, {n})\n\treturn len(all) + a\n}}\n"))] {
+            assert!(!matches!(answer(file, &source, &[Value::Int(1)]), Outcome::Returned(_)), "{source}");
+        }
+    }
     let deep = format!("def f(x):\n    return {}x{}\n", "(-".repeat(3_000), ")".repeat(3_000));
     python(&deep, &deep);
 }
@@ -48,6 +54,21 @@ fn text_outside_ascii_is_cut_between_characters() {
     assert!(!format!("{:?}", python(source, source)).contains("internal error"));
     let cut = answer("a.py", "def f(s, n):\n    return s[:n]\n", &[Value::Str("éàü".into()), Value::Int(2)]);
     assert_eq!(cut, Outcome::Returned(Value::Str("éà".into())));
+}
+
+/// Calls the trial could not run are no parameter when the signatures differ.
+#[test]
+fn unknown_calls_do_not_merge_under_other_signatures() {
+    let monitor = "protocol Monitor {\n    func recommendedContextLength() async -> Int?\n    func availableMemory() async throws -> UInt64?\n    func totalMemory() async -> UInt64?\n}\n";
+    let first = format!("func first(m: Monitor) async -> Int? {{\n    return await m.recommendedContextLength()\n}}\n{monitor}");
+    let second = format!("func second(m: Monitor) async throws -> UInt64? {{\n    return try await m.availableMemory()\n}}\n{monitor}");
+    let v = verdict(("a.swift", &first), ("b.swift", &second));
+    assert!(matches!(v, Verdict::Hollow { worlds: 0, .. }), "{v:?}");
+    // The same return type and effects: the claim stands.
+    let plain = format!("func second(m: Monitor) async -> UInt64? {{\n    return await m.totalMemory()\n}}\n{monitor}");
+    let first64 = format!("func first(m: Monitor) async -> UInt64? {{\n    return await m.recommendedContextLength()\n}}\n{monitor}");
+    let v = verdict(("a.swift", &first64), ("b.swift", &plain));
+    assert!(matches!(v, Verdict::Mergeable { worlds: 1.., .. } | Verdict::Equal { .. } | Verdict::Same), "{v:?}");
 }
 
 /// JavaScript counts units of UTF-16; half of a character cannot be shown, so nothing is.
@@ -75,6 +96,7 @@ fn a_character_of_two_units_is_never_undefined() {
 #[test]
 fn the_same_text_follows_the_rules_of_its_language() {
     let two = [Value::Int(-7), Value::Int(2)];
+    assert_eq!(answer("a.swift", "func f(_ a: Int, _ b: Int) -> Int { a / b }", &two), Outcome::Returned(Value::Int(-3)));
     let int = |i| Outcome::Returned(Value::Int(i));
     assert_eq!(answer("a.py", "def f(a, b):\n    return a // b\n", &two), int(-4));
     assert_eq!(answer("a.rb", "def f(a, b)\n  a / b\nend\n", &two), int(-4));
@@ -107,6 +129,22 @@ fn both_functions_live_in_one_world() {
     assert!(matches!(python(a, b), Verdict::Equal { .. }), "{:?}", python(a, b));
     let c = "def g(x, y):\n    if size(y) <= 3:\n        return 0\n    return size(y) * 2 + size(x)\n";
     assert!(matches!(python(a, c), Verdict::Different { .. }));
+}
+
+/// What a reader is told must be true of the code, not of a world made up.
+#[test]
+fn a_difference_is_proved_by_the_inputs_alone() {
+    let proved = |lang: &str, a: &str, b: &str| match verdict((&format!("a.{lang}"), a), (&format!("b.{lang}"), b)) {
+        Verdict::Different { proved, .. } => proved,
+        v => panic!("{a} {b} {v:?}"),
+    };
+    assert!(proved("py", "def f(x):\n    return x + 1\n", "def f(x):\n    y = x * x\n    return y - 3 if y > 2 else x\n"));
+    assert!(proved("go", "package a\nfunc f(n int) int {\n\tif n > 3 {\n\t\treturn n\n\t}\n\treturn 0\n}\n", "package a\nfunc f(n int) int {\n\tm := n * 2\n\tif m < 3 {\n\t\treturn m\n\t}\n\treturn 1\n}\n"));
+    // Two folders: that one is there and the other is not was made up.
+    let list = |folder: &str, more: &str| format!("def f():\n    out = []\n    if not exists({folder}):\n        return out\n    for name in files({folder}):\n        out.append(name{more})\n    return out\n");
+    assert!(!proved("py", &list("TABS", ""), &list("RECORDS", ".lower()")));
+    let home = |rest: &str| format!("package a\nimport \"os\"\nfunc f(p string) (string, error) {{\n\tif p == \"~\" {{\n\t\t{rest}\n\t}}\n\treturn p, nil\n}}\n");
+    assert!(!proved("go", &home("return os.UserHomeDir()"), &home("h, err := os.UserHomeDir()\n\t\tif err != nil {\n\t\t\treturn \"\", err\n\t\t}\n\t\treturn h + \"/\", nil")));
 }
 
 #[test]
@@ -172,6 +210,31 @@ fn the_text_of_an_error_is_said_to_be_left_aside() {
     };
     assert!(assumed("too big", "too big").is_empty());
     assert_eq!(assumed("too big", "too small"), ["the text of an error does not matter"]);
+}
+
+/// Two functions that both refuse a value, each in its own way, do not differ
+/// on it: no caller could give a value they both refuse like that. One that
+/// refuses where the other answers still differs.
+#[test]
+fn two_refusals_do_not_differ() {
+    let raise = |ty: &str| format!("def f(x):\n    if x > 3:\n        raise {ty}('too big')\n    return x + 1\n");
+    let v = python(&raise("ValueError"), &raise("TypeError"));
+    assert!(!matches!(v, Verdict::Different { .. }), "{v:?}");
+    let trees = [raise("ValueError"), raise("TypeError")].map(|source| sci_langs::read("a.py", &source).expect("python"));
+    let f = trees.each_ref().map(|t| t.functions().next().expect("a function"));
+    let alike = sci_run::alike((&trees[0], f[0]), (&trees[1], f[1]), &Budget::default(), 40);
+    assert_eq!(alike.differ, 0, "{alike:?}");
+    assert!(alike.same > 0, "{alike:?}");
+    let answers = "def f(x):\n    return x + 1\n";
+    let v = python(&raise("ValueError"), answers);
+    assert!(matches!(v, Verdict::Different { .. } | Verdict::Mergeable { .. }), "{v:?}");
+    // And one counted difference is kept, to show.
+    let trees = ["def f(n):\n    return n * 2\n", "def g(n):\n    return n * 3\n"].map(|source| sci_langs::read("a.py", source).expect("python"));
+    let f = trees.each_ref().map(|t| t.functions().next().expect("a function"));
+    let alike = sci_run::alike((&trees[0], f[0]), (&trees[1], f[1]), &Budget::default(), 40);
+    assert!(alike.differ > 0 && alike.example.is_some(), "{alike:?}");
+    let (input, left, right, _) = alike.example.unwrap();
+    assert!(!input.is_empty() && left != right, "{input}: {left} / {right}");
 }
 
 #[test]
@@ -471,4 +534,345 @@ fn a_parameter_given_back_is_said() {
     assert!(matches!(&v, Verdict::Equal { assuming, .. } if assuming.join("").contains("by reference")) || !matches!(v, Verdict::Equal { .. }), "{v:?}");
     let v = verdict(("a.cs", &cs("ref ")), ("b.cs", &cs("ref ")));
     assert!(!format!("{v:?}").contains("by reference"), "{v:?}");
+}
+
+#[test]
+fn swift_is_run_as_it_is_written() {
+    let v = |a: &str, b: &str| verdict(("a.swift", a), ("b.swift", b));
+    let within = |body: &str| format!("final class Shelf {{\n    var items: [String] = []\n    var limit = 3\n    func add(_ item: String?, more: Item?) -> Int {{\n{body}\n    }}\n}}\n");
+    let equal = [
+        // One writes `self.`, the other does not; one unwraps with `guard`.
+        (
+            within("        guard let item = item, !item.isEmpty else { return -1 }\n        if self.items.count >= self.limit { self.items.removeAll() }\n        self.items.append(item)\n        return self.items.count"),
+            within("        if let item, item.isEmpty == false {\n            if items.count >= limit { items.removeAll() }\n            items.append(item)\n            return items.count\n        }\n        return -1"),
+        ),
+        (
+            within("        return (more?.size.width ?? limit) * 2 + 1"),
+            within("        guard let more else { return limit * 2 + 1 }\n        return more.size.width * 2 + 1"),
+        ),
+        (
+            "func f(_ xs: [Int], by n: Int) -> [Int] {\n    var out: [Int] = []\n    for x in xs where x > n { out.append(x * 2) }\n    return out\n}\n".to_owned(),
+            "func f(_ xs: [Int], by n: Int) -> [Int] {\n    xs.filter { $0 > n }.map { $0 * 2 }\n}\n".to_owned(),
+        ),
+        (
+            "func f(_ s: Step, n: Int) -> Int {\n    switch s {\n    case .wait(let t) where t > n: return t + 1\n    case .wait: return n\n    case .stop: return 0\n    }\n}\n".to_owned(),
+            "func f(_ s: Step, n: Int) -> Int {\n    switch s {\n    case let .wait(time) where time > n:\n        return time + 1\n    case .wait:\n        return n\n    case .stop:\n        return 0\n    }\n}\n".to_owned(),
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for (a, b) in &equal {
+        let v = v(a, b);
+        if !matches!(v, Verdict::Same | Verdict::Equal { .. }) {
+            wrong.push(format!("{b}\n{v:?}"));
+        }
+    }
+    let other = [
+        // The words of the arguments are part of the name.
+        ("func f(_ a: Int, _ b: Int) -> Int {\n    let n = a * 2\n    return make(width: n, height: b)\n}\n", "func f(_ a: Int, _ b: Int) -> Int {\n    let n = a * 2\n    return make(width: n, depth: b)\n}\n"),
+        // The copy of a list is another list.
+        (
+            "func f(_ xs: [Int]) -> [Int] {\n    var out = xs\n    var kept = out\n    out.append(1)\n    kept.append(2)\n    return out\n}\n",
+            "func f(_ xs: [Int]) -> [Int] {\n    var out = xs\n    var kept = out\n    out.append(1)\n    kept.append(2)\n    return kept\n}\n",
+        ),
+        ("func f(_ a: Item?, n: Int) -> Int {\n    return a?.size ?? n\n}\n", "func f(_ a: Item?, n: Int) -> Int {\n    return a!.size\n}\n"),
+        (
+            "func f(_ r: Answer) -> Int {\n    if case .ok(let n) = r { return n }\n    return 0\n}\n",
+            "func f(_ r: Answer) -> Int {\n    if case .failed(let n) = r { return n }\n    return 0\n}\n",
+        ),
+        // The braces gather what stands alone in them.
+        (
+            "func f(_ n: Int) {\n    validate {\n        \"abc|\"\n        $0.inputs[0].throttle(n)\n        \"abc|\"\n    }\n}\n",
+            "func f(_ n: Int) {\n    validate {\n        \"-a-b-c-|\"\n        $0.inputs[0].throttle(n)\n        \"-a-b-c-|\"\n    }\n}\n",
+        ),
+    ];
+    for (a, b) in other {
+        let v = v(a, b);
+        if matches!(v, Verdict::Same | Verdict::Equal { .. }) {
+            wrong.push(format!("not the same: {b}\n{v:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n\n"));
+}
+
+/// `users.stream()…findFirst().orElse(null)` is the loop that returns the first one.
+#[test]
+fn an_optional_is_its_value_or_null() {
+    let java = |body: &str| format!("class A {{ User f(Order order, List<User> users) {{ {body} }} }}");
+    let stream = java("return users.stream().filter(u -> u.id.equals(order.userId)).findFirst().orElse(null);");
+    let turns = java("for (User u : users) { if (u.id.equals(order.userId)) { return u; } } return null;");
+    let v = verdict(("A.java", &stream), ("B.java", &turns));
+    assert!(!matches!(v, Verdict::Different { .. }), "{v:?}");
+}
+
+/// What `load` gives is a list because the variable says so, not a text that contains another.
+#[test]
+fn the_written_type_of_a_variable_is_believed() {
+    let java = |set: &str, name: &str| {
+        format!("class A {{ void f(List<String> rows) {{ List<String> known = load(); {set} for (String each : rows) {{ if (!{name}.contains(each)) {{ show(each); }} }} }} }}")
+    };
+    let v = verdict(("A.java", &java("", "known")), ("B.java", &java("Set<String> s = new HashSet<>(known);", "s")));
+    assert!(!matches!(v, Verdict::Different { .. }), "{v:?}");
+    let kotlin = |set: &str, name: &str| format!("fun f(rows: List<String>) {{ val known: List<String> = load()\n {set}\n for (each in rows) {{ if (each !in {name}) show(each) }} }}");
+    let v = verdict(("a.kt", &kotlin("", "known")), ("b.kt", &kotlin("val s = known.toHashSet()", "s")));
+    assert!(!matches!(v, Verdict::Different { .. }), "{v:?}");
+}
+
+/// A changed global is said with both values, or with neither when a value
+/// cannot be written: never as one value and another value.
+#[test]
+fn a_changed_global_says_both_values_or_neither() {
+    let a = "let out = 0;\nfunction f(x) { const a = 1; const b = 2; const c = 3; const d = 4; const e = 5; out = 3; return x; }\n";
+    let b = "let out = 0;\nfunction g(x) { out = 4; return x; }\n";
+    let v = verdict(("a.js", a), ("b.js", b));
+    assert!(matches!(&v, Verdict::Different { left, right, .. } if left == "leaves 3 in out" && right == "leaves 4 in out"), "{v:?}");
+    let draft = "let rendered = null;\nfunction place(block, next) {\n  if (block == null) return true;\n  const placed = block.children.some((c) => c === next);\n  if (placed) return true;\n  rendered = next;\n  return false;\n}\n";
+    let kept = "let rendered = null;\nfunction place(block, next) {\n  if (block == null) return true;\n  const placed = block.children.some((c) => c === next);\n  if (placed) return true;\n  return false;\n}\n";
+    let v = verdict(("a.js", draft), ("b.js", kept));
+    assert!(matches!(&v, Verdict::Different { left, right, .. } if left == "changes `rendered`" && right == "changes `rendered`"), "{v:?}");
+}
+
+/// A function that calls itself and its copy that calls itself under its own
+/// name are the same: the recursive call is no difference and no parameter.
+#[test]
+fn a_recursive_call_by_its_own_name_is_the_same() {
+    let draft = "func checkGone(_ e: Error) -> Bool {\n    switch e {\n    case .partial(let kids):\n        return kids.contains { checkGone($0) }\n    default:\n        return true\n    }\n}\n";
+    let kept = "enum ZonePolicy {\n    static func isZoneMissing(_ error: Error) -> Bool {\n        switch error {\n        case .partial(let children):\n            return children.contains { isZoneMissing($0) }\n        default:\n            return true\n        }\n    }\n}\n";
+    let v = verdict(("a.swift", draft), ("b.swift", kept));
+    assert!(matches!(v, Verdict::Equal { .. } | Verdict::Same), "{v:?}");
+    // Without the recursive call in both, they do differ.
+    let other = kept.replace("children.contains { isZoneMissing($0) }", "!children.isEmpty");
+    let v = verdict(("a.swift", draft), ("b.swift", &other));
+    assert!(!matches!(v, Verdict::Equal { .. } | Verdict::Same), "{v:?}");
+}
+
+/// A parameter like a path is given paths with a leading `..` among the
+/// situations tried: there the two normalisations differ.
+#[test]
+fn a_path_parameter_is_given_leading_dot_dot() {
+    let kept = "using System;\nusing System.Collections.Generic;\n\npublic static class PathFix\n{\n    public static string NormalizeLexically(string path)\n    {\n        var parts = new List<string>();\n        foreach (var segment in path.Split('/', StringSplitOptions.RemoveEmptyEntries))\n        {\n            if (segment == \".\") { continue; }\n            if (segment == \"..\")\n            {\n                if (parts.Count > 0 && parts[^1] != \"..\") { parts.RemoveAt(parts.Count - 1); }\n                else { parts.Add(segment); }\n                continue;\n            }\n            parts.Add(segment);\n        }\n        return string.Join(\"/\", parts);\n    }\n}\n";
+    let draft = kept.replace("NormalizeLexically", "Normalize").replace(" && parts[^1] != \"..\"", "");
+    let trees = [draft.as_str(), kept].map(|source| sci_langs::read("a.cs", source).expect("known language"));
+    let f = trees.each_ref().map(|t| t.functions().next().expect("a function"));
+    let budget = Budget { worlds: 2_000, total: 100_000_000, ..Budget::default() };
+    let alike = sci_run::alike((&trees[0], f[0]), (&trees[1], f[1]), &budget, 10_000);
+    assert!(alike.differ > 0, "{alike:?}");
+    let (input, left, right, _) = alike.example.expect("one differing world");
+    assert!(input.contains("../../foo") && left != right, "{input}: {left} / {right}");
+}
+
+/// `+=` on a `val` changes the list, on a `var` it makes another one.
+#[test]
+fn a_collection_of_kotlin_grows() {
+    let f = |start: &str, add: &str| format!("fun f(rows: List<String>): Any {{ {start}\n for (row in rows) {{ {add} }}\n return out }}");
+    let equal = |a: &str, b: &str| {
+        let v = verdict(("a.kt", a), ("b.kt", b));
+        assert!(matches!(v, Verdict::Equal { .. }), "{a}\n{b}\n{v:?}");
+    };
+    equal(&f("val out = mutableListOf<String>()", "out += row"), &f("var out = listOf<String>()", "out += row"));
+    equal(&f("val out = mutableListOf<String>()", "out += row"), &f("val out = mutableListOf<String>()", "out.add(row)"));
+    equal(&f("val out = mutableMapOf<String, Int>()", "out += row to row.length"), &f("var out = mapOf<String, Int>()", "out = out + (row to row.length)"));
+    let kept = |held: &str| f(&format!("{held}\n val first = out"), "out += row").replace("return out", "return first");
+    let v = verdict(("a.kt", &kept("val out = mutableListOf<String>()")), ("b.kt", &kept("var out = listOf<String>()")));
+    assert!(matches!(v, Verdict::Different { .. }), "{v:?}");
+}
+
+/// A set keeps no order in Python: what it gives may stand for what keeps
+/// one, never the other way round, and sorted is sorted on both sides.
+#[test]
+fn a_set_order_is_no_order_kept() {
+    let draft = "def f(items):\n    return list(set(items))\n";
+    let kept = "def g(items):\n    seen = []\n    for it in items:\n        if it not in seen:\n            seen.append(it)\n    return seen\n";
+    let budget = Budget { values: true, ..Budget::default() };
+    let trees = [draft, kept].map(|source| sci_langs::read("a.py", source).expect("known language"));
+    let f = trees.each_ref().map(|t| t.functions().next().expect("a function"));
+    let v = compare((&trees[0], f[0]), (&trees[1], f[1]), &budget);
+    assert!(matches!(&v, Verdict::Equal { assuming, .. } if assuming.iter().any(|s| s == "the order of the results does not matter")), "{v:?}");
+    let alike = sci_run::alike((&trees[1], f[1]), (&trees[0], f[0]), &budget, 10_000);
+    assert!(alike.differ > 0 && alike.lonely == 0, "{alike:?}");
+    let sorted = "def g(items):\n    seen = []\n    for it in items:\n        if it not in seen:\n            seen.append(it)\n    return sorted(seen)\n";
+    let trees = ["def f(items):\n    return sorted(set(items))\n", sorted].map(|source| sci_langs::read("a.py", source).expect("known language"));
+    let f = trees.each_ref().map(|t| t.functions().next().expect("a function"));
+    let v = compare((&trees[0], f[0]), (&trees[1], f[1]), &budget);
+    assert!(matches!(&v, Verdict::Equal { assuming, .. } if assuming.is_empty()), "{v:?}");
+}
+
+/// A call lands on the definition its receiver or argument types name:
+/// another receiver is another method, another argument another overload.
+/// The same types stay the same call, and a name with one definition is
+/// that one whatever the types around it are.
+#[test]
+fn a_call_lands_on_the_definition_its_types_name() {
+    let cpp = "struct Base { virtual ~Base() {} virtual int val(int x) { return x + 1; } };\nstruct D1 : Base { int val(int x) override { return x + 100; } };\nstruct D2 : Base { int val(int x) override { return x + 200; } };\nint viaD1(D1& d, int x) { return d.val(x); }\nint viaD2(D2& d, int x) { return d.val(x); }\nint viaBase(Base& b, int x) { return b.val(x); }\nint againD1(D1& d, int x) { return d.val(x); }\n";
+    let tree = sci_langs::read("a.cpp", cpp).expect("c++");
+    let of = |name: &str| (&tree, tree.functions().find(|f| tree.name(*f) == name).expect(name));
+    let said = |x: &str, y: &str| compare(of(x), of(y), &Budget::default());
+    assert!(matches!(said("viaD1", "viaD2"), Verdict::Different { .. }), "{:?}", said("viaD1", "viaD2"));
+    assert!(!matches!(said("viaD1", "viaBase"), Verdict::Equal { .. } | Verdict::Same | Verdict::Mergeable { .. }), "{:?}", said("viaD1", "viaBase"));
+    assert!(matches!(said("viaD1", "againD1"), Verdict::Equal { .. } | Verdict::Same), "{:?}", said("viaD1", "againD1"));
+
+    let cpp = "int ov(int x) { return x + 1; }\ndouble ov(double x) { return x + 1000.0; }\nint overInt(int x) { return ov(x); }\ndouble overDouble(double x) { return ov(x); }\nint overInt2(int x) { return ov(x); }\nint one(int x) { return x + 1; }\nstruct D1 {};\nstruct D2 {};\nint useOneD1(D1& d, int x) { return one(x); }\nint useOneD2(D2& d, int x) { return one(x); }\n";
+    let tree = sci_langs::read("a.cpp", cpp).expect("c++");
+    let of = |name: &str| (&tree, tree.functions().find(|f| tree.name(*f) == name).expect(name));
+    let said = |x: &str, y: &str| compare(of(x), of(y), &Budget::default());
+    assert!(matches!(said("overInt", "overDouble"), Verdict::Different { .. }), "{:?}", said("overInt", "overDouble"));
+    assert!(matches!(said("overInt", "overInt2"), Verdict::Equal { .. } | Verdict::Same), "{:?}", said("overInt", "overInt2"));
+    // One definition only: the types around the call may differ.
+    assert!(matches!(said("useOneD1", "useOneD2"), Verdict::Equal { .. } | Verdict::Same), "{:?}", said("useOneD1", "useOneD2"));
+
+    let cs = "public class A {\n    public int Ov(int x) { return x + 1; }\n    public double Ov(double x) { return x + 1000.0; }\n    public int ViaInt(int x) { return Ov(x); }\n    public double ViaDouble(double x) { return Ov(x); }\n    public int ViaInt2(int x) { return Ov(x); }\n}\n";
+    let tree = sci_langs::read("A.cs", cs).expect("c#");
+    let of = |name: &str| (&tree, tree.functions().find(|f| tree.name(*f) == name).expect(name));
+    let said = |x: &str, y: &str| compare(of(x), of(y), &Budget::default());
+    assert!(matches!(said("ViaInt", "ViaDouble"), Verdict::Different { .. }), "{:?}", said("ViaInt", "ViaDouble"));
+    assert!(matches!(said("ViaInt", "ViaInt2"), Verdict::Equal { .. } | Verdict::Same), "{:?}", said("ViaInt", "ViaInt2"));
+}
+
+/// `float` against `double`: where a division or a literal a `float`
+/// cannot hold lets the rounding differ, the two are not the same.
+#[test]
+fn float_against_double_differs_where_rounding_counts() {
+    let said = |a: &str, b: &str| verdict(("a.cpp", a), ("b.cpp", b));
+    let divided = |ty: &str, lit: &str| format!("{ty} f({ty} x) {{ return x / {lit}; }}");
+    let v = said(&divided("float", "3.0f"), &divided("double", "3.0"));
+    assert!(!matches!(v, Verdict::Equal { .. } | Verdict::Same | Verdict::Mergeable { .. }), "{v:?}");
+    let added = |ty: &str, lit: &str| format!("{ty} f({ty} x) {{ return x + {lit}; }}");
+    let v = said(&added("float", "0.1f"), &added("double", "0.1"));
+    assert!(!matches!(v, Verdict::Equal { .. } | Verdict::Same | Verdict::Mergeable { .. }), "{v:?}");
+    // Exact in both: nothing here separates them.
+    let doubled = |ty: &str, lit: &str| format!("{ty} f({ty} x) {{ return x * {lit}; }}");
+    let v = said(&doubled("float", "2.0f"), &doubled("double", "2.0f"));
+    assert!(matches!(v, Verdict::Equal { .. } | Verdict::Mergeable { .. }), "{v:?}");
+}
+
+/// Python sets refuse what cannot be held in them.
+#[test]
+fn a_set_refuses_what_it_cannot_hold() {
+    let items = vec![Value::List(vec![Value::Int(1)]), Value::List(vec![Value::Int(1)])];
+    let draft = "def f(items):\n    return list(set(items))\n";
+    assert_eq!(answer("a.py", draft, &[Value::List(items.clone())]), Outcome::Raised("TypeError".into()));
+    let kept = "def g(items):\n    seen = []\n    for it in items:\n        if it not in seen:\n            seen.append(it)\n    return seen\n";
+    assert_eq!(answer("a.py", kept, &[Value::List(items)]), Outcome::Returned(Value::List(vec![Value::List(vec![Value::Int(1)])])));
+}
+
+/// A counter-example says the value, or another object: never a hash.
+#[test]
+fn a_counter_example_has_no_hash() {
+    let a = "def f(o):\n    x = o.width * 2\n    y = o.height + 1\n    return (x - y) % 7\n";
+    let c = "def g(shape):\n    return (shape.height * 2 - (shape.width + 1)) % 7\n";
+    let v = python(a, c);
+    let Verdict::Different { left, right, .. } = v else { panic!("{v:?}") };
+    assert!(!left.contains('@') && !right.contains('@'), "{left} / {right}");
+    // A plain value keeps its writing. Five differing values are more than
+    // one merged function may take as parameters, so this differs outright.
+    let v = python("def f(x):\n    return (1, 2, 3, 4, 5)\n", "def g(x):\n    return (6, 7, 8, 9, 10)\n");
+    let Verdict::Different { left, right, .. } = v else { panic!("{v:?}") };
+    assert_eq!((left.as_str(), right.as_str()), ("returns (1,2,3,4,5)", "returns (6,7,8,9,10)"));
+}
+
+/// `Count` read on a list of C# is its length.
+#[test]
+fn the_count_of_a_csharp_list_is_its_length() {
+    let f = |body: &str| format!("using System.Collections.Generic;\npublic static class P {{ public static string N(List<string> rows) {{ {body} }} }}\n");
+    let equal = verdict(("a.cs", &f("if (rows.Count > 1) { rows.RemoveAt(rows.Count - 1); } return string.Join(\"/\", rows);")), ("b.cs", &f("var n = rows.Count; if (n > 1) { rows.RemoveAt(n - 1); } return string.Join(\"/\", rows);")));
+    assert!(matches!(equal, Verdict::Equal { .. } | Verdict::Same), "{equal:?}");
+    let other = verdict(("a.cs", &f("return rows.Count > 1 ? \"a\" : \"b\";")), ("b.cs", &f("return rows.Count > 2 ? \"a\" : \"b\";")));
+    assert!(!matches!(other, Verdict::Equal { .. } | Verdict::Same), "{other:?}");
+}
+
+/// A text built with capacity is a text: what grows it stays a text.
+#[test]
+fn a_text_built_with_capacity_is_a_text() {
+    let push = |init: &str, step: &str| format!("fn f(s: &str) -> String {{\n    let mut r = {init};\n    for c in s.chars() {{\n        {step}\n    }}\n    r\n}}\n");
+    let plain = push("String::new()", "r.push(c);");
+    let same = |other: &str| {
+        let v = verdict(("a.rs", &plain), ("b.rs", other));
+        // So short that nothing may be claimed of it, but no difference either.
+        assert!(matches!(v, Verdict::Equal { .. } | Verdict::Mergeable { .. } | Verdict::Hollow { .. }), "{other}: {v:?}");
+    };
+    same(&push("String::with_capacity(s.len())", "r.push(c);"));
+    same(&push("String::from(\"\")", "r.push(c);"));
+    same(&push("\"\".to_string()", "r.push(c);"));
+    same(&push("String::new()", "r.insert(r.len(), c);"));
+    same("fn f(s: &str) -> String {\n    let mut r = String::new();\n    r.extend(s.chars());\n    r\n}\n");
+    same(&push("String::new()", "r.push_str(&c.to_string());"));
+    // A list of the letters is another result, and is said.
+    let list = "fn f(s: &str) -> Vec<String> {\n    let mut r = Vec::new();\n    for c in s.chars() {\n        r.push(c.to_string());\n    }\n    r\n}\n";
+    assert!(matches!(verdict(("a.rs", &plain), ("b.rs", list)), Verdict::Different { .. }));
+}
+
+/// `strings.Builder` writes bytes and runes, not only strings.
+#[test]
+fn a_go_builder_writes_bytes_and_runes() {
+    let string = "package a\n\nimport \"strings\"\n\nfunc f(s string) string {\n\tvar b strings.Builder\n\tfor _, c := range s {\n\t\tif c == '.' {\n\t\t\tb.WriteString(\"\\\\\")\n\t\t}\n\t\tb.WriteString(string(c))\n\t}\n\treturn b.String()\n}\n";
+    let runes = string.replace("b.WriteString(\"\\\\\")", "b.WriteByte('\\\\')").replace("b.WriteString(string(c))", "b.WriteRune(c)");
+    let v = verdict(("a.go", string), ("b.go", &runes));
+    assert!(matches!(v, Verdict::Equal { .. } | Verdict::Mergeable { .. }), "{v:?}");
+    let wrong = runes.replace("b.WriteByte('\\\\')", "b.WriteByte('y')");
+    assert!(matches!(verdict(("a.go", string), ("b.go", &wrong)), Verdict::Different { .. }));
+}
+
+/// Go `net/url` escapes are run as they are written: a space is a `+` in a
+/// query and `%20` in a path segment, so the two differ on it, readably.
+#[test]
+fn go_url_escapes_are_run_as_they_are_written() {
+    let query = "package a\n\nimport \"net/url\"\n\nfunc f(s string) string {\n\treturn url.QueryEscape(s)\n}\n";
+    let path = query.replace("QueryEscape", "PathEscape");
+    assert_eq!(answer("a.go", query, &[Value::Str("a b".into())]), Outcome::Returned(Value::Str("a+b".into())));
+    assert_eq!(answer("a.go", &path, &[Value::Str("a b".into())]), Outcome::Returned(Value::Str("a%20b".into())));
+    let v = verdict(("a.go", query), ("b.go", &path));
+    assert!(!matches!(v, Verdict::Equal { .. } | Verdict::Same), "{v:?}");
+    // The same escape on both sides is no difference.
+    assert!(matches!(verdict(("a.go", query), ("b.go", query)), Verdict::Equal { .. } | Verdict::Same | Verdict::Mergeable { .. } | Verdict::Hollow { .. }));
+}
+
+/// `append` on a Swift string grows the text, like `+=`.
+#[test]
+fn a_swift_string_append_grows_the_text() {
+    let plus = "func f(_ s: String) -> String {\n    var r = \"\"\n    r += s\n    return r\n}\n";
+    let append = "func f(_ s: String) -> String {\n    var r = \"\"\n    r.append(s)\n    return r\n}\n";
+    let v = verdict(("a.swift", plus), ("b.swift", append));
+    // So short that nothing is claimed of it, but no difference either.
+    assert!(matches!(v, Verdict::Equal { .. } | Verdict::Mergeable { .. } | Verdict::Hollow { .. }), "{v:?}");
+    let extra = "func f(_ s: String) -> String {\n    var r = \"\"\n    r.append(\"x\")\n    r.append(s)\n    return r\n}\n";
+    assert!(matches!(verdict(("a.swift", plus), ("b.swift", extra)), Verdict::Different { .. }));
+}
+
+/// A format whose value has another type in each copy is no parameter, and
+/// the sentence of one parameter is not said of it. The same type still is.
+#[test]
+fn a_format_with_another_type_is_no_parameter() {
+    let f = |ty: &str, fmt: &str| format!("#include <stdio.h>\nint f(FILE *out, {ty} val) {{\n    if (!out) return -1;\n    fprintf(out, \"{fmt}\", val);\n    return 0;\n}}\n");
+    let v = verdict(("a.c", &f("long long", "%lld")), ("b.c", &f("int", "%d")));
+    let Verdict::Mergeable { parameters, .. } = &v else { panic!("{v:?}") };
+    assert!(parameters.iter().any(|p| p.types && p.left == "long long" && p.right == "int"), "{parameters:?}");
+    let v = verdict(("a.c", &f("long long", "%lld")), ("b.c", &f("long long", "%ld")));
+    let Verdict::Mergeable { parameters, .. } = &v else { panic!("{v:?}") };
+    assert!(parameters.iter().any(|p| !p.types && p.left == "\"%lld\"" && p.right == "\"%ld\""), "{parameters:?}");
+}
+
+/// In C a case is given with values of the types the parameters declare.
+#[test]
+fn a_case_in_c_is_of_the_parameter_types() {
+    let v = verdict(("a.c", "int f(size_t n, char *s) { return n > 3; }\n"), ("b.c", "int g(size_t m, char *t) { return m % 2; }\n"));
+    let Verdict::Different { input, .. } = &v else { panic!("{v:?}") };
+    assert!(input.contains("n=") && !input.contains("n=\""), "{input}");
+}
+
+/// A local the world invented on the way is not among the inputs.
+#[test]
+fn a_case_does_not_list_a_local() {
+    let trees = [("a.c", "int f(int n) { int m = ext(n); if (m > 3) return 1; return 0; }\n"), ("b.c", "int g(int n) { int m = ext(n); if (m > 5) return 1; return 0; }\n")].map(|(file, source)| sci_langs::read(file, source).expect("known language"));
+    let f = trees.each_ref().map(|t| t.functions().next().expect("a function"));
+    let alike = sci_run::alike((&trees[0], f[0]), (&trees[1], f[1]), &Budget::default(), 40);
+    let (input, _, _, _) = alike.example.clone().expect("one differing world");
+    assert!(input.contains("n=") && !input.contains("ext("), "{input}");
+}
+
+/// In C a stop is not called a panic.
+#[test]
+fn in_c_a_stop_is_not_a_panic() {
+    let v = verdict(("a.c", "int f(int n) { return 1 / n; }\n"), ("b.c", "int g(int n) { if (n == 0) return 0; return 1 / n; }\n"));
+    let Verdict::Different { left, right, .. } = &v else { panic!("{v:?}") };
+    assert!(left.contains("stops the program") || right.contains("stops the program"), "{left} / {right}");
+    assert!(!left.contains("panic") && !right.contains("panic"), "{left} / {right}");
 }

@@ -15,7 +15,8 @@ operations! {
     // one language each
     NewErr, IntDivF, KSort, StrPos, InArray, HasRev, Forever, Reject, Downto, Upto, MethodCaller,
     // types, callable as conversions
-    TStr, TInt, TFloat, TBool, TList, TTuple, TSet, TDict, TBytes, TObject, TType, TNumber,
+    // an empty text made with room for more: what it is given is a size
+    NewStr, TStr, TInt, TFloat, TBool, TList, TTuple, TSet, TDict, TBytes, TObject, TType, TNumber,
     // any
     Len, IsEmpty, Contains, Repr, IsInstance, GetAttr, HasAttr, SetAttr, Callable, Same,
     Identity, Hash, IsNull, NotNull, OrElse, Partial, ItemGetter, AttrGetter, Cast, Unwrap,
@@ -28,7 +29,7 @@ operations! {
     EndsWith, Find, RFind, StrIndex, Replace, ReplaceFirst, Repeat, Format, IsDigit, IsAlpha,
     IsAlnum, IsSpace, IsUpper, IsLower, IsIdent, Title, Capitalize, CharAt, CharCode, CodePoint, Substring,
     SubstrLen, PadStart, PadEnd, Center, ZFill, Partition, RPartition, RemovePrefix, RemoveSuffix,
-    Count, Encode, Chars, SwapCase, Printf,
+    Count, Encode, Chars, SwapCase, Printf, QueryEscape, PathEscape,
     // lists and iterators
     Push, PushFront, PushNew, Extend, Insert, Pop, PopFront, Remove, RemoveAt, Clear, Index,
     IndexOf, Sort, Sorted, Reverse, Reversed, First, Last, Map, MapRev, Filter, FilterRev, Each,
@@ -54,6 +55,9 @@ pub const ITER: u16 = 1 << 12;
 pub fn method(lang: Lang, on: u16, name: &str) -> Option<F> {
     use F::*;
     let js = matches!(lang, JavaScript | TypeScript);
+    if lang == Swift {
+        return crate::interp::swift::method(on, name);
+    }
     if on & (LIST | TUPLE | ITER) != 0 {
         // Names that mean something else in one language.
         match (lang, name) {
@@ -330,6 +334,9 @@ pub fn method(lang: Lang, on: u16, name: &str) -> Option<F> {
 
 /// Names that say, alone, what the receiver is. `get`, `find` or `count` do not.
 pub fn receiver(lang: Lang, name: &str) -> u16 {
+    if lang == Swift {
+        return crate::interp::swift::receiver(name);
+    }
     if matches!(name, "extend" | "insert" | "sort" | "append" | "push" | "push_back" | "appendleft"
         | "popleft" | "forEach" | "each_with_index" | "unshift" | "flat_map" | "flatMap" | "iter")
     {
@@ -354,7 +361,11 @@ pub fn receiver(lang: Lang, name: &str) -> u16 {
 /// Free function or type `name`; `a.b` for a function of module `a`.
 pub fn function(lang: Lang, name: &str) -> Option<F> {
     use F::*;
+    if crate::jvm::is(lang) {
+        return crate::jvm::function(lang, name);
+    }
     Some(match lang {
+        Java | Kotlin => return None,
         Python => match name {
             "str" => TStr,
             "int" => TInt,
@@ -493,6 +504,8 @@ pub fn function(lang: Lang, name: &str) -> Option<F> {
             "strings.Repeat" => Repeat,
             "strings.TrimPrefix" => RemovePrefix,
             "strings.TrimSuffix" => RemoveSuffix,
+            "url.QueryEscape" => QueryEscape,
+            "url.PathEscape" => PathEscape,
             "strconv.Itoa" => TStr,
             "math.Abs" => Abs,
             "math.Floor" => Floor,
@@ -558,9 +571,11 @@ pub fn function(lang: Lang, name: &str) -> Option<F> {
             "chr" => Chr,
             _ => return None,
         },
+        Swift => return crate::interp::swift::function(name),
         Rust => match name {
             "Vec.new" | "Vec.with_capacity" | "VecDeque.new" | "vec" => TList,
             "String.new" => TStr,
+            "String.with_capacity" => NewStr,
             "String.from" => Identity,
             "Err" => NewErr,
             "HashMap.new" | "BTreeMap.new" => TDict,
@@ -622,7 +637,7 @@ pub fn function(lang: Lang, name: &str) -> Option<F> {
 /// Kind tested by `isinstance(x, T)` for a type of the library.
 pub fn kind_of(f: F) -> Option<u16> {
     Some(match f {
-        F::TStr => STR,
+        F::TStr | F::NewStr => STR,
         F::TInt => INT | BOOL,
         F::TFloat => FLOAT,
         F::TNumber => INT | FLOAT,

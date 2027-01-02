@@ -5,7 +5,7 @@ use crate::facts::{Called, Cx, How, Repeat};
 use crate::find::{Cand, What};
 use crate::io::{self, chain, Query, Via};
 use crate::size::{self, short, words, Level, Size};
-use sci_uast::{Kind, Lang, NodeId, Op, Role, Tree};
+use sci_uast::{flag, Kind, Lang, NodeId, Op, Role, Tree};
 
 fn cand(what: What, at: NodeId, turn: &Repeat, sizes: Vec<Size>, edits: Edits, now: String, then: String) -> Cand {
     Cand { what, at, turn: turn.clone(), sizes, edits, now, then, provided: None, through: None, sized: None, minor: None }
@@ -17,7 +17,10 @@ const LOTS: &[&str] = &["batch", "batches", "batched", "chunk", "chunks", "chunk
 pub fn by_lots(cx: &Cx, r: &Repeat) -> bool {
     let by = cx.called(r.node).map_or("", |c| c.name);
     let head = r.over.map(|o| cx.text(o).to_owned()).unwrap_or_default() + " " + &r.bound.join(" ") + " " + by;
-    words(&head).iter().any(|w| LOTS.contains(&w.as_str()))
+    // A cut slice is sized where it is read: short is silent, and a
+    // wide cut is told with its bound, not taken for batches.
+    let bounded = r.over.is_some_and(|o| size::slice_to(cx, o).is_some());
+    words(&head).iter().any(|w| LOTS.contains(&w.as_str()) && !(bounded && matches!(w.as_str(), "slice" | "slices")))
 }
 
 /// The turns are steps of a longer work, not elements of a list.
@@ -42,7 +45,12 @@ pub fn commit(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
     let c = cx.called(id)?;
     let r = c.recv?;
     let named = match (t.lang, c.name) {
+        (Lang::Swift, "save") => cx.text(r).ends_with("Context") || cx.text(r) == "context",
         (Lang::CSharp, "SaveChanges" | "SaveChangesAsync") => true,
+        (Lang::Java | Lang::Kotlin, "flush" | "commit") if c.args.is_empty() => {
+            let on = words(t.name(r));
+            on.last().is_some_and(|w| matches!(w.as_str(), "connection" | "conn" | "con" | "session" | "em" | "manager" | "repository" | "repo" | "tx" | "transaction") && (w != "manager" || on[0] == "entity"))
+        }
         (Lang::Python, "commit") => {
             let c = chain(cx, r);
             c.last().is_some_and(|l| words(l).iter().any(|w| matches!(w.as_str(), "session" | "db" | "conn" | "connection" | "con" | "database" | "cnx")))
@@ -50,7 +58,7 @@ pub fn commit(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         _ => false,
     };
     let turn = repeats.first()?;
-    if !named || turn.over.is_none() || cx.kind(turn.node) != Kind::Loop || steps(cx, turn) || leaves(cx, turn) {
+    if !named || turn.over.is_none() || cx.kind(turn.node) != Kind::Loop || steps(cx, turn) || leaves(cx, turn) || cx.failure(id, turn) {
         return None;
     }
     // Straight in the body: neither under a condition nor under a `try`.
@@ -59,7 +67,7 @@ pub fn commit(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
     if cx.up[body as usize] != turn.node {
         return None;
     }
-    let end = if t.lang == Lang::CSharp && !cx.text(at).ends_with(';') { ";" } else { "" };
+    let end = if matches!(t.lang, Lang::CSharp | Lang::Java) && !cx.text(at).ends_with(';') { ";" } else { "" };
     let text = cx.text(at).to_owned() + end;
     let mut edits = Edits::default();
     edits.drop_last(cx, at);
@@ -71,7 +79,7 @@ pub fn commit(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         turn,
         vec![size::turns(cx, turn)],
         edits,
-        format!("`{short_text}` waits for the disk of the database once per element of `{}`", short(cx.text(turn.over?))),
+        format!("`{short_text}` waits for the disk of the database {}", cx.per_element(id, turn)),
         "one commit after the loop saves them all, or none".into(),
     ))
 }
@@ -352,6 +360,9 @@ pub fn relation(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
     }
     let x = t.name(object);
     let turn = repeats.iter().find(|r| r.bound.iter().any(|b| b == x))?;
+    if cx.failure(id, turn) {
+        return None;
+    }
     let (query, model, via) = walked(cx, turn.over?, 0)?;
     let name = t.name(id).to_owned();
     let key = (model.clone(), name.clone());
@@ -471,12 +482,13 @@ pub fn hanging(cx: &Cx, id: NodeId) -> Option<(Option<NodeId>, String)> {
 pub fn hung(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
     let t = cx.t;
     let turn = repeats.first()?;
-    let over = turn.over?;
+    turn.over?;
     let (Some(x), then) = hanging(cx, id)? else { return None };
-    if !turn.bound.iter().any(|b| b == t.name(x)) || by_lots(cx, turn) || crate::find::considered(cx, turn, id) {
+    if !turn.bound.iter().any(|b| b == t.name(x)) || by_lots(cx, turn) || crate::find::considered(cx, turn, id) || cx.failure(id, turn) {
         return None;
     }
-    let mut out = cand(What::Query, id, turn, vec![size::turns(cx, turn)], Edits::default(), format!("`{}` runs once per element of `{}`", short(cx.text(id)), short(cx.text(over))), then);
+    let now = format!("`{}` runs {}", short(cx.text(id)), cx.per_element(id, turn));
+    let mut out = cand(What::Query, id, turn, vec![size::turns(cx, turn)], Edits::default(), now, then);
     out.minor = crate::find::minor(cx, turn, id, &Query { via: Via::Repository, one: true, write: false });
     Some(out)
 }
@@ -585,7 +597,7 @@ fn much(cx: &Cx, f: NodeId) -> bool {
 pub fn asks(cx: &Cx, path: &str) -> Vec<(String, Does)> {
     let t = cx.t;
     let mut out = Vec::new();
-    for f in t.functions().filter(|f| !cx.lambda(*f)) {
+    for f in t.functions().filter(|f| !cx.lambda(*f) && !t.node(*f).is(flag::DECLARATION)) {
         let plain = t.name(f).rsplit('.').next().unwrap_or("").to_owned();
         let class = cx.above(f).find(|a| cx.kind(*a) == Kind::Class).map_or(String::new(), |c| t.name(c).to_owned());
         let ask = |param, moving: &str| {
@@ -624,11 +636,11 @@ pub fn through(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
     let c = cx.called(id)?;
     let turn = repeats.first()?;
     turn.over?;
-    if c.args.is_empty() || by_lots(cx, turn) || c.args.iter().all(|a| cx.stable(*a, turn)) || crate::find::considered(cx, turn, id) {
+    if c.args.is_empty() || by_lots(cx, turn) || c.args.iter().all(|a| cx.stable(*a, turn)) || crate::find::considered(cx, turn, id) || cx.failure(id, turn) {
         return None;
     }
     let own = c.recv.is_none_or(|r| matches!(cx.text(r), "self" | "this" | "$this" | "cls" | "static"));
-    let mut named = t.functions().filter(|f| t.name(*f).rsplit('.').next() == Some(c.name) && !cx.lambda(*f));
+    let mut named = t.functions().filter(|f| t.name(*f).rsplit('.').next() == Some(c.name) && !cx.lambda(*f) && !t.node(*f).is(flag::DECLARATION));
     let (query, then) = match (named.next(), named.next()) {
         (Some(f), None) if own => {
             if t.subtree(f).contains(&id) {
@@ -654,8 +666,7 @@ pub fn through(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
 }
 
 fn behind(cx: &Cx, id: NodeId, turn: &Repeat, query: &str, then: String) -> Cand {
-    let over = turn.over.map_or("", |o| cx.text(o));
-    let now = format!("`{}` runs {query} once per element of `{}`", short(cx.text(id)), short(over));
+    let now = format!("`{}` runs {query} {}", short(cx.text(id)), cx.per_element(id, turn));
     let mut out = cand(What::Query, id, turn, vec![size::turns(cx, turn)], Edits::default(), now, then);
     out.through = Some(id);
     out.minor = crate::find::minor(cx, turn, id, &Query { via: Via::Repository, one: true, write: false });
@@ -674,7 +685,7 @@ pub fn method(cx: &Cx, id: NodeId, repeats: &[Repeat]) -> Option<Cand> {
         None if cx.kind(id) == Kind::Member && !matches!(t.node(id).role, Role::Callee | Role::Target) => (t.child(id, Role::Object)?, t.name(id), true),
         None => return None,
     };
-    if cx.kind(x) != Kind::Name || !turn.bound.iter().any(|b| b == t.name(x)) {
+    if cx.kind(x) != Kind::Name || !turn.bound.iter().any(|b| b == t.name(x)) || cx.failure(id, turn) {
         return None;
     }
     let a = known.asks.get(name)?.as_ref().filter(|a| a.param.is_none() && (a.property || !read))?;

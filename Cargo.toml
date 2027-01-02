@@ -6,6 +6,9 @@ members = [
     "crates/sci-lang-php",
     "crates/sci-lang-ruby",
     "crates/sci-lang-csharp",
+    "crates/sci-lang-java",
+    "crates/sci-lang-kotlin",
+    "crates/sci-lang-swift",
     "crates/sci-lang-c",
     "crates/sci-lang-rust",
     "crates/sci-lang-go",
@@ -16,16 +19,19 @@ members = [
     "crates/sci-find",
     "crates/sci-meaning",
     "crates/sci-dup",
+    "crates/sci-dead",
     "crates/sci-resolve",
+    "crates/sci-rules",
     "crates/sci-run",
     "crates/sci-slow",
     "crates/sci-engine",
     "crates/sci-libs",
+    "crates/sci-jar",
     "crates/sci-mcp",
 ]
 
 [workspace.package]
-version = "4.0.1"
+version = "5.0.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 rust-version = "1.100.1"
@@ -43,6 +49,9 @@ tree-sitter-rust = "=0.24.0"
 tree-sitter-c = "=0.24.2"
 tree-sitter-cpp = "=0.23.4"
 tree-sitter-c-sharp = "=0.25.1"
+tree-sitter-java = "=0.23.5"
+tree-sitter-kotlin-ng = "=1.1.0"
+tree-sitter-swift = "=0.7.6"
 tree-sitter-ruby = "=0.23.1"
 tree-sitter-php = "=0.26.0"
 rustix = { version = "1", features = ["fs"] }
@@ -53,16 +62,22 @@ sci-langs = { path = "crates/sci-langs", default-features = false }
 sci-meaning = { path = "crates/sci-meaning" }
 sci-find = { path = "crates/sci-find" }
 sci-dup = { path = "crates/sci-dup" }
+sci-dead = { path = "crates/sci-dead" }
+sci-rules = { path = "crates/sci-rules" }
 sci-resolve = { path = "crates/sci-resolve" }
 sci-run = { path = "crates/sci-run" }
 sci-fix = { path = "crates/sci-fix", default-features = false }
 sci-slow = { path = "crates/sci-slow" }
 sci-engine = { path = "crates/sci-engine", default-features = false }
+sci-jar = { path = "crates/sci-jar" }
 sci-libs = { path = "crates/sci-libs", default-features = false }
 sci-lang-python = { path = "crates/sci-lang-python" }
 sci-lang-php = { path = "crates/sci-lang-php" }
 sci-lang-ruby = { path = "crates/sci-lang-ruby" }
 sci-lang-csharp = { path = "crates/sci-lang-csharp" }
+sci-lang-java = { path = "crates/sci-lang-java" }
+sci-lang-kotlin = { path = "crates/sci-lang-kotlin" }
+sci-lang-swift = { path = "crates/sci-lang-swift" }
 sci-lang-c = { path = "crates/sci-lang-c" }
 sci-lang-rust = { path = "crates/sci-lang-rust" }
 sci-lang-go = { path = "crates/sci-lang-go" }

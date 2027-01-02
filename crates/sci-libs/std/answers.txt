@@ -26,6 +26,9 @@ cpp: ranges.contains, algorithm.find
 csharp: Enumerable.Contains
 ruby: Enumerable.include?
 php: in_array
+java: ArrayList.contains
+kotlin: collections.contains
+swift: Sequence.contains
 
 [[4,5,6,5],5] = 1
 [[4,5,6],7] = -1
@@ -38,6 +41,9 @@ go: slices.Index
 typescript: Array.indexOf
 csharp: Array.IndexOf
 cpp: algorithm.find
+java: ArrayList.indexOf
+kotlin: collections.indexOf
+swift: Collection.firstIndex
 
 [[4,5,6,5],5] = 3
 [[4,5,6],7] = -1
@@ -47,6 +53,9 @@ cpp: algorithm.find
 [[9,8,9,7],9] = 2
 typescript: Array.lastIndexOf
 csharp: Array.LastIndexOf
+java: ArrayList.lastIndexOf
+kotlin: collections.lastIndexOf
+swift: BidirectionalCollection.lastIndex
 
 [[1,2,1,1],1] = 3
 [["a","b"],"c"] = 0
@@ -54,6 +63,8 @@ csharp: Array.LastIndexOf
 python: list.count
 cpp: algorithm.count
 ruby: Enumerable.count
+java: Collections.frequency
+kotlin: collections.count
 
 [[1,2,1,3,2]] = [1,2,3]
 [["b","a","b"]] = ["b","a"]
@@ -65,6 +76,8 @@ csharp: Enumerable.Distinct
 ruby: Array.uniq, Enumerable.uniq
 php: array_unique
 typescript: lodash.uniq
+java: Stream.distinct
+kotlin: collections.distinct
 
 [[1,2,3]] = [3,2,1]
 [["b","a","c"]] = ["c","a","b"]
@@ -79,12 +92,17 @@ cpp: algorithm.reverse
 csharp: Enumerable.Reverse
 ruby: Array.reverse
 php: array_reverse
+java: Collections.reverse
+kotlin: collections.reversed
+swift: Sequence.reversed
 
 ["abc"] = "cba"
 ["ab"] = "ba"
 [""] = ""
 ruby: String.reverse
 php: strrev
+java: StringBuilder.reverse
+kotlin: text.reversed
 
 [[1,2,3,4,5],2] = [[1,2],[3,4],[5]]
 [[1,2,3],1] = [[1],[2],[3]]
@@ -99,6 +117,7 @@ rust: slice.chunks
 csharp: Enumerable.Chunk
 ruby: Enumerable.each_slice
 php: array_chunk
+kotlin: collections.chunked
 
 [[1,2,3]] = [[1,2],[2,3]]
 [["a","b"]] = [["a","b"]]
@@ -106,6 +125,7 @@ php: array_chunk
 python: itertools.pairwise
 rust: slice.windows
 ruby: Enumerable.each_cons
+kotlin: collections.zipWithNext
 
 [[1,2,3,4],2] = [[1,2],[2,3],[3,4]]
 [[1,2,3,4],3] = [[1,2,3],[2,3,4]]
@@ -113,6 +133,7 @@ ruby: Enumerable.each_cons
 python: more_itertools.sliding_window, more_itertools.windowed
 rust: slice.windows
 ruby: Enumerable.each_cons
+kotlin: collections.windowed
 
 [[[1,2],[3],[]]] = [1,2,3]
 [[["a"],["b","c"]]] = ["a","b","c"]
@@ -124,6 +145,9 @@ rust: slice.concat, Iterator.flatten
 csharp: Enumerable.SelectMany
 ruby: Array.flatten
 php: array_merge
+java: Stream.flatMap
+kotlin: collections.flatten
+swift: Sequence.joined, Sequence.flatMap
 
 [[1,2,3]] = 6
 [[]] = 0
@@ -136,6 +160,9 @@ ruby: Enumerable.sum
 php: array_sum
 typescript: lodash.sum
 go: lo.Sum
+java: IntStream.sum
+kotlin: collections.sum
+swift: Sequence.reduce
 
 [[2,3,4]] = 24
 [[5]] = 5
@@ -143,6 +170,7 @@ go: lo.Sum
 python: math.prod
 rust: Iterator.product
 php: array_product
+swift: Sequence.reduce
 
 [[2,9,4]] = 9
 [[9,2,4]] = 9
@@ -157,6 +185,9 @@ cpp: algorithm.max_element
 csharp: Enumerable.Max
 ruby: Enumerable.max
 php: max
+java: Collections.max, IntStream.max
+kotlin: collections.max
+swift: Sequence.max
 
 [[2,9,4]] = 2
 [[5,3,9]] = 3
@@ -171,6 +202,9 @@ cpp: algorithm.min_element
 csharp: Enumerable.Min
 ruby: Enumerable.min
 php: min
+java: Collections.min, IntStream.min
+kotlin: collections.min
+swift: Sequence.min
 
 [1,2] = 2
 [5,3] = 5
@@ -184,6 +218,9 @@ cpp: algorithm.max
 csharp: Math.Max
 ruby: Array.max
 php: max
+java: Math.max
+kotlin: comparisons.maxOf
+swift: Swift.max
 
 [1,2] = 1
 [5,3] = 3
@@ -197,6 +234,9 @@ cpp: algorithm.min
 csharp: Math.Min
 ruby: Array.min
 php: min
+java: Math.min
+kotlin: comparisons.minOf
+swift: Swift.min
 
 [5,0,3] = 3
 [-1,0,3] = 0
@@ -208,6 +248,8 @@ cpp: algorithm.clamp
 csharp: Math.Clamp
 ruby: Comparable.clamp
 typescript: lodash.clamp
+java: Math.clamp
+kotlin: ranges.coerceIn
 
 [5] = 5
 [-3] = 3
@@ -220,6 +262,9 @@ c: stdlib.abs
 csharp: Math.Abs
 ruby: Integer.abs
 php: abs
+java: Math.abs
+kotlin: math.abs
+swift: Swift.abs
 
 [5] = 1
 [-3] = -1
@@ -228,6 +273,9 @@ php: abs
 typescript: Math.sign
 rust: i32.signum
 csharp: Math.Sign
+java: Integer.signum
+kotlin: math.sign
+swift: BinaryInteger.signum
 
 [12,18] = 6
 [7,5] = 1
@@ -273,6 +321,8 @@ ruby: Integer.ceildiv
 python: statistics.mean, statistics.fmean
 csharp: Enumerable.Average
 typescript: lodash.mean
+java: IntStream.average
+kotlin: collections.average
 
 [[3,1,2]] = 2
 [[4,1,3,2]] = 2.5
@@ -296,6 +346,9 @@ cpp: string.starts_with
 csharp: String.StartsWith
 ruby: String.start_with?
 php: str_starts_with
+java: String.startsWith
+kotlin: text.startsWith
+swift: String.hasPrefix
 
 ["hello","lo"] = true
 ["hello","he"] = false
@@ -314,6 +367,9 @@ cpp: string.ends_with
 csharp: String.EndsWith
 ruby: String.end_with?
 php: str_ends_with
+java: String.endsWith
+kotlin: text.endsWith
+swift: String.hasSuffix
 
 ["hello","ell"] = true
 ["hello","xyz"] = false
@@ -331,6 +387,9 @@ cpp: string.contains, string.find
 csharp: String.Contains
 ruby: String.include?
 php: str_contains
+java: String.contains
+kotlin: text.contains
+swift: StringProtocol.contains
 
 ["foobar","foo"] = "bar"
 ["foobar","x"] = "foobar"
@@ -339,6 +398,7 @@ php: str_contains
 python: str.removeprefix
 go: strings.TrimPrefix
 ruby: String.delete_prefix
+kotlin: text.removePrefix
 
 ["foobar","bar"] = "foo"
 ["foobar","x"] = "foobar"
@@ -347,6 +407,7 @@ ruby: String.delete_prefix
 python: str.removesuffix
 go: strings.TrimSuffix
 ruby: String.delete_suffix
+kotlin: text.removeSuffix
 
 ["hELLO"] = "Hello"
 ["world"] = "World"
@@ -364,12 +425,14 @@ typescript: lodash.capitalize
 [""] = ""
 php: ucfirst
 typescript: lodash.upperFirst
+kotlin: text.replaceFirstChar
 
 ["fooBar"] = "fooBar"
 ["FooBar"] = "fooBar"
 ["A b"] = "a b"
 php: lcfirst
 typescript: lodash.lowerFirst
+kotlin: text.replaceFirstChar
 
 ["hello world"] = "Hello World"
 ["a"] = "A"
@@ -385,6 +448,9 @@ go: strings.Repeat
 typescript: String.repeat
 rust: str.repeat
 php: str_repeat
+java: String.repeat
+kotlin: text.repeat
+swift: String.init(repeating:count:)
 
 ["7",3,"0"] = "007"
 ["1234",3,"0"] = "1234"
@@ -394,6 +460,7 @@ typescript: String.padStart
 csharp: String.PadLeft
 ruby: String.rjust
 php: str_pad
+kotlin: text.padStart
 
 ["7",3] = "007"
 ["1234",3] = "1234"
@@ -409,6 +476,7 @@ typescript: String.padEnd
 csharp: String.PadRight
 ruby: String.ljust
 php: str_pad
+kotlin: text.padEnd
 
 ["  a b "] = "a b"
 ["x"] = "x"
@@ -422,6 +490,9 @@ rust: str.trim
 csharp: String.Trim
 ruby: String.strip
 php: trim
+java: String.trim, String.strip
+kotlin: text.trim
+swift: StringProtocol.trimmingCharacters
 
 ["  a b "] = "a b "
 ["x"] = "x"
@@ -432,6 +503,8 @@ rust: str.trim_start
 csharp: String.TrimStart
 ruby: String.lstrip
 php: ltrim
+java: String.stripLeading
+kotlin: text.trimStart
 
 ["  a b "] = "  a b"
 ["x"] = "x"
@@ -442,6 +515,8 @@ rust: str.trim_end
 csharp: String.TrimEnd
 ruby: String.rstrip
 php: rtrim
+java: String.stripTrailing
+kotlin: text.trimEnd
 
 [["a","b","c"],", "] = "a, b, c"
 [["x"],"-"] = "x"
@@ -453,6 +528,9 @@ rust: slice.join
 csharp: String.Join
 ruby: Array.join
 php: implode
+java: String.join
+kotlin: collections.joinToString
+swift: BidirectionalCollection.joined
 
 ["a,b,c",","] = ["a","b","c"]
 ["abc",","] = ["abc"]
@@ -464,6 +542,8 @@ rust: str.split
 csharp: String.Split
 ruby: String.split
 php: explode
+kotlin: text.split
+swift: StringProtocol.components
 
 ["a  b c"] = ["a","b","c"]
 [" x "] = ["x"]
@@ -480,6 +560,8 @@ python: str.splitlines
 go: strings.Lines
 rust: str.lines
 ruby: String.lines
+java: String.lines
+kotlin: text.lines
 
 ["banana","an"] = 2
 ["aaaa","aa"] = 2
@@ -498,6 +580,9 @@ rust: str.replace
 csharp: String.Replace
 ruby: String.gsub
 php: str_replace
+java: String.replace
+kotlin: text.replace
+swift: StringProtocol.replacingOccurrences
 
 ["Abc","aBC"] = true
 ["Abc","abd"] = false
@@ -511,6 +596,9 @@ go: strings.EqualFold
 rust: str.eq_ignore_ascii_case
 csharp: String.Equals
 ruby: String.casecmp?
+java: String.equalsIgnoreCase
+kotlin: text.equals
+swift: StringProtocol.caseInsensitiveCompare
 
 ["123"] = true
 ["12a"] = false
@@ -532,6 +620,8 @@ php: ctype_digit
 ["0"] = false
 ["  ."] = false
 csharp: String.IsNullOrWhiteSpace
+java: String.isBlank
+kotlin: text.isBlank
 
 [["a","b","a"]] = {"a":2,"b":1}
 [["2020-10-10 a","2020-10-10 b"]] = {"2020-10-10 a":1,"2020-10-10 b":1}
@@ -543,6 +633,8 @@ ruby: Enumerable.tally
 php: array_count_values
 typescript: lodash.countBy
 go: lo.CountValues
+java: Collectors.counting
+kotlin: collections.eachCount
 
 [[1,2,3],["a","b","c"]] = [[1,"a"],[2,"b"],[3,"c"]]
 [[1,2],[3,4]] = [[1,3],[2,4]]
@@ -552,12 +644,16 @@ csharp: Enumerable.Zip
 ruby: Array.zip
 typescript: lodash.zip
 go: lo.Zip2
+kotlin: collections.zip
+swift: Swift.zip
 
 [[["a",1],["b",2]]] = {"a":1,"b":2}
 [[]] = {}
 [[["x","y"]]] = {"x":"y"}
 typescript: Object.fromEntries
 ruby: Array.to_h, Enumerable.to_h
+kotlin: collections.toMap
+swift: Dictionary.init(uniqueKeysWithValues:)
 
 [["a","b"],[1,2]] = {"a":1,"b":2}
 [["x"],["y"]] = {"x":"y"}
@@ -579,6 +675,7 @@ go: maps.Keys
 typescript: Object.keys
 ruby: Hash.keys
 php: array_keys
+swift: Dictionary.keys
 
 [{"a":1,"b":2}] = [1,2]
 [{}] = []
@@ -587,6 +684,7 @@ go: maps.Values
 typescript: Object.values
 ruby: Hash.values
 php: array_values
+swift: Dictionary.values
 
 [{"a":1},{"b":2}] = {"a":1,"b":2}
 [{"a":1},{"a":3}] = {"a":3}
@@ -597,6 +695,9 @@ go: maps.Copy
 typescript: Object.assign
 ruby: Hash.merge
 php: array_merge, array_replace
+java: HashMap.putAll
+kotlin: collections.plus
+swift: Dictionary.merging
 
 [{"a":1,"b":2,"c":3},["a","c"]] = {"a":1,"c":3}
 [{"a":1},["z"]] = {}
@@ -617,11 +718,14 @@ go: lo.OmitByKeys
 [3,3] = []
 python: builtins.range
 typescript: lodash.range
+java: IntStream.range
+kotlin: ranges.until
 
 [1,4] = [1,2,3,4]
 [0,1] = [0,1]
 [3,3] = [3]
 php: range
+java: IntStream.rangeClosed
 
 [[1,2,3],[2,3,4]] = [2,3]
 [["a"],["b"]] = []
@@ -631,6 +735,8 @@ ruby: Array.intersection
 php: array_intersect
 typescript: lodash.intersection
 go: lo.Intersect
+java: ArrayList.retainAll
+kotlin: collections.intersect
 
 [[1,2,3],[2]] = [1,3]
 [["a"],["b"]] = ["a"]
@@ -640,6 +746,8 @@ ruby: Array.difference
 php: array_diff
 typescript: lodash.difference
 go: lo.Without
+java: ArrayList.removeAll
+kotlin: collections.minus
 
 [[1,2],[2,3]] = [1,2,3]
 [["a"],["b"]] = ["a","b"]
@@ -648,6 +756,7 @@ csharp: Enumerable.Union
 ruby: Array.union
 typescript: lodash.union
 go: lo.Union
+kotlin: collections.union
 
 [[1,2,3,4],2] = [1,2]
 [["a"],3] = ["a"]
@@ -658,6 +767,9 @@ rust: Iterator.take
 csharp: Enumerable.Take
 ruby: Enumerable.first, Enumerable.take
 php: array_slice
+java: Stream.limit
+kotlin: collections.take
+swift: Sequence.prefix
 
 [[1,2,3,4],2] = [3,4]
 [["a"],3] = []
@@ -668,6 +780,9 @@ rust: Iterator.skip
 csharp: Enumerable.Skip
 ruby: Enumerable.drop
 php: array_slice
+java: Stream.skip
+kotlin: collections.drop
+swift: Sequence.dropFirst
 
 [[1,null,2]] = [1,2]
 [[null]] = []
@@ -676,6 +791,8 @@ rust: Iterator.flatten
 csharp: Enumerable.OfType
 ruby: Array.compact
 php: array_filter
+kotlin: collections.filterNotNull
+swift: Sequence.compactMap
 
 [[3,1,2]] = [1,2,3]
 [["b","a"]] = ["a","b"]
@@ -691,6 +808,9 @@ cpp: algorithm.sort
 csharp: Enumerable.Order
 ruby: Enumerable.sort
 php: sort
+java: Collections.sort, Stream.sorted
+kotlin: collections.sorted
+swift: Sequence.sorted
 
 [[1,2,3,4],1] = [2,3,4,1]
 [[1,2,3],2] = [3,1,2]
@@ -699,6 +819,7 @@ python: deque.rotate
 rust: slice.rotate_left
 cpp: algorithm.rotate
 ruby: Array.rotate
+java: Collections.rotate
 
 [[[1,2],[3,4],[5,6]]] = [[1,3,5],[2,4,6]]
 [[["a","b"]]] = [["a"],["b"]]
@@ -725,6 +846,7 @@ ruby: Array.permutation
 [[2,-2,4]] = [2,0,4]
 python: itertools.accumulate
 cpp: numeric.partial_sum
+kotlin: collections.runningReduce
 
 [[1,2,3]] = true
 [[2,1]] = false
@@ -749,6 +871,8 @@ rust: Path.file_name
 csharp: Path.GetFileName
 ruby: File.basename
 php: basename
+java: Path.getFileName
+swift: NSString.lastPathComponent
 
 ["/a/b.txt"] = "/a"
 ["x/y/z"] = "x/y"
@@ -759,6 +883,8 @@ rust: Path.parent
 csharp: Path.GetDirectoryName
 ruby: File.dirname
 php: dirname
+java: Path.getParent
+swift: NSString.deletingLastPathComponent
 
 ["/a/b.txt"] = ".txt"
 ["c.tar.gz"] = ".gz"
@@ -775,12 +901,15 @@ php: pathinfo
 ["x/y"] = ""
 rust: Path.extension
 php: pathinfo
+kotlin: io.extension
+swift: NSString.pathExtension
 
 ["/a/b.txt"] = "b"
 ["c.py"] = "c"
 ["x/y/z.tar"] = "z"
 rust: Path.file_stem
 csharp: Path.GetFileNameWithoutExtension
+kotlin: io.nameWithoutExtension
 
 ["<a&b>"] = "&lt;a&amp;b&gt;"
 ["x"] = "x"
@@ -801,6 +930,9 @@ rust: f64.hypot
 c: math.hypot
 ruby: Math.hypot
 php: hypot
+java: Math.hypot
+kotlin: math.hypot
+swift: Foundation.hypot
 
 [180] = 3.141592653589793
 [90] = 1.5707963267948966
@@ -808,6 +940,7 @@ php: hypot
 python: math.radians
 rust: f64.to_radians
 php: deg2rad
+java: Math.toRadians
 
 [3.141592653589793] = 180
 [1.5707963267948966] = 90
@@ -815,6 +948,7 @@ php: deg2rad
 python: math.degrees
 rust: f64.to_degrees
 php: rad2deg
+java: Math.toDegrees
 
 [3.14159,2] = 3.14
 [2.71828,1] = 2.7
@@ -829,6 +963,8 @@ php: round
 [-7,5] = 3
 [6,3] = 0
 rust: i32.rem_euclid
+java: Math.floorMod
+kotlin: kotlin.mod
 
 [3,5] = 2
 [5,3] = 2
@@ -845,6 +981,9 @@ go: bits.OnesCount
 rust: u32.count_ones
 cpp: bit.popcount
 csharp: BitOperations.PopCount
+java: Integer.bitCount
+kotlin: kotlin.countOneBits
+swift: FixedWidthInteger.nonzeroBitCount
 
 [8] = true
 [6] = false
@@ -885,6 +1024,7 @@ php: levenshtein
 ["z"] = "z"
 python: textwrap.dedent
 ruby: String.strip_heredoc
+kotlin: text.trimIndent
 
 ["a=b=c","="] = ["a","=","b=c"]
 ["x","="] = ["x","",""]
@@ -905,6 +1045,8 @@ go: strings.Cut
 python: builtins.enumerate
 rust: Iterator.enumerate
 typescript: Array.entries
+kotlin: collections.withIndex
+swift: Sequence.enumerated
 
 [[true,false]] = true
 [[false]] = false
@@ -927,6 +1069,7 @@ ruby: Enumerable.any?
 [[true,true,true]] = true
 python: builtins.all
 ruby: Enumerable.all?
+swift: Sequence.allSatisfy
 
 [[1,2],[1,2]] = true
 [[1,2],[2,1]] = false
@@ -940,6 +1083,8 @@ ruby: Enumerable.all?
 go: slices.Equal
 cpp: algorithm.equal
 csharp: Enumerable.SequenceEqual
+java: Arrays.equals
+swift: Sequence.elementsEqual
 
 [[1,[2]],[1,[2]]] = true
 [[1,[2]],[1,[3]]] = false
@@ -966,6 +1111,8 @@ go: maps.Equal
 [-5,9] = -1
 go: cmp.Compare
 rust: Ord.cmp
+java: Integer.compare
+kotlin: comparisons.compareValues
 
 ["","a"] = "a"
 ["b","a"] = "b"
@@ -977,6 +1124,7 @@ go: cmp.Or
 go: slices.Delete
 rust: Vec.remove
 ruby: Array.delete_at
+swift: Array.remove
 
 [2000] = true
 [1900] = false
@@ -1017,6 +1165,8 @@ ruby: Integer.to_s
 typescript: Number.toString
 go: strconv.FormatInt
 csharp: Convert.ToString
+java: Integer.toBinaryString
+swift: String.init(_:radix:)
 
 [255] = "ff"
 [10] = "a"
@@ -1025,6 +1175,8 @@ php: dechex
 ruby: Integer.to_s
 typescript: Number.toString
 go: strconv.FormatInt
+java: Integer.toHexString
+swift: String.init(_:radix:)
 
 ["ff"] = 255
 ["1a"] = 26
@@ -1037,6 +1189,9 @@ typescript: Number.parseInt, parseInt
 go: strconv.ParseInt
 rust: u32.from_str_radix
 c: stdlib.strtol
+java: Integer.parseInt
+kotlin: text.toInt
+swift: Int.init(_:radix:)
 
 ["42"] = 42
 ["7"] = 7
@@ -1048,9 +1203,13 @@ c: stdlib.atoi
 cpp: string.stoi
 php: intval
 typescript: Number.parseInt, parseInt
+java: Integer.parseInt
+kotlin: text.toInt
+swift: Int.init
 
 ["abc"] = 3
 [""] = 0
 ["a\nb  c"] = 6
 ["hello world"] = 11
 c: string.strlen
+swift: String.count

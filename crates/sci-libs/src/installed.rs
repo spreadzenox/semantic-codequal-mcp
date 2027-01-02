@@ -102,7 +102,8 @@ fn gems(root: &Path) -> Vec<PathBuf> {
 }
 
 /// The installed direct dependencies of the project in `root` that serve one
-/// of `langs`. `files`: its sources, whose `#include` lines are the only
+/// of `langs`. Java and Kotlin have none here: Maven and Gradle keep compiled code,
+/// with nothing beside it that says what it does. `files`: its sources, whose `#include` lines are the only
 /// manifest C and C++ have.
 pub fn find(root: &Path, langs: &BTreeSet<Lang>, files: &[String], places: &Places) -> Vec<Package> {
     let (asked, environments) = asked(root, langs);
@@ -123,6 +124,12 @@ pub fn find(root: &Path, langs: &BTreeSet<Lang>, files: &[String], places: &Plac
             _ => Vec::new(),
         });
         out.extend(match lang {
+            Lang::Swift => list(&root.join(".build/checkouts")).into_iter().filter_map(|dir| {
+                let package = name(&dir).to_owned();
+                let version = names.get(&package.to_ascii_lowercase())?.clone().unwrap_or_default();
+                let mark = dir.join("Package.swift");
+                mark.is_file().then_some(Package { lang: Lang::Swift, name: package, version, dir, mark })
+            }).collect(),
             Lang::Python => python(&dirs, names),
             Lang::TypeScript => script(root, names),
             Lang::Php => php(&dirs[0], names),
@@ -191,6 +198,14 @@ fn manifest(file: &str) -> Option<(Lang, Read)> {
                 (name.contains('.') && version.starts_with('v')).then(|| (name.to_owned(), Some(version.to_owned())))
             };
             lines.filter_map(pair).collect()
+        }),
+        "Package.swift" => (Lang::Swift, |t, _| {
+            t.split(".package(").skip(1).filter_map(|part| {
+                let args = part.split(')').next()?;
+                let url = args.split_once("url:")?.1.split('"').nth(1)?;
+                let package = url.trim_end_matches('/').rsplit('/').next()?.trim_end_matches(".git");
+                Some((package.to_ascii_lowercase(), None))
+            }).collect()
         }),
         "Cargo.toml" => (Lang::Rust, crates),
         "Gemfile" => (Lang::Ruby, |t, dir| gemfile(t, dir)),
@@ -430,6 +445,7 @@ fn files(p: &Package) -> (PathBuf, Vec<String>) {
             Lang::Rust => f.ends_with(".rs") && f.starts_with("src/"),
             Lang::Ruby => f.ends_with(".rb") && (f.starts_with("lib/") || f.starts_with("app/")),
             Lang::Php => f.ends_with(".php"),
+            Lang::Swift => f.starts_with("Sources/") && f.ends_with(".swift"),
             Lang::CSharp => f.ends_with(".xml"),
             Lang::TypeScript => [".ts", ".mts", ".cts", ".js", ".mjs", ".cjs"].iter().any(|e| f.ends_with(e)) && !f.contains(".min.") && !f.contains(".umd."),
             _ => true,
@@ -499,6 +515,13 @@ pub fn read(p: &Package) -> Vec<Entry> {
     let mut shape = Shape { lang: p.lang, name: p.name.clone(), doors: Vec::new() };
     let mut sources: Vec<(String, String)> = Vec::new();
     match p.lang {
+        Lang::Swift => {
+            for file in &files {
+                if let Some(module) = file.split('/').nth(1) {
+                    shape.doors.push((api::key(p.lang, file), module.to_owned()));
+                }
+            }
+        }
         Lang::TypeScript => return script_read(p, &files, &open),
         Lang::Rust => {
             let root = if files.iter().any(|f| f == "src/lib.rs") { "src/lib" } else { "src/main" };

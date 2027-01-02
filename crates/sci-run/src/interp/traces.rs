@@ -6,7 +6,7 @@ impl<'t> M<'t> {
         let mut text = String::new();
         self.canon(value, &mut text, 0)?;
         let h = mix(self.world.hash(path), hash_str(&text));
-        let old = self.run.writes.insert(path, h).unwrap_or(0);
+        let old = self.run.writes.insert(path, (h, sci_uast::cut(&text, 41))).map_or(0, |(h, _)| h);
         self.run.written = self.run.written.wrapping_sub(old).wrapping_add(h);
         Ok(())
     }
@@ -54,10 +54,12 @@ impl<'t> M<'t> {
             V::Lib(f) => out.push_str(&format!("lib:{f:?}")),
             V::Sym(id) => out.push_str(&format!("@{:016x}", self.world.hash(*id))),
             V::Ref(id) => match self.obj(*id).clone() {
-                Obj::List(items) => self.canon_all("[", &items, "]", out, depth)?,
+                Obj::List(items) => self.canon_all("[", &items, "]", false, out, depth)?,
                 Obj::Tuple(items) => {
                     let (a, b) = if self.cross { ("[", "]") } else { ("(", ")") };
-                    self.canon_all(a, &items, b, out, depth)?
+                    // Only a tuple of one in Python is written with its comma.
+                    let comma_one = !self.cross && self.progs.iter().any(|p| p.tree.lang == Lang::Python);
+                    self.canon_all(a, &items, b, comma_one, out, depth)?
                 }
                 Obj::Set(items) => {
                     let texts = self.canon_each(&items, depth)?;
@@ -118,17 +120,17 @@ impl<'t> M<'t> {
                 }
                 Obj::Iter(_) => {
                     let items = self.drain(&v)?;
-                    self.canon_all("iter[", &items, "]", out, depth)?;
+                    self.canon_all("iter[", &items, "]", false, out, depth)?;
                 }
                 Obj::Range(a, b, c) => out.push_str(&format!("range({a},{b},{c})")),
-                Obj::Slice(a, b, c) => self.canon_all("slice(", &[a, b, c], ")", out, depth)?,
+                Obj::Slice(a, b, c) => self.canon_all("slice(", &[a, b, c], ")", false, out, depth)?,
                 Obj::Exc(ty, args) if &*ty == "Err" => {
                     out.push_str("Err");
-                    self.canon_all("(", &args, ")", out, depth)?;
+                    self.canon_all("(", &args, ")", false, out, depth)?;
                 }
                 Obj::Exc(ty, args) => {
                     let mut said = String::new();
-                    self.canon_all("", &args, "", &mut said, depth)?;
+                    self.canon_all("", &args, "", false, &mut said, depth)?;
                     self.run.said.insert(said);
                     out.push_str(&format!("exception {ty}"));
                 }
@@ -145,10 +147,15 @@ impl<'t> M<'t> {
         Ok(())
     }
 
-    pub(super) fn canon_all(&mut self, open: &str, items: &[V], close: &str, out: &mut String, depth: u32) -> Res<()> {
+    pub(super) fn canon_all(&mut self, open: &str, items: &[V], close: &str, comma_one: bool, out: &mut String, depth: u32) -> Res<()> {
         out.push_str(open);
-        for v in items {
+        for (i, v) in items.iter().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
             self.canon(v, out, depth + 1)?;
+        }
+        if comma_one && items.len() == 1 {
             out.push(',');
         }
         out.push_str(close);
@@ -188,7 +195,7 @@ impl<'t> M<'t> {
 
     /// Hash this run gives to `path`, written or not.
     pub fn state(&mut self, path: PathId) -> Res<u64> {
-        if let Some(h) = self.run.writes.get(&path) {
+        if let Some((h, _)) = self.run.writes.get(&path) {
             return Ok(*h);
         }
         let mut text = String::new();

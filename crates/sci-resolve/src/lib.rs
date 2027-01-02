@@ -47,3 +47,10 @@ pub fn published(unit: &unit::Unit) -> Option<&str> {
     let module = || Some(&*unit.module).filter(|m| unit.lang == sci_uast::Lang::Python && !m.is_empty() && !m.contains('.'));
     file.strip_suffix(".gemspec").or_else(script).or_else(crate_name).or_else(module)
 }
+
+/// The other name a module of the project goes by, when it has one: Python takes
+/// it from the folder the program is run from.
+pub fn other_name(unit: &unit::Unit) -> Option<String> {
+    let python = unit.lang == sci_uast::Lang::Python && !unit.library && !unit.manifest;
+    python.then(|| lang::python::from_top(&unit.path)).filter(|name| *name != *unit.module && !name.is_empty())
+}

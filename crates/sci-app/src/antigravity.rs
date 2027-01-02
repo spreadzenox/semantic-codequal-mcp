@@ -26,12 +26,19 @@ pub fn read(root: &Path, call: &Value) -> Option<Value> {
             };
             Some(json!({"session_id": session, "tool_input": input}))
         }
+        // Stopped by the user, by a limit or by an error: not a turn that ends.
+        "Stop" if call["terminationReason"] == "NO_TOOL_CALL" => {
+            Some(json!({"session_id": session, "hook_event_name": "Stop", "stop_hook_active": call["continuationActive"] == true}))
+        }
         _ => None,
     }
 }
 
 /// Its answer to the same call. A write that goes on cannot carry a note.
 pub fn answer(said: &Value) -> Option<Value> {
+    if said["decision"] == "block" {
+        return Some(json!({"decision": "continue", "reason": said["reason"]}));
+    }
     let said = &said["hookSpecificOutput"];
     if said["permissionDecision"] == "deny" {
         return Some(json!({"decision": "deny", "reason": said["permissionDecisionReason"]}));
@@ -46,7 +53,7 @@ mod tests {
     use serde_json::json;
     use std::path::Path;
 
-    /// As `agy` 1.6.4 sends them.
+    /// As `agy` 1.6.4 sends them; the end of a turn, as the documentation of 1.6.5 says it.
     #[test]
     fn calls_and_answers_are_turned_both_ways() {
         let root = Path::new("/nowhere");
@@ -64,6 +71,11 @@ mod tests {
         let said = |more| json!({"hookSpecificOutput": more});
         assert_eq!(answer(&said(json!({"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "why"}))), Some(json!({"decision": "deny", "reason": "why"})));
         assert_eq!(answer(&said(json!({"hookEventName": "PreToolUse", "additionalContext": "note"}))), None);
+        let stop = |why: &str, again: bool| read(root, &json!({"conversationId": "c", "hookEventName": "Stop", "terminationReason": why, "continuationActive": again}));
+        assert_eq!(stop("NO_TOOL_CALL", false), Some(json!({"session_id": "c", "hook_event_name": "Stop", "stop_hook_active": false})));
+        assert_eq!(stop("NO_TOOL_CALL", true).unwrap()["stop_hook_active"], true);
+        assert_eq!(stop("USER_CANCELED", false), None);
+        assert_eq!(answer(&json!({"decision": "block", "reason": "twice"})), Some(json!({"decision": "continue", "reason": "twice"})));
         let list = answer(&said(json!({"hookEventName": "UserPromptSubmit", "additionalContext": "list"}))).unwrap();
         assert_eq!(list["injectSteps"][0]["systemMessage"]["systemMessage"], "list");
     }

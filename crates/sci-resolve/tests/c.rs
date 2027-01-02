@@ -80,7 +80,7 @@ fn a_macro_gives_the_type_of_its_value() {
 #[test]
 fn macros_write_functions() {
     let source = "#define LIST(name) static int name##_push(int a) { return a; }\nLIST(ints)\nint g(void) { return ints_push(1); }";
-    assert_eq!(last_call(&[("a.c", source)]), "a.c:name___push");
+    assert_eq!(last_call(&[("a.c", source)]), "ints_push");
 }
 
 #[test]
@@ -109,6 +109,50 @@ fn overloads_by_count_and_by_type() {
     assert_eq!(of("b->a.f(1)"), "void f(int) {}");
     assert_eq!(of("b->a.f(\"x\")"), "void f(const char*) {}");
     assert_eq!(of("b->a.f(1, 2)"), "void f(int, int) {}");
+}
+
+#[test]
+fn overloads_in_a_namespace_reach_their_bodies() {
+    let header = "#pragma once\n#include <string>\n#include <vector>\nnamespace Demo {\ntemplate <typename T>\nvoid writeVec(const std::vector<T>& data, const std::string& name, int tag) {}\nvoid writeVec(const std::vector<double>& data, const std::string& name);\nvoid writeVec(const std::vector<int>& data, const std::string& name);\nstruct Bundle { std::vector<double> doubles; void flush(); };\n}\n";
+    let bodies = "#include \"writer.hpp\"\nvoid Demo::writeVec(const std::vector<double>& data, const std::string& name) { writeVec(data, name, 1); }\nvoid Demo::writeVec(const std::vector<int>& data, const std::string& name) { writeVec(data, name, 2); }\nvoid Demo::Bundle::flush() { writeVec(doubles, \"d\"); }\n";
+    let main = "#include \"writer.hpp\"\nint main() {\n    std::vector<double> xs;\n    std::vector<int> ys;\n    Demo::writeVec(xs, \"x\");\n    Demo::writeVec(ys, \"y\");\n    Demo::writeVec(xs, \"x4\", 99);\n    Demo::writeVec(xs, \"x\", 1, 2);\n}\n";
+    let files = [("main.cpp", main), ("writer.hpp", header), ("writer.cpp", bodies)];
+    let ask = |unit: usize, needle: &str| {
+        let units = files
+            .iter()
+            .map(|(path, source)| {
+                let tree = sci_langs::read(path, source).expect("a tree");
+                read(&tree, source, path, "", false)
+            })
+            .collect();
+        let mut p = Project::new(units);
+        let answers = p.resolve();
+        let source = files[unit].1;
+        let site = p.units[unit]
+            .calls
+            .iter()
+            .position(|c| source[c.span.0 as usize..c.span.1 as usize].contains(needle))
+            .expect("a call");
+        match &answers[unit][site].target {
+            Target::Function(id) => {
+                let span = p.function(*id).span;
+                files[id.unit as usize].1[span.0 as usize..span.1 as usize].to_owned()
+            }
+            other => p.name(other),
+        }
+    };
+    let double = ask(0, "Demo::writeVec(xs, \"x\")");
+    assert!(double.contains("vector<double>") && double.contains("name, 1"), "{double}");
+    let int = ask(0, "Demo::writeVec(ys, \"y\")");
+    assert!(int.contains("vector<int>") && int.contains("name, 2"), "{int}");
+    let three = ask(0, "\"x4\", 99");
+    assert!(three.contains("int tag"), "{three}");
+    let inside = ask(2, "writeVec(data, name, 1)");
+    assert!(inside.contains("int tag"), "{inside}");
+    let flush = ask(2, "writeVec(doubles, \"d\")");
+    assert!(flush.contains("vector<double>"), "{flush}");
+    let none = ask(0, "\"x\", 1, 2");
+    assert!(none.starts_with('?'), "{none}");
 }
 
 #[test]

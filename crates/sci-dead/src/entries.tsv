@@ -1,0 +1,117 @@
+# Made by bench/v5/entries.py from the plugins of knip, https://github.com/webpro-nl/knip, under this licence:
+# ISC License (ISC)
+#
+# Copyright 2022-2026 Lars Kappert
+#
+# Permission to use, copy, modify, and/or distribute this software for any purpose
+# with or without fee is hereby granted, provided that the above copyright notice
+# and this permission notice appear in all copies.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+# REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+# FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+# INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+# OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+# TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+# THIS SOFTWARE.
+@11ty/eleventy	_data/**/*.{js,cjs,mjs}
+@11ty/eleventy	posts/**/*.11tydata.{js,cjs,mjs}
+@astrojs/db	db/config.{js,ts}
+@astrojs/db	db/seed.{js,ts}
+@cucumber/cucumber	features/**/*.@(js|cjs|mjs)
+@docusaurus/core	src/pages/**/*.{js,ts,jsx,tsx,md,mdx}
+@docusaurus/core	src/theme/**/*.{js,ts,jsx,tsx}
+@docusaurus/core	versioned_docs/**/*.{md,mdx,jsx,tsx}
+@ladle/react	.ladle/components.{js,jsx,ts,tsx}
+@nuxtjs/i18n	i18n/i18n.config.{js,mjs,ts}
+@oclif/core	{,src/}commands/**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}
+@react-router/dev	app/routes/**/*.{js,jsx,ts,tsx}
+@react-router/dev	app/{root,entry.client,entry.server,routes}.{js,jsx,ts,tsx}
+@remix-run/dev	app/entry.{client,server}.{js,jsx,ts,tsx}
+@remix-run/dev	app/root.{js,jsx,ts,tsx}
+@remix-run/dev	app/routes/**/*.{js,jsx,ts,tsx}
+@remix-run/dev	app/{root,entry.client,entry.server}.{js,jsx,ts,tsx}
+@remix-run/dev	remix.init/index.js
+@remotion/cli	remotion/index.{ts,tsx,js,mjs}
+@remotion/cli	src/remotion/index.{ts,tsx,js,mjs}
+@rspress/core	theme/index.{js,jsx,ts,tsx,mjs}
+@stencil/core	src/**/*.tsx
+@supabase/supabase-js	supabase/functions/[a-zA-Z]*/index.ts
+@sveltejs/kit	src/hooks.{client,server,js,ts}*
+@sveltejs/kit	src/params/*.{js,ts}
+@sveltejs/kit	src/routes/**/+*.{js,ts}
+@sveltejs/kit	src/service-worker.{js,ts}
+@temporalio/worker	src/workflows{,/index}.{js,cjs,mjs,ts,cts,mts}
+@vercel/og	api/og.{jsx,tsx}
+@vercel/og	{src/,}app/api/og/route.{jsx,tsx}
+@vercel/og	{src/,}pages/api/og.{jsx,tsx}
+convex	convex/**/*.@(js|ts)
+cypress	**/*.cy.{js,jsx,ts,tsx}
+cypress	cypress/e2e/**/*.cy.{js,jsx,ts,tsx}
+cypress	cypress/plugins/index.js
+cypress	cypress/support/commands.{js,ts}
+ember-cli	addon/**/*.{js,ts,gjs,gts}
+ember-cli	blueprints/*/index.js
+ember-cli	config/*.js
+ember-cli	server/index.js
+ember-cli	server/{mocks,proxies}/**/*.js
+ember-source	addon/**/*.{js,ts,gjs,gts}
+ember-source	blueprints/*/index.js
+ember-source	config/*.js
+ember-source	server/index.js
+ember-source	server/{mocks,proxies}/**/*.js
+evalite	**/*.eval.?(m)ts
+eve	{evals,agents/*/evals}/**/*.eval.ts
+eve	{evals,agents/*/evals}/evals.config.ts
+expo-router	app/**/*.{js,jsx,ts,tsx}
+expo-router	src/app/**/*.{js,jsx,ts,tsx}
+expo-router	{,src/}app/**/*.{js,jsx,ts,tsx}
+gatsby	plugins/**/gatsby-{browser,ssr}.{js,jsx,ts,tsx}
+gatsby	src/api/**/*.{js,ts}
+gatsby	src/html.{js,jsx,ts,tsx}
+gatsby	src/pages/**/*.{js,jsx,ts,tsx}
+gatsby	src/templates/**/*.{js,jsx,ts,tsx}
+gatsby-cli	plugins/**/gatsby-{browser,ssr}.{js,jsx,ts,tsx}
+gatsby-cli	src/api/**/*.{js,ts}
+gatsby-cli	src/html.{js,jsx,ts,tsx}
+gatsby-cli	src/pages/**/*.{js,jsx,ts,tsx}
+gatsby-cli	src/templates/**/*.{js,jsx,ts,tsx}
+git-hooks	.githooks/*/*.?(c|m)[jt]s
+kysely-codegen	.config/kysely-codegenrc.{js,ts,cjs}
+next	api/og.{jsx,tsx}
+next	app/**/sitemap.{js,ts}
+next	app/**/{icon,apple-icon,opengraph-image,twitter-image}.{js,jsx,ts,tsx}
+next	app/{,[(]*[)]/}{manifest,robots}.{js,ts}
+next	{,src/}app/**/{default,error,forbidden,global-error,global-not-found,icon,apple-icon,layout,loading,manifest,not-found,opengraph-image,page,robots,route,sitemap,template,twitter-image,unauthorized}.{js,jsx,ts,tsx}
+next	{,src/}pages/**/*.{js,jsx,ts,tsx}
+next	{,src/}{instrumentation,instrumentation-client,middleware,proxy}.{js,jsx,ts,tsx}
+next	{src/,}app/api/og/route.{jsx,tsx}
+next	{src/,}pages/api/og.{jsx,tsx}
+next-intl	{src/,}i18n/request.{js,jsx,ts,tsx}
+nitro	api/**/*.ts
+nitro	middleware/**/*.ts
+nitro	plugins/**/*.ts
+nitro	routes/**/*.ts
+nitro	tasks/**/*.ts
+nitropack	api/**/*.ts
+nitropack	middleware/**/*.ts
+nitropack	plugins/**/*.ts
+nitropack	routes/**/*.ts
+nitropack	tasks/**/*.ts
+nuxt	{,app/}{pages,layouts,middleware,plugins,composables,utils,components}/**/*.{vue,js,jsx,ts,tsx}
+nuxt	{server,modules,layers}/**/*.{js,ts}
+oclif	{,src/}commands/**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}
+oxfmt	**/oxfmt.config.{ts,mts}
+plasmo	{,src/}{background,content,devtools,newtab,options,popup,sidepanel}.{js,jsx,ts,tsx}
+plasmo	{,src/}{background,contents,sandboxes,tabs}/**/*.{js,jsx,ts,tsx}
+react-email	emails/**/*.tsx
+remotion	remotion/index.{ts,tsx,js,mjs}
+remotion	src/remotion/index.{ts,tsx,js,mjs}
+rspress	theme/index.{js,jsx,ts,tsx,mjs}
+supabase	supabase/functions/[a-zA-Z]*/index.ts
+vitepress	**/*\\[*\\]*.paths.{js,ts,mjs,mts}
+vitepress	**/*\\[*\\]*/**/*.paths.{js,ts,mjs,mts}
+vitepress	.vitepress/config.{js,ts,mjs,mts,cjs,cts}
+vitepress	.vitepress/config/index.{js,ts,mjs,mts,cjs,cts}
+vitepress	.vitepress/theme/index.{js,ts,mjs,mts}
+wrangler	functions/**/*.{js,jsx,mjs,ts,tsx}

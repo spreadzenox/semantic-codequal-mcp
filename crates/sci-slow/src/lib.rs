@@ -1,14 +1,17 @@
-//! Work that grows faster than the data, in ten languages.
+//! Work that a maintainer would make faster.
 //!
-//! A finding is a fix with a measured gain, or nothing. The tree gives the
-//! candidates and the fix; `sci-run` executes both on growing inputs, compares
-//! what they answer and counts what they cost.
+//! `whole` reads the project: its tables and indexes, its queries, who calls
+//! them and how often. It tells the queries that read a whole growing table,
+//! with the index to add, and the work that a timer, a request, a render or a
+//! loop repeats for nothing. Its times are estimates, said as such.
 //!
-//! For who asks, not for an output that nobody asked for. Readers who did not
-//! know where the alerts came from would have taken a change for 1 of 30, 3 of
-//! 17 and 4 of 18 of them, on projects never seen before.
+//! The other modules read one loop at a time, in every language. There a finding
+//! is a fix with a measured gain, or nothing: `sci-run` executes both versions
+//! on growing inputs, compares what they answer and counts what they cost.
 #![forbid(unsafe_code)]
 
+pub mod around;
+pub mod base;
 mod batch;
 pub mod edit;
 pub mod facts;
@@ -21,13 +24,14 @@ mod search;
 pub mod size;
 mod slice;
 pub mod trips;
+pub mod whole;
 mod words;
 mod worth;
 
 pub use worth::seldom;
 
 use edit::Edit;
-use facts::Cx;
+use facts::{Cx, Shape};
 use find::{Cand, What};
 use gain::Gain;
 use sci_run::{Budget, Verdict};
@@ -60,6 +64,12 @@ pub struct Calls {
     pub busy: std::collections::HashSet<String>,
     /// The bases of each class, its traits among them.
     pub extends: std::collections::HashMap<String, Vec<String>>,
+    /// What callers give a function's parameter, by (name, place): whether
+    /// any caller was seen, whether every one gave a set there, whether one
+    /// gave a list there, and the first such caller.
+    pub given: std::collections::HashMap<(String, usize), (bool, bool, bool, Option<String>)>,
+    /// The shape of a member by (class, member), when every declaration agrees.
+    pub members: std::collections::HashMap<(String, String), Shape>,
 }
 
 impl Calls {
@@ -73,12 +83,68 @@ impl Calls {
         self.computed |= trips::computed(tree);
         self.listed.extend(frame::listed(tree, source));
         self.page = self.page.or(frame::page(tree, source));
+        // What each call gives at each place, set or not.
+        let cx = Cx::new(tree, source);
+        for id in 0..tree.nodes.len() as NodeId {
+            let Some(c) = cx.called(id) else { continue };
+            for (pos, a) in c.args.iter().enumerate() {
+                let e = self.given.entry((c.name.to_owned(), pos)).or_insert((false, true, false, None));
+                e.0 = true;
+                e.1 &= search::set_like(&cx, *a);
+                if search::list_like(&cx, *a) {
+                    e.2 = true;
+                    if e.3.is_none() {
+                        let h = cx.home(id);
+                        if h != 0 && !tree.name(h).is_empty() {
+                            e.3 = Some(tree.name(h).to_owned());
+                        }
+                    }
+                }
+            }
+        }
         for c in (0..tree.nodes.len() as NodeId).filter(|n| tree.node(*n).kind == sci_uast::Kind::Class) {
             for b in tree.with_role(c, sci_uast::Role::Base) {
                 let n = tree.node(b);
                 let base = source.get(n.start as usize..n.end as usize).unwrap_or("").trim_start_matches(['<', ' ', '\\', ':']);
                 let last = |s: &str| s.rsplit([':', '\\']).next().unwrap_or(s).to_owned();
                 self.extends.entry(last(tree.name(c))).or_default().push(base.to_owned());
+            }
+        }
+        // What each class declares for its members, for a typed value that reaches them.
+        for c in (0..tree.nodes.len() as NodeId).filter(|n| tree.node(*n).kind == sci_uast::Kind::Class) {
+            let class = tree.name(c).rsplit(['.', ':', '\\']).next().unwrap_or("").to_owned();
+            if class.is_empty() {
+                continue;
+            }
+            let mut spots: Vec<NodeId> = tree.children(c).collect();
+            if let Some(body) = tree.child(c, sci_uast::Role::Body) {
+                spots.extend(tree.children(body));
+            }
+            for m in spots {
+                let named: Vec<(String, Shape)> = match tree.node(m).kind {
+                    sci_uast::Kind::Let | sci_uast::Kind::Assign => {
+                        let s = member_shape(&cx, tree.child(m, sci_uast::Role::Type), tree.child(m, sci_uast::Role::Value));
+                        tree.with_role(m, sci_uast::Role::Target).map(|x| (tree.name(x).trim_start_matches('$').to_owned(), s)).collect()
+                    }
+                    sci_uast::Kind::Param => {
+                        let s = member_shape(&cx, tree.child(m, sci_uast::Role::Type), tree.child(m, sci_uast::Role::Default));
+                        vec![(tree.name(m).trim_start_matches('$').to_owned(), s)]
+                    }
+                    sci_uast::Kind::Function => match tree.child(m, sci_uast::Role::Type) {
+                        Some(ty) => vec![(tree.name(m).to_owned(), member_shape(&cx, Some(ty), None))],
+                        None => Vec::new(),
+                    },
+                    _ => Vec::new(),
+                };
+                for (name, s) in named {
+                    if name.is_empty() || s == Shape::Unknown {
+                        continue;
+                    }
+                    let e = self.members.entry((class.clone(), name)).or_insert(s);
+                    if *e != s {
+                        *e = Shape::Unknown;
+                    }
+                }
             }
         }
     }
@@ -93,8 +159,23 @@ impl Calls {
         self.computed |= other.computed;
         self.listed.extend(other.listed);
         self.page = self.page.or(other.page);
+        for (key, (any, all, list, by)) in other.given {
+            let e = self.given.entry(key).or_insert((false, true, false, None));
+            e.0 |= any;
+            e.1 &= all;
+            e.2 |= list;
+            if e.3.is_none() {
+                e.3 = by;
+            }
+        }
         for (name, bases) in other.extends {
             self.extends.entry(name).or_default().extend(bases);
+        }
+        for (key, s) in other.members {
+            let e = self.members.entry(key).or_insert(s);
+            if *e != s {
+                *e = Shape::Unknown;
+            }
         }
     }
 
@@ -138,6 +219,17 @@ impl Calls {
         }
         out
     }
+}
+
+/// The shape a declaration gives: its written type first, then its value.
+fn member_shape(cx: &Cx, ty: Option<NodeId>, value: Option<NodeId>) -> Shape {
+    if let Some(ty) = ty {
+        let s = facts::typed(cx.text(ty), cx.t.lang);
+        if s != Shape::Unknown {
+            return s;
+        }
+    }
+    value.map_or(Shape::Unknown, |v| cx.shape(v))
 }
 
 /// Do the original and the fix answer the same?
@@ -208,7 +300,36 @@ pub fn explained(tree: &Tree, source: &str, calls: Option<&Calls>, any_size: boo
     let mut done: Vec<(u32, u32)> = Vec::new();
     let mut asked: Vec<(NodeId, String)> = Vec::new();
     let all = find::candidates(&cx);
-    for c in &all {
+    let mut left: Vec<Cand> = Vec::new();
+    for (c, parts) in find::together(&cx, &all) {
+        if parts.is_empty() {
+            left.push(c);
+            continue;
+        }
+        // All in one when the whole fix can be checked: in one loop by a run
+        // of it, in several by a run of each. Each alone otherwise.
+        let whole = if parts.iter().all(|p| p.turn.node == c.turn.node) {
+            judge(&cx, &c, any_size)
+        } else {
+            parts.iter().map(|p| judge(&cx, p, any_size)).collect::<Result<Vec<_>, _>>().map(|mut each| {
+                let first = each.swap_remove(0);
+                let message = first.message.replacen(&capital(&parts[0].now), &capital(&c.now), 1);
+                Finding { message, fix: c.edits.0.clone(), provided: c.provided.clone(), ..first }
+            })
+        };
+        match whole {
+            Ok(f) if any_size || worth::quiet(&cx, &c, &all).is_none() => {
+                done.extend(parts.iter().map(|p| (tree.node(p.at).start, tree.node(p.at).end)));
+                out.push(f);
+            }
+            Ok(_) => left.extend(parts),
+            Err(why) => {
+                silent.push(Silence { kind: c.what, line: cx.line(tree.node(c.at).start), why: format!("as one: {why}") });
+                left.extend(parts);
+            }
+        }
+    }
+    for c in &left {
         let n = tree.node(c.at);
         // One finding for one place, the outermost.
         if done.iter().any(|(a, b)| *a <= n.start && n.end <= *b) {
@@ -232,6 +353,7 @@ pub fn explained(tree: &Tree, source: &str, calls: Option<&Calls>, any_size: boo
             Err(why) => silent.push(Silence { kind: c.what, line: cx.line(n.start), why }),
         }
     }
+    out.sort_by_key(|f| f.start);
     // Pages are short, and what stands beside costs as much: for who asks.
     let frames = if any_size { frame::frames(&cx) } else { Vec::new() };
     out.extend(frames.into_iter().filter(|f| !done.iter().any(|(a, b)| *a <= tree.node(f.at).start && tree.node(f.at).end <= *b)).filter_map(|f| shown(&cx, &f)));
@@ -246,7 +368,6 @@ fn shown(cx: &Cx, f: &frame::Frame) -> Option<Finding> {
     let growth = sci_run::Growth { sizes: SIZES.to_vec(), first: SIZES.map(runs).to_vec(), second: vec![Default::default(); SIZES.len()] };
     let kind = if f.relation { What::Relation } else { What::Query };
     let gain = Gain::of(&growth, t.lang, hidden(kind, t.lang))?;
-    let (now, then) = gain.at(f.rows);
     let pays = gain.pays(1.0)?;
     let n = t.node(f.at);
     Some(Finding {
@@ -255,7 +376,7 @@ fn shown(cx: &Cx, f: &frame::Frame) -> Option<Finding> {
         line: cx.line(n.start),
         start: n.start,
         end: n.end,
-        message: format!("{}. {}. For {} rows ({}): {} → {}; worth it from {}.", capital(&f.now), capital(&f.then), thousands(f.rows), f.why, gain::told(now), gain::told(then), thousands(pays)),
+        message: format!("{}. {}. Many rows: {}.", capital(&f.now), capital(&f.then), f.why),
         fix: Vec::new(),
         provided: None,
         same: Same::Untold { why: "the framework calls it for each row".into() },
@@ -275,6 +396,9 @@ fn extension(tree: &Tree, source: &str) -> &'static str {
         Lang::C => "a.c",
         Lang::Cpp => "a.cpp",
         Lang::CSharp => "a.cs",
+        Lang::Java => "a.java",
+        Lang::Kotlin => "a.kt",
+        Lang::Swift => "a.swift",
         Lang::Ruby => "a.rb",
         Lang::Php => "a.php",
         Lang::TypeScript => {
@@ -326,7 +450,8 @@ fn judge(cx: &Cx, c: &Cand, any_size: bool) -> Result<Finding, String> {
         return Err(format!("minor: {why}"));
     }
     // The answer is the same by what the library promises, not by a run.
-    let apart = trip || c.through.is_some();
+    // A finding with no fix has nothing to run either.
+    let apart = trip || c.through.is_some() || c.edits.0.is_empty();
     let none = edit::Edits::default();
     let mut cut = slice::cut(cx, c.turn.node, if apart { &none } else { &c.edits }).ok_or("cannot be cut out")?;
     cut.sized = c.sized.clone();
@@ -352,7 +477,7 @@ fn judge(cx: &Cx, c: &Cand, any_size: bool) -> Result<Finding, String> {
             Verdict::Equal { worlds, .. } => Same::Checked { worlds },
             // It compiles or not, whatever the data.
             Verdict::Different { .. } if c.what == What::Compile && c.sizes.len() == 1 => Same::Untold { why: "the pattern is written in the source".into() },
-            Verdict::Different { input, left, right } => return Err(format!("differs: {input}: {left} / {right}")),
+            Verdict::Different { input, left, right, .. } => return Err(format!("differs: {input}: {left} / {right}")),
             Verdict::Mergeable { .. } => return Err("differs by a value".into()),
             Verdict::Hollow { .. } | Verdict::Same => Same::Untold { why: "too little was run".into() },
             Verdict::Unsupported { what } => Same::Untold { why: what },
@@ -370,8 +495,6 @@ fn judge(cx: &Cx, c: &Cand, any_size: bool) -> Result<Finding, String> {
     if small && !any_size {
         return Err(format!("small: {} → {} for {} elements, {:?}", gain::told(now), gain::told(then), thousands(expected), c.sizes.iter().map(|s| s.level).collect::<Vec<_>>()));
     }
-    let expected = if small { pays * 4.0 } else { expected };
-    let (now, then) = gain.at(expected);
     let last = growth.first.last().map_or(0, |w| w.visits);
     if growth.first.first().is_some_and(|w| w.visits * 2 > last) {
         return Err("runs as often for more elements".into());
@@ -379,16 +502,13 @@ fn judge(cx: &Cx, c: &Cand, any_size: bool) -> Result<Finding, String> {
     let n = t.node(c.at);
     let home = cx.home(c.at);
     let known = c.sizes.iter().max_by_key(|s| s.level).filter(|s| !small && s.level >= Level::Many && !s.why.is_empty());
-    let because = known.map(|s| format!(" ({})", s.why)).unwrap_or_default();
-    let message = format!(
-        "{}. {}. For {} elements{because}: {} → {}; worth it from {}.",
-        capital(&c.now),
-        capital(&c.then),
-        thousands(expected),
-        gain::told(now),
-        gain::told(then),
-        thousands(pays)
-    );
+    // What it would save is only guessed: it chooses what is told, and is not told.
+    let because = known.map(|s| format!(" Many elements: {}.", s.why)).unwrap_or_default();
+    let message = if c.then.is_empty() {
+        format!("{}.{}", capital(&c.now), because)
+    } else {
+        format!("{}. {}.{because}", capital(&c.now), capital(&c.then))
+    };
     Ok(Finding {
         kind: c.what,
         function: if home == 0 { String::new() } else { t.name(home).to_owned() },

@@ -1,0 +1,1006 @@
+[
+ {
+  "id": "rip-sim__pull_53",
+  "repo": "Reservoir-In-Processor/rip-sim",
+  "head": "0a90b9e4816e94bc8175e65b36a7da2a75ab1806",
+  "base": "a8f96a8ba58f3c646ea95cbbf3cd4ac95a63a41b",
+  "language": "C++",
+  "category": "duplication",
+  "kind": "copy",
+  "doubt": "",
+  "members": [
+   {
+    "what": "beq",
+    "spans": [
+     {
+      "path": "lib/RIPSimulator/RIPSimulator.cpp",
+      "first": 353,
+      "last": 374
+     }
+    ],
+    "names": []
+   },
+   {
+    "what": "bne",
+    "spans": [
+     {
+      "path": "lib/RIPSimulator/RIPSimulator.cpp",
+      "first": 375,
+      "last": 396
+     }
+    ],
+    "names": []
+   },
+   {
+    "what": "blt",
+    "spans": [
+     {
+      "path": "lib/RIPSimulator/RIPSimulator.cpp",
+      "first": 397,
+      "last": 421
+     }
+    ],
+    "names": []
+   },
+   {
+    "what": "bge",
+    "spans": [
+     {
+      "path": "lib/RIPSimulator/RIPSimulator.cpp",
+      "first": 422,
+      "last": 445
+     }
+    ],
+    "names": []
+   },
+   {
+    "what": "bltu",
+    "spans": [
+     {
+      "path": "lib/RIPSimulator/RIPSimulator.cpp",
+      "first": 446,
+      "last": 469
+     }
+    ],
+    "names": []
+   },
+   {
+    "what": "bgeu",
+    "spans": [
+     {
+      "path": "lib/RIPSimulator/RIPSimulator.cpp",
+      "first": 470,
+      "last": 493
+     }
+    ],
+    "names": []
+   }
+  ]
+ },
+ {
+  "id": "dotnet__extensions__pull_6078",
+  "repo": "dotnet/extensions",
+  "head": "94dfa96fc90dba441d534c0c01cd51b9eba41bf9",
+  "base": "a7bbcd8f54edb6705fb2e063f83546b5130426ad",
+  "language": "C#",
+  "category": "duplication",
+  "kind": "data",
+  "doubt": "",
+  "members": [
+   {
+    "what": "the list here",
+    "spans": [
+     {
+      "path": "src/Libraries/Microsoft.Extensions.AI.Evaluation.Reporting/CSharp/JsonSerialization/SerializerContext.cs",
+      "first": 18,
+      "last": 50
+     }
+    ],
+    "names": [
+     "SerializerContext"
+    ]
+   },
+   {
+    "what": "the list there",
+    "spans": [
+     {
+      "path": "src/Libraries/Microsoft.Extensions.AI.Abstractions/Utilities/AIJsonUtilities.Defaults.cs",
+      "first": 80,
+      "last": 112
+     }
+    ],
+    "names": [
+     "JsonContext"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "duckdb__duckdb__pull_4878",
+  "repo": "duckdb/duckdb",
+  "head": "56be52a9e2b56dafed07d25b2ef6ec5a7f92b6fc",
+  "base": "dfd82a3d4839f37d3866b0eb67e8e942196a4041",
+  "language": "C++",
+  "category": "duplication",
+  "kind": "copy",
+  "doubt": "",
+  "members": [
+   {
+    "what": "ScanGroup",
+    "spans": [
+     {
+      "path": "src/include/duckdb/storage/compression/chimp/chimp_scan.hpp",
+      "first": 142,
+      "last": 160
+     }
+    ],
+    "names": [
+     "ScanGroup"
+    ]
+   },
+   {
+    "what": "ScanPartialGroup",
+    "spans": [
+     {
+      "path": "src/include/duckdb/storage/compression/chimp/chimp_scan.hpp",
+      "first": 162,
+      "last": 177
+     }
+    ],
+    "names": [
+     "ScanPartialGroup"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "duckdb__duckdb__pull_9909",
+  "repo": "duckdb/duckdb",
+  "head": "7190b0fca6e1c739c4b27a35749d76964d41f8d9",
+  "base": "49d871b1ce0ae834c78787098bb16845f5cf5a0f",
+  "language": "C/C++",
+  "category": "duplication",
+  "kind": "copy",
+  "doubt": "",
+  "members": [
+   {
+    "what": "reduce",
+    "spans": [
+     {
+      "path": "src/core_functions/scalar/list/list_reduce.cpp",
+      "first": 7,
+      "last": 90
+     },
+     {
+      "path": "src/core_functions/scalar/list/list_reduce.cpp",
+      "first": 92,
+      "last": 199
+     },
+     {
+      "path": "src/core_functions/scalar/list/list_reduce.cpp",
+      "first": 201,
+      "last": 243
+     }
+    ],
+    "names": [
+     "ExecuteReduce",
+     "ListReduceFunction",
+     "ListReduceBind"
+    ]
+   },
+   {
+    "what": "the other lambda functions",
+    "spans": [
+     {
+      "path": "src/core_functions/lambda_functions.cpp",
+      "first": 186,
+      "last": 222
+     },
+     {
+      "path": "src/core_functions/lambda_functions.cpp",
+      "first": 283,
+      "last": 391
+     },
+     {
+      "path": "src/core_functions/lambda_functions.cpp",
+      "first": 393,
+      "last": 416
+     }
+    ],
+    "names": [
+     "ExecuteExpression",
+     "ExecuteLambda",
+     "ListLambdaBind"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "iroha__pull_2582",
+  "repo": "hyperledger-iroha/iroha",
+  "head": "0d8ad32b1ef967eea553620eb627c1bcf729245c",
+  "base": "ce9b21e0b438c940340ce492b5a1250e963d665f",
+  "language": "Rust",
+  "category": "duplication",
+  "kind": "copy",
+  "doubt": "",
+  "members": [
+   {
+    "what": "Multiply",
+    "spans": [
+     {
+      "path": "data_model/src/expression.rs",
+      "first": 400,
+      "last": 429
+     }
+    ],
+    "names": [
+     "Multiply"
+    ]
+   },
+   {
+    "what": "Divide",
+    "spans": [
+     {
+      "path": "data_model/src/expression.rs",
+      "first": 459,
+      "last": 488
+     }
+    ],
+    "names": [
+     "Divide"
+    ]
+   },
+   {
+    "what": "Mod",
+    "spans": [
+     {
+      "path": "data_model/src/expression.rs",
+      "first": 518,
+      "last": 547
+     }
+    ],
+    "names": [
+     "Mod"
+    ]
+   },
+   {
+    "what": "RaiseTo",
+    "spans": [
+     {
+      "path": "data_model/src/expression.rs",
+      "first": 577,
+      "last": 606
+     }
+    ],
+    "names": [
+     "RaiseTo"
+    ]
+   },
+   {
+    "what": "Add",
+    "spans": [
+     {
+      "path": "data_model/src/expression.rs",
+      "first": 636,
+      "last": 665
+     }
+    ],
+    "names": [
+     "Add"
+    ]
+   },
+   {
+    "what": "Subtract",
+    "spans": [
+     {
+      "path": "data_model/src/expression.rs",
+      "first": 696,
+      "last": 725
+     }
+    ],
+    "names": [
+     "Subtract"
+    ]
+   },
+   {
+    "what": "Greater",
+    "spans": [
+     {
+      "path": "data_model/src/expression.rs",
+      "first": 755,
+      "last": 784
+     }
+    ],
+    "names": [
+     "Greater"
+    ]
+   },
+   {
+    "what": "Less",
+    "spans": [
+     {
+      "path": "data_model/src/expression.rs",
+      "first": 814,
+      "last": 843
+     }
+    ],
+    "names": [
+     "Less"
+    ]
+   },
+   {
+    "what": "And",
+    "spans": [
+     {
+      "path": "data_model/src/expression.rs",
+      "first": 924,
+      "last": 953
+     }
+    ],
+    "names": [
+     "And"
+    ]
+   },
+   {
+    "what": "Or",
+    "spans": [
+     {
+      "path": "data_model/src/expression.rs",
+      "first": 982,
+      "last": 1011
+     }
+    ],
+    "names": [
+     "Or"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "singularity-eos__pull_75",
+  "repo": "lanl/singularity-eos",
+  "head": "af8d8b4e9fad603f4f6aae99945823cfbc5c7f9a",
+  "base": "5f3ff00d927c3e9a65c5e8f3cf729ccbc73eb14e",
+  "language": "C++",
+  "category": "duplication",
+  "kind": "copy",
+  "doubt": "",
+  "members": [
+   {
+    "what": "PTofRE",
+    "spans": [
+     {
+      "path": "singularity-eos/eos/eos_variant.hpp",
+      "first": 198,
+      "last": 220
+     }
+    ],
+    "names": [
+     "PTofRE"
+    ]
+   },
+   {
+    "what": "PTofREVector",
+    "spans": [
+     {
+      "path": "singularity-eos/eos/eos_variant.hpp",
+      "first": 405,
+      "last": 460
+     }
+    ],
+    "names": [
+     "PTofREVector"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mfem__pull_4044",
+  "repo": "mfem/mfem",
+  "head": "bc44bb9ebfc254a9d23dc56f4674c23e68109676",
+  "base": "15be3d493ca2e16cca2a69b2262df0100d0132ef",
+  "language": "C++",
+  "category": "duplication",
+  "kind": "copy",
+  "doubt": "",
+  "members": [
+   {
+    "what": "the ones of Attribute",
+    "spans": [
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 28,
+      "last": 31
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 38,
+      "last": 41
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 48,
+      "last": 51
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 58,
+      "last": 61
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 68,
+      "last": 78
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 92,
+      "last": 97
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 99,
+      "last": 105
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 122,
+      "last": 134
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 151,
+      "last": 154
+     }
+    ],
+    "names": [
+     "GetAttributeSetNames",
+     "AttributeSetExists",
+     "CreateAttributeSet",
+     "DeleteAttributeSet",
+     "SetAttributeSet",
+     "AddToAttributeSet",
+     "RemoveFromAttributeSet",
+     "GetAttributeSet"
+    ]
+   },
+   {
+    "what": "the ones of BdrAttribute",
+    "spans": [
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 33,
+      "last": 36
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 43,
+      "last": 46
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 53,
+      "last": 56
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 63,
+      "last": 66
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 80,
+      "last": 90
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 107,
+      "last": 112
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 114,
+      "last": 120
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 136,
+      "last": 149
+     },
+     {
+      "path": "mesh/attribute_sets.cpp",
+      "first": 156,
+      "last": 161
+     }
+    ],
+    "names": [
+     "GetBdrAttributeSetNames",
+     "BdrAttributeSetExists",
+     "CreateBdrAttributeSet",
+     "DeleteBdrAttributeSet",
+     "SetBdrAttributeSet",
+     "AddToBdrAttributeSet",
+     "RemoveFromBdrAttributeSet",
+     "GetBdrAttributeSet"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jsonrpsee__pull_831",
+  "repo": "paritytech/jsonrpsee",
+  "head": "26871deabbc5f15e89b25feb3ddf78228d75585e",
+  "base": "e7dc80d050240d439f29c0b53cbbdc04cc3358b4",
+  "language": "Rust",
+  "category": "duplication",
+  "kind": "copy",
+  "doubt": "",
+  "members": [
+   {
+    "what": "handle_request",
+    "spans": [
+     {
+      "path": "http-server/src/server.rs",
+      "first": 432,
+      "last": 556
+     }
+    ],
+    "names": [
+     "handle_request"
+    ]
+   },
+   {
+    "what": "the service inside start",
+    "spans": [
+     {
+      "path": "http-server/src/server.rs",
+      "first": 667,
+      "last": 782
+     }
+    ],
+    "names": [
+     "start"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "subxt__pull_1505",
+  "repo": "paritytech/subxt",
+  "head": "91b2804172c27beb765ec2ff7c56184f99a3e34a",
+  "base": "e1fb401619d80d38d3697752b07c0769a5d6121a",
+  "language": "Rust",
+  "category": "duplication",
+  "kind": "copy",
+  "doubt": "two calls of one line",
+  "members": [
+   {
+    "what": "the stream made first",
+    "spans": [
+     {
+      "path": "subxt/src/backend/legacy/mod.rs",
+      "first": 261,
+      "last": 261
+     }
+    ],
+    "names": []
+   },
+   {
+    "what": "the stream made again",
+    "spans": [
+     {
+      "path": "subxt/src/backend/legacy/mod.rs",
+      "first": 264,
+      "last": 270
+     }
+    ],
+    "names": []
+   }
+  ]
+ },
+ {
+  "id": "RepoSense__pull_2078",
+  "repo": "reposense/RepoSense",
+  "head": "ae80634c360ab3c7dded49ea47af8c83758ae832",
+  "base": "648180650112fe78e6b49cc7974e86590b9e7282",
+  "language": "Java",
+  "category": "duplication",
+  "kind": "data",
+  "doubt": "",
+  "members": [
+   {
+    "what": "fields of the class",
+    "spans": [
+     {
+      "path": "src/main/java/reposense/model/RepoConfiguration.java",
+      "first": 28,
+      "last": 53
+     },
+     {
+      "path": "src/main/java/reposense/model/RepoConfiguration.java",
+      "first": 61,
+      "last": 93
+     }
+    ],
+    "names": [
+     "RepoConfiguration"
+    ]
+   },
+   {
+    "what": "fields of its builder",
+    "spans": [
+     {
+      "path": "src/main/java/reposense/model/RepoConfiguration.java",
+      "first": 150,
+      "last": 176
+     }
+    ],
+    "names": [
+     "RepoBuilder"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vector__pull_19892",
+  "repo": "vectordotdev/vector",
+  "head": "0bf1f335869c88c766db051ba1f3c55cd37fd216",
+  "base": "43a91293c61e67305ee175e3cf135adeec0b51b1",
+  "language": "Rust",
+  "category": "duplication",
+  "kind": "copy",
+  "doubt": "",
+  "members": [
+   {
+    "what": "tcp",
+    "spans": [
+     {
+      "path": "src/sources/dnstap/tcp.rs",
+      "first": 36,
+      "last": 113
+     },
+     {
+      "path": "src/sources/dnstap/tcp.rs",
+      "first": 177,
+      "last": 198
+     },
+     {
+      "path": "src/sources/dnstap/tcp.rs",
+      "first": 200,
+      "last": 237
+     },
+     {
+      "path": "src/sources/dnstap/tcp.rs",
+      "first": 239,
+      "last": 336
+     },
+     {
+      "path": "src/sources/dnstap/tcp.rs",
+      "first": 252,
+      "last": 315
+     }
+    ],
+    "names": [
+     "TcpConfig",
+     "new",
+     "handle_event",
+     "DnstapFrameHandler",
+     "content_type",
+     "max_frame_length"
+    ]
+   },
+   {
+    "what": "unix",
+    "spans": [
+     {
+      "path": "src/sources/dnstap/unix.rs",
+      "first": 33,
+      "last": 90
+     },
+     {
+      "path": "src/sources/dnstap/unix.rs",
+      "first": 128,
+      "last": 143
+     },
+     {
+      "path": "src/sources/dnstap/unix.rs",
+      "first": 145,
+      "last": 172
+     },
+     {
+      "path": "src/sources/dnstap/unix.rs",
+      "first": 174,
+      "last": 277
+     },
+     {
+      "path": "src/sources/dnstap/unix.rs",
+      "first": 187,
+      "last": 238
+     }
+    ],
+    "names": [
+     "UnixConfig",
+     "new",
+     "handle_event",
+     "DnstapFrameHandler",
+     "content_type",
+     "max_frame_length"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wasm-interpreter__pull_99",
+  "repo": "DLR-FT/wasm-interpreter",
+  "head": "5f2da3d14162707e9262b8442a602c657ddbe25c",
+  "base": "400533d972c06ab8d16afee759417cb40c7ca5c7",
+  "language": "Rust",
+  "category": "complexity",
+  "kind": "copy",
+  "doubt": "",
+  "members": [
+   {
+    "what": "ElemMode::Passive",
+    "spans": [
+     {
+      "path": "src/execution/mod.rs",
+      "first": 364,
+      "last": 461
+     }
+    ],
+    "names": []
+   },
+   {
+    "what": "ElemMode::Active",
+    "spans": [
+     {
+      "path": "src/execution/mod.rs",
+      "first": 462,
+      "last": 590
+     }
+    ],
+    "names": []
+   }
+  ]
+ },
+ {
+  "id": "ain__pull_1583",
+  "repo": "DeFiCh/ain",
+  "head": "06831812a2a0a6e7175ce90739a1b201d64353a0",
+  "base": "fff6b7794cc1d197e3682da60f91f1dcd86bbeb4",
+  "language": "C++",
+  "category": "modularity",
+  "kind": "helper",
+  "doubt": "",
+  "members": [
+   {
+    "what": "written here",
+    "spans": [
+     {
+      "path": "src/validation.cpp",
+      "first": 4250,
+      "last": 4259
+     },
+     {
+      "path": "src/validation.cpp",
+      "first": 4266,
+      "last": 4277
+     }
+    ],
+    "names": [
+     "ProcessProposalEvents"
+    ]
+   },
+   {
+    "what": "the helpers",
+    "spans": [
+     {
+      "path": "src/masternodes/masternodes.cpp",
+      "first": 1333,
+      "last": 1349
+     },
+     {
+      "path": "src/masternodes/masternodes.cpp",
+      "first": 1351,
+      "last": 1359
+     }
+    ],
+    "names": [
+     "GetMajorityFromAttributes",
+     "GetQuorumFromAttributes"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "duckdb__duckdb__pull_28206",
+  "repo": "duckdb/duckdb",
+  "head": "38190688c57552142f1af69696764bc7c9357670",
+  "base": "71f47d410f6acceabd4c0d1329ed0f7b2f315f93",
+  "language": "C++",
+  "category": "modularity",
+  "kind": "helper",
+  "doubt": "",
+  "members": [
+   {
+    "what": "FetchUpdateData",
+    "spans": [
+     {
+      "path": "src/storage/table/column_data.cpp",
+      "first": 900,
+      "last": 945
+     }
+    ],
+    "names": [
+     "FetchUpdateData"
+    ]
+   },
+   {
+    "what": "Fetch",
+    "spans": [
+     {
+      "path": "src/storage/table/column_data.cpp",
+      "first": 762,
+      "last": 772
+     }
+    ],
+    "names": [
+     "Fetch"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nexus__pull_188",
+  "repo": "oasisprotocol/nexus",
+  "head": "bde7d31f1fff3cdb572a731633ca06786b6c3dd7",
+  "base": "d48de379c258fc467e09f33ecd614c03bfb8847d",
+  "language": "Go",
+  "category": "modularity",
+  "kind": "copy",
+  "doubt": "",
+  "members": [
+   {
+    "what": "the old way",
+    "spans": [
+     {
+      "path": "analyzer/consensus/consensus.go",
+      "first": 461,
+      "last": 483
+     },
+     {
+      "path": "analyzer/consensus/consensus.go",
+      "first": 1040,
+      "last": 1136
+     }
+    ],
+    "names": [
+     "queueEventInserts",
+     "extractEventData"
+    ]
+   },
+   {
+    "what": "the new way",
+    "spans": [
+     {
+      "path": "analyzer/consensus/consensus.go",
+      "first": 522,
+      "last": 542
+     },
+     {
+      "path": "analyzer/consensus/consensus.go",
+      "first": 544,
+      "last": 596
+     },
+     {
+      "path": "analyzer/consensus/consensus.go",
+      "first": 598,
+      "last": 642
+     },
+     {
+      "path": "analyzer/consensus/consensus.go",
+      "first": 644,
+      "last": 685
+     },
+     {
+      "path": "analyzer/consensus/consensus.go",
+      "first": 818,
+      "last": 874
+     },
+     {
+      "path": "analyzer/consensus/consensus.go",
+      "first": 991,
+      "last": 1036
+     }
+    ],
+    "names": [
+     "queueEntityEvents",
+     "queueNodeEvents",
+     "queueRegistryEvents",
+     "queueRootHashEvents",
+     "queueStakingEvents",
+     "queueGovernanceEvents"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "smithy-swift__pull_450",
+  "repo": "smithy-lang/smithy-swift",
+  "head": "bc6f6e0734efc82eb20b84f8ec2c9cc2b226c084",
+  "base": "ace9ef9bd1908595def1adfa664c193d376e6c65",
+  "language": "Swift",
+  "category": "complexity",
+  "kind": "copy",
+  "doubt": "alike by purpose, not by code",
+  "members": [
+   {
+    "what": "the container",
+    "spans": [
+     {
+      "path": "Packages/ClientRuntime/Sources/Waiters/WaiterRetryer.swift",
+      "first": 29,
+      "last": 54
+     }
+    ],
+    "names": [
+     "WaiterRetryerContainer",
+     "waitThenRequest"
+    ]
+   },
+   {
+    "what": "the retryer",
+    "spans": [
+     {
+      "path": "Packages/ClientRuntime/Sources/Waiters/WaiterRetryer.swift",
+      "first": 57,
+      "last": 112
+     }
+    ],
+    "names": [
+     "WaiterRetryer",
+     "waitThenRequest"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kubernetes__kubernetes__pull_143838",
+  "repo": "kubernetes/kubernetes",
+  "head": "d1b34b6e63401ee5f95b72ae5ee76e6f757c86fc",
+  "base": "8f4e62e268d99b52a170f09fb42a9baeb6111ffd",
+  "language": "Go",
+  "category": "modularity",
+  "kind": "helper",
+  "doubt": "the link of the comment is to another commit",
+  "members": [
+   {
+    "what": "written here",
+    "spans": [
+     {
+      "path": "staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher.go",
+      "first": 636,
+      "last": 641
+     }
+    ],
+    "names": [
+     "resyncStalledWatchersLocked"
+    ]
+   },
+   {
+    "what": "what dispatchEvent does",
+    "spans": [
+     {
+      "path": "staging/src/k8s.io/apiserver/pkg/storage/cacher/cacher.go",
+      "first": 1266,
+      "last": 1272
+     }
+    ],
+    "names": [
+     "dispatchEvent"
+    ]
+   }
+  ]
+ }
+]

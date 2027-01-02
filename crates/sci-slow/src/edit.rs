@@ -1,6 +1,6 @@
 //! Changes to a source text, and the few ways a fix writes them.
 use crate::facts::Cx;
-use sci_uast::{Lang, NodeId};
+use sci_uast::{Kind, Lang, NodeId};
 use serde::Serialize;
 
 /// Replace the bytes `start..end` by `text`.
@@ -28,7 +28,9 @@ impl Edits {
     pub fn before(&mut self, cx: &Cx, at: NodeId, lines: &str) {
         let start = cx.t.node(at).start;
         let pad = cx.indent(at);
-        self.0.push(Edit { start, end: start, text: format!("{}\n{pad}", lines.replace('\n', &format!("\n{pad}"))) });
+        // Alone in its block, a value of Swift is what the block gives; no longer after this.
+        let back = if cx.t.lang == Lang::Swift && cx.kind(at) == Kind::Return && !cx.text(at).starts_with("return") { "return " } else { "" };
+        self.0.push(Edit { start, end: start, text: format!("{}\n{pad}{back}", lines.replace('\n', &format!("\n{pad}"))) });
     }
 
     /// After the line where `at` ends; `None` when something else follows on it.

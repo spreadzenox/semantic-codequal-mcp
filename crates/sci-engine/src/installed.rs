@@ -1,6 +1,8 @@
 //! The packages installed for a project: where they are on this machine.
+use sci_jar::Jars;
 use sci_resolve::unit::Unit;
 use sci_uast::Lang;
+use std::cell::{OnceCell, RefCell};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -10,6 +12,8 @@ pub struct Installed {
     sites: Vec<PathBuf>,
     /// Directories of the project where a `node_modules` may be.
     nodes: Vec<PathBuf>,
+    /// The libraries of Java and Kotlin, opened when a class is asked for.
+    jars: OnceCell<RefCell<Jars>>,
 }
 
 impl Installed {
@@ -26,7 +30,13 @@ impl Installed {
         let dirs = units.iter().filter(|u| u.path.ends_with("package.json"));
         let dirs: BTreeSet<&str> = dirs.map(|u| u.path.rsplit_once('/').map_or("", |(d, _)| d)).collect();
         let nodes = dirs.into_iter().map(|d| root.join(d).join("node_modules")).filter(|d| d.is_dir());
-        Self { nodes: nodes.collect(), root: root.to_owned(), sites }
+        Self { nodes: nodes.collect(), root: root.to_owned(), sites, jars: OnceCell::new() }
+    }
+
+    /// Declarations of compiled classes, and of what they need.
+    pub fn classes(&self, asked: &[String], known: &dyn Fn(&str) -> bool) -> Vec<(String, String)> {
+        let jars = self.jars.get_or_init(|| RefCell::new(Jars::open(&crate::jars::of(&self.root, &crate::jars::Homes::usual()))));
+        jars.borrow_mut().describe(asked, known).into_iter().map(|t| (t.path, t.text)).collect()
     }
 
     /// Is the package there, with its types?

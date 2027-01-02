@@ -1,6 +1,6 @@
 //! The statements of a repository as one text, and the runs of them found in
 //! several places.
-use crate::record::{mix, trait_, Step, Tag};
+use crate::record::{mix, trait_, unclosed, Step, Tag};
 use crate::{choose2, near, region, second, Classes, Family, Level, Member, Options, Rank, Stats, World};
 use std::collections::{HashMap, HashSet};
 
@@ -12,6 +12,8 @@ pub struct Glyph {
     pub from: u32,
     pub to: u32,
     pub tag: Tag,
+    /// See [`Step::lambda`].
+    pub lambda: bool,
 }
 
 /// Four times the same statement or more is a table: one symbol, so that two
@@ -63,13 +65,23 @@ fn dense(keys: impl Iterator<Item = Option<(u32, u8)>>) -> Vec<u32> {
     .collect()
 }
 
+/// Whether a function is the one that stands for those equal to it.
+fn is_first(renamed: &Classes, u: u32) -> bool {
+    let c = renamed.of[u as usize];
+    c != u32::MAX && renamed.members[c as usize][0] == u
+}
+
+/// Of each file, a number for what it holds, which `files` has, and for those of its functions
+/// that stand for others.
+pub fn told(w: &World, renamed: &Classes, files: &[u64]) -> Vec<u64> {
+    let units = |f: usize| w.first[f]..w.first.get(f + 1).copied().unwrap_or(w.at.len() as u32);
+    files.iter().enumerate().map(|(f, holds)| units(f).fold(*holds, |h, u| mix(h, is_first(renamed, u).into()))).collect()
+}
+
 impl<'a> Text<'a> {
     pub fn new(w: &'a World<'a>, renamed: &'a Classes) -> Self {
         let mut glyphs: Vec<Glyph> = Vec::new();
-        let is_first = |u: u32| {
-            let c = renamed.of[u as usize];
-            c != u32::MAX && renamed.members[c as usize][0] == u
-        };
+        let is_first = |u: u32| is_first(renamed, u);
         for (f, file) in w.files.iter().enumerate() {
             let module = w.first[f];
             if !is_first(module) {
@@ -78,7 +90,7 @@ impl<'a> Text<'a> {
             let r = &file.record;
             let mut open: Vec<u32> = vec![0];
             let mut next = 1;
-            let wall = |s: u32| Glyph { owner: module, from: s, to: s, tag: Tag::Break };
+            let wall = |s: u32| Glyph { owner: module, from: s, to: s, tag: Tag::Break, lambda: false };
             let mut s = 0u32;
             while (s as usize) < r.steps.len() {
                 while open.len() > 1 && s >= r.units[open[open.len() - 1] as usize].steps.1 {
@@ -102,14 +114,16 @@ impl<'a> Text<'a> {
                     continue;
                 }
                 if step.tag.statement() {
-                    while r.steps.get(to as usize).is_some_and(|n| n.sym == step.sym && n.tag == step.tag) {
+                    // Its parent may go on with the same statement.
+                    let end = r.units[(owner - module) as usize].steps.1;
+                    while to < end && r.steps.get(to as usize).is_some_and(|n| n.sym == step.sym && n.tag == step.tag) {
                         to += 1;
                     }
                     if ((to - s) as usize) < RUN {
                         to = s + 1;
                     }
                 }
-                glyphs.push(Glyph { owner, from: s, to, tag: step.tag });
+                glyphs.push(Glyph { owner, from: s, to, tag: step.tag, lambda: step.lambda });
                 s = to;
             }
             glyphs.push(wall(s));
@@ -147,6 +161,22 @@ impl<'a> Text<'a> {
         r.tokens[from..to].iter().map(|t| &r.words[*t as usize])
     }
 
+    /// Of each file, a number for its part of the text, where `files` has one for what it
+    /// holds; and the first symbol of that part.
+    pub fn parts(&self, files: &[u64]) -> Vec<(u64, u32)> {
+        let mut out: Vec<(u64, u32)> = told(self.w, self.renamed, files).into_iter().map(|h| (h, 0)).collect();
+        for (i, g) in self.glyphs.iter().enumerate().rev() {
+            out[self.w.at[g.owner as usize].0 as usize].1 = i as u32;
+        }
+        out
+    }
+
+    /// The file of a function, and which one of it.
+    pub fn at(&self, owner: u32) -> (usize, u32) {
+        let (file, unit) = self.w.at[owner as usize];
+        (file as usize, unit)
+    }
+
     pub fn owner(&self, p: Place) -> u32 {
         self.glyphs[p.0 as usize].owner
     }
@@ -181,16 +211,8 @@ impl<'a> Text<'a> {
         let steps = self.steps(p);
         let inside = &self.record(owner).steps[steps.0 as usize..steps.1 as usize];
         // A statement whose block is cut ends beyond the region.
-        let (mut open, mut ends) = (Vec::new(), Vec::new());
-        for s in inside {
-            match s.tag {
-                Tag::Open => open.push(ends.len()),
-                Tag::Close => _ = open.pop(),
-                _ => ends.push(s.end_line),
-            }
-        }
-        open.iter().for_each(|i| ends[i.saturating_sub(1)] = 0);
-        let last = ends.into_iter().max().unwrap_or(0);
+        let open = unclosed(inside);
+        let last = inside.iter().enumerate().filter(|(i, _)| !open.contains(i)).map(|(_, s)| s.end_line).max().unwrap_or(0);
         let lines = (inside[0].line, last.max(inside[0].line));
         let copies = self.renamed.members[self.renamed.of[owner as usize] as usize].len();
         Member { steps, lines, ..self.w.member(owner, copies, alike) }
@@ -209,23 +231,40 @@ impl<'a> Text<'a> {
     }
 }
 
+/// Two things done at once.
+fn beside<A: Send, B>(a: impl FnOnce() -> A + Send, b: impl FnOnce() -> B) -> (A, B) {
+    std::thread::scope(|scope| {
+        let a = scope.spawn(a);
+        let b = b();
+        (a.join().unwrap_or_else(|e| std::panic::resume_unwind(e)), b)
+    })
+}
+
 /// Regions with the same text, then those that differ by a few names or
-/// statements. `known` says that two functions are already told as a pair.
+/// statements. `asked`: the functions one of which a pair of the latter needs. `known` says that two functions are already told as a pair.
+#[allow(clippy::too_many_arguments)]
 pub fn regions(
     w: &World,
     renamed: &Classes,
+    asked: &[bool],
     options: &Options,
     stats: &mut Stats,
     known: &(dyn Fn(u32, u32) -> bool + Sync),
+    laid: Option<&mut near::Laid>,
     out: &mut Vec<Family>,
 ) {
     let text = Text::new(w, renamed);
     stats.steps = text.glyphs.len();
-    exact(&text, options, stats, known, out);
-    near::families(&text, options, stats, known, out);
+    let (named, shape) = beside(|| region::ordered(&text.named), || region::ordered(&text.shape));
+    let mut count = Stats::default();
+    let mut exact_ones = Vec::new();
+    let ((), seeds) = beside(|| exact(&text, &named, options, &mut count, known, &mut exact_ones), || near::seeds(&text, [&named, &shape]));
+    (stats.repeats, stats.covered) = (count.repeats, stats.covered + count.covered);
+    out.extend(exact_ones);
+    near::families(&text, seeds, asked, options, stats, known, laid, out);
 }
 
-fn exact(text: &Text, options: &Options, stats: &mut Stats, known: &dyn Fn(u32, u32) -> bool, out: &mut Vec<Family>) {
+fn exact(text: &Text, sorted: &region::Ordered, options: &Options, stats: &mut Stats, known: &(dyn Fn(u32, u32) -> bool + Sync), out: &mut Vec<Family>) {
     struct Found {
         statements: u32,
         places: Vec<Place>,
@@ -241,7 +280,7 @@ fn exact(text: &Text, options: &Options, stats: &mut Stats, known: &dyn Fn(u32, 
     let mut places_of: Vec<Vec<u32>> = Vec::new();
     // From one glyph on, which may stand for a long table: only then does each
     // stretch come at least once with all its places.
-    region::repeats(&text.named, 1, |r| {
+    region::repeats(&text.named, sorted, 1, |r| {
         let first = r.at[0];
         if !r.at.iter().any(|a| long((*a, a + r.len as u32))) {
             return;
